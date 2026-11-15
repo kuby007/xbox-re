@@ -1532,4 +1532,6 @@
         <item>720P</item>
         <item>1080P</item>
     </string-array>
+    <string name="cache_queued">排队中</string>
+    <string name="cache_downloading_plain">下载中</string>
 </resources>

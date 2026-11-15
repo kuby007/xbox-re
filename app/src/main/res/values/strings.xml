@@ -1529,8 +1529,8 @@
     <string name="cache_added">Added to cache queue</string>
     <string name="cache_exists">Already cached or queued</string>
     <string name="cache_empty">No cached videos yet</string>
-    <string name="cache_delete_drama">Delete this show's cache?</string>
-    <string name="cache_delete_episode">Delete this episode's cache?</string>
+    <string name="cache_delete_drama">Delete this show\'s cache?</string>
+    <string name="cache_delete_episode">Delete this episode\'s cache?</string>
     <string name="cache_clear_all">Clear all cache?</string>
     <string name="cache_clear_msg">All cached videos will be deleted.</string>
     <string name="cache_downloading">Downloading %1$d/%2$d</string>
@@ -1557,4 +1557,6 @@
         <item>720P</item>
         <item>1080P</item>
     </string-array>
+    <string name="cache_queued">Queued</string>
+    <string name="cache_downloading_plain">Downloading</string>
 </resources>
