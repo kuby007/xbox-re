@@ -1494,4 +1494,57 @@
     <string name="node_background">后台继续</string>
     <string name="node_speed">%1$s/s</string>
     <string name="node_size_pair">%1$s / %2$s</string>
+    <string name="cache_notify_title">正在缓存：%1$s</string>
+    <string name="cache_error_no_url">解析不到可缓存的地址</string>
+    <string name="app_cache">缓存</string>
+    <string name="cache_title">视频缓存</string>
+    <string name="cache_root">存放目录</string>
+    <string name="cache_max_quality">最高画质</string>
+    <string name="cache_min_quality">最低画质</string>
+    <string name="cache_added">已加入缓存队列</string>
+    <string name="cache_exists">已缓存或已在队列中</string>
+    <string name="cache_empty">暂无缓存视频</string>
+    <string name="cache_delete_drama">删除这部剧的全部缓存？</string>
+    <string name="cache_delete_episode">删除这一集的缓存？</string>
+    <string name="cache_clear_all">清空全部缓存？</string>
+    <string name="cache_clear_msg">将删除所有已缓存的视频文件。</string>
+    <string name="cache_downloading">下载中 %1$d/%2$d</string>
+    <string name="cache_paused">已暂停</string>
+    <string name="cache_failed">失败</string>
+    <string name="cache_done">已完成</string>
+    <string name="cache_resume">继续</string>
+    <string name="cache_pause">暂停</string>
+    <string name="cache_delete">删除</string>
+    <string name="cache_select_episodes">选择要缓存的集数</string>
+    <string name="cache_start">开始缓存</string>
+    <string name="cache_select_all">全选</string>
+    <string name="cache_selected">已选 %1$d 集</string>
+    <string name="cache_below_min">低于设定最低画质</string>
+    <string-array name="select_cache_quality_max">
+        <item>无限制</item>
+        <item>1080P</item>
+        <item>720P</item>
+        <item>480P</item>
+    </string-array>
+    <string-array name="select_cache_quality_min">
+        <item>不限</item>
+        <item>480P</item>
+        <item>720P</item>
+        <item>1080P</item>
+    </string-array>
+    <string name="cache_queued">排队中</string>
+    <string name="cache_downloading_plain">下载中</string>
+    <string name="cache_max_tasks">同时缓存任务数</string>
+    <string name="cache_wifi_only">仅 WiFi 时缓存</string>
+    <string name="cache_space_limit">缓存空间上限</string>
+    <string name="cache_usage">缓存占用</string>
+    <string name="cache_usage_value">%1$s · 共 %2$d 集</string>
+    <string name="cache_wifi_blocked">仅 WiFi 缓存已开启，当前不是 WiFi 网络</string>
+    <string name="cache_space_blocked">缓存空间已达上限</string>
+    <string-array name="select_cache_space_limit">
+        <item>无限制</item>
+        <item>10G</item>
+        <item>20G</item>
+        <item>50G</item>
+    </string-array>
 </resources>

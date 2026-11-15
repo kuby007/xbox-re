@@ -46,6 +46,8 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteFeature;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.activity.HistoryActivity;
+import com.fongmi.android.tv.cache.CacheConfig;
+import com.fongmi.android.tv.ui.activity.CacheActivity;
 import com.fongmi.android.tv.ui.activity.KeepActivity;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
@@ -297,6 +299,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
             if (mWeb != null && mWeb.isVisible()) mWeb.reload();
             else homeContent();
         } else if (item.getItemId() == R.id.keep) KeepActivity.start(requireActivity());
+        else if (item.getItemId() == R.id.cache) CacheActivity.start(requireActivity());
         else if (item.getItemId() == R.id.search) SearchActivity.start(requireActivity());
         else if (item.getItemId() == R.id.history) HistoryActivity.start(requireActivity());
         else if (item.getItemId() == R.id.sync) OneKeySyncDialog.create().show(requireActivity());
@@ -357,6 +360,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
 
     private void updateToolbarMenu() {
         Menu menu = mBinding.toolbar.getMenu();
+        MenuItem cache = menu.findItem(R.id.cache);
+        if (cache != null) cache.setVisible(CacheConfig.get().isEnabled());
         MenuItem fullscreen = menu.findItem(R.id.web_home_fullscreen);
         if (fullscreen != null) fullscreen.setVisible(Setting.isWebHomeFullscreen() && mWeb != null && mWeb.isVisible());
         MenuItem proxy = menu.findItem(R.id.proxy);
@@ -493,6 +498,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onConfigEvent(ConfigEvent event) {
         if (event.type() == ConfigEvent.Type.VOD) setLogo();
+        if (event.type() == ConfigEvent.Type.COMMON) updateToolbarMenu();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

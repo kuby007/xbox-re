@@ -83,6 +83,10 @@ import com.fongmi.android.tv.bean.Keep;
 import com.fongmi.android.tv.bean.Parse;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
+import com.fongmi.android.tv.cache.CacheConfig;
+import com.fongmi.android.tv.cache.CacheEngine;
+import com.fongmi.android.tv.cache.CacheState;
+import com.fongmi.android.tv.cache.CacheStore;
 import com.fongmi.android.tv.bean.Sub;
 import com.fongmi.android.tv.bean.Track;
 import com.fongmi.android.tv.bean.Vod;
@@ -224,6 +228,9 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private String mArtworkRequestUrl;
     private String mArtworkRequestOwner;
     private Vod mPendingDetailVod;
+    private Vod mDetailVod;
+    private long mLastBadgeScan;
+    private final CacheEngine.Listener mCacheListener = () -> refreshCacheBadges(false);
     private Result mPendingPlayerResult;
     private int mAudioArtworkColor = Color.rgb(55, 45, 68);
     private final Map<String, String> mAudioQueueFlags = new HashMap<>();
@@ -633,6 +640,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mPiP = new PiP();
         checkDanmakuImg();
         setRecyclerView();
+        CacheEngine.get().addListener(mCacheListener);
+        updateCacheVisibility();
         mOsd = new PlayerOsdController(mBinding.osd.getRoot(), mBinding.osd.osdTopLeft, mBinding.osd.osdTopRight, mBinding.osd.osdBottomLeft, mBinding.osd.osdBottomRight, mBinding.osd.osdDiagnostics, mBinding.osd.osdMiniProgress, new PlayerOsdController.Source() {
             @Override
             public PlayerManager getPlayer() {
@@ -732,6 +741,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.cast.setOnClickListener(view -> onCast());
         mBinding.control.info.setOnClickListener(view -> onInfo());
         mBinding.control.keep.setOnClickListener(view -> onKeep());
+        mBinding.control.cache.setOnClickListener(view -> onCacheCurrent());
+        mBinding.cacheEpisodes.setOnClickListener(view -> onCacheEpisodes());
         mBinding.control.osdDiagnostics.setOnClickListener(view -> onOsdDiagnostics());
         mBinding.control.play.setOnClickListener(view -> checkPlay());
         mBinding.control.next.setOnClickListener(view -> checkNext());
@@ -1249,6 +1260,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setDetail(Vod item) {
+        mDetailVod = item;
         if (service() == null) {
             mPendingDetailVod = item;
             return;
@@ -1266,6 +1278,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         checkKeepImg();
         setText(item);
         updateKeep();
+        updateCacheVisibility();
+        refreshCacheBadges(true);
     }
 
     private void setText(Vod item) {
@@ -1704,6 +1718,152 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     private void onInfo() {
         InfoDialog.create().title(mBinding.control.title.getText()).headers(player().getHeaders()).url(player().getUrl()).show(this);
+    }
+
+    // ===== 视频缓存（仅手机；总开关关时全部元素隐藏） =====
+
+    private void updateCacheVisibility() {
+        if (mBinding == null) return;
+        boolean on = CacheConfig.get().isEnabled();
+        mBinding.control.cache.setVisibility(on ? View.VISIBLE : View.GONE);
+        mBinding.cacheEpisodes.setVisibility(on ? View.VISIBLE : View.GONE);
+    }
+
+    private int flagIndexOf(Flag flag) {
+        if (mDetailVod == null || flag == null) return 0;
+        List<Flag> flags = mDetailVod.getFlags();
+        for (int i = 0; i < flags.size(); i++) if (flags.get(i) == flag || flags.get(i).equals(flag)) return i;
+        return 0;
+    }
+
+    private CacheState buildCacheState(Flag flag, Episode episode) {
+        CacheState state = new CacheState();
+        state.siteKey = getKey();
+        state.vodId = mDetailVod == null ? getId() : mDetailVod.getId();
+        state.title = mDetailVod == null ? getName() : mDetailVod.getName();
+        state.year = mDetailVod == null ? "" : mDetailVod.getYear();
+        state.pic = mDetailVod == null ? getPic() : mDetailVod.getPic();
+        Site site = getSite();
+        state.siteName = site == null ? "" : site.getName();
+        if (state.siteName.isEmpty()) state.siteName = Objects.toString(getIntent().getStringExtra("hk_rule"), "");
+        state.flag = flag.getFlag();
+        state.flagIndex = flagIndexOf(flag);
+        state.episodeIndex = Math.max(0, flag.getEpisodes().indexOf(episode));
+        state.episodeCount = flag.getEpisodes().size();
+        state.episodeName = episode.getName();
+        state.episodeUrl = episode.getUrl();
+        return state;
+    }
+
+    /** 入队一集：已完成/进行中提示，已暂停/失败则继续。返回是否新入队。 */
+    private boolean enqueueEpisode(Flag flag, Episode episode) {
+        if (mDetailVod == null || flag == null || episode == null) return false;
+        CacheState probe = buildCacheState(flag, episode);
+        CacheState existing = CacheEngine.get().find(probe.siteKey, probe.vodId, probe.flagIndex, probe.episodeIndex);
+        if (existing != null) {
+            if (existing.isDone()) {
+                Notify.show(R.string.cache_exists);
+                return false;
+            }
+            if (existing.isActive()) {
+                Notify.show(R.string.cache_exists);
+                return false;
+            }
+            return toastEnqueueResult(CacheEngine.get().resume(existing.id()));
+        }
+        return toastEnqueueResult(CacheEngine.get().enqueue(probe));
+    }
+
+    private boolean toastEnqueueResult(CacheEngine.EnqueueResult result) {
+        switch (result) {
+            case OK:
+                Notify.show(R.string.cache_added);
+                return true;
+            case WIFI_BLOCKED:
+                Notify.show(R.string.cache_wifi_blocked);
+                return false;
+            case SPACE_BLOCKED:
+                Notify.show(R.string.cache_space_blocked);
+                return false;
+            default:
+                Notify.show(R.string.cache_exists);
+                return false;
+        }
+    }
+
+    private void onCacheCurrent() {
+        Flag flag = getFlag();
+        Episode episode = getEpisode();
+        if (flag == null || episode == null) return;
+        enqueueEpisode(flag, episode);
+    }
+
+    /** 选集区批量缓存：多选对话框（勾选/已选数/全选/开始缓存），已缓存集预置勾选并跳过。 */
+    private void onCacheEpisodes() {
+        Flag flag = getFlag();
+        if (flag == null || flag.getEpisodes().isEmpty() || mDetailVod == null) return;
+        List<Episode> episodes = flag.getEpisodes();
+        String[] labels = new String[episodes.size()];
+        boolean[] checked = new boolean[episodes.size()];
+        for (int i = 0; i < episodes.size(); i++) {
+            labels[i] = episodes.get(i).getDisplayName() + (episodes.get(i).isCached() ? " ✓" : "");
+            checked[i] = episodes.get(i).isCached();
+        }
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.cache_select_episodes)
+                .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> {
+                    checked[which] = isChecked;
+                    int count = 0;
+                    for (boolean b : checked) if (b) count++;
+                    ((AlertDialog) d).setTitle(getString(R.string.cache_selected, count));
+                })
+                .setNegativeButton(R.string.dialog_negative, null)
+                .setNeutralButton(R.string.cache_select_all, null)
+                .setPositiveButton(R.string.cache_start, (d, which) -> {
+                    for (int i = 0; i < episodes.size(); i++) {
+                        if (checked[i] && !episodes.get(i).isCached()) enqueueEpisode(flag, episodes.get(i));
+                    }
+                })
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).setOnClickListener(view -> {
+            for (int i = 0; i < checked.length; i++) {
+                if (!checked[i]) {
+                    checked[i] = true;
+                    dialog.getListView().setItemChecked(i, true);
+                }
+            }
+            dialog.setTitle(getString(R.string.cache_selected, checked.length));
+        }));
+        dialog.show();
+    }
+
+    /** 已缓存角标：扫盘（文件为准）后把 DONE 集标到 Episode 上，变化才刷新选集。 */
+    private void refreshCacheBadges(boolean force) {
+        if (mDetailVod == null || !CacheConfig.get().isEnabled()) return;
+        long now = System.currentTimeMillis();
+        if (!force && now - mLastBadgeScan < 3000) return;
+        mLastBadgeScan = now;
+        Vod vod = mDetailVod;
+        String key = getKey();
+        Task.submit(() -> {
+            java.util.Set<String> done = new java.util.HashSet<>(CacheStore.doneKeys(CacheConfig.get().getRoots()));
+            App.post(() -> {
+                if (isFinishing() || isDestroyed() || mDetailVod != vod) return;
+                boolean changed = false;
+                List<Flag> flags = vod.getFlags();
+                for (int fi = 0; fi < flags.size(); fi++) {
+                    List<Episode> episodes = flags.get(fi).getEpisodes();
+                    for (int ei = 0; ei < episodes.size(); ei++) {
+                        boolean cached = done.contains(key + "|" + vod.getId() + "|" + fi + "|" + ei);
+                        if (episodes.get(ei).isCached() != cached) {
+                            episodes.get(ei).setCached(cached);
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed && mEpisodeAdapter != null) mEpisodeAdapter.notifyDataSetChanged();
+            });
+        });
     }
 
     private void onKeep() {
@@ -4691,6 +4851,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onConfigEvent(ConfigEvent event) {
+        if (event.type() == ConfigEvent.Type.COMMON) {
+            updateCacheVisibility();
+            refreshCacheBadges(false);
+        }
         if (isRedirect() || !event.isVod() || mParseAdapter == null) return;
         mParseAdapter.reload();
     }
@@ -5290,6 +5454,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     protected void onDestroy() {
+        CacheEngine.get().removeListener(mCacheListener);
         stopAudioCoverRotation();
         if (mLyrics != null) {
             mLyrics.setListener(null);

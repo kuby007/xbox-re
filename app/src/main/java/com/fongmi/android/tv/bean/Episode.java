@@ -25,6 +25,7 @@ public class Episode implements Parcelable, Diffable<Episode> {
     private int index;
     private int number;
     private boolean selected;
+    private transient boolean cached;
     private transient boolean numberName;
     private transient String displayName;
 
@@ -52,6 +53,15 @@ public class Episode implements Parcelable, Diffable<Episode> {
 
     public static Episode create(String name, String desc, String url) {
         return new Episode(name, desc, url).trans();
+    }
+
+    /** 本集是否已缓存到本地（详情页角标用）：只作标记，不参与序列化/匹配。 */
+    public boolean isCached() {
+        return cached;
+    }
+
+    public void setCached(boolean cached) {
+        this.cached = cached;
     }
 
     /** 集名是不是组装时回退出来的序号（源没给名）：只作标记，不参与序列化/匹配。 */
