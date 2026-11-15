@@ -11,10 +11,14 @@ import androidx.annotation.Nullable;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.cache.CacheConfig;
+import com.fongmi.android.tv.cache.CacheEngine;
 import com.fongmi.android.tv.databinding.FragmentSettingPlayerBinding;
+import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.impl.BufferListener;
 import com.fongmi.android.tv.impl.SpeedListener;
 import com.fongmi.android.tv.impl.UaListener;
+import com.fongmi.android.tv.lab.LabFileBrowserDialog;
 import com.fongmi.android.tv.setting.PlaybackPerformanceSetting;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
@@ -44,6 +48,8 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
     private String[] kernel;
     private String[] padLiveMode;
     private String[] playCache;
+    private String[] cacheMax;
+    private String[] cacheMin;
     private String[] render;
     private String[] scale;
     private String[] osd;
@@ -93,6 +99,51 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
         mBinding.renderText.setText((render = ResUtil.getStringArray(R.array.select_render))[PlayerSetting.getRender()]);
         mBinding.captionText.setText((caption = ResUtil.getStringArray(R.array.select_caption))[PlayerSetting.isCaption() ? 1 : 0]);
         mBinding.backgroundText.setText((background = ResUtil.getStringArray(R.array.select_background))[PlayerSetting.getBackground()]);
+        setCacheText();
+    }
+
+    private void setCacheText() {
+        boolean enabled = CacheConfig.get().isEnabled();
+        mBinding.cacheEnableText.setText(getSwitch(enabled));
+        mBinding.cacheRoot.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        mBinding.cacheMaxQuality.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        mBinding.cacheMinQuality.setVisibility(enabled ? View.VISIBLE : View.GONE);
+        mBinding.cacheRootText.setText(CacheConfig.get().getRootPath());
+        mBinding.cacheMaxQualityText.setText((cacheMax = ResUtil.getStringArray(R.array.select_cache_quality_max))[CacheConfig.get().getMaxQualityIndex()]);
+        mBinding.cacheMinQualityText.setText((cacheMin = ResUtil.getStringArray(R.array.select_cache_quality_min))[CacheConfig.get().getMinQualityIndex()]);
+    }
+
+    private void setCacheEnable(View view) {
+        boolean enabled = !CacheConfig.get().isEnabled();
+        CacheConfig.get().setEnabled(enabled);
+        if (!enabled) CacheEngine.get().pauseAll();
+        // 与实验室/海阔开关同口径：补发 COMMON 事件，首页/详情页当场重算缓存元素显隐（S6 教训）
+        ConfigEvent.common();
+        setCacheText();
+    }
+
+    private void onCacheRoot(View view) {
+        if (!CacheConfig.get().isEnabled()) return;
+        new LabFileBrowserDialog(requireActivity(), true, path -> {
+            if (path != null && !path.isEmpty()) {
+                CacheConfig.get().setRoot(path);
+                setCacheText();
+            }
+        }).show();
+    }
+
+    private void onCacheMaxQuality(View view) {
+        ChoiceDialog.showSingle(this, R.string.cache_max_quality, cacheMax, CacheConfig.get().getMaxQualityIndex(), which -> {
+            CacheConfig.get().setMaxQualityIndex(which);
+            setCacheText();
+        });
+    }
+
+    private void onCacheMinQuality(View view) {
+        ChoiceDialog.showSingle(this, R.string.cache_min_quality, cacheMin, CacheConfig.get().getMinQualityIndex(), which -> {
+            CacheConfig.get().setMinQualityIndex(which);
+            setCacheText();
+        });
     }
 
     @Override
@@ -130,6 +181,10 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
         mBinding.audioBookNotification.setOnClickListener(this::setAudioBookNotification);
         mBinding.caption.setOnLongClickListener(this::onCaption);
         mBinding.background.setOnClickListener(this::onBackground);
+        mBinding.cacheEnable.setOnClickListener(this::setCacheEnable);
+        mBinding.cacheRoot.setOnClickListener(this::onCacheRoot);
+        mBinding.cacheMaxQuality.setOnClickListener(this::onCacheMaxQuality);
+        mBinding.cacheMinQuality.setOnClickListener(this::onCacheMinQuality);
         mBinding.audioDecode.setOnClickListener(this::setAudioDecode);
         mBinding.audioPassThrough.setOnClickListener(this::setAudioPassThrough);
         mBinding.videoDecode.setOnClickListener(this::setVideoDecode);

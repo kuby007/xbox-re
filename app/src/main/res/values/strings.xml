@@ -1521,4 +1521,40 @@
     <string name="node_size_pair">%1$s / %2$s</string>
     <string name="cache_notify_title">Caching: %1$s</string>
     <string name="cache_error_no_url">No playable address resolved</string>
+    <string name="app_cache">Cache</string>
+    <string name="cache_title">Video cache</string>
+    <string name="cache_root">Cache folder</string>
+    <string name="cache_max_quality">Max quality</string>
+    <string name="cache_min_quality">Min quality</string>
+    <string name="cache_added">Added to cache queue</string>
+    <string name="cache_exists">Already cached or queued</string>
+    <string name="cache_empty">No cached videos yet</string>
+    <string name="cache_delete_drama">Delete this show's cache?</string>
+    <string name="cache_delete_episode">Delete this episode's cache?</string>
+    <string name="cache_clear_all">Clear all cache?</string>
+    <string name="cache_clear_msg">All cached videos will be deleted.</string>
+    <string name="cache_downloading">Downloading %1$d/%2$d</string>
+    <string name="cache_paused">Paused</string>
+    <string name="cache_failed">Failed</string>
+    <string name="cache_done">Done</string>
+    <string name="cache_resume">Resume</string>
+    <string name="cache_pause">Pause</string>
+    <string name="cache_delete">Delete</string>
+    <string name="cache_select_episodes">Select episodes to cache</string>
+    <string name="cache_start">Start caching</string>
+    <string name="cache_select_all">Select all</string>
+    <string name="cache_selected">%1$d selected</string>
+    <string name="cache_below_min">Below min quality</string>
+    <string-array name="select_cache_quality_max">
+        <item>Unlimited</item>
+        <item>1080P</item>
+        <item>720P</item>
+        <item>480P</item>
+    </string-array>
+    <string-array name="select_cache_quality_min">
+        <item>No limit</item>
+        <item>480P</item>
+        <item>720P</item>
+        <item>1080P</item>
+    </string-array>
 </resources>
