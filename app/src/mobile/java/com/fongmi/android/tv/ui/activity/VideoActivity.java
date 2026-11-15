@@ -1769,13 +1769,26 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
                 Notify.show(R.string.cache_exists);
                 return false;
             }
-            CacheEngine.get().resume(existing.id());
-            Notify.show(R.string.cache_added);
-            return true;
+            return toastEnqueueResult(CacheEngine.get().resume(existing.id()));
         }
-        CacheEngine.get().enqueue(probe);
-        Notify.show(R.string.cache_added);
-        return true;
+        return toastEnqueueResult(CacheEngine.get().enqueue(probe));
+    }
+
+    private boolean toastEnqueueResult(CacheEngine.EnqueueResult result) {
+        switch (result) {
+            case OK:
+                Notify.show(R.string.cache_added);
+                return true;
+            case WIFI_BLOCKED:
+                Notify.show(R.string.cache_wifi_blocked);
+                return false;
+            case SPACE_BLOCKED:
+                Notify.show(R.string.cache_space_blocked);
+                return false;
+            default:
+                Notify.show(R.string.cache_exists);
+                return false;
+        }
     }
 
     private void onCacheCurrent() {

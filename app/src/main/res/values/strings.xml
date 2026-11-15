@@ -1559,4 +1559,17 @@
     </string-array>
     <string name="cache_queued">Queued</string>
     <string name="cache_downloading_plain">Downloading</string>
+    <string name="cache_max_tasks">Concurrent cache tasks</string>
+    <string name="cache_wifi_only">Cache on Wi-Fi only</string>
+    <string name="cache_space_limit">Cache space limit</string>
+    <string name="cache_usage">Cache usage</string>
+    <string name="cache_usage_value">%1$s · %2$d episodes</string>
+    <string name="cache_wifi_blocked">Wi-Fi only is on and the current network is not Wi-Fi</string>
+    <string name="cache_space_blocked">Cache space limit reached</string>
+    <string-array name="select_cache_space_limit">
+        <item>Unlimited</item>
+        <item>10 GB</item>
+        <item>20 GB</item>
+        <item>50 GB</item>
+    </string-array>
 </resources>

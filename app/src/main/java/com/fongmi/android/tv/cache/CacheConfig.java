@@ -24,6 +24,12 @@ public final class CacheConfig {
     private static final String KEY_KNOWN_ROOTS = "cache_known_roots";
     private static final String KEY_MAX_QUALITY = "cache_max_quality";
     private static final String KEY_MIN_QUALITY = "cache_min_quality";
+    private static final String KEY_MAX_TASKS = "cache_max_tasks";
+    private static final String KEY_WIFI_ONLY = "cache_wifi_only";
+    private static final String KEY_SPACE_LIMIT = "cache_space_limit";
+
+    /** 空间上限选项（索引 → 字节，0=无限制）。 */
+    public static final long[] SPACE_LIMITS = {0L, 10L << 30, 20L << 30, 50L << 30};
 
     private static class Loader {
         static final CacheConfig INSTANCE = new CacheConfig();
@@ -102,6 +108,39 @@ public final class CacheConfig {
     public void setMinQualityIndex(int index) {
         int[] clamped = CacheQuality.clamp(getMaxHeight(), CacheQuality.minHeight(index));
         sp().edit().putInt(KEY_MIN_QUALITY, minIndexOf(clamped[1])).apply();
+    }
+
+    /** 同时缓存任务数：1/2/3，默认 2。 */
+    public int getMaxTasks() {
+        int value = sp().getInt(KEY_MAX_TASKS, 2);
+        return value < 1 ? 1 : Math.min(value, 3);
+    }
+
+    public void setMaxTasks(int value) {
+        sp().edit().putInt(KEY_MAX_TASKS, value < 1 ? 1 : Math.min(value, 3)).apply();
+    }
+
+    /** 仅 WiFi 时缓存：默认开。 */
+    public boolean isWifiOnly() {
+        return sp().getBoolean(KEY_WIFI_ONLY, true);
+    }
+
+    public void setWifiOnly(boolean value) {
+        sp().edit().putBoolean(KEY_WIFI_ONLY, value).apply();
+    }
+
+    public int getSpaceLimitIndex() {
+        int index = sp().getInt(KEY_SPACE_LIMIT, 0);
+        return index >= 0 && index < SPACE_LIMITS.length ? index : 0;
+    }
+
+    public void setSpaceLimitIndex(int index) {
+        sp().edit().putInt(KEY_SPACE_LIMIT, index >= 0 && index < SPACE_LIMITS.length ? index : 0).apply();
+    }
+
+    /** 空间上限字节数，0=无限制。 */
+    public long getSpaceLimitBytes() {
+        return SPACE_LIMITS[getSpaceLimitIndex()];
     }
 
     private int minIndexOf(int height) {

@@ -1317,4 +1317,17 @@
     </string-array>
     <string name="cache_queued">排队中</string>
     <string name="cache_downloading_plain">下载中</string>
+    <string name="cache_max_tasks">同时缓存任务数</string>
+    <string name="cache_wifi_only">仅 WiFi 时缓存</string>
+    <string name="cache_space_limit">缓存空间上限</string>
+    <string name="cache_usage">缓存占用</string>
+    <string name="cache_usage_value">%1$s · 共 %2$d 集</string>
+    <string name="cache_wifi_blocked">仅 WiFi 缓存已开启，当前不是 WiFi 网络</string>
+    <string name="cache_space_blocked">缓存空间已达上限</string>
+    <string-array name="select_cache_space_limit">
+        <item>无限制</item>
+        <item>10G</item>
+        <item>20G</item>
+        <item>50G</item>
+    </string-array>
 </resources>

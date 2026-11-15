@@ -21,6 +21,7 @@ import com.fongmi.android.tv.databinding.ActivityCacheDetailBinding;
 import com.fongmi.android.tv.ui.adapter.CacheEpisodeAdapter;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.utils.FileUtil;
+import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Task;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -139,7 +140,7 @@ public class CacheDetailActivity extends BaseActivity implements CacheEpisodeAda
             VideoActivity.start(this, SiteApi.PUSH, "file://" + row.file.playable.getAbsolutePath(), name);
         } else if (row.state != null) {
             if (row.state.isActive()) CacheEngine.get().pause(row.state.id());
-            else CacheEngine.get().resume(row.state.id());
+            else if (CacheEngine.get().resume(row.state.id()) == CacheEngine.EnqueueResult.WIFI_BLOCKED) Notify.show(R.string.cache_wifi_blocked);
         }
     }
 

@@ -2,6 +2,9 @@ package com.fongmi.android.tv.cache;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -66,13 +69,20 @@ public final class CacheEngine {
         }
     }
 
+    public enum EnqueueResult {
+        OK, EXISTS, WIFI_BLOCKED, SPACE_BLOCKED
+    }
+
     private final Map<String, Task> tasks = new LinkedHashMap<>();
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
-    private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
+    // 线程池上限 3，实际并发由 CacheConfig 的同时任务数（1/2/3）经闸门动态控制
+    private final ExecutorService executor = Executors.newFixedThreadPool(3, r -> {
         Thread t = new Thread(r, "video-cache");
         t.setDaemon(true);
         return t;
     });
+    private final Object gateLock = new Object();
+    private int runningCount;
     private final CacheHttp http = new OkHttpImpl();
     private boolean restored;
 
@@ -123,13 +133,18 @@ public final class CacheEngine {
         return t == null ? null : t.state;
     }
 
-    /** 入队（新任务或继续 PAUSED/FAILED 的任务）。state 的剧目录按当前根计算。 */
-    public void enqueue(CacheState state) {
+    /**
+     * 入队。拦截口径（定稿）：仅 WiFi 开启且当前不是 WiFi → 任务不入队（WIFI_BLOCKED）；
+     * 已达空间上限 → 停新任务（SPACE_BLOCKED）；绝不自动删已有文件腾空间。
+     */
+    public EnqueueResult enqueue(CacheState state) {
         restore();
+        if (isWifiBlocked()) return EnqueueResult.WIFI_BLOCKED;
+        if (isSpaceBlocked()) return EnqueueResult.SPACE_BLOCKED;
         File dramaDir = CacheStore.dramaDir(CacheConfig.get().getRoot(), state.title, state.year);
         synchronized (this) {
             Task existing = tasks.get(state.id());
-            if (existing != null && existing.state.isActive()) return;
+            if (existing != null && existing.state.isActive()) return EnqueueResult.EXISTS;
             Task task = new Task(state, dramaDir);
             tasks.put(state.id(), task);
             state.status = CacheState.QUEUED;
@@ -138,18 +153,78 @@ public final class CacheEngine {
             submit(task);
         }
         fireChanged();
+        return EnqueueResult.OK;
     }
 
-    public void resume(String id) {
+    public EnqueueResult resume(String id) {
         restore();
+        if (isWifiBlocked()) return EnqueueResult.WIFI_BLOCKED;
         synchronized (this) {
             Task task = tasks.get(id);
-            if (task == null || task.state.isActive() || task.state.isDone()) return;
+            if (task == null || task.state.isActive() || task.state.isDone()) return EnqueueResult.EXISTS;
             task.state.status = CacheState.QUEUED;
             task.state.error = "";
             saveQuiet(task.state, task.dramaDir);
             submit(task);
         }
+        fireChanged();
+        return EnqueueResult.OK;
+    }
+
+    public boolean isWifiBlocked() {
+        return CacheConfig.get().isWifiOnly() && !isOnWifi();
+    }
+
+    public boolean isSpaceBlocked() {
+        long limit = CacheConfig.get().getSpaceLimitBytes();
+        return limit > 0 && currentUsageBytes() >= limit;
+    }
+
+    private boolean isOnWifi() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) App.get().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network network = cm.getActiveNetwork();
+            if (network == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+            return caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** 当前总占用：全部已知根 video 目录的实际大小（含未完成的分片/.part）。 */
+    public long currentUsageBytes() {
+        long total = 0;
+        for (File root : CacheConfig.get().getRoots()) total += CacheStore.dirSize(CacheStore.videoDir(root));
+        return total;
+    }
+
+    /** 已缓存集数：全部已知根扫盘得到的成品集数。 */
+    public int cachedEpisodeCount() {
+        int count = 0;
+        for (File root : CacheConfig.get().getRoots()) {
+            for (CacheStore.Drama drama : CacheStore.scan(root)) count += drama.episodes.size();
+        }
+        return count;
+    }
+
+    /** 外部（文件管理/设置页）改动后通知各页面刷新。 */
+    public void notifyExternalChange() {
+        fireChanged();
+    }
+
+    /** 清空全部缓存：先停并清任务，再删全部剧目录（调用方须在后台线程）。 */
+    public void clearAll() {
+        List<String> ids = new ArrayList<>();
+        synchronized (this) {
+            ids.addAll(tasks.keySet());
+        }
+        for (String id : ids) stopAndClean(id);
+        for (File root : CacheConfig.get().getRoots()) {
+            for (File dir : CacheStore.listDramaDirs(root)) CacheStore.deleteDrama(dir);
+        }
+        cancelNotification();
         fireChanged();
     }
 
@@ -209,14 +284,50 @@ public final class CacheEngine {
         task.future = executor.submit(() -> run(task));
     }
 
+    /** 并发闸门：同时运行数不超过设置的同时任务数（改设置对排队中的任务即时生效）。 */
+    private boolean acquireSlot(Task task) {
+        synchronized (gateLock) {
+            while (runningCount >= Math.max(1, CacheConfig.get().getMaxTasks())) {
+                if (task.cancelled) return false;
+                try {
+                    gateLock.wait(500);
+                } catch (InterruptedException e) {
+                    return false;
+                }
+            }
+            if (task.cancelled) return false;
+            runningCount++;
+            return true;
+        }
+    }
+
+    private void releaseSlot() {
+        synchronized (gateLock) {
+            if (runningCount > 0) runningCount--;
+            gateLock.notifyAll();
+        }
+    }
+
     private void run(Task task) {
         CacheState state = task.state;
+        if (!acquireSlot(task)) {
+            state.status = CacheState.PAUSED;
+            saveQuiet(state, task.dramaDir);
+            fireChanged();
+            return;
+        }
         task.running = true;
         state.status = CacheState.DOWNLOADING;
         saveQuiet(state, task.dramaDir);
         fireChanged();
         updateNotification();
         try {
+            // 排队期间空间可能已被先行任务吃满：全新任务开跑前再查一次（已有进度的续传不拦）
+            if (state.doneSegments == 0 && state.totalBytes == 0 && isSpaceBlocked()) {
+                state.status = CacheState.PAUSED;
+                state.error = ResUtil.getString(R.string.cache_space_blocked);
+                return;
+            }
             ensureDramaFiles(task);
             Result result = SiteApi.playerContent(state.siteKey, state.flag, state.episodeUrl);
             String url = result == null ? "" : result.getRealUrl();
@@ -269,6 +380,7 @@ public final class CacheEngine {
             }
         } finally {
             task.running = false;
+            releaseSlot();
             saveQuiet(state, task.dramaDir);
             ensureInfo(task);
             updateNotification();
