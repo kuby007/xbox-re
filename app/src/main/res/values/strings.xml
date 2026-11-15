@@ -1519,4 +1519,6 @@
     <string name="node_background">Run in background</string>
     <string name="node_speed">%1$s/s</string>
     <string name="node_size_pair">%1$s / %2$s</string>
+    <string name="cache_notify_title">Caching: %1$s</string>
+    <string name="cache_error_no_url">No playable address resolved</string>
 </resources>
