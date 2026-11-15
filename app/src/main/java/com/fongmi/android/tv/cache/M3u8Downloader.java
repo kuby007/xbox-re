@@ -24,6 +24,8 @@ public final class M3u8Downloader {
 
     public static final String INDEX_NAME = "index.m3u8";
     public static final String KEY_NAME = "key.key";
+    /** 主列表嵌套深度上限：变体仍是主列表时递归再选一层，最多 2 层，防自环/多层环。 */
+    private static final int MAX_MASTER_DEPTH = 2;
 
     public static final class Outcome {
         public int height;
@@ -49,8 +51,12 @@ public final class M3u8Downloader {
         Outcome outcome = new Outcome();
         String mediaText = text;
         String mediaUrl = playlistUrl;
-        if (M3u8.isMaster(text)) {
-            List<M3u8.Variant> variants = M3u8.parseMaster(text, playlistUrl);
+        // 主列表选档：选中的变体仍是主列表时按同一画质上下限再选一层（深度上限防环）；
+        // outcome 的画质/belowMin 以最终落到媒体列表的那一层选档为准。
+        int depth = 0;
+        while (M3u8.isMaster(mediaText)) {
+            if (++depth > MAX_MASTER_DEPTH) throw new IOException("master playlist nested too deep");
+            List<M3u8.Variant> variants = M3u8.parseMaster(mediaText, mediaUrl);
             M3u8.Selection sel = M3u8.selectVariant(variants, minHeight, maxHeight);
             if (sel.variant == null) throw new IOException("no variant in master playlist");
             outcome.height = sel.variant.height;
@@ -58,7 +64,7 @@ public final class M3u8Downloader {
             outcome.belowMin = sel.belowMin;
             mediaUrl = sel.variant.uri;
             mediaText = http.getText(mediaUrl, headers);
-            if (M3u8.isMaster(mediaText)) throw new IOException("nested master playlist not supported");
+            if (!M3u8.isPlaylist(mediaText)) throw new IOException("not an m3u8 playlist");
         }
         M3u8.Media media = M3u8.parseMedia(mediaText, mediaUrl);
         if (media.segments.isEmpty()) throw new IOException("no segments in playlist");
