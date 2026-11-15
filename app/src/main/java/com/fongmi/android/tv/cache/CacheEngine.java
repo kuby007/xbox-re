@@ -85,6 +85,8 @@ public final class CacheEngine {
     private int runningCount;
     private final CacheHttp http = new OkHttpImpl();
     private boolean restored;
+    private ConnectivityManager.NetworkCallback networkCallback;
+    private boolean watching;
 
     private CacheEngine() {
     }
@@ -245,6 +247,7 @@ public final class CacheEngine {
         }
         updateNotification();
         fireChanged();
+        releaseWatchIfIdle();
     }
 
     /** 关闭总开关时联动：全部进行中任务暂停 + 撤通知。 */
@@ -277,11 +280,66 @@ public final class CacheEngine {
         }
         new File(CacheStore.stateDir(task.dramaDir), task.state.fileName()).delete();
         fireChanged();
+        releaseWatchIfIdle();
     }
 
     private void submit(Task task) {
         task.cancelled = false;
+        ensureWatch();
         task.future = executor.submit(() -> run(task));
+    }
+
+    // ===== 网络变化监听（「仅 WiFi」开启时，下载中途切到计费网络自动暂停；切回不自动恢复） =====
+    // 注册与注销配对：有进行中任务才注册（submit 时），无进行中任务即注销（暂停/完成/删除后检查），
+    // 与宿主 PlaybackSystemConditionMonitor 同款 registerDefaultNetworkCallback 口径。
+
+    private void ensureWatch() {
+        synchronized (this) {
+            if (watching) return;
+            try {
+                ConnectivityManager cm = (ConnectivityManager) App.get().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+                if (cm == null) return;
+                if (networkCallback == null) networkCallback = new ConnectivityManager.NetworkCallback() {
+                    @Override
+                    public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) {
+                        // 判定与入队拦截同口径：默认网络不带 WIFI 传输 = 已切到流量
+                        if (CacheConfig.get().isWifiOnly() && !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) onMeteredNetwork();
+                    }
+
+                    @Override
+                    public void onLost(Network network) {
+                        if (CacheConfig.get().isWifiOnly()) onMeteredNetwork();
+                    }
+                };
+                cm.registerDefaultNetworkCallback(networkCallback);
+                watching = true;
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void releaseWatchIfIdle() {
+        synchronized (this) {
+            if (!watching) return;
+            for (Task t : tasks.values()) if (t.state.isActive()) return;
+            try {
+                ConnectivityManager cm = (ConnectivityManager) App.get().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+                if (cm != null && networkCallback != null) cm.unregisterNetworkCallback(networkCallback);
+            } catch (Exception ignored) {
+            }
+            watching = false;
+        }
+    }
+
+    /** 切到计费网络：进行中任务全部暂停（状态落盘+撤通知由 pauseAll 完成），暂停原因写进 state 供选集页显示；不自动恢复。 */
+    private void onMeteredNetwork() {
+        List<Task> active = new ArrayList<>();
+        synchronized (this) {
+            for (Task t : tasks.values()) if (t.state.isActive()) active.add(t);
+        }
+        if (active.isEmpty()) return;
+        for (Task t : active) t.state.error = ResUtil.getString(R.string.cache_wifi_blocked);
+        pauseAll();
     }
 
     /** 并发闸门：同时运行数不超过设置的同时任务数（改设置对排队中的任务即时生效）。 */
@@ -385,6 +443,7 @@ public final class CacheEngine {
             ensureInfo(task);
             updateNotification();
             fireChanged();
+            releaseWatchIfIdle();
         }
     }
 
