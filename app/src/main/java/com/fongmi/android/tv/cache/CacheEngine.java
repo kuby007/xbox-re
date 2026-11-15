@@ -230,15 +230,14 @@ public final class CacheEngine {
         fireChanged();
     }
 
-    /** 暂停单个任务（协作式：当前分片/数据块走完即停，已下部分保留可续传）。 */
+    /** 暂停单个任务：先取消在途 HTTP 连接（近即时生效），CancelFlag 块边界检查兜底；已下部分保留可续传。 */
     public void pause(String id) {
         Task task;
         synchronized (this) {
             task = tasks.get(id);
         }
         if (task == null) return;
-        task.cancelled = true;
-        if (task.future != null) task.future.cancel(true);
+        cancelInFlight(task);
         synchronized (this) {
             if (!task.state.isDone()) {
                 task.state.status = CacheState.PAUSED;
@@ -268,8 +267,7 @@ public final class CacheEngine {
             task = tasks.remove(id);
         }
         if (task == null) return;
-        task.cancelled = true;
-        if (task.future != null) task.future.cancel(true);
+        cancelInFlight(task);
         if (task.state.relPath != null && !task.state.relPath.isEmpty()) {
             CacheStore.deleteRecursive(new File(task.dramaDir, task.state.relPath));
             File parent = new File(task.dramaDir, task.state.relPath).getParentFile();
@@ -281,6 +279,13 @@ public final class CacheEngine {
         new File(CacheStore.stateDir(task.dramaDir), task.state.fileName()).delete();
         fireChanged();
         releaseWatchIfIdle();
+    }
+
+    /** 标记取消 + 取消该任务（以 Task 为 tag）的全部在途连接 + 中断任务线程。 */
+    private void cancelInFlight(Task task) {
+        task.cancelled = true;
+        http.cancelTagged(task);
+        if (task.future != null) task.future.cancel(true);
     }
 
     private void submit(Task task) {
@@ -394,12 +399,12 @@ public final class CacheEngine {
             String flagFolder = CacheNaming.flagFolder(state.flag);
             String base = CacheNaming.episodeBase(state.title, state.episodeIndex, state.episodeCount, state.episodeName);
             File flagDir = new File(task.dramaDir, flagFolder);
-            if (isM3u8(http, url, headers)) {
+            if (isM3u8(http, url, headers, task)) {
                 state.kind = CacheState.KIND_M3U8;
                 File epDir = new File(flagDir, base);
                 state.relPath = flagFolder + "/" + base;
                 saveQuiet(state, task.dramaDir);
-                M3u8Downloader.Outcome outcome = M3u8Downloader.download(http, url, headers,
+                M3u8Downloader.Outcome outcome = M3u8Downloader.download(http, url, headers, task,
                         CacheConfig.get().getMinHeight(), CacheConfig.get().getMaxHeight(), epDir,
                         () -> task.cancelled,
                         (done, total) -> {
@@ -421,7 +426,7 @@ public final class CacheEngine {
                 File target = new File(flagDir, base + ext);
                 state.relPath = flagFolder + "/" + base + ext;
                 saveQuiet(state, task.dramaDir);
-                state.totalBytes = FileDownloader.download(http, url, headers, target, () -> task.cancelled, null);
+                state.totalBytes = FileDownloader.download(http, url, headers, target, task, () -> task.cancelled, null);
             }
             if (task.cancelled) {
                 state.status = CacheState.PAUSED;
@@ -464,7 +469,7 @@ public final class CacheEngine {
             File cover = new File(task.dramaDir, CacheStore.COVER_NAME);
             if (!cover.exists() && state.pic != null && state.pic.startsWith("http")) {
                 try {
-                    byte[] bytes = http.getBytes(state.pic, null);
+                    byte[] bytes = http.getBytes(state.pic, null, task);
                     if (bytes != null && bytes.length > 0) {
                         java.nio.file.Files.write(cover.toPath(), bytes);
                     }
@@ -484,12 +489,12 @@ public final class CacheEngine {
     }
 
     /** 是否 m3u8：先看扩展名；无扩展名时探测首 2KB 是否以 #EXTM3U 开头（探测流随即关闭）。 */
-    private boolean isM3u8(CacheHttp http, String url, Map<String, String> headers) {
+    private boolean isM3u8(CacheHttp http, String url, Map<String, String> headers, Object tag) {
         String ext = CacheNaming.extensionOf(url);
         if (".m3u8".equals(ext)) return true;
         if (!ext.isEmpty()) return false;
         try {
-            CacheHttp.StreamResponse res = http.open(url, headers, 0);
+            CacheHttp.StreamResponse res = http.open(url, headers, 0, tag);
             try {
                 byte[] buf = new byte[2048];
                 int n = 0;
@@ -566,8 +571,9 @@ public final class CacheEngine {
             return OkHttp.client();
         }
 
-        private Request request(String url, Map<String, String> headers, long rangeFrom) {
+        private Request request(String url, Map<String, String> headers, long rangeFrom, Object tag) {
             Request.Builder builder = new Request.Builder().url(url);
+            if (tag != null) builder.tag(tag);
             if (headers != null) {
                 for (Map.Entry<String, String> e : headers.entrySet()) {
                     if (e.getKey() != null && e.getValue() != null) builder.header(e.getKey(), e.getValue());
@@ -578,8 +584,8 @@ public final class CacheEngine {
         }
 
         @Override
-        public byte[] getBytes(String url, Map<String, String> headers) throws IOException {
-            try (Response res = client().newCall(request(url, headers, 0)).execute()) {
+        public byte[] getBytes(String url, Map<String, String> headers, Object tag) throws IOException {
+            try (Response res = client().newCall(request(url, headers, 0, tag)).execute()) {
                 if (!res.isSuccessful()) throw new IOException("http " + res.code() + " for " + url);
                 ResponseBody body = res.body();
                 return body == null ? new byte[0] : body.bytes();
@@ -587,8 +593,8 @@ public final class CacheEngine {
         }
 
         @Override
-        public String getText(String url, Map<String, String> headers) throws IOException {
-            try (Response res = client().newCall(request(url, headers, 0)).execute()) {
+        public String getText(String url, Map<String, String> headers, Object tag) throws IOException {
+            try (Response res = client().newCall(request(url, headers, 0, tag)).execute()) {
                 if (!res.isSuccessful()) throw new IOException("http " + res.code() + " for " + url);
                 ResponseBody body = res.body();
                 return body == null ? "" : body.string();
@@ -596,14 +602,22 @@ public final class CacheEngine {
         }
 
         @Override
-        public StreamResponse open(String url, Map<String, String> headers, long rangeFrom) throws IOException {
-            Response res = client().newCall(request(url, headers, rangeFrom)).execute();
+        public StreamResponse open(String url, Map<String, String> headers, long rangeFrom, Object tag) throws IOException {
+            Response res = client().newCall(request(url, headers, rangeFrom, tag)).execute();
             ResponseBody body = res.body();
             if (body == null) {
                 res.close();
                 throw new IOException("empty body for " + url);
             }
             return new StreamResponse(res.code(), body.contentLength(), body.byteStream());
+        }
+
+        /** 按 tag 取消该任务的全部在途/排队 Call（请求以 Task 为 tag）；tag 为 null 时取消全部。 */
+        @Override
+        public void cancelTagged(Object tag) {
+            okhttp3.OkHttpClient client = client();
+            for (okhttp3.Call call : client.dispatcher().runningCalls()) if (tag == null || tag.equals(call.request().tag())) call.cancel();
+            for (okhttp3.Call call : client.dispatcher().queuedCalls()) if (tag == null || tag.equals(call.request().tag())) call.cancel();
         }
     }
 }

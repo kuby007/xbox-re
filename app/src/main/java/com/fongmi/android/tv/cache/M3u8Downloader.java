@@ -42,11 +42,11 @@ public final class M3u8Downloader {
     private M3u8Downloader() {
     }
 
-    public static Outcome download(CacheHttp http, String playlistUrl, Map<String, String> headers,
+    public static Outcome download(CacheHttp http, String playlistUrl, Map<String, String> headers, Object tag,
                                    int minHeight, int maxHeight, File outDir,
                                    CacheHttp.CancelFlag cancel, Listener listener) throws IOException {
         if (!outDir.exists() && !outDir.mkdirs()) throw new IOException("cannot create dir: " + outDir);
-        String text = http.getText(playlistUrl, headers);
+        String text = http.getText(playlistUrl, headers, tag);
         if (!M3u8.isPlaylist(text)) throw new IOException("not an m3u8 playlist");
         Outcome outcome = new Outcome();
         String mediaText = text;
@@ -63,7 +63,7 @@ public final class M3u8Downloader {
             outcome.bandwidth = sel.variant.bandwidth;
             outcome.belowMin = sel.belowMin;
             mediaUrl = sel.variant.uri;
-            mediaText = http.getText(mediaUrl, headers);
+            mediaText = http.getText(mediaUrl, headers, tag);
             if (!M3u8.isPlaylist(mediaText)) throw new IOException("not an m3u8 playlist");
         }
         M3u8.Media media = M3u8.parseMedia(mediaText, mediaUrl);
@@ -73,7 +73,7 @@ public final class M3u8Downloader {
         // key（AES-128）：先落地，本地列表引用本地 key
         String keyFile = null;
         if (media.keyUri != null && !"NONE".equalsIgnoreCase(media.keyMethod)) {
-            byte[] key = http.getBytes(media.keyUri, headers);
+            byte[] key = http.getBytes(media.keyUri, headers, tag);
             Files.write(new File(outDir, KEY_NAME).toPath(), key);
             keyFile = KEY_NAME;
             outcome.bytes += key.length;
@@ -85,7 +85,7 @@ public final class M3u8Downloader {
             initFile = "init" + (ext.isEmpty() ? ".mp4" : ext);
             File target = new File(outDir, initFile);
             if (!target.exists() || target.length() == 0) {
-                outcome.bytes += FileDownloader.downloadTo(http, media.initUri, headers, target, cancel);
+                outcome.bytes += FileDownloader.downloadTo(http, media.initUri, headers, target, tag, cancel);
             } else {
                 outcome.bytes += target.length();
             }
@@ -110,7 +110,7 @@ public final class M3u8Downloader {
                     if (target.exists() && target.length() > 0) {
                         bytes.addAndGet(target.length());
                     } else {
-                        bytes.addAndGet(FileDownloader.downloadTo(http, media.segments.get(index), headers, target, cancel));
+                        bytes.addAndGet(FileDownloader.downloadTo(http, media.segments.get(index), headers, target, tag, cancel));
                     }
                     int d = done.incrementAndGet();
                     if (listener != null) listener.onSegment(d, media.segments.size());
