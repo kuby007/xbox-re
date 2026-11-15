@@ -2,8 +2,6 @@ package com.fongmi.android.tv.api.hk;
 
 import android.text.TextUtils;
 
-import com.fongmi.quickjs.utils.Parser;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -13,7 +11,7 @@ import java.util.regex.Pattern;
 /**
  * 海阔选择器引擎（设计文档 §4.3）。
  * <p>
- * 在 quickjs {@link Parser}（已实现 {@code &&} 路径、{@code --} 排除、{@code Text}/{@code Html} 取值、
+ * 在 {@link HkDomParser}（星辰 quickjs Parser 移入，CommonParser 口径；已实现 {@code &&} 路径、{@code --} 排除、{@code Text}/{@code Html} 取值、
  * 属性 {@code ||} 兜底）之上，补上海阔方言：
  * <ul>
  * <li>5 段（首页：列表;标题;图片;描述;链接）/ 6 段（搜索：列表;标题;链接;描述;详情;图片）切分，
@@ -32,7 +30,7 @@ public class HkSelector {
         String eval(String js, String input);
     }
 
-    private final Parser parser = new Parser();
+    private final HkDomParser parser = new HkDomParser();
     private JsEvaluator jsEvaluator;
 
     public void setJsEvaluator(JsEvaluator jsEvaluator) {

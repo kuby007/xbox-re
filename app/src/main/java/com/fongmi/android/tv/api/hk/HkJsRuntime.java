@@ -9,7 +9,6 @@ import android.util.Base64;
 import com.fongmi.android.tv.App;
 import com.fongmi.quickjs.bean.Req;
 import com.fongmi.quickjs.utils.Crypto;
-import com.fongmi.quickjs.utils.Parser;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.SourceGate;
 import com.github.catvod.utils.Json;
@@ -86,7 +85,7 @@ import org.mozilla.javascript.commonjs.module.provider.UrlModuleSourceProvider;
  *
  * 注意：lazyRule 回调按"独立作用域"铁律设计——HikerApi 只注入全局函数与形参，不依赖 JS 闭包。
  */
-public class HkJsRuntime implements HkSelector.JsEvaluator {
+public class HkJsRuntime implements HkSelector.JsEvaluator, HkDomParser.JsEvaluator {
 
     private static final String TAG = "HkJsRuntime";
     // 聚阅借名垫片用的路径常量（原文 SrcJuMethod.js:2-8，ea2ea7f49c1d87b8d19784fa4206921f.js）。
@@ -332,7 +331,7 @@ public class HkJsRuntime implements HkSelector.JsEvaluator {
      * 双层关掉这个窗口。
      */
     private final Object ruleEvalLock = new Object();
-    private final Parser parser;
+    private final HkDomParser parser;
     /** JS 单线程 executor 的 worker 线程（.js: 回调时判断是否已在 JS 线程，避免死锁） */
     private volatile Thread jsThread;
     /** G25/G26：8.83 JSEngine.varMap（JE:154）——引擎进程单例的实例字段，
@@ -3438,9 +3437,8 @@ public class HkJsRuntime implements HkSelector.JsEvaluator {
     public HkJsRuntime(HkRule rule) {
         this.rule = rule;
         this.executor = Executors.newSingleThreadExecutor();
-        this.parser = new Parser();
-        // oktv 宿主 Parser 无 setJsEvaluator/JsEvaluator（盘点定：保留宿主 Parser）；
-        // .js: 值加工走 HkSelector 层（newSelector 已注入本实例为其 JsEvaluator）。
+        this.parser = new HkDomParser();
+        this.parser.setJsEvaluator(this);
         this.results = new ArrayList<>();
         this.kv = new HashMap<>();
         loadPublicKv();
@@ -3748,7 +3746,7 @@ public class HkJsRuntime implements HkSelector.JsEvaluator {
         putFunction("getCode", args -> resCodeByCallbackKey(args));
         putFunction("getUrl", args -> lastUrl == null ? "" : lastUrl);
 
-        // ---- DOM 解析（复用 Parser，即海阔 parseHikerToJq 路径） ----
+        // ---- DOM 解析（复用 HkDomParser，即海阔 parseHikerToJq 路径） ----
         putFunction("parseDom", args -> {
             if (args == null || args.length < 2) return "";
             String urlKey = args.length > 2 && args[2] != null ? argStr(args[2]) : (lastUrl == null ? "" : lastUrl);
@@ -5361,15 +5359,15 @@ public class HkJsRuntime implements HkSelector.JsEvaluator {
         putFunction("_pd", args -> {
             if (args == null || args.length < 2) return "";
             String urlKey = args.length > 2 ? argStr(args[2]) : "";
-            return parser.pdfh(argStr(args[0]), sel(args[1]), urlKey); // 宿主 Parser 无 hpdh：pdfh 同形替代（HtmlParser 口径差异一期接受）
+            return parser.hpdh(argStr(args[0]), sel(args[1]), urlKey);
         });
         putFunction("_pdfh", args -> {
             if (args == null || args.length < 2) return "";
-            return parser.pdfh(argStr(args[0]), sel(args[1]), ""); // hpdh→pdfh 同形替代
+            return parser.hpdh(argStr(args[0]), sel(args[1]), "");
         });
         putFunction("_pdfa", args -> {
             if (args == null || args.length < 2) return toJsArray(new ArrayList<>());
-            return toJsArray(parser.pdfa(argStr(args[0]), sel(args[1]))); // hpda→pdfa 同形替代
+            return toJsArray(parser.hpda(argStr(args[0]), sel(args[1])));
         });
         // _pdfl(html, listRule, htmlRule, texts, urls)：8.83（HtmlParser.smali:569）：
         // 每项 = parseDomForUrl(itemHtml, htmlRule, "").trim() + "$" + parseDomForUrl(itemHtml, texts, urls)，
@@ -5379,7 +5377,7 @@ public class HkJsRuntime implements HkSelector.JsEvaluator {
             String htmlRule = args.length > 2 ? argStr(args[2]) : "";
             String texts = args.length > 3 ? argStr(args[3]) : "";
             String urls = args.length > 4 ? argStr(args[4]) : "";
-            return toJsArray(hpdflViaHost(argStr(args[0]), sel(args[1]), htmlRule, texts, urls));
+            return toJsArray(parser.hpdfl(argStr(args[0]), sel(args[1]), htmlRule, texts, urls));
         });
         // _findItem(id)：8.83（JSEngine.java:1280）按 id 查当前条目列表（ItemFindEvent 机制），
         // 找到返回条目对象、找不到 null。星辰旧实现恒 ""。
@@ -9803,7 +9801,7 @@ public class HkJsRuntime implements HkSelector.JsEvaluator {
     }
 
     /**
-     * HkSelector.JsEvaluator 实现：选择器 .js: 值加工。
+     * HkSelector.JsEvaluator / HkDomParser.JsEvaluator 实现：选择器 .js: 值加工。
      * 把取值结果作为全局 input，执行 JS 片段并返回结果字符串。
      * 已在 JS 线程时（如 pdfh/pdfa 的 .js: 回调）直接求值，避免单线程池死锁。
      */
@@ -10563,15 +10561,6 @@ public class HkJsRuntime implements HkSelector.JsEvaluator {
     /**
      * 给 HkSelector 配一个带 JS 求值能力的实例（M1 的 null 透传升级为真求值）。
      */
-    /** _pdfl 的宿主 Parser 组合实现（hpdfl 语义：每项 = pdfh(item, htmlRule, "").trim() + "$" + pdfh(item, texts, urls)）。 */
-    private java.util.List<String> hpdflViaHost(String html, String rule, String htmlRule, String texts, String urls) {
-        java.util.List<String> out = new ArrayList<>();
-        for (String item : parser.pdfa(html, rule)) {
-            out.add(parser.pdfh(item, htmlRule, "").trim() + "$" + parser.pdfh(item, texts, urls));
-        }
-        return out;
-    }
-
     public HkSelector newSelector() {
         HkSelector selector = new HkSelector();
         selector.setJsEvaluator(this);
