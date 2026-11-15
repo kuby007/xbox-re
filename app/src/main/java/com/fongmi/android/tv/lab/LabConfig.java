@@ -143,7 +143,7 @@ public final class LabConfig {
     }
 
     public boolean getNavEntry() {
-        return sp().getBoolean(KEY_NAV_ENTRY, false);
+        return sp().getBoolean(KEY_NAV_ENTRY, true);
     }
 
     public void setNavEntry(boolean value) {

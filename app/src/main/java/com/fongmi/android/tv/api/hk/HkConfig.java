@@ -6,7 +6,7 @@ import com.fongmi.android.tv.App;
 
 /**
  * 海阔模块自有配置（照 LabConfig 模式：独立 SharedPreferences，不进全局 Setting）。
- * 一期只有底部导航入口开关；默认关，关时仅从增强设置进入。
+ * 一期只有底部导航入口开关；默认开（liam 2026-11-16 定），关时仅从增强设置进入。
  */
 public class HkConfig {
 
@@ -26,7 +26,7 @@ public class HkConfig {
     }
 
     public boolean getNavEntry() {
-        return sp().getBoolean(KEY_NAV_ENTRY, false);
+        return sp().getBoolean(KEY_NAV_ENTRY, true);
     }
 
     public void setNavEntry(boolean value) {
