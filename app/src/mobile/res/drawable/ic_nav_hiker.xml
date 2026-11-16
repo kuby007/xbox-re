@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 海阔底部导航图标：海浪（线框细线风，48dp 与其余 nav 图标同规格；
-     三条正弦波浪线圆头描边、相位交错，选中/未选中两态均由 tint 着色。
-     旧版为罗盘实心+evenOdd 挖洞，在小尺寸下渲染发糊，故换描边波浪） -->
+<!-- 海阔底部导航图标：魔方盒子（等距立方体线框，48dp 与其余 nav 图标同规格；
+     六边形外轮廓 + Y 形内线，圆头描边，选中/未选中两态均由 tint 着色。
+     原三波浪图标保留在 git 历史中，本文件自按钮定制改造起改为立方体） -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
@@ -10,20 +10,16 @@
     android:viewportHeight="24">
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M2,7Q4.5,4.6 7,7T12,7T17,7T22,7"
+        android:pathData="M12,3.2L19.8,7.6v8.8L12,20.8l-7.8,-4.4V7.6z"
         android:strokeWidth="1.9"
         android:strokeColor="@android:color/white"
-        android:strokeLineCap="round" />
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M2,12Q4.5,14.4 7,12T12,12T17,12T22,12"
+        android:pathData="M4.2,7.6L12,12l7.8,-4.4M12,12v8.8"
         android:strokeWidth="1.9"
         android:strokeColor="@android:color/white"
-        android:strokeLineCap="round" />
-    <path
-        android:fillColor="@android:color/transparent"
-        android:pathData="M2,17Q4.5,14.6 7,17T12,17T17,17T22,17"
-        android:strokeWidth="1.9"
-        android:strokeColor="@android:color/white"
-        android:strokeLineCap="round" />
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

@@ -1,3 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cache toolbar icon: reuses the script-management glyph (download tray), unified with ic_cache_control. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="20dp"
     android:height="20dp"
@@ -6,5 +8,5 @@
     android:viewportHeight="24">
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M11,3h2v8.17l2.59,-2.58L17,10l-5,5 -5,-5 1.41,-1.41L11,11.17V3zM5,20v-2h14v2H5z" />
+        android:pathData="M11,3h2v9.17l3.59,-3.58L18,10l-6,6l-6,-6l1.41,-1.41L11,12.17V3z M5,19h14v2H5z" />
 </vector>
