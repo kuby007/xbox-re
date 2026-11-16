@@ -7,6 +7,7 @@ import android.text.TextUtils;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.server.Server;
+import com.fongmi.android.tv.setting.HomeButtonSetting;
 import com.github.catvod.Proxy;
 import com.github.catvod.utils.Path;
 import com.google.gson.Gson;
@@ -142,12 +143,23 @@ public final class LabConfig {
         sp().edit().putBoolean(KEY_BATTERY, value).apply();
     }
 
+    /**
+     * 实验室「显示入口」开关：主存已迁到首页按钮定制（HomeButtonSetting），
+     * 这里读写都委托过去，保证配置源弹窗与按钮定制是同一份状态、双向同步；
+     * 同时把结果镜像写回原 SP 键，保留它作为迁移数据源的语义。
+     */
     public boolean getNavEntry() {
-        return sp().getBoolean(KEY_NAV_ENTRY, true);
+        return HomeButtonSetting.isLabShown();
     }
 
     public void setNavEntry(boolean value) {
+        HomeButtonSetting.setLabShown(value);
         sp().edit().putBoolean(KEY_NAV_ENTRY, value).apply();
+    }
+
+    /** 只读 lab 原始 SP 值（不经 HomeButtonSetting 委托），供按钮定制首次迁移读取。 */
+    public boolean peekNavEntry() {
+        return sp().getBoolean(KEY_NAV_ENTRY, true);
     }
 
     public boolean getGlobalProxy() {
