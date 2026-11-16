@@ -73,6 +73,8 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.DanmakuApi;
 import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.api.hk.HkDetailBridge;
+import com.fongmi.android.tv.api.hk.HkFavorite;
+import com.fongmi.android.tv.api.hk.HkFavoriteStore;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.CastVideo;
 import com.fongmi.android.tv.bean.Danmaku;
@@ -100,6 +102,9 @@ import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.playback.PlaybackEventCollector;
 import com.fongmi.android.tv.playback.PlaybackOrientation;
 import com.fongmi.android.tv.player.PlayerHelper;
+import com.fongmi.android.tv.read.ReadingGate;
+import com.fongmi.android.tv.read.ReadingRouter;
+import com.fongmi.android.tv.read.ReadingSession;
 import com.fongmi.android.tv.player.PlayerManager;
 import com.fongmi.android.tv.player.engine.PlayerEngine;
 import com.fongmi.android.tv.player.engine.PlaySpec;
@@ -1103,6 +1108,29 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             else getHkDetail();
             return;
         }
+        // 功能补全批（S6 登记项②）：hk_ 键但无 hk_rule extra 的通用入口（主历史页裸点、
+        // 外部直达等经 VideoActivity.start 进来的海阔条目）——SiteApi.detailContent
+        // 无海阔分支，落下方 getDetail 必空。从 History 反查本条记录、交海阔历史
+        // 再入的唯一实现（HkHistoryActivity.openRecord：直达形回直达、详情形回详情、
+        // 读/听借面分流），本页随即 finish 避免叠一层死页；反查不到记录时以
+        // getId() 为详情址兜底，补齐两 extra 后走 getHkDetail 同路。
+        // 普通站路径零影响：全程 isHkKey 门控。
+        if (HkDetailBridge.isHkKey(getKey())) {
+            History hkHistory = null;
+            try {
+                hkHistory = History.find(getHistoryKey());
+            } catch (Throwable ignored) {
+            }
+            if (hkHistory != null && HkDetailBridge.isHkKey(hkHistory.getSiteKey())) {
+                HkHistoryActivity.openRecord(this, hkHistory);
+                finish();
+                return;
+            }
+            getIntent().putExtra("hk_rule", getKey().substring(HkDetailBridge.KEY_PREFIX.length()));
+            getIntent().putExtra("hk_item_url", getId());
+            getHkDetail();
+            return;
+        }
         if (getId().startsWith("push://")) getIntent().putExtra("key", SiteApi.PUSH).putExtra("id", getId().substring(7));
         if (getId().isEmpty() || getId().startsWith("msearch:")) setEmpty(false);
         else getDetail();
@@ -1158,6 +1186,9 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
                             return;
                         }
                         setDetail(vod);
+                        // 功能补全批⑤：老收藏补封面（星辰同位）——早期存下的收藏
+                        // picUrl 为空时，详情封面加载到后顺手补存（只补空、不覆盖）。
+                        backfillHkFavoritePic(ruleTitle, getId(), vod.getPic());
                     }
                 });
             } catch (Throwable e) {
@@ -1168,6 +1199,23 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
                 });
             }
         }).start();
+    }
+
+    /**
+     * 老收藏补封面：早期存下的收藏 picUrl 为空，打开它的详情、封面加载到后顺手补存（只补空、不覆盖）。
+     * 在海阔详情加载成功处调用（收藏页点条目也走同一条详情链，故老收藏点开即补）。
+     * （功能补全批⑤按星辰 VideoActivity 同名方法原样摘入。）
+     */
+    private void backfillHkFavoritePic(String ruleTitle, String episodeUrl, String pic) {
+        if (TextUtils.isEmpty(pic)) return;
+        try {
+            HkFavorite fav = HkFavoriteStore.find(ruleTitle, episodeUrl);
+            if (fav != null && TextUtils.isEmpty(fav.getPicUrl())) {
+                fav.setPicUrl(pic);
+                HkFavoriteStore.addOrUpdate(fav);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     /**
@@ -1604,8 +1652,100 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         showProgress();
     }
 
+    /**
+     * 阅读改道：判别层命中的漫画/小说 Result 在此改道阅读器。
+     * <p>
+     * 补齐阅读器需要的上下文（书名/章节名/章节表）：VideoActivity 手里有详情上下文，
+     * 判别层只带了数据本身。章节表取当前线路/选集列表。
+     * <p>
+     * 不写视频历史、不进播放器；改道后详情页保留在阅读器之下，返回落回详情页。
+     * （功能补全批按星辰 VideoActivity 同名方法摘入。）
+     */
+    private boolean divertToReader(Result result) {
+        ReadingSession rs;
+        try {
+            rs = ReadingGate.extract(result);
+        } catch (Throwable t) {
+            return false;
+        }
+        if (rs == null) return false;
+        return openReadingSession(rs, false);
+    }
+
+    /**
+     * 阅读器打开统一收口（自动改道 / 手动入口 / 详情级改道共用）。
+     * 补齐阅读器需要的上下文（书名/封面/章节表）：判别层/手动入口只带了数据本身。
+     * 不写视频历史、不进播放器；打开阅读器后不 finish——详情页留在阅读器下面，
+     * 从阅读器返回自然落回详情页（与视频「播放器返回回详情页」对称）。
+     * 防回弹的一次性抑制由调用方（详情级改道）负责，这里只管打开。
+     */
+    private boolean openReadingSession(ReadingSession rs, boolean manual) {
+        try {
+            if (TextUtils.isEmpty(rs.bookTitle) && mHistory != null) {
+                rs.bookTitle = mHistory.getVodName();
+            }
+            if (TextUtils.isEmpty(rs.bookTitle)) rs.bookTitle = getName();
+            if (TextUtils.isEmpty(rs.coverUrl)) rs.coverUrl = getPic();
+            // 章节表：没带全时，用当前选集列表补（py 源章节即选集）。
+            if (rs.chapters.size() <= 1) {
+                List<Episode> eps = episodeListForReader();
+                if (eps != null && eps.size() > 1) {
+                    ReadingSession.Chapter cur = rs.currentChapter();
+                    String curUrl = cur.url;
+                    rs.chapters.clear();
+                    int idx = 0;
+                    for (int i = 0; i < eps.size(); i++) {
+                        Episode e = eps.get(i);
+                        rs.chapters.add(new ReadingSession.Chapter(e.getName(), e.getUrl()));
+                        if (!TextUtils.isEmpty(curUrl) && curUrl.equals(e.getUrl())) idx = i;
+                        else if (e.isSelected()) idx = i;
+                    }
+                    rs.chapterIndex = idx;
+                }
+            }
+            ReadingSession.Chapter cur = rs.currentChapter();
+            if (TextUtils.isEmpty(rs.chapterUrl)) rs.chapterUrl = cur.url;
+            // py 小说/漫画：记下书的详情 id 与线路，供书架重建章节表时重拉详情用
+            // （漫画此前只记小说，重开只能单章、不能切章）
+            if (!TextUtils.isEmpty(rs.siteKey)
+                    && TextUtils.isEmpty(rs.legadoKey) && TextUtils.isEmpty(rs.localId)
+                    && TextUtils.isEmpty(rs.ruleTitle)) {
+                rs.detailId = getId();
+                Flag f = getFlag();
+                rs.playFlag = f == null || f.getFlag() == null ? "" : f.getFlag();
+            }
+            SpiderDebug.log("video-flow", manual
+                            ? "reading manual open kind=%s book=%s chapters=%d"
+                            : "reading divert open kind=%s book=%s chapters=%d",
+                    rs.kind, rs.bookTitle, rs.chapters.size());
+            ReadingRouter.openReading(this, rs);
+        } catch (Throwable t) {
+            SpiderDebug.log("video-flow", "reading open failed: %s", t.getMessage());
+            return false;
+        }
+        // 详情页保留在阅读器之下：从阅读器返回落回详情页，不 finish。
+        return true;
+    }
+
+    private List<Episode> episodeListForReader() {
+        try {
+            Flag flag = getFlag();
+            if (flag != null && flag.getEpisodes() != null && !flag.getEpisodes().isEmpty()) {
+                return flag.getEpisodes();
+            }
+            if (mEpisodeAdapter != null && !mEpisodeAdapter.isEmpty()) {
+                return mEpisodeAdapter.getItems();
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
     private void setPlayer(Result result) {
         if (isFinishing() || isDestroyed()) return;
+        // 功能补全批：阅读分流改道（星辰 setPlayer 同位）——判别层命中的漫画/小说不进播放器。
+        // 服务未就绪的暂存结果在 consumePendingPlaybackResult 重入本方法时同样过此口。
+        if (divertToReader(result)) return;
         if (service() == null) {
             mPendingPlayerResult = result;
             return;
