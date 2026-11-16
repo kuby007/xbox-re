@@ -26,6 +26,7 @@ public class EpisodeHoriHolder extends BaseEpisodeHolder {
         binding.text.setMaxWidth(maxWidth);
         binding.text.setSelected(item.isSelected());
         binding.text.setText(item.getDisplayName());
+        applyCacheDot(binding.text, item);
         binding.text.setOnClickListener(v -> listener.onItemClick(item));
     }
 }

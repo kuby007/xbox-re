@@ -31,7 +31,8 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
         updateLayout();
         binding.text.setActivated(item.isSelected());
         binding.text.setHorizontallyScrolling(true);
-        binding.text.setText(item.isCached() ? item.getDisplayName() + " ✓" : item.getDisplayName());
+        binding.text.setText(item.isCached() && item.getCacheDot() == Episode.CACHE_DOT_NONE ? item.getDisplayName() + " ✓" : item.getDisplayName());
+        applyCacheDot(binding.text, item);
         setMarquee(binding.text.hasFocus() || item.isSelected());
         binding.text.setOnFocusChangeListener((view, hasFocus) -> setMarquee(hasFocus || binding.text.isActivated()));
         binding.text.setOnClickListener(v -> {

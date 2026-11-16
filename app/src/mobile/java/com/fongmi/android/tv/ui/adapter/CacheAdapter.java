@@ -7,9 +7,9 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.cache.CacheStore;
 import com.fongmi.android.tv.databinding.AdapterVodBinding;
-import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.ImgUtil;
 
 import java.util.ArrayList;
@@ -83,10 +83,14 @@ public class CacheAdapter extends RecyclerView.Adapter<CacheAdapter.ViewHolder> 
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         CacheStore.Drama item = mItems.get(position);
         holder.binding.name.setText(item.title());
+        // 宫格文字照历史页规格：上部站点名、下部上行「共N集」、下行「已缓M集」
         holder.binding.site.setVisibility(View.VISIBLE);
         holder.binding.site.setText(item.meta.getOrDefault("siteName", ""));
+        android.content.Context context = holder.binding.getRoot().getContext();
+        holder.binding.historyProgress.setVisibility(View.VISIBLE);
+        holder.binding.historyProgress.setText(context.getString(R.string.cache_grid_total, item.totalCount));
         holder.binding.remark.setVisibility(View.VISIBLE);
-        holder.binding.remark.setText(item.episodes.size() + " · " + FileUtil.byteCountToDisplaySize(item.totalSize));
+        holder.binding.remark.setText(context.getString(R.string.cache_grid_done, item.doneCount));
         holder.binding.progress.setVisibility(View.GONE);
         holder.binding.delete.setVisibility(!delete ? View.GONE : View.VISIBLE);
         if (item.coverFile().exists()) ImgUtil.load(item.title(), "file://" + item.coverFile().getAbsolutePath(), holder.binding.image);

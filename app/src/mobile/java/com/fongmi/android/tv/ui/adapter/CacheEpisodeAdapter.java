@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.ui.adapter;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -19,6 +20,8 @@ public class CacheEpisodeAdapter extends RecyclerView.Adapter<CacheEpisodeAdapte
     public static final class Row {
         public CacheState state;
         public CacheStore.EpisodeFile file;
+        /** 已看位置（毫秒，读 History.position），0=未看过。 */
+        public long watchedMs;
 
         public String name() {
             if (file != null) return file.displayName;
@@ -44,6 +47,9 @@ public class CacheEpisodeAdapter extends RecyclerView.Adapter<CacheEpisodeAdapte
         void onItemDelete(Row row);
 
         String statusText(Row row);
+
+        /** 进度百分比（0-100），-1=不显示进度条。 */
+        int progressOf(Row row);
     }
 
     public void setItems(List<Row> items) {
@@ -68,6 +74,12 @@ public class CacheEpisodeAdapter extends RecyclerView.Adapter<CacheEpisodeAdapte
         Row row = mItems.get(position);
         holder.binding.name.setText(row.name());
         holder.binding.status.setText(listener.statusText(row));
+        int progress = listener.progressOf(row);
+        holder.binding.progressRow.setVisibility(progress >= 0 ? View.VISIBLE : View.GONE);
+        if (progress >= 0) {
+            holder.binding.progress.setProgress(progress);
+            holder.binding.percent.setText(progress + "%");
+        }
         holder.binding.getRoot().setOnClickListener(view -> listener.onItemClick(row));
         holder.binding.getRoot().setOnLongClickListener(view -> {
             listener.onItemDelete(row);

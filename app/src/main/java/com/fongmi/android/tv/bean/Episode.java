@@ -22,10 +22,17 @@ public class Episode implements Parcelable, Diffable<Episode> {
     @SerializedName("url")
     private String url;
 
+    /** 本地缓存详情页的集状态圆点（只作标记，不参与序列化/匹配）。 */
+    public static final int CACHE_DOT_NONE = 0;
+    public static final int CACHE_DOT_DONE = 1;
+    public static final int CACHE_DOT_PENDING = 2;
+    public static final int CACHE_DOT_FAILED = 3;
+
     private int index;
     private int number;
     private boolean selected;
     private transient boolean cached;
+    private transient int cacheDot;
     private transient boolean numberName;
     private transient String displayName;
 
@@ -62,6 +69,15 @@ public class Episode implements Parcelable, Diffable<Episode> {
 
     public void setCached(boolean cached) {
         this.cached = cached;
+    }
+
+    /** 集状态圆点：0=不显示，1=已完成（绿），2=未完成/下载中（黄），3=失败（红）。 */
+    public int getCacheDot() {
+        return cacheDot;
+    }
+
+    public void setCacheDot(int cacheDot) {
+        this.cacheDot = cacheDot;
     }
 
     /** 集名是不是组装时回退出来的序号（源没给名）：只作标记，不参与序列化/匹配。 */

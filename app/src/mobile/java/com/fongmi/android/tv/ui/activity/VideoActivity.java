@@ -1094,6 +1094,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void checkId() {
+        if (isCacheLocal()) {
+            playCacheLocal();
+            return;
+        }
         if (!TextUtils.isEmpty(getIntent().getStringExtra("hk_rule"))) {
             if (getIntent().getBooleanExtra("hk_direct_play", false)) playHkDirect();
             else getHkDetail();
@@ -1109,6 +1113,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void getDetail() {
+        if (isCacheLocal()) {
+            playCacheLocal();
+            return;
+        }
         detailStartTime = System.currentTimeMillis();
         detailHealthRecorded = false;
         SpiderDebug.log("video-flow", "detail start key=%s id=%s name=%s", getKey(), getId(), getName());
@@ -1209,6 +1217,117 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             Episode target = flag.getEpisodes().get(selIdx);
             if (!target.isSelected()) onItemClick(target);
         }
+    }
+
+    // ===== 缓存本地详情（最小桥接，与 playHkDirect 同构） =====
+    // 入口带 cache_drama=剧目录绝对路径：详情数据不走 detailContent，而是从缓存目录
+    // 现场组装 Vod（缓存范围内全部集，含未完成集的状态圆点），走标准详情渲染；
+    // 播放走 key=PUSH 的既有本地播放链（playerContent 对 push_agent 直接回传 file:// 地址），
+    // 不碰播放器内核。selKey 定位初始集：任务集为 "f<线路>e<集>"，纯文件集为其可播放路径。
+
+    public static void startCacheLocal(Activity activity, String dramaPath, String title, String selKey) {
+        Intent intent = new Intent(activity, VideoActivity.class);
+        intent.putExtra("key", SiteApi.PUSH);
+        intent.putExtra("id", dramaPath);
+        intent.putExtra("name", title == null ? "" : title);
+        File cover = new File(dramaPath, CacheStore.COVER_NAME);
+        if (cover.exists()) intent.putExtra("pic", "file://" + cover.getAbsolutePath());
+        intent.putExtra("cache_drama", dramaPath);
+        intent.putExtra("cache_sel", selKey == null ? "" : selKey);
+        activity.startActivity(intent);
+    }
+
+    private boolean isCacheLocal() {
+        return !TextUtils.isEmpty(getIntent().getStringExtra("cache_drama"));
+    }
+
+    private void playCacheLocal() {
+        String dramaPath = Objects.toString(getIntent().getStringExtra("cache_drama"), "");
+        String selKey = Objects.toString(getIntent().getStringExtra("cache_sel"), "");
+        detailStartTime = System.currentTimeMillis();
+        mBinding.swipeLayout.setRefreshing(true);
+        new Thread(() -> {
+            File dramaDir = new File(dramaPath);
+            CacheStore.Drama drama = CacheStore.scanDrama(dramaDir);
+            List<CacheState> states = CacheStore.loadStates(dramaDir);
+            Map<String, CacheStore.EpisodeFile> fileByTarget = new HashMap<>();
+            if (drama != null) for (CacheStore.EpisodeFile ep : drama.episodes) fileByTarget.put(ep.target.getAbsolutePath(), ep);
+            Map<Integer, Flag> flagByIndex = new java.util.LinkedHashMap<>();
+            Map<String, Flag> flagByName = new HashMap<>();
+            Map<String, Episode> episodeByKey = new HashMap<>();
+            java.util.Set<String> matchedTargets = new java.util.HashSet<>();
+            for (CacheState s : states) {
+                String flagName = s.flag == null || s.flag.isEmpty() ? "默认线路" : s.flag;
+                Flag flag = flagByIndex.get(s.flagIndex);
+                if (flag == null) {
+                    flag = Flag.create(flagName);
+                    flagByIndex.put(s.flagIndex, flag);
+                    flagByName.put(flagName, flag);
+                }
+                File target = s.relPath == null || s.relPath.isEmpty() ? null : new File(dramaDir, s.relPath);
+                String playable = target == null ? "" : target.getAbsolutePath();
+                CacheStore.EpisodeFile epFile = target == null ? null : fileByTarget.get(playable);
+                if (epFile != null) {
+                    playable = epFile.playable.getAbsolutePath();
+                    matchedTargets.add(epFile.target.getAbsolutePath());
+                }
+                Episode episode = Episode.create(s.episodeName, "file://" + playable);
+                episode.setCacheDot(s.isDone() ? Episode.CACHE_DOT_DONE : CacheState.FAILED.equals(s.status) ? Episode.CACHE_DOT_FAILED : Episode.CACHE_DOT_PENDING);
+                if (s.isDone()) episode.setCached(true);
+                flag.getEpisodes().add(episode);
+                episodeByKey.put("f" + s.flagIndex + "e" + s.episodeIndex, episode);
+            }
+            if (drama != null) {
+                for (CacheStore.EpisodeFile epFile : drama.episodes) {
+                    if (matchedTargets.contains(epFile.target.getAbsolutePath())) continue;
+                    String flagName = epFile.flagName == null || epFile.flagName.isEmpty() ? "本地文件" : epFile.flagName;
+                    Flag flag = flagByName.get(flagName);
+                    if (flag == null) {
+                        flag = Flag.create(flagName);
+                        flagByName.put(flagName, flag);
+                        flagByIndex.put(flagByIndex.size() + 1000, flag);
+                    }
+                    Episode episode = Episode.create(epFile.displayName, "file://" + epFile.playable.getAbsolutePath());
+                    episode.setCacheDot(Episode.CACHE_DOT_DONE);
+                    episode.setCached(true);
+                    flag.getEpisodes().add(episode);
+                    episodeByKey.put(epFile.playable.getAbsolutePath(), episode);
+                }
+            }
+            Vod vod = new Vod();
+            vod.setId(dramaPath);
+            vod.setName(drama == null ? dramaDir.getName() : drama.title());
+            String pic = drama != null && drama.coverFile().exists() ? "file://" + drama.coverFile().getAbsolutePath() : drama == null ? "" : drama.pic();
+            vod.setPic(pic);
+            vod.setFlags(new ArrayList<>(flagByIndex.values()));
+            Episode target = episodeByKey.get(selKey);
+            App.post(() -> {
+                mBinding.swipeLayout.setRefreshing(false);
+                if (isFinishing() || isDestroyed()) return;
+                if (vod.getFlags().isEmpty()) {
+                    showError(getString(R.string.error_detail));
+                    mBinding.progressLayout.showEmpty();
+                    return;
+                }
+                setDetail(vod);
+                // 与 playHkDirect 同口径：目标集已由 seamless 起播时不重复点选
+                if (target != null && target.getCacheDot() == Episode.CACHE_DOT_DONE && service() != null && !target.isSelected()) onItemClick(target);
+            });
+        }).start();
+    }
+
+    /** 本地详情里未完成/失败集的统一拦截：不播放，只提示状态（选集点按与播放入口共用）。 */
+    private boolean blockUnfinished(Episode episode) {
+        int dot = episode == null ? Episode.CACHE_DOT_NONE : episode.getCacheDot();
+        if (dot == Episode.CACHE_DOT_PENDING) {
+            Notify.show(R.string.cache_not_done);
+            return true;
+        }
+        if (dot == Episode.CACHE_DOT_FAILED) {
+            Notify.show(R.string.cache_failed);
+            return true;
+        }
+        return false;
     }
 
     private void getDetail(Vod item) {
@@ -1328,6 +1447,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void getPlayer(Flag flag, Episode episode) {
+        if (blockUnfinished(episode)) return;
         mBinding.control.title.setText(getString(R.string.detail_title, mBinding.name.getText(), episode.getName()));
         playerStartTime = System.currentTimeMillis();
         beginPlayHealth();
@@ -1431,6 +1551,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void onItemClick(Episode item) {
+        if (blockUnfinished(item)) return;
         if (shouldEnterFullscreen(item)) return;
         syncCurrentAudioPlaylistMetadata();
         Flag flag = getFlag();
@@ -1792,14 +1913,28 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void onCacheCurrent() {
+        if (isCacheLocal()) {
+            openCacheManager();
+            return;
+        }
         Flag flag = getFlag();
         Episode episode = getEpisode();
         if (flag == null || episode == null) return;
         enqueueEpisode(flag, episode);
     }
 
-    /** 选集区批量缓存：多选对话框（勾选/已选数/全选/开始缓存），已缓存集预置勾选并跳过。 */
+    /** 本地详情模式下缓存按钮改指下载管理页（CacheDetailActivity）：本地集已在缓存中，入队无意义。 */
+    private void openCacheManager() {
+        String dramaPath = Objects.toString(getIntent().getStringExtra("cache_drama"), "");
+        if (!dramaPath.isEmpty()) CacheDetailActivity.start(this, dramaPath);
+    }
+
+    /** 选集区批量缓存：多选对话框（勾选/已选数/全选/开始缓存），已缓存集预置勾选并跳过。本地详情模式下改指下载管理页。 */
     private void onCacheEpisodes() {
+        if (isCacheLocal()) {
+            openCacheManager();
+            return;
+        }
         Flag flag = getFlag();
         if (flag == null || flag.getEpisodes().isEmpty() || mDetailVod == null) return;
         List<Episode> episodes = flag.getEpisodes();

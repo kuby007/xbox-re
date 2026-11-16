@@ -12,14 +12,16 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.api.SiteApi;
+import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.cache.CacheConfig;
 import com.fongmi.android.tv.cache.CacheEngine;
+import com.fongmi.android.tv.cache.CacheProgress;
 import com.fongmi.android.tv.cache.CacheState;
 import com.fongmi.android.tv.cache.CacheStore;
 import com.fongmi.android.tv.databinding.ActivityCacheDetailBinding;
 import com.fongmi.android.tv.ui.adapter.CacheEpisodeAdapter;
 import com.fongmi.android.tv.ui.base.BaseActivity;
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Task;
@@ -27,21 +29,29 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * 缓存剧的选集列表：点集以 file:// 走 VideoActivity 既有本地播放链（PUSH 入口），
- * 进度由 VideoActivity 写回现有 History；未完成集点按状态继续/暂停，长按删除单集。
+ * 缓存剧的选集管理页：每集实时状态（完成/大小、缓存中/速度+进度条+百分比、
+ * 已暂停/排队中/失败、已看 mm:ss）。单击口径（与本地详情页定稿协调）：
+ * 已完成集 → 进正常详情页（本地模式）播放入口；未完成集 → 暂停/恢复切换；
+ * 长按删除单集。引擎进度回调高频，列表刷新节流到 1 秒（速度采样同节拍，不抖）。
  */
 public class CacheDetailActivity extends BaseActivity implements CacheEpisodeAdapter.OnClickListener {
+
+    private static final long REFRESH_THROTTLE_MS = 1000;
 
     private ActivityCacheDetailBinding mBinding;
     private CacheEpisodeAdapter mAdapter;
     private File mDramaDir;
     private String mTitle = "";
-    private final CacheEngine.Listener mEngineListener = this::getEpisodes;
+    private long mLastLoad;
+    private boolean mLoadPending;
+    private final CacheEngine.Listener mEngineListener = this::onEngineChanged;
 
     public static void start(Activity activity, String dramaPath) {
         Intent intent = new Intent(activity, CacheDetailActivity.class);
@@ -74,11 +84,28 @@ public class CacheDetailActivity extends BaseActivity implements CacheEpisodeAda
         getEpisodes();
     }
 
+    /** 引擎回调节流：1 秒内多次回调只补刷一次，避免逐分片扫盘与速度数字抖动。 */
+    private void onEngineChanged() {
+        long now = System.currentTimeMillis();
+        if (now - mLastLoad >= REFRESH_THROTTLE_MS) {
+            getEpisodes();
+        } else if (!mLoadPending) {
+            mLoadPending = true;
+            App.post(() -> {
+                mLoadPending = false;
+                getEpisodes();
+            }, REFRESH_THROTTLE_MS);
+        }
+    }
+
     private void getEpisodes() {
         if (mAdapter == null || mDramaDir == null) return;
+        mLastLoad = System.currentTimeMillis();
         Task.submit(() -> {
             CacheStore.Drama drama = CacheStore.scanDrama(mDramaDir);
             List<CacheState> states = CacheStore.loadStates(mDramaDir);
+            String title = drama == null ? mDramaDir.getName() : drama.title();
+            Map<String, Long> watched = watchedPositions(title);
             List<CacheEpisodeAdapter.Row> rows = new ArrayList<>();
             Set<String> matched = new HashSet<>();
             for (CacheState state : states) {
@@ -94,6 +121,9 @@ public class CacheDetailActivity extends BaseActivity implements CacheEpisodeAda
                         }
                     }
                 }
+                Long pos = watched.get(state.episodeUrl);
+                if (pos == null && row.file != null) pos = watched.get("file://" + row.file.playable.getAbsolutePath());
+                row.watchedMs = pos == null ? 0 : pos;
                 rows.add(row);
             }
             if (drama != null) {
@@ -101,10 +131,11 @@ public class CacheDetailActivity extends BaseActivity implements CacheEpisodeAda
                     if (matched.contains(ep.target.getAbsolutePath())) continue;
                     CacheEpisodeAdapter.Row row = new CacheEpisodeAdapter.Row();
                     row.file = ep;
+                    Long pos = watched.get("file://" + ep.playable.getAbsolutePath());
+                    row.watchedMs = pos == null ? 0 : pos;
                     rows.add(row);
                 }
             }
-            String title = drama == null ? mDramaDir.getName() : drama.title();
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 mTitle = title;
@@ -115,32 +146,69 @@ public class CacheDetailActivity extends BaseActivity implements CacheEpisodeAda
         });
     }
 
+    /** 已看位置：History 按剧名取行，以 episodeUrl 对集（在线原址或本地 file:// 地址都认）。 */
+    private Map<String, Long> watchedPositions(String title) {
+        Map<String, Long> map = new HashMap<>();
+        try {
+            for (History history : History.findByName(title)) {
+                if (history.getPosition() > 0 && !history.getEpisodeUrl().isEmpty()) {
+                    map.merge(history.getEpisodeUrl(), history.getPosition(), Math::max);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return map;
+    }
+
     @Override
     public String statusText(CacheEpisodeAdapter.Row row) {
-        if (row.state == null) return FileUtil.byteCountToDisplaySize(row.file == null ? 0 : row.file.size);
-        CacheState s = row.state;
-        switch (s.status) {
-            case CacheState.DOWNLOADING:
-                return s.totalSegments > 0 ? getString(R.string.cache_downloading, s.doneSegments, s.totalSegments) : getString(R.string.cache_downloading_plain);
-            case CacheState.QUEUED:
-                return getString(R.string.cache_queued);
-            case CacheState.PAUSED:
-                return s.totalSegments > 0 ? getString(R.string.cache_paused) + " " + s.doneSegments + "/" + s.totalSegments : getString(R.string.cache_paused);
-            case CacheState.FAILED:
-                return getString(R.string.cache_failed) + (s.error.isEmpty() ? "" : ": " + s.error);
-            default:
-                return FileUtil.byteCountToDisplaySize(row.file == null ? s.totalBytes : row.file.size);
+        String base;
+        if (row.state == null) {
+            base = getString(R.string.cache_done_size, FileUtil.byteCountToDisplaySize(row.file == null ? 0 : row.file.size));
+        } else {
+            CacheState s = row.state;
+            switch (s.status) {
+                case CacheState.DOWNLOADING:
+                    base = getString(R.string.cache_downloading_speed, CacheProgress.speedLabel(CacheEngine.get().speedOf(s.id())));
+                    break;
+                case CacheState.QUEUED:
+                    base = getString(R.string.cache_queued);
+                    break;
+                case CacheState.PAUSED:
+                    base = getString(R.string.cache_paused);
+                    break;
+                case CacheState.FAILED:
+                    base = getString(R.string.cache_failed) + (s.error.isEmpty() ? "" : ": " + s.error);
+                    break;
+                default:
+                    base = getString(R.string.cache_done_size, FileUtil.byteCountToDisplaySize(row.file == null ? s.totalBytes : row.file.size));
+            }
         }
+        if (row.watchedMs > 0) base += " · " + getString(R.string.cache_watched, CacheProgress.positionLabel(row.watchedMs));
+        return base;
+    }
+
+    @Override
+    public int progressOf(CacheEpisodeAdapter.Row row) {
+        if (row.state == null) return -1;
+        if (!CacheState.DOWNLOADING.equals(row.state.status) && !CacheState.PAUSED.equals(row.state.status)) return -1;
+        return CacheProgress.percent(row.state, CacheEngine.get().liveBytesOf(row.state.id()));
     }
 
     @Override
     public void onItemClick(CacheEpisodeAdapter.Row row) {
         if (row.playable()) {
-            String name = mTitle + " " + row.name();
-            VideoActivity.start(this, SiteApi.PUSH, "file://" + row.file.playable.getAbsolutePath(), name);
+            // 已完成集：进正常详情页（本地模式）在页内切集播本地文件
+            String selKey = row.state != null ? "f" + row.state.flagIndex + "e" + row.state.episodeIndex : row.file.playable.getAbsolutePath();
+            VideoActivity.startCacheLocal(this, mDramaDir.getAbsolutePath(), mTitle, selKey);
         } else if (row.state != null) {
-            if (row.state.isActive()) CacheEngine.get().pause(row.state.id());
-            else if (CacheEngine.get().resume(row.state.id()) == CacheEngine.EnqueueResult.WIFI_BLOCKED) Notify.show(R.string.cache_wifi_blocked);
+            if (row.state.isDone()) {
+                Notify.show(R.string.cache_file_missing);
+            } else if (row.state.isActive()) {
+                CacheEngine.get().pause(row.state.id());
+            } else if (CacheEngine.get().resume(row.state.id()) == CacheEngine.EnqueueResult.WIFI_BLOCKED) {
+                Notify.show(R.string.cache_wifi_blocked);
+            }
         }
     }
 

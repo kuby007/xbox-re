@@ -1527,6 +1527,13 @@
     <string name="node_size_pair">%1$s / %2$s</string>
     <string name="cache_notify_title">Caching: %1$s</string>
     <string name="cache_notify_multi">Caching %1$d tasks</string>
+    <string name="cache_done_size">Done / %1$s</string>
+    <string name="cache_downloading_speed">Caching / %1$s</string>
+    <string name="cache_watched">Watched %1$s</string>
+    <string name="cache_grid_total">%1$d episodes</string>
+    <string name="cache_grid_done">%1$d cached</string>
+    <string name="cache_not_done">This episode is not fully cached yet</string>
+    <string name="cache_file_missing">Cached file is missing</string>
     <string name="cache_error_no_url">No playable address resolved</string>
     <string name="app_cache">Cache</string>
     <string name="cache_title">Video cache</string>

@@ -43,6 +43,9 @@ public final class CacheStore {
         public Map<String, String> meta = new LinkedHashMap<>();
         public final List<EpisodeFile> episodes = new ArrayList<>();
         public long totalSize;
+        /** 宫格计数（fillCounts 填充）：缓存范围内总集数 / 已完成集数。 */
+        public int totalCount;
+        public int doneCount;
 
         public String title() {
             String t = meta.getOrDefault("title", "");
@@ -92,6 +95,17 @@ public final class CacheStore {
         }
         out.sort(Comparator.comparingInt((CacheState s) -> s.flagIndex).thenComparingInt(s -> s.episodeIndex));
         return out;
+    }
+
+    /**
+     * 宫格计数：总集数 = 缓存范围内集数（有 state 时以 state 数为准，
+     * 无 state 的用户搬入目录以扫盘集数为准）；已缓 = 在盘成品集数（文件为准）。
+     */
+    public static void fillCounts(Drama drama) {
+        if (drama == null) return;
+        List<CacheState> states = loadStates(drama.dir);
+        drama.doneCount = drama.episodes.size();
+        drama.totalCount = states.isEmpty() ? drama.episodes.size() : Math.max(states.size(), drama.episodes.size());
     }
 
     /** 扫一个根目录（<根> 本身，不是 video 子目录）。 */

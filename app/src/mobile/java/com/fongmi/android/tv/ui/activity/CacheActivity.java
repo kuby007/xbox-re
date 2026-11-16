@@ -29,8 +29,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 缓存页（克隆收藏页骨架）：扫盘列剧，管理以手机文件管理为主，
- * app 内只做基础删除（整剧/清空，二次确认）。总开关关闭时入口守卫直接拦截。
+ * 缓存页（克隆收藏页骨架）：扫盘列剧，点剧进正常详情页（本地模式）观看；
+ * 工具栏删除按钮旁有刷新按钮（与收藏/历史页同位同类），点击重新扫盘。
+ * 管理以手机文件管理为主，app 内只做基础删除（整剧/清空，二次确认）。
+ * 总开关关闭时入口守卫直接拦截。
  */
 public class CacheActivity extends BaseActivity implements CacheAdapter.OnClickListener {
 
@@ -73,6 +75,7 @@ public class CacheActivity extends BaseActivity implements CacheAdapter.OnClickL
         Task.submit(() -> {
             List<CacheStore.Drama> items = new ArrayList<>();
             for (File root : CacheConfig.get().getRoots()) items.addAll(CacheStore.scan(root));
+            for (CacheStore.Drama item : items) CacheStore.fillCounts(item);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 mAdapter.setItems(items);
@@ -83,7 +86,8 @@ public class CacheActivity extends BaseActivity implements CacheAdapter.OnClickL
 
     @Override
     public void onItemClick(CacheStore.Drama item) {
-        CacheDetailActivity.start(this, item.dir.getAbsolutePath());
+        // 点剧进正常详情页（本地模式）：缓存范围内全部集装入选集，页内切集播本地文件
+        VideoActivity.startCacheLocal(this, item.dir.getAbsolutePath(), item.title(), "");
     }
 
     @Override
@@ -128,6 +132,7 @@ public class CacheActivity extends BaseActivity implements CacheAdapter.OnClickL
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) onBackInvoked();
+        else if (item.getItemId() == R.id.refresh) getCache();
         else if (item.getItemId() == R.id.delete) {
             if (mAdapter.isDelete()) onClearAll();
             else if (mAdapter.getItemCount() > 0) mAdapter.setDelete(true);

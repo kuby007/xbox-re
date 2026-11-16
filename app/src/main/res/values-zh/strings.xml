@@ -1502,6 +1502,13 @@
     <string name="node_size_pair">%1$s / %2$s</string>
     <string name="cache_notify_title">正在缓存：%1$s</string>
     <string name="cache_notify_multi">共 %1$d 个任务缓存中</string>
+    <string name="cache_done_size">完成 / %1$s</string>
+    <string name="cache_downloading_speed">缓存中 / %1$s</string>
+    <string name="cache_watched">已看 %1$s</string>
+    <string name="cache_grid_total">共%1$d集</string>
+    <string name="cache_grid_done">已缓%1$d集</string>
+    <string name="cache_not_done">该集尚未缓存完成</string>
+    <string name="cache_file_missing">缓存文件不存在</string>
     <string name="cache_error_no_url">解析不到可缓存的地址</string>
     <string name="app_cache">缓存</string>
     <string name="cache_title">视频缓存</string>
