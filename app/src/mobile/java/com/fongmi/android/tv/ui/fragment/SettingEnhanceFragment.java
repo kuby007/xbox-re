@@ -13,7 +13,6 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.lab.LabActivity;
 import com.fongmi.android.tv.cache.CacheConfig;
-import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.playback.ViewingRecordSyncStore;
 import com.fongmi.android.tv.remote.RemoteStore;
@@ -27,6 +26,7 @@ import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.CspWarmupDialog;
+import com.fongmi.android.tv.ui.dialog.CacheSettingDialog;
 import com.fongmi.android.tv.ui.dialog.CustomCspDialog;
 import com.fongmi.android.tv.ui.dialog.DebugLogDialog;
 import com.fongmi.android.tv.ui.dialog.HomeButtonConfigDialog;
@@ -113,6 +113,7 @@ public class SettingEnhanceFragment extends BaseFragment {
         }));
         mBinding.lab.setOnClickListener(view -> LabActivity.start(requireContext()));
         mBinding.homeButton.setOnClickListener(view -> HomeButtonConfigDialog.show(this, this::setText));
+        mBinding.cacheSetting.setOnClickListener(view -> CacheSettingDialog.show(this, this::setText));
         mBinding.loginState.setOnClickListener(view -> LoginStateLearnDialog.show(this, this::setText));
         mBinding.oneKeySync.setOnClickListener(v -> OneKeySyncDialog.create().show(requireActivity()));
         mBinding.scriptManage.setOnClickListener(view -> ScriptManageDialog.show(this));

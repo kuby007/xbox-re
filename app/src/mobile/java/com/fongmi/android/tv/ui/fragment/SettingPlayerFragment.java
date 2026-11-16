@@ -12,14 +12,10 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.cache.CacheConfig;
-import com.fongmi.android.tv.cache.CacheEngine;
 import com.fongmi.android.tv.databinding.FragmentSettingPlayerBinding;
-import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.impl.BufferListener;
 import com.fongmi.android.tv.impl.SpeedListener;
 import com.fongmi.android.tv.impl.UaListener;
-import com.fongmi.android.tv.lab.LabFileBrowserDialog;
 import com.fongmi.android.tv.setting.PlaybackPerformanceSetting;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
@@ -35,8 +31,6 @@ import com.fongmi.android.tv.ui.dialog.SpeedDialog;
 import com.fongmi.android.tv.ui.dialog.UaDialog;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.ResUtil;
-import com.fongmi.android.tv.utils.Task;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.DecimalFormat;
 
@@ -51,9 +45,6 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
     private String[] kernel;
     private String[] padLiveMode;
     private String[] playCache;
-    private String[] cacheMax;
-    private String[] cacheMin;
-    private String[] cacheSpace;
     private String[] render;
     private String[] scale;
     private String[] osd;
@@ -103,100 +94,6 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
         mBinding.renderText.setText((render = ResUtil.getStringArray(R.array.select_render))[PlayerSetting.getRender()]);
         mBinding.captionText.setText((caption = ResUtil.getStringArray(R.array.select_caption))[PlayerSetting.isCaption() ? 1 : 0]);
         mBinding.backgroundText.setText((background = ResUtil.getStringArray(R.array.select_background))[PlayerSetting.getBackground()]);
-        setCacheText();
-    }
-
-    private void setCacheText() {
-        boolean enabled = CacheConfig.get().isEnabled();
-        mBinding.cacheEnableText.setText(getSwitch(enabled));
-        mBinding.cacheRoot.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        mBinding.cacheMaxQuality.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        mBinding.cacheMinQuality.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        mBinding.cacheTasks.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        mBinding.cacheWifiOnly.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        mBinding.cacheSpaceLimit.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        mBinding.cacheUsage.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        mBinding.cacheClear.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        mBinding.cacheRootText.setText(CacheConfig.get().getRootPath());
-        mBinding.cacheMaxQualityText.setText((cacheMax = ResUtil.getStringArray(R.array.select_cache_quality_max))[CacheConfig.get().getMaxQualityIndex()]);
-        mBinding.cacheMinQualityText.setText((cacheMin = ResUtil.getStringArray(R.array.select_cache_quality_min))[CacheConfig.get().getMinQualityIndex()]);
-        mBinding.cacheTasksText.setText(String.valueOf(CacheConfig.get().getMaxTasks()));
-        mBinding.cacheWifiOnlyText.setText(getSwitch(CacheConfig.get().isWifiOnly()));
-        mBinding.cacheSpaceLimitText.setText((cacheSpace = ResUtil.getStringArray(R.array.select_cache_space_limit))[CacheConfig.get().getSpaceLimitIndex()]);
-        refreshCacheUsage();
-    }
-
-    private void refreshCacheUsage() {
-        Task.submit(() -> {
-            long usage = CacheEngine.get().currentUsageBytes();
-            int count = CacheEngine.get().cachedEpisodeCount();
-            App.post(() -> {
-                if (mBinding != null && isAdded()) mBinding.cacheUsageText.setText(getString(R.string.cache_usage_value, FileUtil.byteCountToDisplaySize(usage), count));
-            });
-        });
-    }
-
-    private void onCacheTasks(View view) {
-        String[] items = {"1", "2", "3"};
-        ChoiceDialog.showSingle(this, R.string.cache_max_tasks, items, CacheConfig.get().getMaxTasks() - 1, which -> {
-            CacheConfig.get().setMaxTasks(which + 1);
-            setCacheText();
-        });
-    }
-
-    private void setCacheWifiOnly(View view) {
-        CacheConfig.get().setWifiOnly(!CacheConfig.get().isWifiOnly());
-        setCacheText();
-    }
-
-    private void onCacheSpaceLimit(View view) {
-        ChoiceDialog.showSingle(this, R.string.cache_space_limit, cacheSpace, CacheConfig.get().getSpaceLimitIndex(), which -> {
-            CacheConfig.get().setSpaceLimitIndex(which);
-            setCacheText();
-        });
-    }
-
-    private void onCacheClear(View view) {
-        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.cache_clear_all).setMessage(R.string.cache_clear_msg).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
-            // 下载中任务先取消再删（clearAll 内先 stopAndClean 全部任务），删完刷新占用
-            Task.submit(() -> {
-                CacheEngine.get().clearAll();
-                App.post(this::refreshCacheUsage);
-            });
-        }).show();
-    }
-
-    private void setCacheEnable(View view) {
-        boolean enabled = !CacheConfig.get().isEnabled();
-        CacheConfig.get().setEnabled(enabled);
-        if (!enabled) CacheEngine.get().pauseAll();
-        // 与实验室/海阔开关同口径：补发 COMMON 事件，首页/详情页当场重算缓存元素显隐（S6 教训）
-        ConfigEvent.common();
-        setCacheText();
-    }
-
-    private void onCacheRoot(View view) {
-        if (!CacheConfig.get().isEnabled()) return;
-        new LabFileBrowserDialog(requireActivity(), true, path -> {
-            if (path != null && !path.isEmpty()) {
-                CacheConfig.get().setRoot(path);
-                setCacheText();
-            }
-        }).show();
-    }
-
-    private void onCacheMaxQuality(View view) {
-        ChoiceDialog.showSingle(this, R.string.cache_max_quality, cacheMax, CacheConfig.get().getMaxQualityIndex(), which -> {
-            CacheConfig.get().setMaxQualityIndex(which);
-            setCacheText();
-        });
-    }
-
-    private void onCacheMinQuality(View view) {
-        ChoiceDialog.showSingle(this, R.string.cache_min_quality, cacheMin, CacheConfig.get().getMinQualityIndex(), which -> {
-            CacheConfig.get().setMinQualityIndex(which);
-            setCacheText();
-        });
     }
 
     @Override
@@ -234,14 +131,6 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
         mBinding.audioBookNotification.setOnClickListener(this::setAudioBookNotification);
         mBinding.caption.setOnLongClickListener(this::onCaption);
         mBinding.background.setOnClickListener(this::onBackground);
-        mBinding.cacheEnable.setOnClickListener(this::setCacheEnable);
-        mBinding.cacheRoot.setOnClickListener(this::onCacheRoot);
-        mBinding.cacheMaxQuality.setOnClickListener(this::onCacheMaxQuality);
-        mBinding.cacheMinQuality.setOnClickListener(this::onCacheMinQuality);
-        mBinding.cacheTasks.setOnClickListener(this::onCacheTasks);
-        mBinding.cacheWifiOnly.setOnClickListener(this::setCacheWifiOnly);
-        mBinding.cacheSpaceLimit.setOnClickListener(this::onCacheSpaceLimit);
-        mBinding.cacheClear.setOnClickListener(this::onCacheClear);
         mBinding.audioDecode.setOnClickListener(this::setAudioDecode);
         mBinding.audioPassThrough.setOnClickListener(this::setAudioPassThrough);
         mBinding.videoDecode.setOnClickListener(this::setVideoDecode);
