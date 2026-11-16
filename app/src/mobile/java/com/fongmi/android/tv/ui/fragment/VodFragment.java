@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.ui.fragment;
 
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.text.TextUtils;
@@ -397,8 +398,12 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         }
         if (!hidden.isEmpty()) {
             SubMenu sub = menu.addSubMenu(0, R.id.more_actions, order++, R.string.control_other);
+            // ⋮ 弹窗是浅色主题（ToolbarPopupTheme=Material3.Light）：子菜单图标统一显式
+            // 设为现行 popup 图标的自带 tint 色 #2D4C55。ic_proxy 无自带 tint、
+            // ic_cache_control 自带白 tint（详情页控制栏要用），不设则二者在浅色弹窗里白底白图看不见。
+            ColorStateList popupTint = ColorStateList.valueOf(Color.parseColor("#2D4C55"));
             int subOrder = 0;
-            for (String id : hidden) sub.add(0, topMenuId(id), subOrder++, topTitle(id)).setIcon(subIcon(id));
+            for (String id : hidden) MenuItemCompat.setIconTintList(sub.add(0, topMenuId(id), subOrder++, topTitle(id)).setIcon(subIcon(id)), popupTint);
             MenuItem more = sub.getItem();
             more.setIcon(R.drawable.ic_action_more_vert_s);
             more.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
