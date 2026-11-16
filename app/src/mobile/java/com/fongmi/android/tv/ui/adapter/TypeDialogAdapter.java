@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.databinding.AdapterTypeDialogBinding;
+import com.fongmi.android.tv.utils.NameCleaner;
 
 import java.util.List;
 
@@ -35,7 +36,7 @@ public class TypeDialogAdapter extends RecyclerView.Adapter<TypeDialogAdapter.Vi
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Class item = mItems.get(position);
-        holder.binding.text.setText(item.getTypeName());
+        holder.binding.text.setText(NameCleaner.clean(item.getTypeName()));
         holder.binding.text.setSelected(item.isSelected());
         holder.binding.text.setOnClickListener(v -> listener.onItemClick(position, item));
     }

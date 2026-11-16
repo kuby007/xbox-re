@@ -253,7 +253,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.setMarginEnd(ResUtil.dp2px(8));
         button.setLayoutParams(params);
-        button.setText(all ? getString(R.string.site_group_all) : NameCleaner.clean(group));
+        button.setText(all ? getString(R.string.site_group_all) : NameCleaner.cleanGroup(group));
         button.setTag(group);
         button.setTextSize(12);
         button.setCornerRadius(ResUtil.dp2px(16));

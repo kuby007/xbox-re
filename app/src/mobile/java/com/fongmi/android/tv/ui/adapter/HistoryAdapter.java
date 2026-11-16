@@ -13,6 +13,7 @@ import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.databinding.AdapterVodBinding;
 import com.fongmi.android.tv.utils.HistoryProgressFormatter;
 import com.fongmi.android.tv.utils.ImgUtil;
+import com.fongmi.android.tv.utils.NameCleaner;
 
 public class HistoryAdapter extends BaseDiffAdapter<History, HistoryAdapter.ViewHolder> {
 
@@ -71,7 +72,7 @@ public class HistoryAdapter extends BaseDiffAdapter<History, HistoryAdapter.View
         History item = getItem(position);
         boolean same = item.getVodName().equals(item.getVodRemarks());
         holder.binding.name.setText(item.getVodName());
-        holder.binding.site.setText(item.getSiteName());
+        holder.binding.site.setText(NameCleaner.clean(item.getSiteName()));
         holder.binding.remark.setText(item.getVodRemarks());
         holder.binding.site.setVisibility(item.getSiteVisible());
         int duration = (int) Math.min(Integer.MAX_VALUE, Math.max(0, item.getDuration()));

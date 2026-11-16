@@ -16,6 +16,7 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.databinding.ActivityFolderBinding;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.fragment.FolderFragment;
+import com.fongmi.android.tv.utils.NameCleaner;
 
 public class FolderActivity extends BaseActivity {
 
@@ -52,7 +53,7 @@ public class FolderActivity extends BaseActivity {
     protected void initView(Bundle savedInstanceState) {
         setSupportActionBar(mBinding.toolbar);
         Class type = getResult().getTypes().get(0);
-        setTitle(type.getTypeName());
+        setTitle(NameCleaner.clean(type.getTypeName()));
         getSupportFragmentManager().beginTransaction().replace(R.id.container, FolderFragment.newInstance(getKey(), type, 8), "0").commit();
     }
 

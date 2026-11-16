@@ -9,8 +9,12 @@ package com.fongmi.android.tv.utils;
 * 3. 括号内文本须为「类型标记」才剥：长度 1–8、只含 ASCII 字母 / 数字与 +. _ -、
 * 且至少含一个字母。因此 [高清]、[2024]、（国语）等描述性或纯数字标注不会被误伤。
 * 4. 首尾可叠加多段（如 [py][js]名称[4K]），循环剥净；剥后顺带去掉紧邻的分隔符
-* （空格、|、·）。
+* （空格、|、·、┆、┃、｜、•）。
 * 5. 若剥完为空，回退返回原名（清洗后名称绝不能为空）。
+*
+* cleanGroup 专供「分类（分组）」字符串：分组本身就是 Site.getGroups() 从站名里
+* 摘出的括号段、生成时被统一包成 "[xxx]"，那对括号是结构而非名称内容，显示时
+* 整对去掉、只留段内文字（[py] → py、[电影] → 电影）；筛选 / 匹配仍走原始字符串。
 */
 public final class NameCleaner {
 
@@ -36,6 +40,21 @@ changed = true;
 }
 }
 return result.isEmpty()? name.trim(): result;
+}
+
+/** 分类（分组）显示：整串就是一个括号段时去掉外层结构括号，只留段内文字。 */
+public static String cleanGroup(String group) {
+if (group == null) return "";
+String text = group.trim();
+if (text.length() >= 3 && isPair(text.charAt(0), text.charAt(text.length() - 1))) {
+String inner = text.substring(1, text.length() - 1).trim();
+if (!inner.isEmpty()) return clean(inner);
+}
+return clean(text);
+}
+
+private static boolean isPair(char open, char close) {
+return (open == '[' && close == ']') || (open == '［' && close == '］') || (open == '【' && close == '】');
 }
 
 private static String stripHead(String text) {
@@ -106,6 +125,6 @@ return text.substring(0, i);
 }
 
 private static boolean isSeparator(char c) {
-return c == ' ' || c == '|' || c == '·' || c == '　';
+return c == ' ' || c == '|' || c == '·' || c == '　' || c == '┆' || c == '┃' || c == '｜' || c == '•';
 }
 }

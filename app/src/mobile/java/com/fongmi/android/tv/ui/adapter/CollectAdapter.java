@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.fongmi.android.tv.bean.Collect;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.AdapterCollectBinding;
+import com.fongmi.android.tv.utils.NameCleaner;
 
 import java.util.List;
 
@@ -63,7 +64,7 @@ public class CollectAdapter extends BaseDiffAdapter<Collect, CollectAdapter.View
         Collect item = getItem(position);
         boolean all = "all".equals(item.getSite().getKey());
         holder.binding.text.setSelected(item.isSelected());
-        holder.binding.text.setText(all && progressTotal > 0 ? item.getSite().getName() + " " + progressCurrent + "/" + progressTotal : item.getSite().getName());
+        holder.binding.text.setText(all && progressTotal > 0 ? NameCleaner.clean(item.getSite().getName()) + " " + progressCurrent + "/" + progressTotal : NameCleaner.clean(item.getSite().getName()));
         holder.binding.text.setOnClickListener(v -> listener.onItemClick(position, item));
     }
 
