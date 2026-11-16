@@ -41,6 +41,13 @@ public final class CacheState {
     public int totalSegments;
     public int doneSegments;
     public long totalBytes;
+    /** 单文件任务的期望总字节（Content-Length 口径，-1/0=未知），供进度百分比计算。 */
+    public long expectedBytes;
+    /**
+     * 自动暂停的拦截原因：""=无（用户手动暂停/终态），"wifi"=仅WiFi 拦截，"space"=空间上限拦截。
+     * 条件恢复时引擎据此自动续下（见 CacheEngine.resumeBlocked）。
+     */
+    public String blockReason = "";
     public String error = "";
 
     /** 内部身份（只出现在 .meta 与进程内，不进可见文件名）。 */
@@ -82,6 +89,8 @@ public final class CacheState {
         m.put("totalSegments", String.valueOf(totalSegments));
         m.put("doneSegments", String.valueOf(doneSegments));
         m.put("totalBytes", String.valueOf(totalBytes));
+        m.put("expectedBytes", String.valueOf(expectedBytes));
+        m.put("blockReason", blockReason);
         m.put("error", error);
         CacheKv.write(new File(stateDir, fileName()), m);
     }
@@ -110,6 +119,8 @@ public final class CacheState {
         s.totalSegments = parseInt(m.get("totalSegments"));
         s.doneSegments = parseInt(m.get("doneSegments"));
         s.totalBytes = parseLong(m.get("totalBytes"));
+        s.expectedBytes = parseLong(m.get("expectedBytes"));
+        s.blockReason = m.getOrDefault("blockReason", "");
         s.error = m.getOrDefault("error", "");
         return s;
     }

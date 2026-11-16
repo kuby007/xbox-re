@@ -1284,6 +1284,7 @@
     <string name="node_speed">%1$s/s</string>
     <string name="node_size_pair">%1$s / %2$s</string>
     <string name="cache_notify_title">正在缓存：%1$s</string>
+    <string name="cache_notify_multi">共 %1$d 个任务缓存中</string>
     <string name="cache_error_no_url">解析不到可缓存的地址</string>
     <string name="app_cache">缓存</string>
     <string name="cache_title">视频缓存</string>

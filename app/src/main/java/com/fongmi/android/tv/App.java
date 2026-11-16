@@ -142,6 +142,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
         // 实验室自启：Server 已起来，命令里的 {serverPort} 才能拿到真实端口。
         // auto_install / auto_execute 由这里驱动，否则那两个开关永远不生效。
         LabAutoStart.start(this);
+        // 视频缓存：进程重启后恢复任务表并按条件自动续下（总开关未开时内部直接返回，
+        // TV 端从未启用缓存时扫盘为空操作）。失败只影响缓存，不牵连启动。
+        try { com.fongmi.android.tv.cache.CacheEngine.get().resumeRestored(); } catch (Throwable ignored) {}
         PlaybackRemoteSyncer.start();
         RemoteAgent.get().start();
         NsdDeviceDiscovery.register();

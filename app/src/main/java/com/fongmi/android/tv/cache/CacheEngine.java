@@ -1,14 +1,11 @@
 package com.fongmi.android.tv.cache;
 
-import android.Manifest;
-import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
-import androidx.core.content.ContextCompat;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
@@ -36,13 +33,20 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 /**
- * 缓存引擎（Android 层）：任务队列（串行）+ 状态落盘 + 通知 + 进程重启恢复。
+ * 缓存引擎（Android 层）：任务队列 + 状态落盘 + 前台服务常驻通知 + 进程重启自动续。
  * 解析走既有解析链 SiteApi.playerContent（普通站与海阔同一入口，带 headers/extra），
- * 下载走既有 OkHttp 栈；m3u8/文件下载逻辑在纯逻辑下载器里。
+ * 下载与播放共用 OkHttp.player() 客户端（同一代理总闸与请求头环境）；
+ * 任务执行由 CacheService 前台服务承载，退出任何页面都不停；
+ * 停止条件只有：流量且仅WiFi 开启、缓存空间上限已满、设备存储不足、进程被杀/强停。
+ * m3u8/文件下载逻辑在纯逻辑下载器里。
  */
 public final class CacheEngine {
 
-    private static final int NOTIFY_ID = 9911;
+    static final int NOTIFY_ID = 9911;
+
+    /** 自动暂停拦截原因（与 CacheState.blockReason 落盘值一致）。 */
+    public static final String BLOCK_WIFI = "wifi";
+    public static final String BLOCK_SPACE = "space";
 
     public interface Listener {
         void onTasksChanged();
@@ -62,6 +66,11 @@ public final class CacheEngine {
         volatile boolean cancelled;
         volatile boolean running;
         Future<?> future;
+        /** 实时速度（字节/秒，1 秒采样 + 平滑），供选集列表显示；非运行期为 0。 */
+        volatile long speedBps;
+        volatile long liveBytes = -1;
+        long sampleBytes = -1;
+        long sampleTime;
 
         Task(CacheState state, File dramaDir) {
             this.state = state;
@@ -85,6 +94,9 @@ public final class CacheEngine {
     private int runningCount;
     private final CacheHttp http = new OkHttpImpl();
     private boolean restored;
+    /** 进程被杀前处于 QUEUED/DOWNLOADING 的任务（重启自动续候选），restore 时收集。 */
+    private final List<Task> restoredCandidates = new ArrayList<>();
+    private boolean tickerRunning;
     private ConnectivityManager.NetworkCallback networkCallback;
     private boolean watching;
 
@@ -105,21 +117,108 @@ public final class CacheEngine {
         });
     }
 
-    /** 恢复：扫全部已知根的 state 文件，未完成任务一律落为 PAUSED 等用户继续。 */
+    /**
+     * 恢复：扫全部已知根的 state 文件建任务表。进程被杀前处于 QUEUED/DOWNLOADING 的
+     * 任务记入自动续候选（由 resumeRestored 在启动时按条件续下）；总开关关闭时
+     * 候选直接落 PAUSED（与「关总开关全暂停」口径一致）。用户手动暂停（PAUSED 落盘）
+     * 与失败任务不自动续。
+     */
     public synchronized void restore() {
         if (restored) return;
         restored = true;
+        boolean enabled = CacheConfig.get().isEnabled();
         for (File root : CacheConfig.get().getRoots()) {
             for (File dramaDir : CacheStore.listDramaDirs(root)) {
                 for (CacheState state : CacheStore.loadStates(dramaDir)) {
-                    if (state.isActive()) {
-                        state.status = CacheState.PAUSED;
-                        saveQuiet(state, dramaDir);
+                    Task task = new Task(state, dramaDir);
+                    if (tasks.putIfAbsent(state.id(), task) == null && state.isActive()) {
+                        if (enabled) {
+                            restoredCandidates.add(task);
+                        } else {
+                            state.status = CacheState.PAUSED;
+                            saveQuiet(state, dramaDir);
+                        }
                     }
-                    tasks.putIfAbsent(state.id(), new Task(state, dramaDir));
                 }
             }
         }
+    }
+
+    /**
+     * 启动自动续（App 后台服务启动时调）：候选任务逐个过拦截门——
+     * 仅WiFi 拦截 → PAUSED + blockReason=wifi 待网络恢复；空间上限拦截（无进度新任务）
+     * → PAUSED + blockReason=space 待空间释放；其余直接重新入队开跑（前台服务随之拉起）。
+     */
+    public void resumeRestored() {
+        List<Task> candidates;
+        synchronized (this) {
+            restore();
+            candidates = new ArrayList<>(restoredCandidates);
+            restoredCandidates.clear();
+        }
+        if (candidates.isEmpty() || !CacheConfig.get().isEnabled()) return;
+        boolean wifiBlocked = isWifiBlocked();
+        boolean spaceBlocked = isSpaceBlocked();
+        for (Task task : candidates) {
+            synchronized (this) {
+                if (!task.state.isActive()) continue;
+                if (wifiBlocked) {
+                    task.state.status = CacheState.PAUSED;
+                    task.state.blockReason = BLOCK_WIFI;
+                    saveQuiet(task.state, task.dramaDir);
+                    ensureWatch();
+                } else if (spaceBlocked && task.state.doneSegments == 0 && task.state.totalBytes == 0) {
+                    task.state.status = CacheState.PAUSED;
+                    task.state.blockReason = BLOCK_SPACE;
+                    task.state.error = ResUtil.getString(R.string.cache_space_blocked);
+                    saveQuiet(task.state, task.dramaDir);
+                } else {
+                    task.state.status = CacheState.QUEUED;
+                    task.state.blockReason = "";
+                    task.state.error = "";
+                    saveQuiet(task.state, task.dramaDir);
+                    submit(task);
+                }
+            }
+        }
+        fireChanged();
+        updateNotification();
+    }
+
+    /**
+     * 条件恢复自动续：被拦截自动暂停（blockReason=wifi/space）的任务，在拦截条件
+     * 解除时自动继续。触发点：网络切回 WiFi、外部删文件后（notifyExternalChange）、
+     * 弹窗改设置后。用户手动暂停（blockReason 为空）永不被这里拉起。
+     */
+    public void resumeBlocked() {
+        if (!CacheConfig.get().isEnabled()) return;
+        List<Task> targets = new ArrayList<>();
+        synchronized (this) {
+            restore();
+            for (Task t : tasks.values()) {
+                if (!CacheState.PAUSED.equals(t.state.status)) continue;
+                if (BLOCK_WIFI.equals(t.state.blockReason) && !isWifiBlocked()) targets.add(t);
+                else if (BLOCK_SPACE.equals(t.state.blockReason) && !isSpaceBlocked()) targets.add(t);
+            }
+        }
+        for (Task t : targets) resumeTask(t);
+        if (!targets.isEmpty()) {
+            fireChanged();
+            updateNotification();
+        }
+    }
+
+    /** 内部续跑（调用方已过拦截判定）：置 QUEUED、清拦截标记、提交执行。 */
+    private boolean resumeTask(Task task) {
+        synchronized (this) {
+            if (task.state.isActive() || task.state.isDone()) return false;
+            task.state.status = CacheState.QUEUED;
+            task.state.blockReason = "";
+            task.state.error = "";
+            saveQuiet(task.state, task.dramaDir);
+            submit(task);
+        }
+        return true;
     }
 
     public synchronized List<CacheState> snapshot() {
@@ -161,14 +260,11 @@ public final class CacheEngine {
     public EnqueueResult resume(String id) {
         restore();
         if (isWifiBlocked()) return EnqueueResult.WIFI_BLOCKED;
+        Task task;
         synchronized (this) {
-            Task task = tasks.get(id);
-            if (task == null || task.state.isActive() || task.state.isDone()) return EnqueueResult.EXISTS;
-            task.state.status = CacheState.QUEUED;
-            task.state.error = "";
-            saveQuiet(task.state, task.dramaDir);
-            submit(task);
+            task = tasks.get(id);
         }
+        if (task == null || !resumeTask(task)) return EnqueueResult.EXISTS;
         fireChanged();
         return EnqueueResult.OK;
     }
@@ -211,9 +307,10 @@ public final class CacheEngine {
         return count;
     }
 
-    /** 外部（文件管理/设置页）改动后通知各页面刷新。 */
+    /** 外部（文件管理/设置页）改动后通知各页面刷新，并顺带检查空间拦截是否已解除。 */
     public void notifyExternalChange() {
         fireChanged();
+        resumeBlocked();
     }
 
     /** 清空全部缓存：先停并清任务，再删全部剧目录（调用方须在后台线程）。 */
@@ -226,11 +323,11 @@ public final class CacheEngine {
         for (File root : CacheConfig.get().getRoots()) {
             for (File dir : CacheStore.listDramaDirs(root)) CacheStore.deleteDrama(dir);
         }
-        cancelNotification();
+        updateNotification();
         fireChanged();
     }
 
-    /** 暂停单个任务：先取消在途 HTTP 连接（近即时生效），CancelFlag 块边界检查兜底；已下部分保留可续传。 */
+    /** 暂停单个任务（用户手动）：先取消在途 HTTP 连接（近即时生效），CancelFlag 块边界检查兜底；已下部分保留可续传。手动暂停清拦截标记，永不自动续。 */
     public void pause(String id) {
         Task task;
         synchronized (this) {
@@ -241,22 +338,24 @@ public final class CacheEngine {
         synchronized (this) {
             if (!task.state.isDone()) {
                 task.state.status = CacheState.PAUSED;
+                task.state.blockReason = "";
                 saveQuiet(task.state, task.dramaDir);
             }
         }
+        task.speedBps = 0;
         updateNotification();
         fireChanged();
         releaseWatchIfIdle();
     }
 
-    /** 关闭总开关时联动：全部进行中任务暂停 + 撤通知。 */
+    /** 关闭总开关时联动：全部进行中任务暂停 + 停前台服务撤通知。 */
     public void pauseAll() {
         List<String> ids = new ArrayList<>();
         synchronized (this) {
             for (Task t : tasks.values()) if (t.state.isActive()) ids.add(t.state.id());
         }
         for (String id : ids) pause(id);
-        cancelNotification();
+        updateNotification();
         fireChanged();
     }
 
@@ -291,10 +390,90 @@ public final class CacheEngine {
     private void submit(Task task) {
         task.cancelled = false;
         ensureWatch();
+        ensureTicker();
         task.future = executor.submit(() -> run(task));
     }
 
-    // ===== 网络变化监听（「仅 WiFi」开启时，下载中途切到计费网络自动暂停；切回不自动恢复） =====
+    // ===== 实时速度采样（1 秒节拍）：按任务在盘字节增量算速率，两次采样平滑，避免列表抖动 =====
+
+    private void ensureTicker() {
+        synchronized (this) {
+            if (tickerRunning) return;
+            tickerRunning = true;
+        }
+        App.post(this::tick, 1000);
+    }
+
+    private void tick() {
+        boolean anyRunning = false;
+        long now = System.currentTimeMillis();
+        synchronized (this) {
+            for (Task t : tasks.values()) {
+                if (!t.running) {
+                    t.speedBps = 0;
+                    continue;
+                }
+                anyRunning = true;
+                long bytes = diskBytes(t);
+                t.liveBytes = bytes;
+                if (t.sampleTime > 0 && bytes >= 0) {
+                    double dt = (now - t.sampleTime) / 1000.0;
+                    if (dt > 0.2) {
+                        long delta = bytes - t.sampleBytes;
+                        long inst = delta < 0 ? 0 : (long) (delta / dt);
+                        t.speedBps = t.speedBps == 0 ? inst : (t.speedBps + inst) / 2;
+                    }
+                }
+                if (bytes >= 0) {
+                    t.sampleBytes = bytes;
+                    t.sampleTime = now;
+                }
+            }
+        }
+        if (anyRunning) {
+            fireChanged();
+            App.post(this::tick, 1000);
+        } else {
+            synchronized (this) {
+                tickerRunning = false;
+            }
+        }
+    }
+
+    /** 任务当前在盘字节：单文件看 .part（完成改名后看成品），m3u8 看整集目录。 */
+    private long diskBytes(Task t) {
+        try {
+            CacheState s = t.state;
+            if (s.relPath == null || s.relPath.isEmpty()) return -1;
+            File target = new File(t.dramaDir, s.relPath);
+            if (CacheState.KIND_FILE.equals(s.kind)) {
+                File part = new File(target.getParentFile(), target.getName() + ".part");
+                if (part.exists()) return part.length();
+                return target.exists() ? target.length() : s.totalBytes;
+            }
+            return target.isDirectory() ? CacheStore.dirSize(target) : -1;
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    /** 某任务的实时速度（字节/秒），无任务/未运行返回 0。 */
+    public long speedOf(String id) {
+        synchronized (this) {
+            Task t = tasks.get(id);
+            return t == null ? 0 : t.speedBps;
+        }
+    }
+
+    /** 某任务的实时在盘字节（单文件进度百分比用），未知返回 -1。 */
+    public long liveBytesOf(String id) {
+        synchronized (this) {
+            Task t = tasks.get(id);
+            return t == null ? -1 : t.liveBytes;
+        }
+    }
+
+    // ===== 网络变化监听（「仅 WiFi」开启时，下载中途切到计费网络自动暂停；切回 WiFi 自动续） =====
     // 注册与注销配对：有进行中任务才注册（submit 时），无进行中任务即注销（暂停/完成/删除后检查），
     // 与宿主 PlaybackSystemConditionMonitor 同款 registerDefaultNetworkCallback 口径。
 
@@ -308,7 +487,14 @@ public final class CacheEngine {
                     @Override
                     public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) {
                         // 判定与入队拦截同口径：默认网络不带 WIFI 传输 = 已切到流量
-                        if (CacheConfig.get().isWifiOnly() && !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) onMeteredNetwork();
+                        if (!CacheConfig.get().isWifiOnly()) return;
+                        if (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) onMeteredNetwork();
+                        else resumeBlocked();
+                    }
+
+                    @Override
+                    public void onAvailable(Network network) {
+                        resumeBlocked();
                     }
 
                     @Override
@@ -326,7 +512,11 @@ public final class CacheEngine {
     private void releaseWatchIfIdle() {
         synchronized (this) {
             if (!watching) return;
-            for (Task t : tasks.values()) if (t.state.isActive()) return;
+            for (Task t : tasks.values()) {
+                if (t.state.isActive()) return;
+                // 还有 WiFi 拦截中的任务时保持监听：切回 WiFi 要靠回调自动续
+                if (BLOCK_WIFI.equals(t.state.blockReason)) return;
+            }
             try {
                 ConnectivityManager cm = (ConnectivityManager) App.get().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
                 if (cm != null && networkCallback != null) cm.unregisterNetworkCallback(networkCallback);
@@ -336,15 +526,28 @@ public final class CacheEngine {
         }
     }
 
-    /** 切到计费网络：进行中任务全部暂停（状态落盘+撤通知由 pauseAll 完成），暂停原因写进 state 供选集页显示；不自动恢复。 */
+    /**
+     * 切到计费网络：进行中任务全部暂停并标记 blockReason=wifi（区别于用户手动暂停），
+     * 网络切回 WiFi 时由 resumeBlocked 自动续（S9 的「不自动恢复」口径已被二轮定稿推翻）。
+     */
     private void onMeteredNetwork() {
         List<Task> active = new ArrayList<>();
         synchronized (this) {
             for (Task t : tasks.values()) if (t.state.isActive()) active.add(t);
         }
         if (active.isEmpty()) return;
-        for (Task t : active) t.state.error = ResUtil.getString(R.string.cache_wifi_blocked);
         pauseAll();
+        synchronized (this) {
+            for (Task t : active) {
+                if (!t.state.isDone()) {
+                    t.state.blockReason = BLOCK_WIFI;
+                    saveQuiet(t.state, t.dramaDir);
+                }
+            }
+        }
+        // pauseAll 过程中监听可能已被 releaseWatchIfIdle 注销，标记完重新挂上，保证切回 WiFi 能自动续
+        ensureWatch();
+        fireChanged();
     }
 
     /** 并发闸门：同时运行数不超过设置的同时任务数（改设置对排队中的任务即时生效）。 */
@@ -388,6 +591,7 @@ public final class CacheEngine {
             // 排队期间空间可能已被先行任务吃满：全新任务开跑前再查一次（已有进度的续传不拦）
             if (state.doneSegments == 0 && state.totalBytes == 0 && isSpaceBlocked()) {
                 state.status = CacheState.PAUSED;
+                state.blockReason = BLOCK_SPACE;
                 state.error = ResUtil.getString(R.string.cache_space_blocked);
                 return;
             }
@@ -425,7 +629,13 @@ public final class CacheEngine {
                 File target = new File(flagDir, base + ext);
                 state.relPath = flagFolder + "/" + base + ext;
                 saveQuiet(state, task.dramaDir);
-                state.totalBytes = FileDownloader.download(http, url, headers, target, task, () -> task.cancelled, null);
+                state.totalBytes = FileDownloader.download(http, url, headers, target, task, () -> task.cancelled, null,
+                        expected -> {
+                            if (expected > 0 && state.expectedBytes != expected) {
+                                state.expectedBytes = expected;
+                                saveQuiet(state, task.dramaDir);
+                            }
+                        });
             }
             if (task.cancelled) {
                 state.status = CacheState.PAUSED;
@@ -442,6 +652,7 @@ public final class CacheEngine {
             }
         } finally {
             task.running = false;
+            task.speedBps = 0;
             releaseSlot();
             saveQuiet(state, task.dramaDir);
             ensureInfo(task);
@@ -524,35 +735,53 @@ public final class CacheEngine {
         }
     }
 
-    // ===== 通知 =====
+    // ===== 通知（前台服务承载：有进行中任务时服务常驻并显示总体进度，无任务即停服务撤通知） =====
 
     private void updateNotification() {
-        Task active = null;
+        boolean anyActive;
         synchronized (this) {
-            for (Task t : tasks.values()) if (t.state.isActive()) {
-                active = t;
-                break;
-            }
+            anyActive = tasks.values().stream().anyMatch(t -> t.state.isActive());
         }
-        if (active == null) {
+        if (!anyActive) {
+            CacheService.stop(App.get());
             cancelNotification();
             return;
         }
-        if (ContextCompat.checkSelfPermission(App.get(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
-        CacheState s = active.state;
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(App.get(), Notify.DEFAULT)
+        CacheService.start(App.get());
+        CacheService.refresh();
+    }
+
+    /** 总体进度通知（CacheService 前台通知与刷新共用）：标题取首个进行中任务，多任务时正文汇总计数与聚合进度。 */
+    android.app.Notification buildNotification(android.content.Context context) {
+        List<CacheState> active = new ArrayList<>();
+        synchronized (this) {
+            for (Task t : tasks.values()) if (t.state.isActive()) active.add(t.state);
+        }
+        if (active.isEmpty()) return null;
+        CacheState first = active.get(0);
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, Notify.DEFAULT)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
-                .setContentTitle(ResUtil.getString(R.string.cache_notify_title, s.title))
-                .setContentText(s.episodeName)
+                .setContentTitle(ResUtil.getString(R.string.cache_notify_title, first.title))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true);
-        if (CacheState.KIND_M3U8.equals(s.kind) && s.totalSegments > 0) {
-            builder.setProgress(s.totalSegments, s.doneSegments, false);
-            builder.setContentText(s.episodeName + " " + s.doneSegments + "/" + s.totalSegments);
-        } else {
-            builder.setProgress(0, 0, true);
+        long totalSeg = 0;
+        long doneSeg = 0;
+        for (CacheState s : active) {
+            if (s.totalSegments > 0) {
+                totalSeg += s.totalSegments;
+                doneSeg += s.doneSegments;
+            }
         }
-        NotificationManagerCompat.from(App.get()).notify(NOTIFY_ID, builder.build());
+        if (active.size() > 1) {
+            builder.setContentText(ResUtil.getString(R.string.cache_notify_multi, active.size()));
+        } else if (CacheState.KIND_M3U8.equals(first.kind) && first.totalSegments > 0) {
+            builder.setContentText(first.episodeName + " " + first.doneSegments + "/" + first.totalSegments);
+        } else {
+            builder.setContentText(first.episodeName);
+        }
+        if (totalSeg > 0) builder.setProgress((int) totalSeg, (int) doneSeg, false);
+        else builder.setProgress(0, 0, true);
+        return builder.build();
     }
 
     private void cancelNotification() {
@@ -562,12 +791,23 @@ public final class CacheEngine {
         }
     }
 
-    // ===== OkHttp 实现（走既有栈，含代理总闸） =====
+    // ===== OkHttp 实现（与播放同一套环境：同一客户端、同一代理注入、同一批请求头） =====
+    //
+    // 客户端：播放链用 OkHttp.player()（MediaSourceFactory / PlayerManager），下载也用它，
+    // 不再用 OkHttp.client()。两者本出自 catvod OkHttp.getBuilder() 同一构建路径：
+    // proxySelector(OkProxySelector 总闸) + proxyAuthenticator + 同一 dns/拦截器链
+    // （catvod/src/main/java/com/github/catvod/net/OkHttp.java 的 getBuilder()），
+    // player() 仅多挂快手 CDN 兜底拦截器与 debug 监听，对下载无副作用。
+    // 代理开关/配置因此天然与播放一致，不另设分支（仓库 AGENTS.md §24 口径）。
+    // 请求头：run() 把 playerContent 结果的 header 全量传入下载器，逐请求
+    // （主/媒体列表、分片、AES key、mp4 直链、探测）都经 request() 发出；
+    // 这里与播放侧 MediaSourceFactory.applyHeaders 同口径做净化（trim、剔空键/null 值），
+    // 保证上线请求头与播放逐字一致（含 User-Agent / Referer）。
 
     private static final class OkHttpImpl implements CacheHttp {
 
         private okhttp3.OkHttpClient client() {
-            return OkHttp.client();
+            return OkHttp.player();
         }
 
         private Request request(String url, Map<String, String> headers, long rangeFrom, Object tag) {
@@ -575,7 +815,10 @@ public final class CacheEngine {
             if (tag != null) builder.tag(tag);
             if (headers != null) {
                 for (Map.Entry<String, String> e : headers.entrySet()) {
-                    if (e.getKey() != null && e.getValue() != null) builder.header(e.getKey(), e.getValue());
+                    if (e.getKey() == null || e.getValue() == null) continue;
+                    String key = e.getKey().trim();
+                    if (key.isEmpty()) continue;
+                    builder.header(key, e.getValue().trim());
                 }
             }
             if (rangeFrom > 0) builder.header("Range", "bytes=" + rangeFrom + "-");

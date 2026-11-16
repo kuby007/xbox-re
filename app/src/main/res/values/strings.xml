@@ -1526,6 +1526,7 @@
     <string name="node_speed">%1$s/s</string>
     <string name="node_size_pair">%1$s / %2$s</string>
     <string name="cache_notify_title">Caching: %1$s</string>
+    <string name="cache_notify_multi">Caching %1$d tasks</string>
     <string name="cache_error_no_url">No playable address resolved</string>
     <string name="app_cache">Cache</string>
     <string name="cache_title">Video cache</string>
