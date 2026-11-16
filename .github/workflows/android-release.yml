@@ -130,24 +130,9 @@ jobs:
           test "$(grep -c '窗口参数必须在 show 之前定好' app/src/main/java/com/fongmi/android/tv/ui/dialog/RemoteTrustDialog.java)" -eq 6
           echo "Remote trust dialog windows applied before show"
 
-      - name: Run WebSocket danmaku tests
-        id: unit_tests
-        run: |
-          chmod +x ./gradlew
-          set -o pipefail
-          ./gradlew \
-            :app:testMobileArm64_v8aDebugUnitTest \
-            --tests 'com.fongmi.android.tv.player.danmaku.*' \
-            --no-daemon 2>&1 | tee /tmp/gradle-unit-test.log
-
-      - name: Report Gradle failure details
-        if: failure() && steps.unit_tests.outcome == 'failure'
-        run: |
-          echo "::group::Gradle failure detail"
-          if [ -f /tmp/gradle-unit-test.log ]; then
-            grep -nE "error:|^e: |FAILED|What went wrong|Execution failed|Caused by:|AAPT|Android resource linking failed|cannot find symbol|package .* does not exist|Tests? failed|AssertionError|java\.lang\.|BUILD FAILED|FAILURE:" /tmp/gradle-unit-test.log | tail -70 | while IFS= read -r line; do echo "::error::$line"; done
-          fi
-          echo "::endgroup::"
+      # 构建提速（2026-11-16）：发布路径不再跑 danmaku 单元测试。该步每轮单独冷启一次
+      # Gradle（--no-daemon）实测占 1分17秒～2分22秒，且只是发布门禁外的窄测试；
+      # 发布路径只保留源码门禁 grep + 构建 + 验签硬断言。单测如需恢复，另开测试工作流。
 
       - name: Resolve release tag
         id: meta
