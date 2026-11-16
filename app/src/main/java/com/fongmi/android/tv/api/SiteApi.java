@@ -164,6 +164,19 @@ public class SiteApi {
     }
 
     /**
+     * py/接口源阅读分流：只认"非视频数据"（见 {@link ReadingGate} 红线说明）。
+     * 功能补全批按星辰 SiteApi.divertPyReading 原样摘入（本仓无 playerCache，不带缓存逻辑）。
+     */
+    private static ReadingSession divertPyReading(String key, Site site, String rawUrl) {
+        try {
+            if (site == null) return null;
+            return ReadingGate.detectPy(key, site.getName(), null, null, rawUrl);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /**
      * 纯解析入口（音乐取址、阅读按章取文、预解析）：这些调用不经过视频
      * PlayerManager。解析语义与 playerContent 完全一致；与星辰原版的差异：
      * 本仓 playerContent 无 HomePrewarm 让路旗可泄漏，故不做该旗的存/还原，
@@ -191,6 +204,15 @@ public class SiteApi {
             SpiderDebug.log("player", playerContent);
             Result result = Result.fromJson(playerContent);
             if (result.getFlag().isEmpty()) result.setFlag(flag);
+            // 功能补全批：阅读分流（漫画/小说）按星辰同位摘入——原始地址串判别，
+            // 命中则跳过 Source.fetch，直接改道阅读器。红线见 ReadingGate：判别只认"非视频数据"。
+            ReadingSession reading = divertPyReading(key, site, result.getUrl() == null ? null : result.getUrl().v());
+            if (reading != null) {
+                result.setReadingSession(reading);
+                result.setKey(key);
+                SpiderDebug.log("player", "reading diverted kind=%s key=%s", reading.kind, key);
+                return result;
+            }
             result.setUrl(Source.get().fetch(result, playerType));
             result.setHeader(site.getHeader());
             result.setKey(key);
@@ -203,6 +225,15 @@ public class SiteApi {
             SpiderDebug.log("player", playerContent);
             Result result = Result.fromJson(playerContent);
             if (result.getFlag().isEmpty()) result.setFlag(flag);
+            // 功能补全批：阅读分流（漫画/小说）按星辰同位摘入——接口源返回同样可能带
+            // 漫画图片串/小说正文，判别口径与蜘蛛源一致。
+            ReadingSession reading4 = divertPyReading(key, site, result.getUrl() == null ? null : result.getUrl().v());
+            if (reading4 != null) {
+                result.setReadingSession(reading4);
+                result.setKey(key);
+                SpiderDebug.log("player", "reading diverted kind=%s key=%s", reading4.kind, key);
+                return result;
+            }
             result.setUrl(Source.get().fetch(result, playerType));
             result.setHeader(site.getHeader());
             return result;
