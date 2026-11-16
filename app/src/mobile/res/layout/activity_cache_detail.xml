@@ -24,9 +24,12 @@
             android:id="@+id/recycler"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_marginTop="-8dp"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:padding="8dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="8dp"
             tools:listitem="@layout/adapter_cache_episode" />
 
     </com.fongmi.android.tv.ui.custom.ProgressLayout>

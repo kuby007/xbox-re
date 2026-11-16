@@ -105,7 +105,7 @@ public class CacheActivity extends BaseActivity implements CacheAdapter.OnClickL
 
     private void onClearAll() {
         if (mAdapter.getItemCount() == 0) return;
-        new MaterialAlertDialogBuilder(this).setTitle(R.string.cache_clear_all).setMessage(R.string.cache_clear_msg).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
+        new MaterialAlertDialogBuilder(this).setTitle(R.string.dialog_delete_record).setMessage(R.string.cache_clear_msg).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
             for (CacheState state : CacheEngine.get().snapshot()) if (!state.isDone()) CacheEngine.get().stopAndClean(state.id());
             Task.submit(() -> {
                 for (File root : CacheConfig.get().getRoots()) {
