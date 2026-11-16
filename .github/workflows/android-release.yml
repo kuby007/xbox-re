@@ -811,12 +811,3 @@ jobs:
           CNB_RELEASE_LATEST: ${{ steps.meta.outputs.channel == 'stable' }}
         run: |
           .github/scripts/sync-cnb-release.sh
-
-      - name: Upload workflow artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: webhtv-${{ steps.meta.outputs.tag }}
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 30
