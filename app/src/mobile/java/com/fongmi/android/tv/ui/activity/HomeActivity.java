@@ -208,16 +208,24 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
      * （三者位置/顺序/显隐不可定制，直播仍按 LiveConfig.hasUrl() 业务显隐），中间是
      * 底部区里可见的可动按钮（历史/收藏/缓存/小程序/实验室）。缓存总开关关时缓存
      * 按钮强制隐藏（渲染层门）。重建后重挂直播长按快捷方式监听。
+     * 拼装总数硬钳制在 HomeButtonSetting.MAX_BOTTOM_ITEMS 内（BottomNavigationView
+     * 上限 6，超限 add 会抛 IllegalArgumentException）：模型层已做容量约束与存量
+     * 自愈，这里是渲染兜底——任何异常配置都只少渲染尾部可动项，永不崩溃。
      */
     private void setNavigation() {
         android.view.Menu menu = mBinding.navigation.getMenu();
         menu.clear();
         int order = 0;
+        int count = 0;
         menu.add(0, R.id.vod, order++, R.string.nav_vod).setIcon(R.drawable.ic_nav_vod);
+        count++;
         menu.add(0, R.id.live, order++, R.string.nav_live).setIcon(R.drawable.ic_nav_live).setVisible(LiveConfig.hasUrl());
+        count++;
         for (String id : HomeButtonSetting.getVisibleList(HomeButtonSetting.AREA_BOTTOM)) {
             if (HomeButtonSetting.CACHE.equals(id) && !CacheConfig.get().isEnabled()) continue;
+            if (count >= HomeButtonSetting.MAX_BOTTOM_ITEMS - 1) break;
             menu.add(0, navMenuId(id), order++, navTitle(id)).setIcon(navIcon(id));
+            count++;
         }
         menu.add(0, R.id.setting, order++, R.string.nav_setting).setIcon(R.drawable.ic_nav_setting);
         mNavRevision = HomeButtonSetting.revision();

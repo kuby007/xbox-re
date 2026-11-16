@@ -25,8 +25,11 @@ import java.util.Set;
  * vod/live 隐含底部导航头部，setting 隐含底部导航尾部（渲染层拼装）。
  * <p>
  * 硬约束在 move() 边界拦截：顶部显示区可动数 ≤ MAX_TOP_SHOW（搜索恒在首位）；
- * 底部导航只收 BOTTOM_ALLOWED（其余下移跨界被挡）；点播/直播/设置不在模型里，
- * 天然不可移动。实验室「显示入口」以本类为主存：开 ⇔ lab 不在顶部隐藏区，
+ * 底部导航只收 BOTTOM_ALLOWED（其余下移跨界被挡），且拼装总数（固定点播/直播/
+ * 设置 3 项 + 可动）不得超过 MAX_BOTTOM_ITEMS——BottomNavigationView 的硬上限
+ * 是 6，超限时 HomeActivity 重建导航会抛 IllegalArgumentException；旧版本存下的
+ * 超限配置在加载时自愈（超出可动从底区末尾移入顶部隐藏区）。点播/直播/设置不在
+ * 模型里，天然不可移动。实验室「显示入口」以本类为主存：开 ⇔ lab 不在顶部隐藏区，
  * 关 ⇔ lab 在顶部隐藏区；LabConfig.getNavEntry()/setNavEntry() 委托到
  * isLabShown()/setLabShown()，persist 时同步镜像回 lab 原 SP 键。
  * <p>
@@ -59,9 +62,18 @@ public final class HomeButtonSetting {
     /** 顶部显示区可动按钮上限（另加固定 search 共 4 个）。 */
     public static final int MAX_TOP_SHOW = 3;
 
-    /** move() 结果：成功 / 已到列表尽头 / 顶部显示区满员被挡 / 禁入底部导航被挡。 */
+    /** 底部导航拼装总数上限（BottomNavigationView 硬上限，超限抛异常崩溃）。 */
+    public static final int MAX_BOTTOM_ITEMS = 6;
+
+    /** 底部固定项数（vod/live/setting，渲染层拼装、不进模型；直播按业务显隐只会让实际渲染更少）。 */
+    private static final int BOTTOM_FIXED_COUNT = 3;
+
+    /** 底部区可动按钮上限 = 拼装上限 − 固定项。容量按拼装列表条数计。 */
+    public static final int MAX_BOTTOM_MOVABLE = MAX_BOTTOM_ITEMS - BOTTOM_FIXED_COUNT;
+
+    /** move() 结果：成功 / 已到列表尽头 / 顶部显示区满员被挡 / 禁入底部导航被挡 / 底部导航满员被挡。 */
     public enum MoveResult {
-        OK, EDGE, TOP_FULL, BOTTOM_FORBIDDEN
+        OK, EDGE, TOP_FULL, BOTTOM_FORBIDDEN, BOTTOM_FULL
     }
 
     private static final String PREF = "home_buttons";
@@ -130,7 +142,22 @@ public final class HomeButtonSetting {
             // 兜底：任何可动按钮若不在任何区域（异常数据），补回顶部隐藏区末尾。
             for (String id : ALL) if (areaOfInternal(id) < 0) sTopHide.add(id);
         }
+        // 存量自愈：旧版本（无底区容量约束）存下的超限配置会让首页拼装超 6 崩溃，加载时修复并回存。
+        if (healBottomOverflow()) persist();
         sLoaded = true;
+    }
+
+    /**
+     * 底区超限自愈：可动数超过 MAX_BOTTOM_MOVABLE 时，把超出部分（底区末尾段、保序）
+     * 移入顶部隐藏区末尾。返回是否发生了修复。
+     */
+    private static boolean healBottomOverflow() {
+        boolean healed = false;
+        while (sBottom.size() > MAX_BOTTOM_MOVABLE) {
+            sTopHide.add(sBottom.remove(MAX_BOTTOM_MOVABLE));
+            healed = true;
+        }
+        return healed;
     }
 
     private static List<String> parse(String value) {
@@ -234,29 +261,51 @@ public final class HomeButtonSetting {
     }
 
     /**
-     * 沿扁平列表上移/下移一位（offset ±1），移出区域边界即变更区域归属。
+     * 上移/下移一位（offset 的符号定方向），移出区域边界即变更区域归属。
      * 边界约束：跨入顶部显示区时满员 → TOP_FULL；跨入底部导航时不在允许集
-     * → BOTTOM_FORBIDDEN；已到列表尽头 → EDGE。被挡时数据不变，界面层据结果提示。
+     * → BOTTOM_FORBIDDEN、拼装将超上限 → BOTTOM_FULL；已到整表尽头 → EDGE。
+     * 被挡时数据不变，界面层据结果提示。
+     * <p>
+     * 实现按区域列表操作（旧实现是扁平列表交换：跨区靠与相邻区边界项交换，
+     * 目标区为空时没有交换伙伴、位置索引越界被判 EDGE——底区两个按钮都被移走后
+     * 任何按钮都下移不回来；相邻区为空时还会跳区）。新实现：区内与邻项交换；
+     * 跨区时目标区非空则落在目标区边界项内侧（与旧交换的落点逐案等价、边界项
+     * 保留原区），目标区为空则退化为边界平移（扁平次序不变、只改归属）。
      */
     public static synchronized MoveResult move(String id, int offset) {
         ensure();
         if (!ALL.contains(id) || offset == 0) return MoveResult.EDGE;
-        List<String> flat = flatList();
-        int index = flat.indexOf(id);
-        int target = index + offset;
-        if (index < 0 || target < 0 || target >= flat.size()) return MoveResult.EDGE;
         int fromArea = areaOfInternal(id);
-        int toArea = areaOfPosition(target);
-        if (toArea == AREA_TOP_SHOW && fromArea != AREA_TOP_SHOW && sTopShow.size() >= MAX_TOP_SHOW) return MoveResult.TOP_FULL;
-        if (toArea == AREA_BOTTOM && fromArea != AREA_BOTTOM && !BOTTOM_ALLOWED.contains(id)) return MoveResult.BOTTOM_FORBIDDEN;
-        int[] sizes = {sTopShow.size(), sTopHide.size(), sBottom.size()};
-        flat.remove(index);
-        flat.add(target, id);
-        if (fromArea != toArea) {
-            sizes[fromArea]--;
-            sizes[toArea]++;
+        if (fromArea < 0) return MoveResult.EDGE;
+        int dir = offset > 0 ? 1 : -1;
+        List<String> from = listFor(fromArea);
+        int index = from.indexOf(id);
+        int swap = index + dir;
+        if (swap >= 0 && swap < from.size()) {
+            from.set(index, from.get(swap));
+            from.set(swap, id);
+            if (LAB.equals(id) && fromArea != AREA_TOP_HIDE) {
+                sp().edit().putInt(KEY_LAB_LAST_AREA, fromArea).apply();
+            }
+            persist();
+            return MoveResult.OK;
         }
-        splitFlat(flat, sizes);
+        int toArea = fromArea + dir;
+        if (toArea < AREA_TOP_SHOW || toArea > AREA_BOTTOM) return MoveResult.EDGE;
+        if (toArea == AREA_TOP_SHOW && sTopShow.size() >= MAX_TOP_SHOW) return MoveResult.TOP_FULL;
+        if (toArea == AREA_BOTTOM) {
+            if (!BOTTOM_ALLOWED.contains(id)) return MoveResult.BOTTOM_FORBIDDEN;
+            if (sBottom.size() >= MAX_BOTTOM_MOVABLE) return MoveResult.BOTTOM_FULL;
+        }
+        List<String> to = listFor(toArea);
+        from.remove(index);
+        if (to.isEmpty()) {
+            to.add(id);
+        } else if (dir > 0) {
+            to.add(1, id);
+        } else {
+            to.add(to.size() - 1, id);
+        }
         if (LAB.equals(id)) {
             // lab 的「上次所在显示区」：落在显示区记落点，被拖进 ⋮ 区记来源，供开关拨开时恢复
             if (toArea != AREA_TOP_HIDE) sp().edit().putInt(KEY_LAB_LAST_AREA, toArea).apply();
@@ -264,18 +313,6 @@ public final class HomeButtonSetting {
         }
         persist();
         return MoveResult.OK;
-    }
-
-    private static int areaOfPosition(int position) {
-        if (position < sTopShow.size()) return AREA_TOP_SHOW;
-        if (position < sTopShow.size() + sTopHide.size()) return AREA_TOP_HIDE;
-        return AREA_BOTTOM;
-    }
-
-    private static void splitFlat(List<String> flat, int[] sizes) {
-        sTopShow = new ArrayList<>(flat.subList(0, sizes[0]));
-        sTopHide = new ArrayList<>(flat.subList(sizes[0], sizes[0] + sizes[1]));
-        sBottom = new ArrayList<>(flat.subList(sizes[0] + sizes[1], flat.size()));
     }
 
     /** 实验室显示状态（主存）：不在顶部隐藏区即为开。 */
@@ -298,8 +335,11 @@ public final class HomeButtonSetting {
             moveToAreaInternal(LAB, AREA_TOP_HIDE);
         } else {
             int target = sp().getInt(KEY_LAB_LAST_AREA, AREA_BOTTOM);
-            if (target == AREA_TOP_SHOW && sTopShow.size() >= MAX_TOP_SHOW) target = AREA_BOTTOM;
             if (target != AREA_TOP_SHOW && target != AREA_BOTTOM) target = AREA_BOTTOM;
+            if (target == AREA_TOP_SHOW && sTopShow.size() >= MAX_TOP_SHOW) target = AREA_BOTTOM;
+            if (target == AREA_BOTTOM && sBottom.size() >= MAX_BOTTOM_MOVABLE) target = AREA_TOP_SHOW;
+            // 两显示区皆满：保持隐藏，防底导拼装超上限崩溃（常规路径不可达的兜底）
+            if (target == AREA_TOP_SHOW && sTopShow.size() >= MAX_TOP_SHOW) return;
             moveToAreaInternal(LAB, target);
         }
         persist();

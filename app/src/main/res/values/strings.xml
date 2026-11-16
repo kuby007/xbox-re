@@ -825,6 +825,7 @@
     <string name="home_button_fixed">Fixed</string>
     <string name="home_button_top_full">Top display area is full (max 4 buttons)</string>
     <string name="home_button_bottom_forbidden">This button cannot be moved to the bottom navigation</string>
+    <string name="home_button_bottom_full">Bottom navigation is full (max 6 buttons)</string>
     <string name="player_button_config_summary">%1$d/%2$d shown</string>
     <string name="player_pad_live">Tablet live</string>
     <string name="player_button_up">Up</string>

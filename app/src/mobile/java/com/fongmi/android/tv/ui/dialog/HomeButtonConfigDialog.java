@@ -35,7 +35,7 @@ import java.util.List;
  * （移出区域边界即变更区域归属，位置即显隐：在 ⋮ 区 = 隐藏态）。
  * 去掉区域切换 chip、每行眼睛显隐开关与固定项的「固定」文字；固定项
  * （搜索/点播/直播/设置）是无操作钮的伪行。约束由 HomeButtonSetting.move()
- * 在边界拦截：顶显满员上移被挡提示、禁入底导下移被挡提示；
+ * 在边界拦截：顶显满员上移被挡提示、禁入底导下移被挡提示、底导拼装满 6 下移被挡提示；
  * 缓存总开关关时缓存行整行置灰不可操作。实验室的显隐即其区域位置，
  * 拖进/拖出 ⋮ 区与实验室弹窗「显示入口」开关自动同步（同一主存）。
  * 每次变更发 ConfigEvent.common()，首页工具栏/底部导航即时重建。
@@ -236,10 +236,13 @@ public class HomeButtonConfigDialog extends BaseAlertDialog {
             boolean cacheBlocked = HomeButtonSetting.CACHE.equals(row.id) && !CacheConfig.get().isEnabled();
             List<String> flat = HomeButtonSetting.flatList();
             int flatIndex = flat.indexOf(row.id);
+            int area = HomeButtonSetting.getArea(row.id);
             b.up.setVisibility(View.VISIBLE);
             b.down.setVisibility(View.VISIBLE);
-            b.up.setEnabled(!cacheBlocked && flatIndex > 0);
-            b.down.setEnabled(!cacheBlocked && flatIndex >= 0 && flatIndex < flat.size() - 1);
+            // 整表首/末项若不在首/末区（对侧区为空）仍可跨区移动，不能按扁平下标置灰，
+            // 否则目标区为空时按钮永远移不回去；可否移动由 move() 结果（提示）裁定。
+            b.up.setEnabled(!cacheBlocked && (flatIndex > 0 || area != HomeButtonSetting.AREA_TOP_SHOW));
+            b.down.setEnabled(!cacheBlocked && flatIndex >= 0 && (flatIndex < flat.size() - 1 || area != HomeButtonSetting.AREA_BOTTOM));
             b.root.setAlpha(cacheBlocked ? 0.45f : 1f);
             b.up.setOnClickListener(view -> onMove(row.id, -1));
             b.down.setOnClickListener(view -> onMove(row.id, 1));
@@ -259,6 +262,9 @@ public class HomeButtonConfigDialog extends BaseAlertDialog {
                     break;
                 case BOTTOM_FORBIDDEN:
                     Notify.show(R.string.home_button_bottom_forbidden);
+                    break;
+                case BOTTOM_FULL:
+                    Notify.show(R.string.home_button_bottom_full);
                     break;
                 default:
                     break;
