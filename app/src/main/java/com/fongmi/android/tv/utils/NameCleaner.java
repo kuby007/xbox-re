@@ -39,6 +39,7 @@ return result.isEmpty()? name.trim(): result;
 }
 
 private static String stripHead(String text) {
+if (text.isEmpty()) return null;
 int close = matchingClose(text, 0);
 if (close < 0) return null;
 if (!isMarker(text.substring(1, close))) return null;
@@ -46,6 +47,7 @@ return stripLeadingSeparators(text.substring(close + 1));
 }
 
 private static String stripTail(String text) {
+if (text.isEmpty()) return null;
 int open = matchingOpen(text, text.length() - 1);
 if (open < 0) return null;
 if (!isMarker(text.substring(open + 1, text.length() - 1))) return null;
@@ -58,7 +60,7 @@ char open = text.charAt(start);
 char close;
 if (open == '[') close = ']';
 else if (open == '［') close = '］';
-else if (open == '';
+        else if (open == '\u3010') close = '\u3011';
 else return -1;
 int limit = Math.min(text.length(), start + 11);
 for (int i = start + 1; i < limit; i++) if (text.charAt(i) == close) return i;
