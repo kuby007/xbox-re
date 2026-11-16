@@ -138,6 +138,28 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         setTitle();
         setLogo();
         updateToolbarMenu();
+        // 导入待开标记消费（自星辰 VodFragment 摘段适配，漏改2 补）：initView 时点
+        // 本页尚未为当前 home 发起加载，命中标记即由 openPendingImportIfAny 补开。
+        openPendingImportIfAny(false);
+    }
+
+    /**
+     * 消费导入待开标记：导入方（ImportActivity）在 setHome 落实后登记了目标 key；
+     * 标记指向当前 home 时清标记，首页尚未在为它加载就补开一发（本仓开首页入口
+     * 为 loadHome，与星辰 refreshHome 同位）。标记不指向当前 home（用户已切去
+     * 别的源）时不消费、留待它再次成为 home。
+     */
+    private void openPendingImportIfAny(boolean homeAlreadyLoading) {
+        try {
+            String key = VodConfig.get().pendingImportedHome();
+            if (key == null || !key.equals(getHome().getKey())) return;
+            VodConfig.get().clearImportedHome();
+            if (!homeAlreadyLoading) loadHome();
+        } catch (Throwable ignored) {
+            // 导入待开没消费成不许静默：明示用户手动切到该源（标记若还在，
+            // 下次回前台／切回首页还会再消费一次）。
+            Notify.show("导入的源自动打开失败，请手动切换到该源");
+        }
     }
 
     @Override
@@ -795,8 +817,18 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     public void onResume() {
         super.onResume();
         if (mWeb != null) mWeb.onResume();
+        // 导入待开标记在回前台时先消费（凭据是确定性的，先于其余刷新兜底）。
+        openPendingImportIfAny(false);
         SiteFeature.apply();
         updateToolbarMenu();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        // hide/show 切回可见时既不重走 initView、onResume 也不重发——待开标记
+        // 在这里也要消费，不然停在别的签上导入、切回首页仍不开。
+        if (!hidden) openPendingImportIfAny(false);
     }
 
     @Override

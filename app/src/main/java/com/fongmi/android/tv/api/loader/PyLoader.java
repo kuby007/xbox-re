@@ -15,18 +15,36 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PyLoader {
 
     private final ConcurrentHashMap<String, Spider> spiders;
+    private final ConcurrentHashMap<String, String> keyApis;
     private final Loader loader;
     private volatile String recent;
 
     public PyLoader() {
         spiders = new ConcurrentHashMap<>();
+        keyApis = new ConcurrentHashMap<>();
         loader = new Loader();
     }
 
     public void clear() {
         spiders.values().forEach(Spider::destroy);
         spiders.clear();
+        keyApis.clear();
         recent = null;
+    }
+
+    /**
+     * 按脚本文件单清（导入插件覆盖同名脚本后调用）：销毁 api 指向该文件的
+     * 蜘蛛实例，下次取用按新文件重建。本仓 SiteApi 无播放/首页结果缓存，
+     * 星辰原版在此连带清的两级缓存于本仓不存在，无需处理。
+     */
+    public void invalidateScript(String absolutePath) {
+        if (absolutePath == null) return;
+        for (Map.Entry<String, String> e : keyApis.entrySet()) {
+            if (!absolutePath.equals(e.getValue())) continue;
+            Spider spider = spiders.remove(e.getKey());
+            if (spider != null) spider.destroy();
+            if (e.getKey().equals(recent)) recent = null;
+        }
     }
 
     public void setRecent(String recent) {
@@ -34,6 +52,7 @@ public class PyLoader {
     }
 
     public Spider getSpider(String key, String api, String ext) {
+        if (api != null) keyApis.put(key, api);
         return spiders.computeIfAbsent(key, k -> {
             try {
                 // Loader 构造时已启动 Python；按当前总闸刷新 os.environ，

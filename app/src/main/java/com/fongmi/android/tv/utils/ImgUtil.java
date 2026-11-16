@@ -102,6 +102,16 @@ public class ImgUtil {
         }
     }
 
+    /** 带页面上下文的预加载（漫画阅读器用）：与显示同路组装，不再降级走单参路。（自星辰 ImgUtil 摘段，漏改2 补） */
+    public static void preload(Context context, String url, String ruleUrl, Map<String, String> fillHeaders) {
+        if (TextUtils.isEmpty(url)) return;
+        try {
+            Glide.with(context).load(getUrl(url, ruleUrl, fillHeaders)).override(ResUtil.getScreenWidth(), ResUtil.getScreenHeight()).preload();
+        } catch (Throwable e) {
+            e.printStackTrace();
+        }
+    }
+
     public static void load(String text, String url, ImageView view) {
         load(text, url, view, true);
     }

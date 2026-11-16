@@ -59,6 +59,16 @@ public class BaseLoader {
         });
     }
 
+    /** 只清 JS 蜘蛛（导入插件覆盖 .js 后调用；自星辰 BaseLoader 摘段，漏改2 补）。 */
+    public void clearJs() {
+        jsLoader.clear();
+    }
+
+    /** 按脚本文件单清 Py 蜘蛛（导入插件覆盖同名脚本后调用；自星辰 BaseLoader 摘段，漏改2 补）。 */
+    public void invalidatePyScript(String absolutePath) {
+        pyLoader.invalidateScript(absolutePath);
+    }
+
     public Spider getSpider(String key, String api, String ext, String jar) {
         // 猫源站点 type 也是 3，但 api 指向本机 bundle 的 HTTP 路由，走协议适配而非本地引擎
         if (CatSpider.matches(api)) return catSpiders.computeIfAbsent(key, k -> new CatSpider(api));

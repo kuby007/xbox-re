@@ -15,6 +15,8 @@ import com.fongmi.android.tv.api.hk.HkRuleManager;
 import com.fongmi.android.tv.read.ReadingGate;
 import com.fongmi.android.tv.read.ReadingSession;
 import com.fongmi.android.tv.bean.Class;
+import com.fongmi.android.tv.bean.PluginKinds;
+import com.fongmi.android.tv.clash.SourceProxyPolicy;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
@@ -26,6 +28,7 @@ import com.fongmi.android.tv.web.WebHomeInlineVodStore;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.net.OkHttp;
+import com.github.catvod.net.SourceGate;
 import com.github.catvod.utils.Prefers;
 import com.github.catvod.utils.Util;
 
@@ -36,6 +39,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -157,6 +161,22 @@ public class SiteApi {
     @NonNull
     public static Result playerContent(@NonNull String key, @NonNull String flag, @NonNull String id) throws Exception {
         return playerContent(key, flag, id, PlayerSetting.getPlayer());
+    }
+
+    /**
+     * 纯解析入口（音乐取址、阅读按章取文、预解析）：这些调用不经过视频
+     * PlayerManager。解析语义与 playerContent 完全一致；与星辰原版的差异：
+     * 本仓 playerContent 无 HomePrewarm 让路旗可泄漏，故不做该旗的存/还原，
+     * 只保留点击位槽抑制对（防推测性解析领走真播放的 MY_POSITION）。
+     */
+    @NonNull
+    public static Result playerContentParseOnly(@NonNull String key, @NonNull String flag, @NonNull String id) throws Exception {
+        boolean prevSuppressed = HkDetailBridge.beginClickPositionSuppressed();
+        try {
+            return playerContent(key, flag, id);
+        } finally {
+            HkDetailBridge.endClickPositionSuppressed(prevSuppressed);
+        }
     }
 
     @NonNull
@@ -525,5 +545,118 @@ public class SiteApi {
         }
         SpiderDebug.log("player", "hk play resolved: %s", result.getUrl());
         return result;
+    }
+
+    // ===== 阅读模块宿主面（漏改2 补移植，自星辰 1.4.137 SiteApi 摘段） =====
+
+    private static boolean isSpider(@NonNull String key, @NonNull Site site) {
+        return site.getType() == 3 || key.startsWith("py_");
+    }
+
+    /**
+     * 源归属打点口径：与 BaseLoader.isPy/isJs 对齐用 contains 判（id 用 site key）。
+     * html 动态源先按 key 前缀认领：它的 api 是本地 .html 文件路径，文件名可含
+     * .js/.py 子串，先走 api 子串会被误判成 js/py。
+     */
+    static String proxyKindOf(Site site) {
+        String api = site == null ? null : site.getApi();
+        if (api == null) return null;
+        String key = site.getKey();
+        if (PluginKinds.HTML.equals(PluginKinds.kindOfKey(key))) return SourceProxyPolicy.KIND_HTML;
+        // js 同口径按前缀认领：动态 JS 源的 api 恒是本地 .js/.wv 路径、原子串支
+        // 已盖；api 无后缀（远程址）时靠前缀兜住。
+        if (PluginKinds.JS.equals(PluginKinds.kindOfKey(key))) return SourceProxyPolicy.KIND_JS;
+        String a = api.toLowerCase();
+        if (a.contains(".py")) return SourceProxyPolicy.KIND_PY;
+        if (a.contains(".js") || a.contains(".wv")) return SourceProxyPolicy.KIND_JS;
+        if (a.contains(".html")) return SourceProxyPolicy.KIND_HTML;
+        if (key != null && key.startsWith("py_")) return SourceProxyPolicy.KIND_PY;
+        if (key != null && key.startsWith("html_")) return SourceProxyPolicy.KIND_HTML;
+        return SourceProxyPolicy.KIND_VOD;
+    }
+
+    /** 包一层源归属打点：当前线程的 spider 同步请求走按源定向决策，进出按栈恢复。 */
+    private static String marked(Site site, Callable<String> call) throws Exception {
+        String kind = proxyKindOf(site);
+        if (kind == null) return call.call();
+        SourceGate.Mark prev = SourceGate.push(kind, site.getKey());
+        try {
+            return call.call();
+        } finally {
+            SourceGate.pop(prev);
+        }
+    }
+
+    /**
+     * 站点 key → 节点 kind（公开给阅读模块用）：先查配置里的站点按 api 判，
+     * 查不到时按 key 前缀/后缀启发式兜底，默认 vod。
+     */
+    public static String proxyKindForKey(String siteKey) {
+        try {
+            Site site = VodConfig.get().getSite(siteKey);
+            if (site != null) {
+                String k = proxyKindOf(site);
+                if (k != null) return k;
+            }
+        } catch (Throwable ignored) {
+        }
+        if (siteKey != null) {
+            if (siteKey.startsWith("py_")) return SourceProxyPolicy.KIND_PY;
+            if (siteKey.startsWith("html_")) return SourceProxyPolicy.KIND_HTML;
+            if (siteKey.startsWith("js_")) return SourceProxyPolicy.KIND_JS;
+            String k = siteKey.toLowerCase();
+            if (k.contains(".py")) return SourceProxyPolicy.KIND_PY;
+            if (k.contains(".js") || k.contains(".wv")) return SourceProxyPolicy.KIND_JS;
+            if (k.contains(".html")) return SourceProxyPolicy.KIND_HTML;
+        }
+        return SourceProxyPolicy.KIND_VOD;
+    }
+
+    /**
+     * 手动阅读入口的解析探针（只取解析产出，不做 {@code Source.fetch}，
+     * 不写播放缓存，不进自动判别层）。供"用阅读器打开"在后台线程调用。
+     *
+     * @return 探针载荷；不支持的 key（如 push_agent）返回 null。
+     */
+    public static ReadingProbe readingProbe(@NonNull String key, @NonNull String flag, @NonNull String id) throws Exception {
+        if (HkDetailBridge.isHkKey(key)) {
+            String title = key.substring(HkDetailBridge.KEY_PREFIX.length());
+            HkRouter router = getHkRouter(title);
+            return ReadingProbe.hk(router.play(id));
+        }
+        Site site = VodConfig.get().getSite(key);
+        if (site == null) return null;
+        if (isSpider(key, site)) {
+            String json = marked(site, () -> site.recent().spider().playerContent(flag, id, VodConfig.get().getFlags()));
+            Result r = Result.fromJson(json);
+            return ReadingProbe.py(r.getUrl() == null ? null : r.getUrl().v());
+        } else if (site.getType() == 4) {
+            ArrayMap<String, String> params = new ArrayMap<>();
+            params.put("play", id);
+            params.put("flag", flag);
+            String json = call(site, params);
+            Result r = Result.fromJson(json);
+            return ReadingProbe.py(r.getUrl() == null ? null : r.getUrl().v());
+        }
+        return null;
+    }
+
+    /** 手动阅读入口的探针载荷：海阔带 HkPlay，py/接口源带解析前的原始地址串。 */
+    public static class ReadingProbe {
+        public final com.fongmi.android.tv.api.hk.HkPlay hkPlay;
+        public final String pyRaw;
+
+        private ReadingProbe(com.fongmi.android.tv.api.hk.HkPlay hkPlay, String pyRaw) {
+            this.hkPlay = hkPlay;
+            this.pyRaw = pyRaw;
+        }
+
+        public static ReadingProbe hk(com.fongmi.android.tv.api.hk.HkPlay play) {
+            return new ReadingProbe(play, null);
+        }
+
+        public static ReadingProbe py(String rawUrl) {
+            return new ReadingProbe(null, rawUrl);
+        }
     }
 }
