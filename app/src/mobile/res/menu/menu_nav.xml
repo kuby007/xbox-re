@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 静态初始态 = 出厂默认底部导航（点播/直播/小程序/实验室/设置）；
+     运行时 HomeActivity.setNavigation() 按 HomeButtonSetting 配置全量重建本菜单。 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
@@ -14,9 +16,9 @@
         android:visible="false" />
 
     <item
-        android:id="@+id/setting"
-        android:icon="@drawable/ic_nav_setting"
-        android:title="@string/nav_setting"
+        android:id="@+id/hiker"
+        android:icon="@drawable/ic_nav_hiker"
+        android:title="@string/nav_hiker"
         android:visible="false" />
 
     <item
@@ -26,9 +28,9 @@
         android:visible="false" />
 
     <item
-        android:id="@+id/hiker"
-        android:icon="@drawable/ic_nav_hiker"
-        android:title="@string/nav_hiker"
+        android:id="@+id/setting"
+        android:icon="@drawable/ic_nav_setting"
+        android:title="@string/nav_setting"
         android:visible="false" />
 
 </menu>

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 静态初始态 = 首页按钮定制的出厂默认布局；运行时 VodFragment.updateToolbarMenu()
+     按 HomeButtonSetting 配置全量重建本菜单，本文件只决定首帧与无配置时的样子。
+     顶部显示区：搜索(固定)/历史/收藏/刷新，恒 always 且共 4 个，符合 §27 预算，
+     ActionMenuView 不再生成系统溢出 ⋮；其余按钮进 more_actions 子菜单（顶部隐藏区）。 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
@@ -17,32 +21,16 @@
         app:showAsAction="always" />
 
     <item
-        android:id="@+id/proxy"
-        android:icon="@drawable/ic_proxy_s"
-        android:title="@string/menu_proxy"
-        app:iconTint="@color/white"
-        app:showAsAction="always" />
-
-    <item
         android:id="@+id/keep"
         android:icon="@drawable/ic_popup_keep_s"
         android:title="@string/app_keep"
         app:iconTint="@color/white"
         app:showAsAction="always" />
 
-    <!-- 缓存为 S9 新增的第 7 个顶部项，超出 §27 的 320dp 预算（6 项常显），故降为 ifRoom：
-         宽屏照常显示，窄屏自动进溢出菜单，不挤压标题；其余 6 项按 §27 保持 always。 -->
     <item
-        android:id="@+id/cache"
-        android:icon="@drawable/ic_cache_toolbar_s"
-        android:title="@string/app_cache"
-        app:iconTint="@color/white"
-        app:showAsAction="ifRoom" />
-
-    <item
-        android:id="@+id/menu_import_script"
-        android:icon="@drawable/ic_popup_import_s"
-        android:title="@string/script_import"
+        android:id="@+id/refresh"
+        android:icon="@drawable/ic_popup_refresh_s"
+        android:title="@string/live_refresh"
         app:iconTint="@color/white"
         app:showAsAction="always" />
 
@@ -63,9 +51,19 @@
 
         <menu>
             <item
-                android:id="@+id/refresh"
-                android:icon="@drawable/ic_popup_refresh"
-                android:title="@string/live_refresh" />
+                android:id="@+id/proxy"
+                android:icon="@drawable/ic_proxy"
+                android:title="@string/menu_proxy" />
+
+            <item
+                android:id="@+id/menu_ext"
+                android:icon="@drawable/ic_ext_code"
+                android:title="@string/menu_ext" />
+
+            <item
+                android:id="@+id/cache"
+                android:icon="@drawable/ic_cache_control"
+                android:title="@string/app_cache" />
 
             <item
                 android:id="@+id/sync"
@@ -88,9 +86,9 @@
                 android:title="@string/setting_enhance" />
 
             <item
-                android:id="@+id/menu_ext"
-                android:icon="@drawable/ic_ext"
-                android:title="@string/menu_ext" />
+                android:id="@+id/menu_import_script"
+                android:icon="@drawable/ic_popup_script"
+                android:title="@string/script_import" />
         </menu>
     </item>
 

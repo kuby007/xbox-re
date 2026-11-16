@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.fragment;
 
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.text.TextUtils;
@@ -7,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
+import android.view.SubMenu;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -17,6 +19,8 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentStatePagerAdapter;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.MenuItemCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
 import androidx.viewpager.widget.PagerAdapter;
@@ -42,8 +46,11 @@ import com.fongmi.android.tv.impl.ConfigListener;
 import com.fongmi.android.tv.impl.FilterListener;
 import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.model.SiteViewModel;
+import com.fongmi.android.tv.lab.LabActivity;
+import com.fongmi.android.tv.setting.HomeButtonSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteFeature;
+import com.fongmi.android.tv.ui.activity.HkPageActivity;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.activity.HistoryActivity;
 import com.fongmi.android.tv.cache.CacheConfig;
@@ -79,6 +86,7 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -309,6 +317,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         else if (item.getItemId() == R.id.menu_import_script) ScriptManageDialog.show(this);
         else if (item.getItemId() == R.id.proxy) onProxyToggle();
         else if (item.getItemId() == R.id.menu_ext) SiteFeatureDialog.ext(requireActivity(), VodConfig.get().getHome(), this::homeContent);
+        else if (item.getItemId() == R.id.hiker) HkPageActivity.start(requireActivity());
+        else if (item.getItemId() == R.id.lab) LabActivity.start(requireActivity());
         else if (item.getItemId() == R.id.web_home_fullscreen) onWebHomeFullscreen();
         else return false;
         return true;
@@ -358,12 +368,42 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         setChrome(payload);
     }
 
+    /**
+     * 工具栏按「首页按钮定制」配置全量重建：搜索固定首位（不可定制），其后是顶部
+     * 显示区的可见按钮（恒 always，至多 4 个含搜索 —— 显示区放得下，ActionMenuView
+     * 不再生成系统溢出 ⋮，首页只剩 more_actions 这一个自定义 ⋮）；web_home_fullscreen
+     * 沿用宿主既有行为补回；顶部隐藏区装进 more_actions 子菜单，为空则不生成 ⋮。
+     * 缓存总开关关时缓存按钮在所有区域强制隐藏（渲染层门，不改定制配置本身）。
+     */
     private void updateToolbarMenu() {
         Menu menu = mBinding.toolbar.getMenu();
-        MenuItem cache = menu.findItem(R.id.cache);
-        if (cache != null) cache.setVisible(CacheConfig.get().isEnabled());
-        MenuItem fullscreen = menu.findItem(R.id.web_home_fullscreen);
-        if (fullscreen != null) fullscreen.setVisible(Setting.isWebHomeFullscreen() && mWeb != null && mWeb.isVisible());
+        menu.clear();
+        ColorStateList white = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.white));
+        int order = 0;
+        MenuItemCompat.setIconTintList(addTopItem(menu, R.id.search, order++, R.drawable.ic_action_search_s, R.string.menu_search), white);
+        for (String id : HomeButtonSetting.getVisibleList(HomeButtonSetting.AREA_TOP_SHOW)) {
+            if (HomeButtonSetting.CACHE.equals(id) && !CacheConfig.get().isEnabled()) continue;
+            MenuItemCompat.setIconTintList(addTopItem(menu, topMenuId(id), order++, topIcon(id), topTitle(id)), white);
+        }
+        MenuItem fullscreen = menu.add(0, R.id.web_home_fullscreen, order++, R.string.play_fullscreen);
+        fullscreen.setIcon(R.drawable.ic_control_fullscreen_s);
+        fullscreen.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        fullscreen.setVisible(Setting.isWebHomeFullscreen() && mWeb != null && mWeb.isVisible());
+        MenuItemCompat.setIconTintList(fullscreen, white);
+        List<String> hidden = new ArrayList<>();
+        for (String id : HomeButtonSetting.getVisibleList(HomeButtonSetting.AREA_TOP_HIDE)) {
+            if (HomeButtonSetting.CACHE.equals(id) && !CacheConfig.get().isEnabled()) continue;
+            hidden.add(id);
+        }
+        if (!hidden.isEmpty()) {
+            SubMenu sub = menu.addSubMenu(0, R.id.more_actions, order++, R.string.control_other);
+            int subOrder = 0;
+            for (String id : hidden) sub.add(0, topMenuId(id), subOrder++, topTitle(id)).setIcon(subIcon(id));
+            MenuItem more = sub.getItem();
+            more.setIcon(R.drawable.ic_action_more_vert_s);
+            more.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+            MenuItemCompat.setIconTintList(more, white);
+        }
         MenuItem proxy = menu.findItem(R.id.proxy);
         if (proxy != null) {
             Drawable icon = proxy.getIcon();
@@ -374,6 +414,149 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
             }
         }
         compactToolbar();
+        mBinding.toolbar.post(this::compactToolbar);
+        mBinding.toolbar.post(this::setSearchLongClick);
+    }
+
+    private MenuItem addTopItem(Menu menu, int id, int order, int icon, int title) {
+        MenuItem item = menu.add(0, id, order, title);
+        item.setIcon(icon);
+        item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        return item;
+    }
+
+    private static int topMenuId(String id) {
+        switch (id) {
+            case HomeButtonSetting.HISTORY:
+                return R.id.history;
+            case HomeButtonSetting.KEEP:
+                return R.id.keep;
+            case HomeButtonSetting.REFRESH:
+                return R.id.refresh;
+            case HomeButtonSetting.PROXY:
+                return R.id.proxy;
+            case HomeButtonSetting.EXT:
+                return R.id.menu_ext;
+            case HomeButtonSetting.CACHE:
+                return R.id.cache;
+            case HomeButtonSetting.SYNC:
+                return R.id.sync;
+            case HomeButtonSetting.PUSH_APK:
+                return R.id.push_apk;
+            case HomeButtonSetting.PUSH_PLAY:
+                return R.id.push_play;
+            case HomeButtonSetting.ENHANCE:
+                return R.id.enhance;
+            case HomeButtonSetting.SCRIPT:
+                return R.id.menu_import_script;
+            case HomeButtonSetting.HIKER:
+                return R.id.hiker;
+            case HomeButtonSetting.LAB:
+                return R.id.lab;
+            default:
+                return 0;
+        }
+    }
+
+    /** 顶部显示区用 20dp 的 *_s 图标（与 §27 口径一致，只改尺寸不改图形）。 */
+    private static int topIcon(String id) {
+        switch (id) {
+            case HomeButtonSetting.HISTORY:
+                return R.drawable.ic_popup_history_s;
+            case HomeButtonSetting.KEEP:
+                return R.drawable.ic_popup_keep_s;
+            case HomeButtonSetting.REFRESH:
+                return R.drawable.ic_popup_refresh_s;
+            case HomeButtonSetting.PROXY:
+                return R.drawable.ic_proxy_s;
+            case HomeButtonSetting.EXT:
+                return R.drawable.ic_ext_code_s;
+            case HomeButtonSetting.CACHE:
+                return R.drawable.ic_cache_toolbar_s;
+            case HomeButtonSetting.SYNC:
+                return R.drawable.ic_popup_sync_s;
+            case HomeButtonSetting.PUSH_APK:
+                return R.drawable.ic_popup_apk_s;
+            case HomeButtonSetting.PUSH_PLAY:
+                return R.drawable.ic_popup_push_s;
+            case HomeButtonSetting.ENHANCE:
+                return R.drawable.ic_popup_enhance_s;
+            case HomeButtonSetting.SCRIPT:
+                return R.drawable.ic_popup_script_s;
+            case HomeButtonSetting.HIKER:
+                return R.drawable.ic_popup_hiker_s;
+            case HomeButtonSetting.LAB:
+                return R.drawable.ic_popup_lab_s;
+            default:
+                return 0;
+        }
+    }
+
+    /** ⋮ 子菜单用 24dp 图标。 */
+    private static int subIcon(String id) {
+        switch (id) {
+            case HomeButtonSetting.HISTORY:
+                return R.drawable.ic_popup_history;
+            case HomeButtonSetting.KEEP:
+                return R.drawable.ic_popup_keep;
+            case HomeButtonSetting.REFRESH:
+                return R.drawable.ic_popup_refresh;
+            case HomeButtonSetting.PROXY:
+                return R.drawable.ic_proxy;
+            case HomeButtonSetting.EXT:
+                return R.drawable.ic_ext_code;
+            case HomeButtonSetting.CACHE:
+                return R.drawable.ic_cache_control;
+            case HomeButtonSetting.SYNC:
+                return R.drawable.ic_popup_sync;
+            case HomeButtonSetting.PUSH_APK:
+                return R.drawable.ic_popup_apk;
+            case HomeButtonSetting.PUSH_PLAY:
+                return R.drawable.ic_popup_push;
+            case HomeButtonSetting.ENHANCE:
+                return R.drawable.ic_popup_enhance;
+            case HomeButtonSetting.SCRIPT:
+                return R.drawable.ic_popup_script;
+            case HomeButtonSetting.HIKER:
+                return R.drawable.ic_popup_hiker;
+            case HomeButtonSetting.LAB:
+                return R.drawable.ic_popup_lab;
+            default:
+                return 0;
+        }
+    }
+
+    private static int topTitle(String id) {
+        switch (id) {
+            case HomeButtonSetting.HISTORY:
+                return R.string.app_history;
+            case HomeButtonSetting.KEEP:
+                return R.string.app_keep;
+            case HomeButtonSetting.REFRESH:
+                return R.string.live_refresh;
+            case HomeButtonSetting.PROXY:
+                return R.string.menu_proxy;
+            case HomeButtonSetting.EXT:
+                return R.string.menu_ext;
+            case HomeButtonSetting.CACHE:
+                return R.string.app_cache;
+            case HomeButtonSetting.SYNC:
+                return R.string.setting_one_key_sync;
+            case HomeButtonSetting.PUSH_APK:
+                return R.string.menu_push_apk;
+            case HomeButtonSetting.PUSH_PLAY:
+                return R.string.menu_push_play;
+            case HomeButtonSetting.ENHANCE:
+                return R.string.setting_enhance;
+            case HomeButtonSetting.SCRIPT:
+                return R.string.script_import;
+            case HomeButtonSetting.HIKER:
+                return R.string.nav_hiker;
+            case HomeButtonSetting.LAB:
+                return R.string.lab_title;
+            default:
+                return 0;
+        }
     }
 
     /**

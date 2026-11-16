@@ -20,8 +20,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.lab.LabActivity;
-import com.fongmi.android.tv.lab.LabConfig;
-import com.fongmi.android.tv.api.hk.HkConfig;
+import com.fongmi.android.tv.cache.CacheConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.bean.Config;
@@ -37,6 +36,7 @@ import com.fongmi.android.tv.player.Source;
 import com.fongmi.android.tv.receiver.ShortcutReceiver;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.service.PlaybackService;
+import com.fongmi.android.tv.setting.HomeButtonSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseActivity;
 import com.fongmi.android.tv.ui.dialog.ExitConfirmDialog;
@@ -75,6 +75,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     private boolean wideWindow;
     private int currentPosition;
     private boolean returnVodFromEnhance;
+    private int mNavRevision = -1;
 
     @Override
     protected ViewBinding getBinding() {
@@ -110,10 +111,9 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     protected void onResume() {
         super.onResume();
-        // 与 webhtv main 同口径：实验室设置里改了「底部导航入口」开关后，
-        // 回到首页按当前配置重算可见性（本分支无 FollowingSettings，故只判 lab）。
-        if (mBinding.navigation.getMenu().findItem(R.id.lab).isVisible() != LabConfig.get().getNavEntry()) setNavigation();
-        if (mBinding.navigation.getMenu().findItem(R.id.hiker).isVisible() != HkConfig.get().getNavEntry()) setNavigation();
+        // 首页按钮定制变更后（实验室弹窗改「显示入口」也会 bump 版本号），
+        // 回到首页按配置版本号决定是否重建底部导航。
+        if (mNavRevision != HomeButtonSetting.revision()) setNavigation();
     }
 
     @Override
@@ -203,15 +203,80 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         });
     }
 
+    /**
+     * 底部导航按「首页按钮定制」配置全量重建：点播/设置固定居首尾、直播居点播之后
+     * （三者位置/顺序/显隐不可定制，直播仍按 LiveConfig.hasUrl() 业务显隐），中间是
+     * 底部区里可见的可动按钮（历史/收藏/缓存/小程序/实验室）。缓存总开关关时缓存
+     * 按钮强制隐藏（渲染层门）。重建后重挂直播长按快捷方式监听。
+     */
     private void setNavigation() {
-        mBinding.navigation.getMenu().findItem(R.id.vod).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.setting).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.live).setVisible(LiveConfig.hasUrl());
-        // 实验室底部入口由实验室设置里的「底部导航入口」开关控制；关时只从增强设置进入。
-        mBinding.navigation.getMenu().findItem(R.id.lab).setVisible(LabConfig.get().getNavEntry());
-        // 海阔底部入口由 HkConfig 的「底部导航入口」开关控制，默认关；关时只从增强设置进入。
-        mBinding.navigation.getMenu().findItem(R.id.hiker).setVisible(HkConfig.get().getNavEntry());
+        android.view.Menu menu = mBinding.navigation.getMenu();
+        menu.clear();
+        int order = 0;
+        menu.add(0, R.id.vod, order++, R.string.nav_vod).setIcon(R.drawable.ic_nav_vod);
+        menu.add(0, R.id.live, order++, R.string.nav_live).setIcon(R.drawable.ic_nav_live).setVisible(LiveConfig.hasUrl());
+        for (String id : HomeButtonSetting.getVisibleList(HomeButtonSetting.AREA_BOTTOM)) {
+            if (HomeButtonSetting.CACHE.equals(id) && !CacheConfig.get().isEnabled()) continue;
+            menu.add(0, navMenuId(id), order++, navTitle(id)).setIcon(navIcon(id));
+        }
+        menu.add(0, R.id.setting, order++, R.string.nav_setting).setIcon(R.drawable.ic_nav_setting);
+        mNavRevision = HomeButtonSetting.revision();
         syncNavigationSelection();
+        mBinding.navigation.post(() -> {
+            View live = mBinding.navigation.findViewById(R.id.live);
+            if (live != null) live.setOnLongClickListener(this::addShortcut);
+        });
+    }
+
+    private static int navMenuId(String id) {
+        switch (id) {
+            case HomeButtonSetting.HISTORY:
+                return R.id.history;
+            case HomeButtonSetting.KEEP:
+                return R.id.keep;
+            case HomeButtonSetting.CACHE:
+                return R.id.cache;
+            case HomeButtonSetting.HIKER:
+                return R.id.hiker;
+            case HomeButtonSetting.LAB:
+                return R.id.lab;
+            default:
+                return 0;
+        }
+    }
+
+    private static int navIcon(String id) {
+        switch (id) {
+            case HomeButtonSetting.HISTORY:
+                return R.drawable.ic_nav_history;
+            case HomeButtonSetting.KEEP:
+                return R.drawable.ic_nav_keep;
+            case HomeButtonSetting.CACHE:
+                return R.drawable.ic_nav_cache;
+            case HomeButtonSetting.HIKER:
+                return R.drawable.ic_nav_hiker;
+            case HomeButtonSetting.LAB:
+                return R.drawable.ic_nav_lab;
+            default:
+                return 0;
+        }
+    }
+
+    private static int navTitle(String id) {
+        switch (id) {
+            case HomeButtonSetting.HISTORY:
+                return R.string.app_history;
+            case HomeButtonSetting.KEEP:
+                return R.string.app_keep;
+            case HomeButtonSetting.CACHE:
+                return R.string.app_cache;
+            case HomeButtonSetting.HIKER:
+                return R.string.nav_hiker;
+            case HomeButtonSetting.LAB:
+                return R.string.lab_title;
+            default:
+                return 0;
+        }
     }
 
     private boolean openLive() {
@@ -283,6 +348,9 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         if (item.getItemId() == R.id.live) return openLive();
         if (item.getItemId() == R.id.lab) { LabActivity.start(this); return false; }
         if (item.getItemId() == R.id.hiker) { HkPageActivity.start(this); return false; }
+        if (item.getItemId() == R.id.history) { HistoryActivity.start(this); return false; }
+        if (item.getItemId() == R.id.keep) { KeepActivity.start(this); return false; }
+        if (item.getItemId() == R.id.cache) { CacheActivity.start(this); return false; }
         return false;
     }
 
