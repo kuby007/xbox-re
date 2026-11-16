@@ -31,6 +31,7 @@
 -keep class com.google.gson.** { *; }
 -keep class com.fongmi.android.tv.remote.** { *; }
 -keep class com.fongmi.android.tv.gitcloud.** { *; }
+-keep class com.fongmi.android.tv.legado.** { *; }
 
 # SimpleXML
 -keep interface org.simpleframework.xml.core.Label { public *; }
@@ -189,3 +190,11 @@
 -dontwarn org.springframework.**
 -dontwarn org.glassfish.jersey.**
 -dontwarn retrofit2.**
+
+# 阅读器 AI 桥方法按名反射调用（自星辰 proguard 摘段，漏改2 补）
+-keepclassmembers class com.fongmi.android.tv.ui.activity.NovelReaderActivity {
+    public *** ai*(...);
+}
+-keepclassmembers class com.fongmi.android.tv.ui.activity.ComicReaderActivity {
+    public *** ai*(...);
+}

@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.api.config;
 
 import android.text.TextUtils;
+import android.util.Log;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.CatSource;
@@ -46,6 +47,8 @@ public class VodConfig extends BaseConfig {
     private List<String> ads;
     private List<String> flags;
     private List<Parse> parses;
+    /** 动态注册站点（导入插件在内存里现拼的 Site，只活在内存、永不写入配置；自星辰 VodConfig 摘段，漏改2 补）。 */
+    private final java.util.concurrent.ConcurrentHashMap<String, Site> dynamicSites = new java.util.concurrent.ConcurrentHashMap<>();
 
     public static VodConfig get() {
         return Loader.INSTANCE;
@@ -328,7 +331,65 @@ public class VodConfig extends BaseConfig {
     }
 
     public Site getSite(String key) {
-        return getSites().stream().filter(item -> item.getKey().equals(key)).findFirst().orElse(new Site());
+        Site site = getSites().stream().filter(item -> item.getKey().equals(key)).findFirst().orElse(null);
+        if (site == null) site = dynamicSites.get(key);
+        return site == null ? new Site() : site;
+    }
+
+    /**
+     * 注册动态站点（如导入插件现拼的 py/js 脚本源），使详情/播放能按 key
+     * 经 {@link #getSite(String)} 解析到它。只进内存，永不写入配置。
+     */
+    public void registerDynamicSite(Site site) {
+        if (site != null && !TextUtils.isEmpty(site.getKey())) dynamicSites.put(site.getKey(), site);
+    }
+
+    // ── 导入待开标记（确定性打开的凭据，自星辰 VodConfig 摘段，漏改2 补）──
+    // setHome 发的 RefreshEvent.home 是普通 EventBus 事件：首页 Fragment 尚不存在
+    // （冷开）或其生命周期时点对不上时就丢了。改走持久标记：导入成功登记目标 key，
+    // 首页 Fragment 在 initView／onResume／切回可见任一时点自查消费——只要它最终
+    // 露面就必然补开，不依赖事件送达。标记落 SharedPreferences，进程被杀也不丢。
+    private static final String IMPORT_PREFS = "xc_import";
+    private static final String KEY_PENDING_IMPORT = "pending_home_key";
+    private volatile String pendingImportKey;
+
+    /** 导入成功且 setHome 已落到当前 home 后登记待开目标（调用方负责核对 home key）。
+     *  @return 持久化是否成功；失败时内存标记仍在（本进程内可消费），但进程被杀后会丢。 */
+    public boolean markImportedHome(String key) {
+        if (TextUtils.isEmpty(key)) return false;
+        pendingImportKey = key;
+        try {
+            // commit 同步落盘回成败：apply 的异步写失败无从感知，标记会静默丢失。
+            boolean ok = App.get().getSharedPreferences(IMPORT_PREFS, android.content.Context.MODE_PRIVATE)
+                    .edit().putString(KEY_PENDING_IMPORT, key).commit();
+            if (!ok) Log.e(TAG, "markImportedHome persist failed key=" + key);
+            return ok;
+        } catch (Throwable t) {
+            Log.e(TAG, "markImportedHome persist failed", t);
+            return false;
+        }
+    }
+
+    /** 读待开目标（不消费）；没有返回 null。 */
+    public String pendingImportedHome() {
+        if (pendingImportKey != null) return pendingImportKey;
+        try {
+            pendingImportKey = App.get().getSharedPreferences(IMPORT_PREFS, android.content.Context.MODE_PRIVATE)
+                    .getString(KEY_PENDING_IMPORT, null);
+        } catch (Throwable t) {
+            Log.e(TAG, "pendingImportedHome read failed", t);
+        }
+        return pendingImportKey;
+    }
+
+    /** 首页已按待开目标补开后清除标记。 */
+    public void clearImportedHome() {
+        pendingImportKey = null;
+        try {
+            App.get().getSharedPreferences(IMPORT_PREFS, android.content.Context.MODE_PRIVATE)
+                    .edit().remove(KEY_PENDING_IMPORT).apply();
+        } catch (Throwable ignored) {
+        }
     }
 
     private void setParse(Config config, Parse parse, boolean save) {
