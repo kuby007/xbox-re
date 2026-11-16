@@ -93,6 +93,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
         super.attachBaseContext(base);
         if (PlaybackRecoveryMonitor.isRecoveryProcess(base)) return;
         Init.set(base);
+        // 功能补全批：星辰原样——AdBlock 关键词内存快照在 attach 期刷新一次（其 ensureLoaded 亦有懒加载兜底）
+        com.fongmi.android.tv.utils.AdBlock.refresh(this);
     }
 
     @Override
