@@ -24,6 +24,8 @@ import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuItemCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.PagerAdapter;
 import androidx.appcompat.widget.ActionMenuView;
 import androidx.viewpager.widget.ViewPager;
@@ -51,6 +53,7 @@ import com.fongmi.android.tv.lab.LabActivity;
 import com.fongmi.android.tv.setting.HomeButtonSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteFeature;
+import com.fongmi.android.tv.setting.SiteTypeOrderStore;
 import com.fongmi.android.tv.ui.activity.HkPageActivity;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.activity.HistoryActivity;
@@ -75,6 +78,7 @@ import com.fongmi.android.tv.ui.dialog.SiteFeatureDialog;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
 import com.fongmi.android.tv.ui.dialog.TypeDialog;
 import com.fongmi.android.tv.utils.ImgUtil;
+import com.fongmi.android.tv.utils.NameCleaner;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.web.HomeWebController;
@@ -101,6 +105,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     private HomeWebController mWeb;
     private TypeAdapter mAdapter;
     private Result mResult;
+    private ItemTouchHelper typeTouchHelper;
+    private boolean typeMoved;
     private String mChromeMode = WebHomeChrome.NORMAL;
     private int mHomeWebTopMargin;
     private Device pendingApkDevice;
@@ -199,6 +205,64 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         mBinding.type.setItemAnimator(null);
         mBinding.type.setAdapter(mAdapter = new TypeAdapter(this));
         mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
+        attachTypeTouchHelper();
+    }
+
+    /** 首页分类标签长按拖动调序（镜像 SiteDialog 站点拖动的 startDrag 口径）；第 0 个「首页」固定不参与。 */
+    private void attachTypeTouchHelper() {
+        typeTouchHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT, 0) {
+            @Override
+            public boolean isLongPressDragEnabled() {
+                return false;
+            }
+
+            @Override
+            public boolean isItemViewSwipeEnabled() {
+                return false;
+            }
+
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder source, @NonNull RecyclerView.ViewHolder target) {
+                if (target.getBindingAdapterPosition() == 0) return false;
+                boolean moved = mAdapter.drag(source.getBindingAdapterPosition(), target.getBindingAdapterPosition());
+                if (moved) typeMoved = true;
+                return moved;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+            }
+
+            @Override
+            public void clearView(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
+                super.clearView(recyclerView, viewHolder);
+                if (!typeMoved) return;
+                typeMoved = false;
+                onTypeOrderChanged();
+            }
+        });
+        typeTouchHelper.attachToRecyclerView(mBinding.type);
+    }
+
+    /** 拖动结束：持久化新次序，并按 homeContent() 同款路径重建 pager（页面与标签按 typeId 重新对位），恢复原选中分类。 */
+    private void onTypeOrderChanged() {
+        if (mResult == null || mAdapter.getItemCount() == 0) return;
+        SiteTypeOrderStore.save(getHome().getKey(), mAdapter.getItems());
+        int current = mBinding.pager.getCurrentItem();
+        String selectedId = current >= 0 && current < mAdapter.getItemCount() ? mAdapter.get(current).getTypeId() : "";
+        clearPagerTypes();
+        mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
+        setAdapter(mResult);
+        for (int i = 0; i < mAdapter.getItemCount(); i++) {
+            if (!selectedId.isEmpty() && selectedId.equals(mAdapter.get(i).getTypeId())) {
+                if (i != 0) {
+                    mAdapter.setSelected(i);
+                    mBinding.pager.setCurrentItem(i, false);
+                    setFabVisible(i);
+                }
+                break;
+            }
+        }
     }
 
     private void setWebView() {
@@ -213,6 +277,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
 
     private void setAdapter(Result result) {
         if (mWeb != null && mWeb.isVisible()) return;
+        result.setTypes(SiteTypeOrderStore.sort(getHome().getKey(), result.getTypes()));
         mAdapter.addAll(mResult = result);
         notifyPagerAdapter();
         setFabVisible(0);
@@ -258,7 +323,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     private void setTitle() {
         List<String> items = Arrays.asList(getHome().getName(), getConfig().getName(), getString(R.string.app_name));
         Optional<String> optional = items.stream().filter(s -> !TextUtils.isEmpty(s)).findFirst();
-        optional.ifPresent(s -> mBinding.title.setText(s));
+        optional.ifPresent(s -> mBinding.title.setText(NameCleaner.clean(s)));
     }
 
     private void onTop(View view) {
@@ -785,6 +850,14 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     public void onItemClick(int position, Class item) {
         mBinding.pager.setCurrentItem(position);
         mAdapter.setSelected(position);
+    }
+
+    @Override
+    public boolean onItemLongClick(TypeAdapter.ViewHolder holder) {
+        int position = holder.getBindingAdapterPosition();
+        if (typeTouchHelper == null || position == RecyclerView.NO_POSITION || position == 0) return false;
+        typeTouchHelper.startDrag(holder);
+        return true;
     }
 
     @Override

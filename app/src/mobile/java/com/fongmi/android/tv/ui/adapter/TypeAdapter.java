@@ -10,6 +10,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.databinding.AdapterTypeBinding;
+import com.fongmi.android.tv.utils.NameCleaner;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.ArrayList;
@@ -28,6 +29,10 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
     public interface OnClickListener {
 
         void onItemClick(int position, Class item);
+
+        default boolean onItemLongClick(ViewHolder holder) {
+            return false;
+        }
     }
 
     private Class home() {
@@ -77,9 +82,19 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Class item = mItems.get(position);
-        holder.binding.text.setText(item.getTypeName());
+        holder.binding.text.setText(NameCleaner.clean(item.getTypeName()));
         holder.binding.text.setSelected(item.isSelected());
         holder.binding.text.setOnClickListener(v -> listener.onItemClick(position, item));
+        holder.binding.text.setOnLongClickListener(v -> listener.onItemLongClick(holder));
+    }
+
+    /** 拖动换位（仅移动数据与视图，持久化与 pager 重建由调用方在拖动结束时处理）。 */
+    public boolean drag(int from, int to) {
+        if (from < 0 || to < 0 || from >= mItems.size() || to >= mItems.size() || from == to) return false;
+        Class moving = mItems.remove(from);
+        mItems.add(to, moving);
+        notifyItemMoved(from, to);
+        return true;
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
