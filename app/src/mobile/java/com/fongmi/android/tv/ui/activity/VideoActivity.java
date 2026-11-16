@@ -748,7 +748,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.info.setOnClickListener(view -> onInfo());
         mBinding.control.keep.setOnClickListener(view -> onKeep());
         mBinding.control.cache.setOnClickListener(view -> onCacheCurrent());
-        mBinding.cacheEpisodes.setOnClickListener(view -> onCacheEpisodes());
+        if (mBinding.cacheEpisodes != null) mBinding.cacheEpisodes.setOnClickListener(view -> onCacheEpisodes());
         mBinding.control.osdDiagnostics.setOnClickListener(view -> onOsdDiagnostics());
         mBinding.control.play.setOnClickListener(view -> checkPlay());
         mBinding.control.next.setOnClickListener(view -> checkNext());
@@ -2144,7 +2144,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         if (mBinding == null) return;
         boolean on = CacheConfig.get().isEnabled();
         mBinding.control.cache.setVisibility(on ? View.VISIBLE : View.GONE);
-        mBinding.cacheEpisodes.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (mBinding.cacheEpisodes != null) mBinding.cacheEpisodes.setVisibility(on ? View.VISIBLE : View.GONE);
     }
 
     private int flagIndexOf(Flag flag) {
