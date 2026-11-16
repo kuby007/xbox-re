@@ -31,7 +31,10 @@ public class HkDetailBridge {
     // 走 SiteApi.playerContent(key, flag, url) 三元组、带不了 extra，hkPlayerContent
     // 只能 play(url) 裸解析，缺上下文的选集（webRule/x5Rule 嗅探类尤甚）必然失败——
     // 表现为「海阔页点哪集播哪集、详情页内换集播不了」。故由选集组装方
-    // （VideoActivity.playHkDirect）按 (规则名, 选集地址) 登记、播放拦截处查表补传。
+    // 按 (规则名, 选集地址) 登记、播放拦截处查表补传。登记方两处：
+    // VideoActivity.playHkDirect（直达路，点播时）与本类 toVod（详情路，
+    // 组装选集时逐集登记，功能补全批补齐——此前详情路条目 extra 在
+    // HkDetailItem 转换时即被丢弃，登记无源）。
     private static final java.util.concurrent.ConcurrentHashMap<String, String> EPISODE_EXTRAS = new java.util.concurrent.ConcurrentHashMap<>();
 
     public static void registerEpisodeExtra(String ruleTitle, String episodeUrl, String extra) {
@@ -166,6 +169,7 @@ public class HkDetailBridge {
             copy.setPic(di.getPic());
             copy.setDesc(di.getDesc());
             copy.setColType(di.getColType());
+            copy.setExtra(di.getExtra());
             copy.setUrl(HkHttpParser.expandLineUrl(pd, raw, i));
             copy.setLine(names.get(i));
             out.add(copy);
@@ -232,6 +236,13 @@ public class HkDetailBridge {
         List<Flag> flags = new ArrayList<>();
         for (java.util.Map.Entry<String, List<HkDetailItem>> e : byLine.entrySet()) {
             List<HkDetailItem> items = e.getValue();
+            // 功能补全批（S6 登记项①）：逐集登记 extra——详情页切集走 playerContent
+            // 三元组带不了 extra，此前只有直达路（playHkDirect）在点播时登记；
+            // toVod 组装选集时把幸存条目的 extra 按 (规则名, 集址) 登记进注册表，
+            // 详情路与直达路自此同口径（登记口对空 extra 自动跳过）。
+            for (HkDetailItem di : items) {
+                registerEpisodeExtra(rule.getTitle(), di.getUrl() == null ? "" : di.getUrl().trim(), di.getExtra());
+            }
             // 候选表（保序）：集名/地址/回退名标记/原始标题
             List<String> candNames = new ArrayList<>();
             List<String> candUrls = new ArrayList<>();

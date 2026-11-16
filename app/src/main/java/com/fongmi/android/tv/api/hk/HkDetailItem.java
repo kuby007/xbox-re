@@ -13,6 +13,13 @@ public class HkDetailItem {
     private String desc = "";
     private String line = "";
     private String colType = "";
+    /**
+     * 条目 extra（功能补全批新增，星辰同弱项的补齐）：JS 详情 setResult 项可携带
+     * extra（播放上下文 JSON），此前在 fromJsDetail 转 HkDetailItem 时被丢弃，
+     * 详情页切集只能裸 URL 重解析。toVod 组装选集时逐集登记进 HkDetailBridge
+     * 的 extra 注册表，与直达路（playHkDirect）同口径。选择器路无 extra 段，恒空。
+     */
+    private String extra = "";
     /** 干跑分类结论（HkRouter.detail 收编时由 HkEpisodeDryClassifier 写入；null=未分类）。 */
     private HkEpisodeDryClassifier.Verdict dryVerdict;
 
@@ -62,6 +69,14 @@ public class HkDetailItem {
 
     public void setColType(String colType) {
         this.colType = colType == null ? "" : colType;
+    }
+
+    public String getExtra() {
+        return extra;
+    }
+
+    public void setExtra(String extra) {
+        this.extra = extra == null ? "" : extra;
     }
 
     public HkEpisodeDryClassifier.Verdict getDryVerdict() {

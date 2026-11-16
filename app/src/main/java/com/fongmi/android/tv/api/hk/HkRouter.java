@@ -1401,6 +1401,9 @@ public class HkRouter {
                 // 官方 dealRule：detail_col_type 作为整页默认样式，无 col_type 的条目回退到它
                 if (col.isEmpty()) col = defaultColType;
                 it.setColType(col);
+                // 功能补全批：保留条目 extra（raw 通道已透传，见 HkJsRuntime 条目转换），
+                // 供 HkDetailBridge.toVod 逐集登记播放上下文；星辰此处丢弃，为其同弱项。
+                it.setExtra(str(m, "extra"));
                 items.add(it);
             }
             if (prefetchFailed && items.isEmpty()) {

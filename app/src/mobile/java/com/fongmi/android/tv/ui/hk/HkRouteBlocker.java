@@ -15,6 +15,8 @@ import com.fongmi.android.tv.api.hk.HkPageParser;
 import com.fongmi.android.tv.api.hk.HkParserKit;
 import com.fongmi.android.tv.api.hk.HkRule;
 import com.fongmi.android.tv.api.hk.HkRuleManager;
+import com.fongmi.android.tv.ui.activity.AdBlockActivity;
+import com.fongmi.android.tv.ui.activity.DownloadActivity;
 import com.fongmi.android.tv.ui.activity.FileActivity;
 import com.fongmi.android.tv.ui.activity.HistoryActivity;
 import com.fongmi.android.tv.ui.activity.HkFavoriteActivity;
@@ -255,8 +257,8 @@ public final class HkRouteBlocker {
 
             @Override
             public void openDownloadRecords(Activity activity) {
-                // oktvpro 一期：星辰下载页不移植，置不可用
-                toastShortBottom(activity, "该功能暂不支持");
+                // 功能补全批：星辰下载页已整包移入，接通真页（星辰原样）
+                DownloadActivity.start(activity);
             }
 
             @Override
@@ -273,15 +275,15 @@ public final class HkRouteBlocker {
             @Override
             public void openAdUrlList(Activity activity) {
                 // 8.83 广告网址列表；星辰唯一的广告页
-                // oktvpro 一期：星辰广告页不移植，置不可用
-                toastShortBottom(activity, "该功能暂不支持");
+                // 功能补全批：AdBlock 管理页已移入，接通真页（星辰原样）
+                AdBlockActivity.start(activity);
             }
 
             @Override
             public void openAdRuleList(Activity activity) {
                 // 8.83 广告规则列表；星辰唯一的广告页
-                // oktvpro 一期：星辰广告页不移植，置不可用
-                toastShortBottom(activity, "该功能暂不支持");
+                // 功能补全批：AdBlock 管理页已移入，接通真页（星辰原样）
+                AdBlockActivity.start(activity);
             }
 
             @Override
