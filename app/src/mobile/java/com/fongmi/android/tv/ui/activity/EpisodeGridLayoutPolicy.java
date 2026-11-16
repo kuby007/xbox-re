@@ -1,12 +1,15 @@
 package com.fongmi.android.tv.ui.activity;
 
+import com.fongmi.android.tv.utils.AdaptiveLayout;
+
 final class EpisodeGridLayoutPolicy {
 
     private EpisodeGridLayoutPolicy() {
     }
 
-    static int getMaxSpan(boolean landscapeLayout, boolean pad) {
-        return landscapeLayout || pad ? 6 : 4;
+    /** 选集最大列数按布局可用宽度（dp）分档：小屏 3 / 常规 4 / 大屏 5–6。 */
+    static int getMaxSpan(int widthDp) {
+        return AdaptiveLayout.episodeSpan(widthDp);
     }
 
     static int getAvailableWidth(int measuredWidth, int screenWidth, int screenHeight, int fallbackInset, boolean landscapeLayout, boolean landscapeConfiguration) {

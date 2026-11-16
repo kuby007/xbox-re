@@ -7,5 +7,5 @@
     android:background="@drawable/shape_video_item"
     android:gravity="center"
     android:textColor="@color/selector_video_text"
-    android:textSize="14sp"
+    android:textSize="13sp"
     tools:text="泥巴" />
