@@ -1,7 +1,12 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.fragment.app.Fragment;
 import androidx.viewbinding.ViewBinding;
 
@@ -11,16 +16,18 @@ import com.fongmi.android.tv.cache.CacheConfig;
 import com.fongmi.android.tv.cache.CacheEngine;
 import com.fongmi.android.tv.databinding.DialogCacheSettingBinding;
 import com.fongmi.android.tv.event.ConfigEvent;
-import com.fongmi.android.tv.lab.LabFileBrowserDialog;
+import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Task;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /**
- * 缓存设置弹窗（增强功能页入口）：总开关 + 八个下级项，行元素与逻辑全部从
- * 播放设置页原缓存段整段迁入（SettingPlayerFragment 已撤段），控件均为 app
- * 现有元素（shape_item 设置行 / ChoiceDialog / LabFileBrowserDialog / 确认弹窗）。
+ * 缓存设置弹窗（增强功能页入口）：总开关 + 下级项，全部用 app 现成元素——
+ * 行 = shape_item 设置行（与设置页同款）；单选 = ChoiceDialog；确认 = MaterialAlertDialogBuilder；
+ * 目录选择 = 脚本管理同款 FileChooser 流程（FileActivity 的 select_dir 模式，
+ * registerForActivityResult + FileChooser.from(launcher).showDirectory()，
+ * 见 ScriptManageDialog.folderLauncher），不再用实验室的 LabFileBrowserDialog。
  * 联动保持原口径：关总开关 → pauseAll + 发 ConfigEvent.common()，首页/详情页/
  * 缓存页入口当场重算显隐；总开关同时是按钮定制的渲染门（关时缓存按钮强制隐藏）。
  */
@@ -28,9 +35,19 @@ public class CacheSettingDialog extends BaseAlertDialog {
 
     private DialogCacheSettingBinding binding;
     private Runnable callback;
-    private String[] cacheMax;
-    private String[] cacheMin;
     private String[] cacheSpace;
+
+    private final ActivityResultLauncher<Intent> folderLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
+                Uri uri = result.getData().getData();
+                if (uri == null) return;
+                String path = FileChooser.getPathFromUri(uri);
+                if (path != null && !path.isEmpty()) {
+                    CacheConfig.get().setRoot(path);
+                    setCacheText();
+                }
+            });
 
     public static void show(Fragment fragment, Runnable callback) {
         CacheSettingDialog dialog = new CacheSettingDialog();
@@ -64,8 +81,6 @@ public class CacheSettingDialog extends BaseAlertDialog {
     protected void initEvent() {
         binding.cacheEnable.setOnClickListener(this::setCacheEnable);
         binding.cacheRoot.setOnClickListener(this::onCacheRoot);
-        binding.cacheMaxQuality.setOnClickListener(this::onCacheMaxQuality);
-        binding.cacheMinQuality.setOnClickListener(this::onCacheMinQuality);
         binding.cacheTasks.setOnClickListener(this::onCacheTasks);
         binding.cacheWifiOnly.setOnClickListener(this::setCacheWifiOnly);
         binding.cacheSpaceLimit.setOnClickListener(this::onCacheSpaceLimit);
@@ -76,16 +91,12 @@ public class CacheSettingDialog extends BaseAlertDialog {
         boolean enabled = CacheConfig.get().isEnabled();
         binding.cacheEnableText.setText(getSwitch(enabled));
         binding.cacheRoot.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        binding.cacheMaxQuality.setVisibility(enabled ? View.VISIBLE : View.GONE);
-        binding.cacheMinQuality.setVisibility(enabled ? View.VISIBLE : View.GONE);
         binding.cacheTasks.setVisibility(enabled ? View.VISIBLE : View.GONE);
         binding.cacheWifiOnly.setVisibility(enabled ? View.VISIBLE : View.GONE);
         binding.cacheSpaceLimit.setVisibility(enabled ? View.VISIBLE : View.GONE);
         binding.cacheUsage.setVisibility(enabled ? View.VISIBLE : View.GONE);
         binding.cacheClear.setVisibility(enabled ? View.VISIBLE : View.GONE);
         binding.cacheRootText.setText(CacheConfig.get().getRootPath());
-        binding.cacheMaxQualityText.setText((cacheMax = ResUtil.getStringArray(R.array.select_cache_quality_max))[CacheConfig.get().getMaxQualityIndex()]);
-        binding.cacheMinQualityText.setText((cacheMin = ResUtil.getStringArray(R.array.select_cache_quality_min))[CacheConfig.get().getMinQualityIndex()]);
         binding.cacheTasksText.setText(String.valueOf(CacheConfig.get().getMaxTasks()));
         binding.cacheWifiOnlyText.setText(getSwitch(CacheConfig.get().isWifiOnly()));
         binding.cacheSpaceLimitText.setText((cacheSpace = ResUtil.getStringArray(R.array.select_cache_space_limit))[CacheConfig.get().getSpaceLimitIndex()]);
@@ -142,27 +153,9 @@ public class CacheSettingDialog extends BaseAlertDialog {
         if (callback != null) callback.run();
     }
 
+    /** 目录选择：脚本管理同款 FileChooser 目录选择流程（系统样式的目录页，非自制浏览器）。 */
     private void onCacheRoot(View view) {
         if (!CacheConfig.get().isEnabled()) return;
-        new LabFileBrowserDialog(requireActivity(), true, path -> {
-            if (path != null && !path.isEmpty()) {
-                CacheConfig.get().setRoot(path);
-                setCacheText();
-            }
-        }).show();
-    }
-
-    private void onCacheMaxQuality(View view) {
-        ChoiceDialog.showSingle(this, R.string.cache_max_quality, cacheMax, CacheConfig.get().getMaxQualityIndex(), which -> {
-            CacheConfig.get().setMaxQualityIndex(which);
-            setCacheText();
-        });
-    }
-
-    private void onCacheMinQuality(View view) {
-        ChoiceDialog.showSingle(this, R.string.cache_min_quality, cacheMin, CacheConfig.get().getMinQualityIndex(), which -> {
-            CacheConfig.get().setMinQualityIndex(which);
-            setCacheText();
-        });
+        FileChooser.from(folderLauncher).showDirectory();
     }
 }

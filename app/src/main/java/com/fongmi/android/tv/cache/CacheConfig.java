@@ -14,7 +14,7 @@ import java.util.Set;
 
 /**
  * 视频缓存配置（照 HkConfig/LabConfig 模式：独立 SharedPreferences）。
- * 总开关默认关；开启后才可管理存放目录与最高/最低画质。
+ * 总开关默认关；开启后才可管理存放目录等下级项。画质不设档：解析返回什么流就下什么。
  */
 public final class CacheConfig {
 
@@ -22,8 +22,6 @@ public final class CacheConfig {
     private static final String KEY_ENABLED = "cache_enabled";
     private static final String KEY_ROOT = "cache_root";
     private static final String KEY_KNOWN_ROOTS = "cache_known_roots";
-    private static final String KEY_MAX_QUALITY = "cache_max_quality";
-    private static final String KEY_MIN_QUALITY = "cache_min_quality";
     private static final String KEY_MAX_TASKS = "cache_max_tasks";
     private static final String KEY_WIFI_ONLY = "cache_wifi_only";
     private static final String KEY_SPACE_LIMIT = "cache_space_limit";
@@ -84,32 +82,6 @@ public final class CacheConfig {
         return out;
     }
 
-    public int getMaxHeight() {
-        return CacheQuality.maxHeight(sp().getInt(KEY_MAX_QUALITY, 0));
-    }
-
-    public int getMaxQualityIndex() {
-        return sp().getInt(KEY_MAX_QUALITY, 0);
-    }
-
-    public void setMaxQualityIndex(int index) {
-        int[] clamped = CacheQuality.clamp(CacheQuality.maxHeight(index), getMinHeight());
-        sp().edit().putInt(KEY_MAX_QUALITY, index).putInt(KEY_MIN_QUALITY, minIndexOf(clamped[1])).apply();
-    }
-
-    public int getMinHeight() {
-        return CacheQuality.minHeight(sp().getInt(KEY_MIN_QUALITY, 0));
-    }
-
-    public int getMinQualityIndex() {
-        return sp().getInt(KEY_MIN_QUALITY, 0);
-    }
-
-    public void setMinQualityIndex(int index) {
-        int[] clamped = CacheQuality.clamp(getMaxHeight(), CacheQuality.minHeight(index));
-        sp().edit().putInt(KEY_MIN_QUALITY, minIndexOf(clamped[1])).apply();
-    }
-
     /** 同时缓存任务数：1/2/3，默认 2。 */
     public int getMaxTasks() {
         int value = sp().getInt(KEY_MAX_TASKS, 2);
@@ -143,8 +115,4 @@ public final class CacheConfig {
         return SPACE_LIMITS[getSpaceLimitIndex()];
     }
 
-    private int minIndexOf(int height) {
-        for (int i = 0; i < CacheQuality.MIN_HEIGHTS.length; i++) if (CacheQuality.MIN_HEIGHTS[i] == height) return i;
-        return 0;
-    }
 }

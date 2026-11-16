@@ -1530,8 +1530,6 @@
     <string name="app_cache">Cache</string>
     <string name="cache_title">Video cache</string>
     <string name="cache_root">Cache folder</string>
-    <string name="cache_max_quality">Max quality</string>
-    <string name="cache_min_quality">Min quality</string>
     <string name="cache_added">Added to cache queue</string>
     <string name="cache_exists">Already cached or queued</string>
     <string name="cache_empty">No cached videos yet</string>
@@ -1551,18 +1549,6 @@
     <string name="cache_select_all">Select all</string>
     <string name="cache_selected">%1$d selected</string>
     <string name="cache_below_min">Below min quality</string>
-    <string-array name="select_cache_quality_max">
-        <item>Unlimited</item>
-        <item>1080P</item>
-        <item>720P</item>
-        <item>480P</item>
-    </string-array>
-    <string-array name="select_cache_quality_min">
-        <item>No limit</item>
-        <item>480P</item>
-        <item>720P</item>
-        <item>1080P</item>
-    </string-array>
     <string name="cache_queued">Queued</string>
     <string name="cache_downloading_plain">Downloading</string>
     <string name="cache_max_tasks">Concurrent cache tasks</string>

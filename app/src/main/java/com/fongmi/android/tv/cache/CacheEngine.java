@@ -405,7 +405,7 @@ public final class CacheEngine {
                 state.relPath = flagFolder + "/" + base;
                 saveQuiet(state, task.dramaDir);
                 M3u8Downloader.Outcome outcome = M3u8Downloader.download(http, url, headers, task,
-                        CacheConfig.get().getMinHeight(), CacheConfig.get().getMaxHeight(), epDir,
+                        epDir,
                         () -> task.cancelled,
                         (done, total) -> {
                             state.doneSegments = done;
@@ -417,8 +417,7 @@ public final class CacheEngine {
                 state.totalSegments = outcome.segments;
                 state.doneSegments = outcome.segments;
                 state.totalBytes = outcome.bytes;
-                state.quality = outcome.height > 0 ? CacheQuality.label(outcome.height) : "";
-                state.belowMin = outcome.belowMin;
+                state.quality = outcome.height > 0 ? outcome.height + "P" : "";
             } else {
                 state.kind = CacheState.KIND_FILE;
                 String ext = CacheNaming.extensionOf(url);

@@ -7,7 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * m3u8 解析与选档（纯逻辑，无 Android 依赖，可 JVM 单测）。
+ * m3u8 解析（纯逻辑，无 Android 依赖，可 JVM 单测）。
  * 支持：主列表多码率、相对地址、AES-128 加密（EXT-X-KEY）、fMP4 初始化段（EXT-X-MAP）。
  */
 public final class M3u8 {
@@ -28,11 +28,6 @@ public final class M3u8 {
         public String keyUri;
         public String initUri;
         public boolean endList;
-    }
-
-    public static final class Selection {
-        public Variant variant;
-        public boolean belowMin;
     }
 
     public static boolean isMaster(String text) {
@@ -90,47 +85,12 @@ public final class M3u8 {
     }
 
     /**
-     * 选档（定稿算法）：选不超过最高档的最高一档；全部档位都高于最高则选最低档；
-     * 选出档位仍低于最低（源站最高就低于下限）时 belowMin=true（照下最高档并标注）。
-     * 无分辨率信息时按码率同理（阈值按高度近似映射不可靠，故码率路径只在全部无高度时按码率取最高≤上限档，
-     * 上限换算：1080P≈8Mbps、720P≈4Mbps、480P≈2Mbps）。
+     * 默认档：主列表的第一档。播放器（ExoPlayer 自适应选轨）在宿主侧没有可复用的
+     * 选档方法，离线下载按「解析返回什么就下什么」口径取主列表第一档
+     * （HLS 源站通常把推荐档放在第一位，播放器冷启也从第一档附近起播）。
      */
-    public static Selection selectVariant(List<Variant> variants, int minHeight, int maxHeight) {
-        Selection sel = new Selection();
-        if (variants == null || variants.isEmpty()) return sel;
-        boolean anyHeight = false;
-        for (Variant v : variants) if (v.height > 0) anyHeight = true;
-        Variant best = null;
-        if (anyHeight) {
-            // 不超过上限的最高档
-            for (Variant v : variants) {
-                if (v.height <= 0) continue;
-                if (maxHeight > 0 && v.height > maxHeight) continue;
-                if (best == null || v.height > best.height || (v.height == best.height && v.bandwidth > best.bandwidth)) best = v;
-            }
-            if (best == null) {
-                // 全部高于上限 → 最低档
-                for (Variant v : variants) {
-                    if (v.height <= 0) continue;
-                    if (best == null || v.height < best.height) best = v;
-                }
-            }
-            if (best == null) best = variants.get(0);
-            sel.variant = best;
-            sel.belowMin = minHeight > 0 && best.height > 0 && best.height < minHeight;
-            return sel;
-        }
-        long maxBw = maxHeight <= 0 ? Long.MAX_VALUE : (maxHeight >= 1080 ? 8_000_000L : maxHeight >= 720 ? 4_000_000L : 2_000_000L);
-        for (Variant v : variants) {
-            if (v.bandwidth > maxBw) continue;
-            if (best == null || v.bandwidth > best.bandwidth) best = v;
-        }
-        if (best == null) {
-            for (Variant v : variants) if (best == null || v.bandwidth < best.bandwidth) best = v;
-        }
-        sel.variant = best;
-        sel.belowMin = false;
-        return sel;
+    public static Variant firstVariant(List<Variant> variants) {
+        return variants == null || variants.isEmpty() ? null : variants.get(0);
     }
 
     public static Media parseMedia(String text, String baseUri) {

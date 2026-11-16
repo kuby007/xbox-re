@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * m3u8 下载器（纯逻辑 + CacheHttp 抽象）：主列表选档 → 分片并发下载（已下跳过，天然断点续传）
+ * m3u8 下载器（纯逻辑 + CacheHttp 抽象）：主列表取默认档 → 分片并发下载（已下跳过，天然断点续传）
  * → key/初始化段落地 → 重写本地 index.m3u8。AES-128 分片保持加密原样，本地列表引用本地 key，
  * 播放器（ExoPlayer HLS）播放时解密，与在线播放同路径。
  */
@@ -30,7 +30,6 @@ public final class M3u8Downloader {
     public static final class Outcome {
         public int height;
         public long bandwidth;
-        public boolean belowMin;
         public int segments;
         public long bytes;
     }
@@ -43,7 +42,7 @@ public final class M3u8Downloader {
     }
 
     public static Outcome download(CacheHttp http, String playlistUrl, Map<String, String> headers, Object tag,
-                                   int minHeight, int maxHeight, File outDir,
+                                   File outDir,
                                    CacheHttp.CancelFlag cancel, Listener listener) throws IOException {
         if (!outDir.exists() && !outDir.mkdirs()) throw new IOException("cannot create dir: " + outDir);
         String text = http.getText(playlistUrl, headers, tag);
@@ -51,18 +50,17 @@ public final class M3u8Downloader {
         Outcome outcome = new Outcome();
         String mediaText = text;
         String mediaUrl = playlistUrl;
-        // 主列表选档：选中的变体仍是主列表时按同一画质上下限再选一层（深度上限防环）；
-        // outcome 的画质/belowMin 以最终落到媒体列表的那一层选档为准。
+        // 主列表取默认档（第一档，见 M3u8.firstVariant）：选中的变体仍是主列表时
+        // 同口径再取一层（深度上限防环）；outcome 的画质以最终落到媒体列表的那层为准。
         int depth = 0;
         while (M3u8.isMaster(mediaText)) {
             if (++depth > MAX_MASTER_DEPTH) throw new IOException("master playlist nested too deep");
             List<M3u8.Variant> variants = M3u8.parseMaster(mediaText, mediaUrl);
-            M3u8.Selection sel = M3u8.selectVariant(variants, minHeight, maxHeight);
-            if (sel.variant == null) throw new IOException("no variant in master playlist");
-            outcome.height = sel.variant.height;
-            outcome.bandwidth = sel.variant.bandwidth;
-            outcome.belowMin = sel.belowMin;
-            mediaUrl = sel.variant.uri;
+            M3u8.Variant variant = M3u8.firstVariant(variants);
+            if (variant == null) throw new IOException("no variant in master playlist");
+            outcome.height = variant.height;
+            outcome.bandwidth = variant.bandwidth;
+            mediaUrl = variant.uri;
             mediaText = http.getText(mediaUrl, headers, tag);
             if (!M3u8.isPlaylist(mediaText)) throw new IOException("not an m3u8 playlist");
         }

@@ -199,7 +199,7 @@ public final class CacheStore {
             for (CacheState s : states) {
                 if (!s.isDone()) continue;
                 sb.append("- [").append(s.flag).append("] ").append(s.episodeName);
-                if (!s.quality.isEmpty()) sb.append("（").append(s.quality).append(s.belowMin ? "，低于设定最低画质" : "").append("）");
+                if (!s.quality.isEmpty()) sb.append("（").append(s.quality).append("）");
                 sb.append('\n');
             }
             Files.write(new File(dramaDir, INFO_NAME).toPath(), sb.toString().getBytes(StandardCharsets.UTF_8));
