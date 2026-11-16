@@ -147,6 +147,7 @@ import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
 import com.fongmi.android.tv.ui.dialog.TitleDialog;
 import com.fongmi.android.tv.ui.dialog.TrackDialog;
 import com.fongmi.android.tv.ui.dialog.VideoContentDialog;
+import com.fongmi.android.tv.utils.AdaptiveLayout;
 import com.fongmi.android.tv.utils.Clock;
 import com.fongmi.android.tv.utils.EpisodeTitleCompact;
 import com.fongmi.android.tv.utils.FileChooser;
@@ -747,7 +748,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.info.setOnClickListener(view -> onInfo());
         mBinding.control.keep.setOnClickListener(view -> onKeep());
         mBinding.control.cache.setOnClickListener(view -> onCacheCurrent());
-        mBinding.cacheEpisodes.setOnClickListener(view -> onCacheEpisodes());
+        if (mBinding.cacheEpisodes != null) mBinding.cacheEpisodes.setOnClickListener(view -> onCacheEpisodes());
         mBinding.control.osdDiagnostics.setOnClickListener(view -> onOsdDiagnostics());
         mBinding.control.play.setOnClickListener(view -> checkPlay());
         mBinding.control.next.setOnClickListener(view -> checkNext());
@@ -922,6 +923,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setRecyclerView() {
+        setPosterSize();
         mBinding.flag.setHasFixedSize(true);
         mBinding.flag.setItemAnimator(null);
         mBinding.flag.addItemDecoration(new SpaceItemDecoration(8));
@@ -953,8 +955,30 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.parse.setAdapter(mParseAdapter = new ParseAdapter(this, ViewType.DARK));
     }
 
+    /** 竖屏布局的海报按屏宽分档定尺寸（92×124 / 108×144dp）；横屏与平板布局无此视图，自动跳过。 */
+    private void setPosterSize() {
+        if (mBinding.poster == null) return;
+        int widthDp = Math.round(ResUtil.getScreenWidth(this) / getResources().getDisplayMetrics().density);
+        ViewGroup.LayoutParams params = mBinding.poster.getLayoutParams();
+        params.width = ResUtil.dp2px(AdaptiveLayout.posterWidth(widthDp));
+        params.height = ResUtil.dp2px(AdaptiveLayout.posterHeight(widthDp));
+        mBinding.poster.setLayoutParams(params);
+    }
+
+    private void loadPoster(String name, String pic) {
+        if (mBinding.poster != null) ImgUtil.load(name, pic, mBinding.poster);
+    }
+
     private int getEpisodeSpanCount() {
-        return EpisodeGridLayoutPolicy.getMaxSpan(isLand(), ResUtil.isPad());
+        int widthPx = EpisodeGridLayoutPolicy.getAvailableWidth(
+                mBinding.episode.getWidth(),
+                ResUtil.getScreenWidth(this),
+                ResUtil.getScreenHeight(this),
+                0,
+                isLand(),
+                ResUtil.isLand(this));
+        int widthDp = Math.round(widthPx / getResources().getDisplayMetrics().density);
+        return EpisodeGridLayoutPolicy.getMaxSpan(widthDp);
     }
 
     private void setVideoView() {
@@ -1546,6 +1570,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             showEmpty();
         } else {
             mBinding.name.setText(getName());
+            loadPoster(getName(), getPic());
             App.post(mR4, 10000);
             checkSearch(false);
         }
@@ -1566,6 +1591,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         item.checkPic(getPic());
         item.checkName(getName());
         item.checkContent(getContent());
+        loadPoster(item.getName(), item.getPic());
         mBinding.name.setText(item.getName());
         mFlagAdapter.addAll(item.getFlags());
         App.removeCallbacks(mR4);
@@ -2118,7 +2144,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         if (mBinding == null) return;
         boolean on = CacheConfig.get().isEnabled();
         mBinding.control.cache.setVisibility(on ? View.VISIBLE : View.GONE);
-        mBinding.cacheEpisodes.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (mBinding.cacheEpisodes != null) mBinding.cacheEpisodes.setVisibility(on ? View.VISIBLE : View.GONE);
     }
 
     private int flagIndexOf(Flag flag) {

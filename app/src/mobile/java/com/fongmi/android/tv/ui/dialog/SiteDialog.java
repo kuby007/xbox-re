@@ -1,10 +1,13 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import android.content.ClipData;
+import android.content.ClipDescription;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.text.Editable;
 import android.text.TextUtils;
+import android.view.DragEvent;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,10 +35,13 @@ import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteBlockSetting;
+import com.fongmi.android.tv.setting.SiteGroupOrderStore;
 import com.fongmi.android.tv.ui.adapter.SiteAdapter;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
+import com.fongmi.android.tv.utils.AdaptiveLayout;
 import com.fongmi.android.tv.utils.LocalScriptSource;
+import com.fongmi.android.tv.utils.NameCleaner;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
@@ -58,7 +64,9 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     private boolean range;
     private boolean change;
     private boolean block;
-    private int columnCount = 1;
+    private int columnCount = 2;
+    private int baseColumn = 2;
+    private View draggedGroupView;
 
     public static SiteDialog create() {
         return new SiteDialog();
@@ -102,7 +110,8 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         groups = getGroups();
         binding.recycler.setAdapter(adapter);
         adapter.search(search).change(change);
-        setColumnCount(Setting.getSiteColumn());
+        baseColumn = Setting.getSiteColumn();
+        setColumnCount(resolveColumnCount(baseColumn));
         setGroupView();
         filter();
         binding.recycler.setItemAnimator(null);
@@ -196,13 +205,26 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
 
     private void onColumnToggle(View view) {
         Util.hideKeyboard(binding.keyword);
-        int nextColumn = columnCount == 1 ? 2 : 1;
-        Setting.putSiteColumn(nextColumn);
-        setColumnCount(nextColumn);
+        baseColumn = baseColumn == 1 ? 2 : 1;
+        Setting.putSiteColumn(baseColumn);
+        setColumnCount(resolveColumnCount(baseColumn));
+    }
+
+    /** 弹窗实际宽度（dp），与 configureWindow 的宽度口径一致，供列数分档。 */
+    private int dialogWidthDp() {
+        float density = requireContext().getResources().getDisplayMetrics().density;
+        int screenDp = Math.round(ResUtil.getScreenWidth(requireContext()) / density);
+        boolean land = ResUtil.isLand(requireContext());
+        return Math.min(Math.round(screenDp * (land ? 0.5f : 0.92f)), 620);
+    }
+
+    /** 单列设置恒为 1 列；多列设置按弹窗宽度分档：常规 2 列、宽屏 3 列。 */
+    private int resolveColumnCount(int base) {
+        return base == 1 ? 1 : AdaptiveLayout.siteSpan(dialogWidthDp());
     }
 
     private void setColumnCount(int count) {
-        columnCount = count == 2 ? 2 : 1;
+        columnCount = Math.max(1, Math.min(3, count));
         if (itemDecoration != null) binding.recycler.removeItemDecoration(itemDecoration);
         itemDecoration = new SpaceItemDecoration(columnCount, 8);
         binding.recycler.addItemDecoration(itemDecoration);
@@ -212,7 +234,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     }
 
     private List<String> getGroups() {
-        return new ArrayList<>(Site.getGroups(SiteBlockSetting.filter(VodConfig.get().getSites(), block)));
+        return SiteGroupOrderStore.sortGroups(new ArrayList<>(Site.getGroups(SiteBlockSetting.filter(VodConfig.get().getSites(), block))));
     }
 
     private void setGroupView() {
@@ -231,8 +253,10 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.setMarginEnd(ResUtil.dp2px(8));
         button.setLayoutParams(params);
-        button.setText(all ? getString(R.string.site_group_all) : group);
+        button.setText(all ? getString(R.string.site_group_all) : NameCleaner.clean(group));
         button.setTag(group);
+        button.setTextSize(12);
+        button.setCornerRadius(ResUtil.dp2px(16));
         button.setSingleLine(true);
         button.setAllCaps(false);
         button.setMinWidth(0);
@@ -246,7 +270,55 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         button.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.dialog_outlined_button_bg));
         button.setStrokeColor(ContextCompat.getColorStateList(requireContext(), R.color.dialog_outlined_button_stroke));
         button.setOnClickListener(v -> onGroupClick(group, button));
+        button.setOnDragListener(groupDragListener);
+        if (!all) button.setOnLongClickListener(v -> startGroupDrag(button, group));
         return button;
+    }
+
+    /** 分类按钮长按拖动调序：拖到目标按钮位置即换位，松手后按当前行顺序持久化。 */
+    private boolean startGroupDrag(View view, String group) {
+        Util.hideKeyboard(binding.keyword);
+        draggedGroupView = view;
+        view.setAlpha(0.55f);
+        view.startDragAndDrop(ClipData.newPlainText("site_group", group), new View.DragShadowBuilder(view), null, 0);
+        return true;
+    }
+
+    private final View.OnDragListener groupDragListener = (view, event) -> {
+        switch (event.getAction()) {
+            case DragEvent.ACTION_DRAG_STARTED:
+                return event.getClipDescription() != null && event.getClipDescription().hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN);
+            case DragEvent.ACTION_DRAG_ENTERED: {
+                View dragged = draggedGroupView;
+                if (dragged == null || dragged == view) return true;
+                ViewGroup parent = binding.groupList;
+                int from = parent.indexOfChild(dragged);
+                int to = parent.indexOfChild((View) view);
+                if (from < 0 || to < 1) return true; // 第 0 个是固定的「全部」，不参与换位
+                parent.removeView(dragged);
+                parent.addView(dragged, to);
+                return true;
+            }
+            case DragEvent.ACTION_DRAG_ENDED: {
+                if (draggedGroupView != null) {
+                    draggedGroupView.setAlpha(1f);
+                    draggedGroupView = null;
+                    saveGroupOrder();
+                }
+                return true;
+            }
+            default:
+                return true;
+        }
+    };
+
+    private void saveGroupOrder() {
+        List<String> order = new ArrayList<>();
+        for (int i = 0; i < binding.groupList.getChildCount(); i++) {
+            Object tag = binding.groupList.getChildAt(i).getTag();
+            if (tag != null && !tag.toString().isEmpty()) order.add(tag.toString());
+        }
+        SiteGroupOrderStore.save(order);
     }
 
     private void onGroupClick(String group, View view) {

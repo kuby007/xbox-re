@@ -17,6 +17,7 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.setting.SiteBlockSetting;
 import com.fongmi.android.tv.setting.SiteOrderStore;
+import com.fongmi.android.tv.utils.NameCleaner;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -175,7 +176,7 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         boolean blocked = SiteBlockSetting.isBlocked(item);
         boolean on = block || !search || change;
         boolean singleColumn = column == 1;
-        holder.binding.text.setText(item.getName());
+        holder.binding.text.setText(NameCleaner.clean(item.getName()));
         holder.binding.health.setBackgroundTintList(ColorStateList.valueOf(SiteHealthStore.getColor(item)));
         holder.binding.text.setEnabled(on);
         holder.binding.text.setFocusable(on);
