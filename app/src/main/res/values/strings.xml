@@ -5,7 +5,7 @@
 
     <!-- Live -->
     <string name="live_pass">Pass</string>
-    <string name="live_refresh">Refresh</string>
+    <string name="live_refresh">Refresh site</string>
     <string name="live_line">Line <xliff:g name="name">%s</xliff:g></string>
     <string name="live_control_source">Live source</string>
     <string name="live_no_epg">00:00 - 23:59 暂无节目信息</string>
@@ -824,6 +824,7 @@
     <string name="home_button_area_bottom">Bottom navigation</string>
     <string name="home_button_fixed">Fixed</string>
     <string name="home_button_top_full">Top display area is full (max 4 buttons)</string>
+    <string name="home_button_bottom_forbidden">This button cannot be moved to the bottom navigation</string>
     <string name="player_button_config_summary">%1$d/%2$d shown</string>
     <string name="player_pad_live">Tablet live</string>
     <string name="player_button_up">Up</string>
@@ -1321,7 +1322,7 @@
     <string name="script_url_duplicate">名称或 url 已存在</string>
     <string name="script_import">导入脚本</string>
     <string name="script_edit">编辑脚本</string>
-    <string name="menu_proxy">代理</string>
+    <string name="menu_proxy">代理开关</string>
     <string name="menu_ext">扩展参数</string>
     <string name="setting_default_proxy">默认代理</string>
     <string name="setting_default_proxy_hint">代理地址</string>
@@ -1535,8 +1536,8 @@
     <string name="cache_not_done">This episode is not fully cached yet</string>
     <string name="cache_file_missing">Cached file is missing</string>
     <string name="cache_error_no_url">No playable address resolved</string>
-    <string name="app_cache">Cache</string>
-    <string name="cache_title">Video cache</string>
+    <string name="app_cache">Cache videos</string>
+    <string name="cache_title">Cache videos</string>
     <string name="cache_root">Cache folder</string>
     <string name="cache_added">Added to cache queue</string>
     <string name="cache_exists">Already cached or queued</string>

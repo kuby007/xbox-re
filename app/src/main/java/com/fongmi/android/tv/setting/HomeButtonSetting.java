@@ -15,19 +15,26 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 首页按钮定制配置（主存）：三区域有序列表 + 显隐集合，独立 SP "home_buttons"。
+ * 首页按钮定制配置（主存）：三区域有序列表，独立 SP "home_buttons"。
  * <p>
+ * 二轮改版模型：显隐不再是独立维度，**位置即显隐**——按钮在顶部显示区/底部导航
+ * 即显示，在顶部隐藏区（⋮ 子菜单）即隐藏态。定制界面是一条连续列表，排序只靠
+ * 上移/下移，移动贯穿三区：移出区域边界即变更区域归属（move() 在扁平列表上操作）。
  * 模型只保存 13 个可动按钮：history/keep/refresh/proxy/ext/cache/sync/push_apk/
  * push_play/enhance/script/hiker/lab。固定按钮不进模型：search 隐含顶部显示区首位，
  * vod/live 隐含底部导航头部，setting 隐含底部导航尾部（渲染层拼装）。
- * 显隐与区域分离：隐藏只是 visible=false，按钮仍留在原区域列表里保住位置。
  * <p>
- * 迁移：首次运行（无 init 标记）按出厂默认布局生成，但 hiker/lab 若在旧开关
- * （HkConfig hk_nav_entry / LabConfig nav_entry 原始 SP 值）中已存为关，则
- * 仍进底部导航列表但 visible=false，不把用户已关掉的入口重新打开。
+ * 硬约束在 move() 边界拦截：顶部显示区可动数 ≤ MAX_TOP_SHOW（搜索恒在首位）；
+ * 底部导航只收 BOTTOM_ALLOWED（其余下移跨界被挡）；点播/直播/设置不在模型里，
+ * 天然不可移动。实验室「显示入口」以本类为主存：开 ⇔ lab 不在顶部隐藏区，
+ * 关 ⇔ lab 在顶部隐藏区；LabConfig.getNavEntry()/setNavEntry() 委托到
+ * isLabShown()/setLabShown()，persist 时同步镜像回 lab 原 SP 键。
  * <p>
- * 实验室「显示入口」以本类为主存：LabConfig.getNavEntry()/setNavEntry() 委托到
- * isLabShown()/setLabShown()，并把结果镜像写回 lab 的原 SP 键（仅作迁移数据源）。
+ * 迁移：① 首次运行（无 init 标记）按出厂默认布局生成，hiker/lab 若在旧开关
+ * （HkConfig hk_nav_entry / LabConfig nav_entry 原始 SP 值）中已存为关，则直接
+ * 进顶部隐藏区，不把用户已关掉的入口重新打开。② 旧模型（init 已有但无 model_v2
+ * 标记）一次性迁移：三区列表保留，旧 hidden 集里的项一律迁入顶部隐藏区末尾
+ * （按其原区域顺序），其余按原区域，随后删 hidden 键。
  */
 public final class HomeButtonSetting {
 
@@ -52,12 +59,19 @@ public final class HomeButtonSetting {
     /** 顶部显示区可动按钮上限（另加固定 search 共 4 个）。 */
     public static final int MAX_TOP_SHOW = 3;
 
+    /** move() 结果：成功 / 已到列表尽头 / 顶部显示区满员被挡 / 禁入底部导航被挡。 */
+    public enum MoveResult {
+        OK, EDGE, TOP_FULL, BOTTOM_FORBIDDEN
+    }
+
     private static final String PREF = "home_buttons";
     private static final String KEY_INIT = "init";
+    private static final String KEY_MODEL_V2 = "model_v2";
     private static final String KEY_TOP_SHOW = "top_show";
     private static final String KEY_TOP_HIDE = "top_hide";
     private static final String KEY_BOTTOM = "bottom";
     private static final String KEY_HIDDEN = "hidden";
+    private static final String KEY_LAB_LAST_AREA = "lab_last_area";
 
     /** 全部可动按钮（校验/计数用）。 */
     public static final List<String> ALL = Arrays.asList(
@@ -73,7 +87,6 @@ public final class HomeButtonSetting {
     private static List<String> sTopShow;
     private static List<String> sTopHide;
     private static List<String> sBottom;
-    private static Set<String> sHidden;
     private static boolean sLoaded;
     private static int sRevision;
 
@@ -91,18 +104,30 @@ public final class HomeButtonSetting {
             sTopShow = new ArrayList<>(DEFAULT_TOP_SHOW);
             sTopHide = new ArrayList<>(DEFAULT_TOP_HIDE);
             sBottom = new ArrayList<>(DEFAULT_BOTTOM);
-            sHidden = new HashSet<>();
-            // 迁移：读已存值初始化，已关掉的入口保持隐藏（默认无存值时两开关均为开）。
-            if (!HkConfig.get().getNavEntry()) sHidden.add(HIKER);
-            if (!LabConfig.get().peekNavEntry()) sHidden.add(LAB);
+            // 迁移：读已存值初始化，已关掉的入口直接进顶部隐藏区（默认无存值时两开关均为开）。
+            if (!HkConfig.get().getNavEntry()) moveToAreaInternal(HIKER, AREA_TOP_HIDE);
+            if (!LabConfig.get().peekNavEntry()) moveToAreaInternal(LAB, AREA_TOP_HIDE);
+            persist();
+        } else if (!sp.getBoolean(KEY_MODEL_V2, false)) {
+            // 旧模型一次性迁移：hidden 集里的项迁入顶部隐藏区，其余按原区域。
+            sTopShow = sanitize(parse(sp.getString(KEY_TOP_SHOW, "")), AREA_TOP_SHOW);
+            sTopHide = sanitize(parse(sp.getString(KEY_TOP_HIDE, "")), AREA_TOP_HIDE);
+            sBottom = sanitize(parse(sp.getString(KEY_BOTTOM, "")), AREA_BOTTOM);
+            Set<String> hidden = new HashSet<>(parse(sp.getString(KEY_HIDDEN, "")));
+            hidden.retainAll(ALL);
+            List<String> migrants = new ArrayList<>();
+            for (String id : sTopShow) if (hidden.contains(id)) migrants.add(id);
+            for (String id : sBottom) if (hidden.contains(id)) migrants.add(id);
+            sTopShow.removeAll(migrants);
+            sBottom.removeAll(migrants);
+            for (String id : migrants) if (!sTopHide.contains(id)) sTopHide.add(id);
+            for (String id : ALL) if (areaOfInternal(id) < 0) sTopHide.add(id);
             persist();
         } else {
             sTopShow = sanitize(parse(sp.getString(KEY_TOP_SHOW, "")), AREA_TOP_SHOW);
             sTopHide = sanitize(parse(sp.getString(KEY_TOP_HIDE, "")), AREA_TOP_HIDE);
             sBottom = sanitize(parse(sp.getString(KEY_BOTTOM, "")), AREA_BOTTOM);
-            sHidden = new HashSet<>(parse(sp.getString(KEY_HIDDEN, "")));
-            sHidden.retainAll(ALL);
-            // 兜底：任何可动按钮若不在任何区域（旧数据/异常），补回顶部隐藏区末尾。
+            // 兜底：任何可动按钮若不在任何区域（异常数据），补回顶部隐藏区末尾。
             for (String id : ALL) if (areaOfInternal(id) < 0) sTopHide.add(id);
         }
         sLoaded = true;
@@ -133,12 +158,16 @@ public final class HomeButtonSetting {
     private static void persist() {
         sp().edit()
                 .putBoolean(KEY_INIT, true)
+                .putBoolean(KEY_MODEL_V2, true)
                 .putString(KEY_TOP_SHOW, TextUtils.join(",", sTopShow))
                 .putString(KEY_TOP_HIDE, TextUtils.join(",", sTopHide))
                 .putString(KEY_BOTTOM, TextUtils.join(",", sBottom))
-                .putString(KEY_HIDDEN, TextUtils.join(",", sHidden))
+                .remove(KEY_HIDDEN)
                 .apply();
         sRevision++;
+        // 实验室镜像：lab 的原 SP 键只作迁移数据源，状态变化时同步写回保持一致。
+        // 显隐值在这里直接算好传入，避免镜像方法回调本类造成 ensure() 自递归。
+        LabConfig.get().mirrorNavEntry(areaOfInternal(LAB) == AREA_TOP_SHOW || areaOfInternal(LAB) == AREA_BOTTOM);
     }
 
     private static List<String> listFor(int area) {
@@ -159,18 +188,28 @@ public final class HomeButtonSetting {
         return -1;
     }
 
-    /** 某区域的有序可动按钮列表（副本，含隐藏项）。 */
+    /** 无约束的区域间移动（仅迁移初始化用）：从原区域摘下、追加到目标区域末尾。 */
+    private static void moveToAreaInternal(String id, int area) {
+        int from = areaOfInternal(id);
+        if (from < 0 || from == area) return;
+        listFor(from).remove(id);
+        listFor(area).add(id);
+    }
+
+    /** 某区域的有序可动按钮列表（副本）。 */
     public static synchronized List<String> getList(int area) {
         ensure();
         return new ArrayList<>(listFor(area));
     }
 
-    /** 某区域实际要渲染的按钮：过滤隐藏项（缓存总开关等业务门由渲染层再过滤）。 */
+    /**
+     * 某区域实际要渲染的按钮：新模型下区域列表即渲染列表
+     * （顶部显示区→工具栏、顶部隐藏区→⋮ 子菜单、底部区→底部导航；
+     * 缓存总开关等业务门由渲染层再过滤）。
+     */
     public static synchronized List<String> getVisibleList(int area) {
         ensure();
-        List<String> list = new ArrayList<>();
-        for (String id : listFor(area)) if (!sHidden.contains(id)) list.add(id);
-        return list;
+        return new ArrayList<>(listFor(area));
     }
 
     public static synchronized int getArea(String id) {
@@ -178,85 +217,108 @@ public final class HomeButtonSetting {
         return areaOfInternal(id);
     }
 
+    /** 是否处于显示态：不在顶部隐藏区即显示（lab/hiker 的入口开关即读此语义）。 */
     public static synchronized boolean isVisible(String id) {
         ensure();
-        return areaOfInternal(id) >= 0 && !sHidden.contains(id);
+        int area = areaOfInternal(id);
+        return area == AREA_TOP_SHOW || area == AREA_BOTTOM;
     }
 
-    public static synchronized void setVisible(String id, boolean visible) {
+    /** 扁平列表（顶显 + ⋮区 + 底导拼接），定制界面按此渲染一条连续列表。 */
+    public static synchronized List<String> flatList() {
         ensure();
-        if (!ALL.contains(id)) return;
-        if (visible) sHidden.remove(id);
-        else sHidden.add(id);
-        persist();
-    }
-
-    /** 区域内上下移动；已到边界返回 false。 */
-    public static synchronized boolean moveWithin(String id, int offset) {
-        ensure();
-        List<String> list = listFor(areaOfInternal(id));
-        int index = list.indexOf(id);
-        int target = index + offset;
-        if (index < 0 || target < 0 || target >= list.size()) return false;
-        list.remove(index);
-        list.add(target, id);
-        persist();
-        return true;
+        List<String> flat = new ArrayList<>(sTopShow);
+        flat.addAll(sTopHide);
+        flat.addAll(sBottom);
+        return flat;
     }
 
     /**
-     * 跨区域移动（追加到目标区域末尾）。硬约束在此拦截：
-     * 底部导航只收 BOTTOM_ALLOWED；顶部显示区可动数不得超过 MAX_TOP_SHOW。
+     * 沿扁平列表上移/下移一位（offset ±1），移出区域边界即变更区域归属。
+     * 边界约束：跨入顶部显示区时满员 → TOP_FULL；跨入底部导航时不在允许集
+     * → BOTTOM_FORBIDDEN；已到列表尽头 → EDGE。被挡时数据不变，界面层据结果提示。
      */
-    public static synchronized boolean moveToArea(String id, int area) {
+    public static synchronized MoveResult move(String id, int offset) {
         ensure();
-        if (!ALL.contains(id)) return false;
-        int from = areaOfInternal(id);
-        if (from < 0 || from == area) return false;
-        if (area == AREA_BOTTOM && !BOTTOM_ALLOWED.contains(id)) return false;
-        if (area == AREA_TOP_SHOW && sTopShow.size() >= MAX_TOP_SHOW) return false;
-        listFor(from).remove(id);
-        listFor(area).add(id);
-        persist();
-        return true;
-    }
-
-    public static boolean canMoveToArea(String id, int area) {
-        if (area == AREA_BOTTOM && !BOTTOM_ALLOWED.contains(id)) return false;
-        synchronized (HomeButtonSetting.class) {
-            ensure();
-            if (area == AREA_TOP_SHOW && areaOfInternal(id) != AREA_TOP_SHOW && sTopShow.size() >= MAX_TOP_SHOW) return false;
+        if (!ALL.contains(id) || offset == 0) return MoveResult.EDGE;
+        List<String> flat = flatList();
+        int index = flat.indexOf(id);
+        int target = index + offset;
+        if (index < 0 || target < 0 || target >= flat.size()) return MoveResult.EDGE;
+        int fromArea = areaOfInternal(id);
+        int toArea = areaOfPosition(target);
+        if (toArea == AREA_TOP_SHOW && fromArea != AREA_TOP_SHOW && sTopShow.size() >= MAX_TOP_SHOW) return MoveResult.TOP_FULL;
+        if (toArea == AREA_BOTTOM && fromArea != AREA_BOTTOM && !BOTTOM_ALLOWED.contains(id)) return MoveResult.BOTTOM_FORBIDDEN;
+        int[] sizes = {sTopShow.size(), sTopHide.size(), sBottom.size()};
+        flat.remove(index);
+        flat.add(target, id);
+        if (fromArea != toArea) {
+            sizes[fromArea]--;
+            sizes[toArea]++;
         }
-        return true;
+        splitFlat(flat, sizes);
+        if (LAB.equals(id)) {
+            // lab 的「上次所在显示区」：落在显示区记落点，被拖进 ⋮ 区记来源，供开关拨开时恢复
+            if (toArea != AREA_TOP_HIDE) sp().edit().putInt(KEY_LAB_LAST_AREA, toArea).apply();
+            else if (fromArea != AREA_TOP_HIDE) sp().edit().putInt(KEY_LAB_LAST_AREA, fromArea).apply();
+        }
+        persist();
+        return MoveResult.OK;
     }
 
-    /** 实验室显示状态（主存）：在任一区域且未隐藏。 */
+    private static int areaOfPosition(int position) {
+        if (position < sTopShow.size()) return AREA_TOP_SHOW;
+        if (position < sTopShow.size() + sTopHide.size()) return AREA_TOP_HIDE;
+        return AREA_BOTTOM;
+    }
+
+    private static void splitFlat(List<String> flat, int[] sizes) {
+        sTopShow = new ArrayList<>(flat.subList(0, sizes[0]));
+        sTopHide = new ArrayList<>(flat.subList(sizes[0], sizes[0] + sizes[1]));
+        sBottom = new ArrayList<>(flat.subList(sizes[0] + sizes[1], flat.size()));
+    }
+
+    /** 实验室显示状态（主存）：不在顶部隐藏区即为开。 */
     public static synchronized boolean isLabShown() {
         ensure();
-        return areaOfInternal(LAB) >= 0 && !sHidden.contains(LAB);
+        return areaOfInternal(LAB) != AREA_TOP_HIDE && areaOfInternal(LAB) >= 0;
     }
 
-    /** 实验室显隐切换：只改显隐，区域/位置不变。 */
+    /**
+     * 实验室显隐切换（位置即显隐）：关 → 把 lab 挪进顶部隐藏区（原区域记入
+     * lab_last_area）；开 → 挪回上次所在显示区（从未记录时回底部导航；
+     * 目标为顶部显示区但满员时退回底部导航）。
+     */
     public static synchronized void setLabShown(boolean shown) {
-        setVisible(LAB, shown);
+        ensure();
+        if (shown == isLabShown()) return;
+        if (!shown) {
+            int from = areaOfInternal(LAB);
+            if (from != AREA_TOP_HIDE && from >= 0) sp().edit().putInt(KEY_LAB_LAST_AREA, from).apply();
+            moveToAreaInternal(LAB, AREA_TOP_HIDE);
+        } else {
+            int target = sp().getInt(KEY_LAB_LAST_AREA, AREA_BOTTOM);
+            if (target == AREA_TOP_SHOW && sTopShow.size() >= MAX_TOP_SHOW) target = AREA_BOTTOM;
+            if (target != AREA_TOP_SHOW && target != AREA_BOTTOM) target = AREA_BOTTOM;
+            moveToAreaInternal(LAB, target);
+        }
+        persist();
     }
 
-    /** 恢复出厂默认布局（全部可动按钮回到默认区域且可见，不再读旧开关）。 */
+    /** 恢复出厂默认布局（全部可动按钮回到默认区域）。 */
     public static synchronized void reset() {
         ensure();
         sTopShow = new ArrayList<>(DEFAULT_TOP_SHOW);
         sTopHide = new ArrayList<>(DEFAULT_TOP_HIDE);
         sBottom = new ArrayList<>(DEFAULT_BOTTOM);
-        sHidden = new HashSet<>();
+        sp().edit().remove(KEY_LAB_LAST_AREA).apply();
         persist();
     }
 
-    /** 当前已显示的可动按钮数（定制界面 summary 用）。 */
+    /** 当前处于显示态的可动按钮数（定制界面 summary 用）：顶显 + 底导。 */
     public static synchronized int getVisibleCount() {
         ensure();
-        int count = 0;
-        for (String id : ALL) if (!sHidden.contains(id)) count++;
-        return count;
+        return sTopShow.size() + sBottom.size();
     }
 
     public static synchronized int getTotalCount() {

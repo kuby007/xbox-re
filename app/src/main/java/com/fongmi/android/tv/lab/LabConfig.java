@@ -145,8 +145,10 @@ public final class LabConfig {
 
     /**
      * 实验室「显示入口」开关：主存已迁到首页按钮定制（HomeButtonSetting），
-     * 这里读写都委托过去，保证配置源弹窗与按钮定制是同一份状态、双向同步；
-     * 同时把结果镜像写回原 SP 键，保留它作为迁移数据源的语义。
+     * 这里读写都委托过去，保证配置源弹窗与按钮定制是同一份状态、双向同步。
+     * 二轮定稿映射（位置即显隐）：开 ⇔ lab 不在顶部隐藏区（按其定制区域显示，
+     * 从未定制过默认在底部导航区）；关 ⇔ lab 被挪进顶部隐藏区。弹窗里拨关/拨开
+     * 即是对 lab 位置的移动；在定制列表里把 lab 拖进/拖出顶部隐藏区，本开关同步变化。
      */
     public boolean getNavEntry() {
         return HomeButtonSetting.isLabShown();
@@ -154,7 +156,12 @@ public final class LabConfig {
 
     public void setNavEntry(boolean value) {
         HomeButtonSetting.setLabShown(value);
-        sp().edit().putBoolean(KEY_NAV_ENTRY, value).apply();
+        mirrorNavEntry(value);
+    }
+
+    /** 把当前显隐结果镜像写回原 SP 键（仅作迁移数据源）；由 HomeButtonSetting.persist 调用，值由调用方算好传入。 */
+    public void mirrorNavEntry(boolean shown) {
+        sp().edit().putBoolean(KEY_NAV_ENTRY, shown).apply();
     }
 
     /** 只读 lab 原始 SP 值（不经 HomeButtonSetting 委托），供按钮定制首次迁移读取。 */

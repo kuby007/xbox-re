@@ -4,7 +4,7 @@
     <string name="hk_code">&lt;/></string>
     <string name="version_check_url">http://gh.haikuoshijie.cn/https://github.com/qiusunshine/hiker-rules/blob/master/versions.json</string>
     <string name="version_check_url2">https://ghproxy.com/https://raw.githubusercontent.com/qiusunshine/hiker-rules/master/versions.json</string>
-    <string name="nav_hiker">海阔</string>
+    <string name="nav_hiker">小程序</string>
     <string name="hk_title">海阔</string>
     <string name="hk_nav_entry_title">底部导航海阔</string>
     <string name="hk_nav_entry_hint">显示或隐藏首页底部导航的海阔入口</string>

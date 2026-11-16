@@ -5,7 +5,7 @@
 
     <!-- Live -->
     <string name="live_pass">密码</string>
-    <string name="live_refresh">刷新</string>
+    <string name="live_refresh">刷新站点</string>
     <string name="live_line">线路 <xliff:g name="name">%s</xliff:g></string>
     <string name="live_control_source">直播源</string>
 
@@ -822,6 +822,7 @@
     <string name="home_button_area_bottom">底部导航</string>
     <string name="home_button_fixed">固定</string>
     <string name="home_button_top_full">顶部显示区已满（最多 4 个）</string>
+    <string name="home_button_bottom_forbidden">该按钮不能移入底部导航</string>
     <string name="player_button_config_summary">显示 %1$d/%2$d</string>
     <string name="player_pad_live">平板直播</string>
     <string name="player_button_up">上移</string>
@@ -1298,7 +1299,7 @@
     <string name="script_url_duplicate">名称或 url 已存在</string>
     <string name="script_import">导入脚本</string>
     <string name="script_edit">编辑脚本</string>
-    <string name="menu_proxy">代理</string>
+    <string name="menu_proxy">代理开关</string>
     <string name="menu_ext">扩展参数</string>
     <string name="setting_default_proxy">默认代理</string>
     <string name="setting_default_proxy_hint">代理地址</string>
@@ -1510,8 +1511,8 @@
     <string name="cache_not_done">该集尚未缓存完成</string>
     <string name="cache_file_missing">缓存文件不存在</string>
     <string name="cache_error_no_url">解析不到可缓存的地址</string>
-    <string name="app_cache">缓存</string>
-    <string name="cache_title">视频缓存</string>
+    <string name="app_cache">缓存视频</string>
+    <string name="cache_title">缓存视频</string>
     <string name="cache_root">存放目录</string>
     <string name="cache_added">已加入缓存队列</string>
     <string name="cache_exists">已缓存或已在队列中</string>

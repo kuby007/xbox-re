@@ -4,6 +4,7 @@ import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -29,11 +30,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 首页按钮定制弹窗：骨架仿 PlayerButtonConfigDialog（现有弹窗元素，不新造控件）。
- * 三个区域分段列出按钮，每项可显隐（眼睛）、区域内上/下移、点区域 chip 跨区移动。
- * 硬约束由 HomeButtonSetting 数据层拦截，界面层再置灰/跳过：
- * 搜索/点播/直播/设置是固定伪行（不可操作）；顶显满员时移入被拒并提示；
- * 禁移底导的按钮 chip 循环跳过底部导航；缓存总开关关时缓存行整行置灰。
+ * 首页按钮定制弹窗（二轮改版）：骨架仿 PlayerButtonConfigDialog（现有弹窗元素）。
+ * 三区合并为一条连续列表，区域只作分段标题；排序只靠上移/下移，移动贯穿三区
+ * （移出区域边界即变更区域归属，位置即显隐：在 ⋮ 区 = 隐藏态）。
+ * 去掉区域切换 chip、每行眼睛显隐开关与固定项的「固定」文字；固定项
+ * （搜索/点播/直播/设置）是无操作钮的伪行。约束由 HomeButtonSetting.move()
+ * 在边界拦截：顶显满员上移被挡提示、禁入底导下移被挡提示；
+ * 缓存总开关关时缓存行整行置灰不可操作。实验室的显隐即其区域位置，
+ * 拖进/拖出 ⋮ 区与实验室弹窗「显示入口」开关自动同步（同一主存）。
  * 每次变更发 ConfigEvent.common()，首页工具栏/底部导航即时重建。
  */
 public class HomeButtonConfigDialog extends BaseAlertDialog {
@@ -157,27 +161,25 @@ public class HomeButtonConfigDialog extends BaseAlertDialog {
         static final int FIXED = 2;
 
         final int type;
-        final int area;
         final String id;
         final int titleRes;
 
-        private Row(int type, int area, String id, int titleRes) {
+        private Row(int type, String id, int titleRes) {
             this.type = type;
-            this.area = area;
             this.id = id;
             this.titleRes = titleRes;
         }
 
         static Row section(int area) {
-            return new Row(SECTION, area, null, areaName(area));
+            return new Row(SECTION, null, areaName(area));
         }
 
-        static Row item(int area, String id) {
-            return new Row(ITEM, area, id, titleOf(id));
+        static Row item(String id) {
+            return new Row(ITEM, id, titleOf(id));
         }
 
-        static Row fixed(int area, int titleRes) {
-            return new Row(FIXED, area, null, titleRes);
+        static Row fixed(int titleRes) {
+            return new Row(FIXED, null, titleRes);
         }
     }
 
@@ -188,15 +190,15 @@ public class HomeButtonConfigDialog extends BaseAlertDialog {
         void reload() {
             rows.clear();
             rows.add(Row.section(HomeButtonSetting.AREA_TOP_SHOW));
-            rows.add(Row.fixed(HomeButtonSetting.AREA_TOP_SHOW, R.string.menu_search));
-            for (String id : HomeButtonSetting.getList(HomeButtonSetting.AREA_TOP_SHOW)) rows.add(Row.item(HomeButtonSetting.AREA_TOP_SHOW, id));
+            rows.add(Row.fixed(R.string.menu_search));
+            for (String id : HomeButtonSetting.getList(HomeButtonSetting.AREA_TOP_SHOW)) rows.add(Row.item(id));
             rows.add(Row.section(HomeButtonSetting.AREA_TOP_HIDE));
-            for (String id : HomeButtonSetting.getList(HomeButtonSetting.AREA_TOP_HIDE)) rows.add(Row.item(HomeButtonSetting.AREA_TOP_HIDE, id));
+            for (String id : HomeButtonSetting.getList(HomeButtonSetting.AREA_TOP_HIDE)) rows.add(Row.item(id));
             rows.add(Row.section(HomeButtonSetting.AREA_BOTTOM));
-            rows.add(Row.fixed(HomeButtonSetting.AREA_BOTTOM, R.string.nav_vod));
-            rows.add(Row.fixed(HomeButtonSetting.AREA_BOTTOM, R.string.nav_live));
-            for (String id : HomeButtonSetting.getList(HomeButtonSetting.AREA_BOTTOM)) rows.add(Row.item(HomeButtonSetting.AREA_BOTTOM, id));
-            rows.add(Row.fixed(HomeButtonSetting.AREA_BOTTOM, R.string.nav_setting));
+            rows.add(Row.fixed(R.string.nav_vod));
+            rows.add(Row.fixed(R.string.nav_live));
+            for (String id : HomeButtonSetting.getList(HomeButtonSetting.AREA_BOTTOM)) rows.add(Row.item(id));
+            rows.add(Row.fixed(R.string.nav_setting));
             notifyDataSetChanged();
         }
 
@@ -224,69 +226,42 @@ public class HomeButtonConfigDialog extends BaseAlertDialog {
             AdapterHomeButtonConfigBinding b = item.binding;
             b.name.setText(row.titleRes);
             if (row.type == Row.FIXED) {
-                b.visible.setImageResource(R.drawable.ic_player_button_visible);
-                b.visible.setEnabled(false);
-                b.area.setText(R.string.home_button_fixed);
-                b.area.setEnabled(false);
-                b.up.setEnabled(false);
-                b.down.setEnabled(false);
+                // 固定项：无操作钮、不显示任何标签文字，仅名称（淡化表示不可定制）
+                b.up.setVisibility(View.GONE);
+                b.down.setVisibility(View.GONE);
                 b.root.setAlpha(0.55f);
-                b.name.setAlpha(1f);
                 b.root.setOnClickListener(null);
                 return;
             }
-            boolean visible = HomeButtonSetting.isVisible(row.id);
             boolean cacheBlocked = HomeButtonSetting.CACHE.equals(row.id) && !CacheConfig.get().isEnabled();
-            List<String> areaList = HomeButtonSetting.getList(row.area);
-            int index = areaList.indexOf(row.id);
-            b.visible.setImageResource(visible ? R.drawable.ic_player_button_visible : R.drawable.ic_player_button_hidden);
-            b.visible.setContentDescription(getString(visible ? R.string.setting_show : R.string.setting_hide));
-            b.visible.setEnabled(!cacheBlocked);
-            b.area.setText(areaName(row.area));
-            b.area.setEnabled(!cacheBlocked);
-            b.up.setEnabled(!cacheBlocked && index > 0);
-            b.down.setEnabled(!cacheBlocked && index >= 0 && index < areaList.size() - 1);
+            List<String> flat = HomeButtonSetting.flatList();
+            int flatIndex = flat.indexOf(row.id);
+            b.up.setVisibility(View.VISIBLE);
+            b.down.setVisibility(View.VISIBLE);
+            b.up.setEnabled(!cacheBlocked && flatIndex > 0);
+            b.down.setEnabled(!cacheBlocked && flatIndex >= 0 && flatIndex < flat.size() - 1);
             b.root.setAlpha(cacheBlocked ? 0.45f : 1f);
-            b.name.setAlpha(visible ? 1f : 0.55f);
-            b.visible.setOnClickListener(view -> {
-                HomeButtonSetting.setVisible(row.id, !HomeButtonSetting.isVisible(row.id));
-                changed();
-                reload();
-                setSummary();
-            });
-            b.up.setOnClickListener(view -> {
-                if (HomeButtonSetting.moveWithin(row.id, -1)) {
-                    changed();
-                    reload();
-                }
-            });
-            b.down.setOnClickListener(view -> {
-                if (HomeButtonSetting.moveWithin(row.id, 1)) {
-                    changed();
-                    reload();
-                }
-            });
-            b.area.setOnClickListener(view -> cycleArea(row));
-            b.root.setOnClickListener(view -> b.visible.performClick());
+            b.up.setOnClickListener(view -> onMove(row.id, -1));
+            b.down.setOnClickListener(view -> onMove(row.id, 1));
+            b.root.setOnClickListener(null);
         }
 
-        /** 区域 chip 循环：显示区→隐藏区→底部导航→显示区；禁移底导者跳过底导，顶显满员提示并停留。 */
-        private void cycleArea(Row row) {
-            int[] order = {HomeButtonSetting.AREA_TOP_SHOW, HomeButtonSetting.AREA_TOP_HIDE, HomeButtonSetting.AREA_BOTTOM};
-            int index = 0;
-            for (int i = 0; i < order.length; i++) if (order[i] == row.area) index = i;
-            for (int step = 1; step < order.length; step++) {
-                int candidate = order[(index + step) % order.length];
-                if (candidate == HomeButtonSetting.AREA_BOTTOM && !HomeButtonSetting.canMoveToArea(row.id, candidate)) continue;
-                if (HomeButtonSetting.moveToArea(row.id, candidate)) {
+        private void onMove(String id, int offset) {
+            HomeButtonSetting.MoveResult result = HomeButtonSetting.move(id, offset);
+            switch (result) {
+                case OK:
                     changed();
                     reload();
-                    return;
-                }
-                if (candidate == HomeButtonSetting.AREA_TOP_SHOW) {
+                    setSummary();
+                    break;
+                case TOP_FULL:
                     Notify.show(R.string.home_button_top_full);
-                    return;
-                }
+                    break;
+                case BOTTOM_FORBIDDEN:
+                    Notify.show(R.string.home_button_bottom_forbidden);
+                    break;
+                default:
+                    break;
             }
         }
 
