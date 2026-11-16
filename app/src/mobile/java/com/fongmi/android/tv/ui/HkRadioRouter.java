@@ -3,13 +3,14 @@ package com.fongmi.android.tv.ui;
 import android.app.Activity;
 
 import com.fongmi.android.tv.legado.LegadoAudio;
+import com.fongmi.android.tv.ui.activity.AudioBookActivity;
 import com.github.catvod.crawler.SpiderDebug;
 
 /**
  * 海阔电台路由：跟音乐路由一样是「调用」别的播放器——电台归听书播放器。
  * 识别口径：规则名含 电台/广播 且不含 音乐/听歌/歌曲（唱片电台那类歌单
  * 仍归音乐播放器）。命中后把选集整表建成听书专辑（台名＝集名），
- * 章节地址在听书页内走海阔解析（星辰听书页的 hkRule 分支（一期不移植））。
+ * 章节地址在听书页内走海阔解析（AudioBookActivity 的 hkRule 分支）。
  * 此前电台规则被音乐关键词（PyMusicSource 的识别表含「电台」）吞进
  * 音乐播放器、或落到视频播放器，听书从没被调用（他 2026-10-28 点名）。
  */
@@ -161,9 +162,16 @@ public class HkRadioRouter {
             }
             if (!found) start = Math.max(0, Math.min(selIdx, album.chapters.size() - 1));
             album.index = start;
-            // oktvpro 一期：听书页不移植，置不可用
-            LegadoAudio.put(album);
-            try { android.widget.Toast.makeText(activity, "听书功能暂不可用", android.widget.Toast.LENGTH_SHORT).show(); } catch (Throwable ignored2) {}
+            // 海阔历史（2026-11-14 他亲定：海阔历史必有数据）：直达形
+            // （vodId＝被点集址，与收藏直达形同键）建记录并把键带入专
+            // 辑——听书页据它恢复/回写进度；此前电台直达从不在海阔历
+            // 史留行，历史页里找不到播过的电台。
+            album.hkHistoryKey = com.fongmi.android.tv.api.hk.HkHistoryRecorder
+                    .keyOf(ruleTitle, episodeUrl);
+            com.fongmi.android.tv.api.hk.HkHistoryRecorder.recordOpened(
+                    album.hkHistoryKey, album.title, album.coverUrl, album.hkLine,
+                    album.chapters.get(start).name, album.chapters.get(start).url);
+            AudioBookActivity.start(activity, LegadoAudio.put(album));
             try {
                 SpiderDebug.log("hk", "routeHk claimed rule=%s chapters=%d start=%d",
                         ruleTitle, album.chapters.size(), start);
@@ -217,9 +225,18 @@ public class HkRadioRouter {
                 return false;
             }
             album.index = 0;
-            // oktvpro 一期：听书页不移植，置不可用
-            LegadoAudio.put(album);
-            try { android.widget.Toast.makeText(activity, "听书功能暂不可用", android.widget.Toast.LENGTH_SHORT).show(); } catch (Throwable ignored2) {}
+            // 海阔历史（同 routeHkGo 口径）：详情形键＝本页 vodId（intent
+            // 的 id，与 VideoActivity.getHistoryKey 同值），建记录带键。
+            String detailId = activity.getIntent() == null ? ""
+                    : activity.getIntent().getStringExtra("id");
+            if (detailId != null && !detailId.isEmpty()) {
+                album.hkHistoryKey = com.fongmi.android.tv.api.hk.HkHistoryRecorder
+                        .keyOf(ruleTitle, detailId);
+                com.fongmi.android.tv.api.hk.HkHistoryRecorder.recordOpened(
+                        album.hkHistoryKey, album.title, album.coverUrl, album.hkLine,
+                        album.chapters.get(0).name, album.chapters.get(0).url);
+            }
+            AudioBookActivity.start(activity, LegadoAudio.put(album));
             try {
                 SpiderDebug.log("hk", "routeHkDetail claimed rule=%s chapters=%d",
                         ruleTitle, album.chapters.size());

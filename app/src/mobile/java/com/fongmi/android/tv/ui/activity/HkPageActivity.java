@@ -420,8 +420,14 @@ public class HkPageActivity extends BaseActivity {
             return;
         }
         if (!http && lower.endsWith(".epub")) {
-            // 一期口径：本地书阅读未移植（LocalEpub 为桩），不打开阅读器
-            Notify.show("阅读功能暂不可用");
+            try {
+                Intent it = new Intent(Intent.ACTION_VIEW, uri);
+                it.setClass(this, com.fongmi.android.tv.localbook.LocalBookOpenActivity.class);
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(it);
+            } catch (Exception e) {
+                Notify.show("无法打开此文件");
+            }
             return;
         }
         openExternalBySuffix(uri, displayName);

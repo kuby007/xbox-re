@@ -12,6 +12,18 @@
 
     <style name="Theme.App" parent="Theme.Base" />
 
+    <!-- ImportActivity 总门主题（自星辰 Theme.XingChen.ImportGate 摘录，父主题按本仓口径改挂 Theme.App）：
+         本类是 AppCompatActivity，必须挂 AppCompat 血统的透明样式，挂平台 Translucent 主题会在
+         onPostCreate 抛 IllegalStateException（星辰 1.4.63 真机实证），不许改回平台主题。 -->
+    <style name="Theme.XingChen.ImportGate" parent="Theme.App">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="Theme.Crash" parent="Theme.Base">
         <item name="android:windowDisablePreview">true</item>
         <item name="android:windowBackground">@color/grey_700</item>
