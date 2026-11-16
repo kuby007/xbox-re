@@ -5,6 +5,7 @@ import android.text.TextUtils;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Site;
+import com.fongmi.android.tv.utils.OrderMerge;
 import com.github.catvod.utils.Prefers;
 import com.google.gson.reflect.TypeToken;
 
@@ -23,8 +24,12 @@ public class SiteOrderStore {
         if (sites == null || sites.size() < 2) return;
         List<String> keys = load();
         if (keys.isEmpty()) return;
+        List<String> current = new ArrayList<>();
+        for (Site site : sites) current.add(site.getKey());
+        // 合并规则（OrderMerge）：已存顺序优先、新站点追加末尾、已删站点自动剔除
+        List<String> ordered = OrderMerge.merge(keys, current);
         Map<String, Integer> indexes = new HashMap<>();
-        for (int i = 0; i < keys.size(); i++) indexes.put(keys.get(i), i);
+        for (int i = 0; i < ordered.size(); i++) indexes.put(ordered.get(i), i);
         sites.sort((a, b) -> Integer.compare(indexes.getOrDefault(a.getKey(), Integer.MAX_VALUE), indexes.getOrDefault(b.getKey(), Integer.MAX_VALUE)));
     }
 
