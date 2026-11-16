@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.lab.LabActivity;
-import com.fongmi.android.tv.api.hk.HkConfig;
+import com.fongmi.android.tv.cache.CacheConfig;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.playback.ViewingRecordSyncStore;
@@ -21,6 +21,7 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteFeature;
 import com.fongmi.android.tv.databinding.FragmentSettingEnhanceBinding;
 import com.fongmi.android.tv.setting.CustomCspSetting;
+import com.fongmi.android.tv.setting.HomeButtonSetting;
 import com.fongmi.android.tv.setting.ProxySetting;
 import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
@@ -28,6 +29,7 @@ import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.CspWarmupDialog;
 import com.fongmi.android.tv.ui.dialog.CustomCspDialog;
 import com.fongmi.android.tv.ui.dialog.DebugLogDialog;
+import com.fongmi.android.tv.ui.dialog.HomeButtonConfigDialog;
 import com.fongmi.android.tv.ui.dialog.LoginStateLearnDialog;
 import com.fongmi.android.tv.ui.dialog.ManagePageDialog;
 import com.fongmi.android.tv.ui.dialog.OneKeySyncDialog;
@@ -110,14 +112,7 @@ public class SettingEnhanceFragment extends BaseFragment {
             else Notify.show(R.string.setting_custom_csp_permission_required);
         }));
         mBinding.lab.setOnClickListener(view -> LabActivity.start(requireContext()));
-        mBinding.hikerNav.setOnClickListener(view -> {
-            HkConfig.get().setNavEntry(!HkConfig.get().getNavEntry());
-            setText();
-            // 与实验室同口径（AGENTS.md §28）：改完开关发 ConfigEvent(COMMON)，
-            // 首页当场 setNavigation() 重算。本开关在 HomeActivity 内的 Fragment 里，
-            // 不发事件则 Activity 不经历 onResume、可见性要等重启才变。
-            ConfigEvent.common();
-        });
+        mBinding.homeButton.setOnClickListener(view -> HomeButtonConfigDialog.show(this, this::setText));
         mBinding.loginState.setOnClickListener(view -> LoginStateLearnDialog.show(this, this::setText));
         mBinding.oneKeySync.setOnClickListener(v -> OneKeySyncDialog.create().show(requireActivity()));
         mBinding.scriptManage.setOnClickListener(view -> ScriptManageDialog.show(this));
@@ -131,7 +126,8 @@ public class SettingEnhanceFragment extends BaseFragment {
         ViewGroup parent = (ViewGroup) mBinding.customCsp.getParent();
         View[] order = {
                 mBinding.lab,
-                mBinding.hikerNav,
+                mBinding.homeButton,
+                mBinding.cacheSetting,
                 mBinding.customCsp,
                 mBinding.webHomeExtension,
                 mBinding.remoteTrust,
@@ -161,7 +157,8 @@ public class SettingEnhanceFragment extends BaseFragment {
     }
 
     private void setText() {
-        safeSet("hikerNav", mBinding.hikerNavText, () -> getSwitch(HkConfig.get().getNavEntry()));
+        safeSet("homeButton", mBinding.homeButtonText, () -> getString(R.string.player_button_config_summary, HomeButtonSetting.getVisibleCount(), HomeButtonSetting.getTotalCount()));
+        safeSet("cacheSetting", mBinding.cacheSettingText, () -> getSwitch(CacheConfig.get().isEnabled()));
         if (!canSetText()) return;
         safeSet("driveCheck", mBinding.driveCheckText, () -> getSwitch(Setting.isDriveCheck()));
         safeSet("debugLog", mBinding.debugLogText, () -> getSwitch(Setting.isDebugLog()));

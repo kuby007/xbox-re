@@ -818,6 +818,12 @@
     <string name="player">播放核心</string>
     <string name="player_render">渲染方式</string>
     <string name="player_button_config">播放器按钮</string>
+    <string name="home_button_config">首页按钮定制</string>
+    <string name="home_button_area_top_show">顶部显示区</string>
+    <string name="home_button_area_top_hide">顶部隐藏区</string>
+    <string name="home_button_area_bottom">底部导航</string>
+    <string name="home_button_fixed">固定</string>
+    <string name="home_button_top_full">顶部显示区已满（最多 4 个）</string>
     <string name="player_button_config_summary">显示 %1$d/%2$d</string>
     <string name="player_pad_live">平板直播</string>
     <string name="player_button_up">上移</string>
