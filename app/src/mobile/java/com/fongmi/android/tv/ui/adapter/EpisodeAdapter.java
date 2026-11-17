@@ -9,10 +9,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.databinding.AdapterEpisodeGridBinding;
 import com.fongmi.android.tv.databinding.AdapterEpisodeHoriBinding;
+import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.base.BaseEpisodeHolder;
 import com.fongmi.android.tv.ui.base.ViewType;
 import com.fongmi.android.tv.ui.holder.EpisodeGridHolder;
 import com.fongmi.android.tv.ui.holder.EpisodeHoriHolder;
+import com.fongmi.android.tv.utils.DetailText;
 import com.fongmi.android.tv.utils.EpisodeTitleCompact;
 
 import java.util.ArrayList;
@@ -41,6 +43,9 @@ public class EpisodeAdapter extends RecyclerView.Adapter<BaseEpisodeHolder> {
 
     public void addAll(List<Episode> items) {
         EpisodeTitleCompact.apply(items);
+        // 名称切换（清洗名⇄原名）：清洗开时在 compact 结果之上再过一遍 NameCleaner；
+        // 关闭时 apply() 已把 displayName 复位为原名/短显名，不额外处理。
+        if (Setting.isEpisodeNameCleaned()) for (Episode item : items) item.setDisplayName(DetailText.episodeName(item.getDisplayName(), true));
         mItems.clear();
         mItems.addAll(items);
         notifyDataSetChanged();

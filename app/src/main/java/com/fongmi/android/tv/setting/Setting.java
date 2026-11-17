@@ -442,6 +442,24 @@ public class Setting {
         Prefers.put("compact_episode_title", compact);
     }
 
+    /** 选集集名显示：true=清洗名（过 NameCleaner），false=原名。默认原名（与移植前行为一致）。 */
+    public static boolean isEpisodeNameCleaned() {
+        return Prefers.getBoolean("episode_name_cleaned");
+    }
+
+    public static void putEpisodeNameCleaned(boolean cleaned) {
+        Prefers.put("episode_name_cleaned", cleaned);
+    }
+
+    /** 选集视图模式：true=宫格，false=横滑列表。默认宫格。 */
+    public static boolean isEpisodeGridMode() {
+        return Prefers.getBoolean("episode_grid_mode", true);
+    }
+
+    public static void putEpisodeGridMode(boolean grid) {
+        Prefers.put("episode_grid_mode", grid);
+    }
+
     public static boolean isSiteHealthSort() {
         return Prefers.getBoolean("site_health_sort", true);
     }

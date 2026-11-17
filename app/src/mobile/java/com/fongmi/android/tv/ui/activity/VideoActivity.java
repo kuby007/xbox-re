@@ -147,8 +147,8 @@ import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
 import com.fongmi.android.tv.ui.dialog.TitleDialog;
 import com.fongmi.android.tv.ui.dialog.TrackDialog;
 import com.fongmi.android.tv.ui.dialog.VideoContentDialog;
-import com.fongmi.android.tv.utils.AdaptiveLayout;
 import com.fongmi.android.tv.utils.Clock;
+import com.fongmi.android.tv.utils.DetailText;
 import com.fongmi.android.tv.utils.EpisodeTitleCompact;
 import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.ImgUtil;
@@ -271,6 +271,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private boolean decodeSwitchRefreshing;
     private int deferredFullscreenOrientation = Configuration.ORIENTATION_UNDEFINED;
     private int mEpisodeSpanCount;
+    private boolean mEpisodeGridMode = true;
     private int mStatusBarInset;
     private int mEpisodeBottomInset;
     private int mNavigationRightInset;
@@ -738,10 +739,12 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.search.setOnClickListener(view -> onSearch());
         mBinding.castAction.setOnClickListener(view -> onCast());
         mBinding.settingAction.setOnClickListener(view -> onSetting());
+        mBinding.keepAction.setOnClickListener(view -> onKeep());
+        mBinding.episodeFileName.setOnClickListener(view -> onEpisodeFileName());
+        mBinding.episodeViewMode.setOnClickListener(view -> onEpisodeViewMode());
         mBinding.actor.setOnClickListener(view -> onActor());
         mBinding.content.setOnClickListener(view -> onContent());
         mBinding.reverse.setOnClickListener(view -> onReverse());
-        mBinding.director.setOnClickListener(view -> onDirector());
         mBinding.name.setOnLongClickListener(view -> onChange());
         mBinding.content.setOnLongClickListener(view -> onCopy());
         mBinding.control.back.setOnClickListener(view -> onBack());
@@ -924,7 +927,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setRecyclerView() {
-        setPosterSize();
         mBinding.flag.setHasFixedSize(true);
         mBinding.flag.setItemAnimator(null);
         mBinding.flag.addItemDecoration(new SpaceItemDecoration(8));
@@ -934,12 +936,14 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.episodeGroup.setItemAnimator(null);
         mBinding.episodeGroup.setAdapter(mEpisodeGroupAdapter = new EpisodeGroupAdapter(this));
         mEpisodeSpanCount = getEpisodeSpanCount();
+        mEpisodeGridMode = Setting.isEpisodeGridMode();
         mBinding.episode.setNestedScrollingEnabled(false);
         mBinding.episode.setHasFixedSize(false);
         mBinding.episode.setItemAnimator(null);
-        mBinding.episode.setLayoutManager(new GridLayoutManager(this, mEpisodeSpanCount));
-        mBinding.episode.addItemDecoration(mEpisodeDecoration = new SpaceItemDecoration(mEpisodeSpanCount, 8));
-        mBinding.episode.setAdapter(mEpisodeAdapter = new EpisodeAdapter(this, ViewType.GRID));
+        applyEpisodeLayoutManager();
+        mBinding.episode.setAdapter(mEpisodeAdapter = new EpisodeAdapter(this, mEpisodeGridMode ? ViewType.GRID : ViewType.HORI));
+        setEpisodeNameIcon();
+        setEpisodeViewIcon();
         mBinding.episode.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
@@ -954,20 +958,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.parse.setItemAnimator(null);
         mBinding.control.parse.addItemDecoration(new SpaceItemDecoration(8));
         mBinding.control.parse.setAdapter(mParseAdapter = new ParseAdapter(this, ViewType.DARK));
-    }
-
-    /** 竖屏布局的海报按屏宽分档定尺寸（92×124 / 108×144dp）；横屏与平板布局无此视图，自动跳过。 */
-    private void setPosterSize() {
-        if (mBinding.poster == null) return;
-        int widthDp = Math.round(ResUtil.getScreenWidth(this) / getResources().getDisplayMetrics().density);
-        ViewGroup.LayoutParams params = mBinding.poster.getLayoutParams();
-        params.width = ResUtil.dp2px(AdaptiveLayout.posterWidth(widthDp));
-        params.height = ResUtil.dp2px(AdaptiveLayout.posterHeight(widthDp));
-        mBinding.poster.setLayoutParams(params);
-    }
-
-    private void loadPoster(String name, String pic) {
-        if (mBinding.poster != null) ImgUtil.load(name, pic, mBinding.poster);
     }
 
     private int getEpisodeSpanCount() {
@@ -1571,7 +1561,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             showEmpty();
         } else {
             mBinding.name.setText(getName());
-            loadPoster(getName(), getPic());
             App.post(mR4, 10000);
             checkSearch(false);
         }
@@ -1592,7 +1581,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         item.checkPic(getPic());
         item.checkName(getName());
         item.checkContent(getContent());
-        loadPoster(item.getName(), item.getPic());
         mBinding.name.setText(item.getName());
         mFlagAdapter.addAll(item.getFlags());
         App.removeCallbacks(mR4);
@@ -1611,10 +1599,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         setText(mBinding.site, R.string.detail_site, getSite().getName());
         setText(mBinding.director, R.string.detail_director, item.getDirector());
         setText(mBinding.actor, R.string.detail_actor, item.getActor());
-        setText(mBinding.content, 0, item.getContent());
+        setText(mBinding.content, 0, DetailText.mergeContent(buildOtherText(item), item.getContent()));
         setDetailLyrics(item.getContent());
         setText(mBinding.remark, 0, item.getRemarks());
-        setOther(mBinding.other, item);
+        // 站源与导演都为空时整行折叠，不留空白行
+        mBinding.siteDirectorRow.setVisibility(item.getDirector().isEmpty() && getSite().getName().isEmpty() ? View.GONE : View.VISIBLE);
         updateAudioStageText();
         if (mAudioStageVisible) applyAudioPageMode(true);
     }
@@ -1643,13 +1632,13 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         };
     }
 
-    private void setOther(TextView view, Vod item) {
+    /** 年份+地区+类型整串（原 other 独立行的内容），移植后并入简介正文，合成规则见 DetailText.mergeContent。 */
+    private String buildOtherText(Vod item) {
         StringBuilder sb = new StringBuilder();
         if (!item.getYear().isEmpty()) sb.append(getString(R.string.detail_year, item.getYear())).append("  ");
         if (!item.getArea().isEmpty()) sb.append(getString(R.string.detail_area, item.getArea())).append("  ");
         if (!item.getTypeName().isEmpty()) sb.append(getString(R.string.detail_type, NameCleaner.clean(item.getTypeName()))).append("  ");
-        view.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);
-        view.setText(Util.substring(sb.toString(), 2));
+        return sb.length() == 0 ? "" : Util.substring(sb.toString(), 2);
     }
 
     private void getPlayer(Flag flag, Episode episode) {
@@ -1900,6 +1889,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.next.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
         mBinding.control.prev.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
         mBinding.reverse.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
+        mBinding.episodeFileName.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
+        mBinding.episodeViewMode.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.more.setVisibility(View.GONE);
         List<EpisodeGroupAdapter.Group> groups = EpisodeGroupAdapter.build(size, getSelectedEpisodePosition(items), mHistory != null && mHistory.isRevSort());
@@ -1966,10 +1957,23 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         return Math.max(0, position - position % span);
     }
 
+    /** 选集视图模式落位：宫格=GridLayoutManager+自适应分档列数；列表=横向 LinearLayoutManager（chip 横滑）。 */
+    private void applyEpisodeLayoutManager() {
+        if (mEpisodeDecoration != null) mBinding.episode.removeItemDecoration(mEpisodeDecoration);
+        if (mEpisodeGridMode) {
+            mBinding.episode.setLayoutManager(new GridLayoutManager(this, mEpisodeSpanCount));
+            mBinding.episode.addItemDecoration(mEpisodeDecoration = new SpaceItemDecoration(mEpisodeSpanCount, 8));
+        } else {
+            mBinding.episode.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+            mBinding.episode.addItemDecoration(mEpisodeDecoration = new SpaceItemDecoration(8));
+        }
+    }
+
     private void updateEpisodeSpan(List<Episode> items) {
         int span = getEpisodeSpan(items);
         if (span == mEpisodeSpanCount) return;
         mEpisodeSpanCount = span;
+        if (!mEpisodeGridMode) return;
         mBinding.episode.setLayoutManager(new GridLayoutManager(this, mEpisodeSpanCount));
         if (mEpisodeDecoration != null) mBinding.episode.removeItemDecoration(mEpisodeDecoration);
         mBinding.episode.addItemDecoration(mEpisodeDecoration = new SpaceItemDecoration(mEpisodeSpanCount, 8));
@@ -2072,10 +2076,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.actor.setMaxLines(mBinding.actor.getMaxLines() == 1 ? Integer.MAX_VALUE : 1);
     }
 
-    private void onDirector() {
-        mBinding.director.setMaxLines(mBinding.director.getMaxLines() == 1 ? Integer.MAX_VALUE : 1);
-    }
-
     private void onContent() {
         CharSequence content = mBinding.content.getText();
         if (TextUtils.isEmpty(content)) return;
@@ -2100,6 +2100,33 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private void onReverse() {
         mHistory.setRevSort(!mHistory.isRevSort());
         reverseEpisode(false);
+    }
+
+    /** 选集行「名称」：集名清洗名⇄原名切换（持久化 Setting.episode_name_cleaned，取值在 EpisodeAdapter.addAll 落地）。 */
+    private void onEpisodeFileName() {
+        Setting.putEpisodeNameCleaned(!Setting.isEpisodeNameCleaned());
+        setEpisodeNameIcon();
+        refreshEpisodeTitles();
+    }
+
+    private void setEpisodeNameIcon() {
+        mBinding.episodeFileName.setImageResource(Setting.isEpisodeNameCleaned() ? R.drawable.ic_detail_name_full : R.drawable.ic_detail_name_short);
+    }
+
+    /** 选集行「视图」：宫格⇄横滑列表切换（持久化 Setting.episode_grid_mode，图标显示当前模式）。 */
+    private void onEpisodeViewMode() {
+        mEpisodeGridMode = !mEpisodeGridMode;
+        Setting.putEpisodeGridMode(mEpisodeGridMode);
+        List<Episode> items = mEpisodeAdapter == null ? new ArrayList<>() : new ArrayList<>(mEpisodeAdapter.getItems());
+        mBinding.episode.setAdapter(mEpisodeAdapter = new EpisodeAdapter(this, mEpisodeGridMode ? ViewType.GRID : ViewType.HORI));
+        applyEpisodeLayoutManager();
+        if (!items.isEmpty()) setEpisodeItems(items);
+        setEpisodeViewIcon();
+        scrollEpisodeToSelected();
+    }
+
+    private void setEpisodeViewIcon() {
+        mBinding.episodeViewMode.setImageResource(mEpisodeGridMode ? R.drawable.ic_detail_view_grid : R.drawable.ic_detail_view_list);
     }
 
     private boolean onChange() {
@@ -4195,6 +4222,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         boolean kept = Keep.find(getHistoryKey()) != null;
         mBinding.control.keep.setImageResource(kept ? R.drawable.ic_control_keep_on : R.drawable.ic_control_keep_off);
         mBinding.audioKeepAction.setSelected(kept);
+        mBinding.keepAction.setImageResource(kept ? R.drawable.ic_control_keep_on : R.drawable.ic_control_keep_off);
     }
 
     private void checkLockImg() {
@@ -4356,11 +4384,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.name.setVisibility(visible ? View.GONE : View.VISIBLE);
         mBinding.remark.setVisibility(visible ? View.GONE : View.VISIBLE);
         mBinding.site.setVisibility(visible ? View.GONE : mBinding.site.getText().length() == 0 ? View.GONE : View.VISIBLE);
-        mBinding.other.setVisibility(visible ? View.GONE : mBinding.other.getText().length() == 0 ? View.GONE : View.VISIBLE);
         mBinding.director.setVisibility(visible ? View.GONE : mBinding.director.getText().length() == 0 ? View.GONE : View.VISIBLE);
+        mBinding.siteDirectorRow.setVisibility(visible || (mBinding.site.getText().length() == 0 && mBinding.director.getText().length() == 0) ? View.GONE : View.VISIBLE);
         mBinding.actor.setVisibility(visible ? View.GONE : mBinding.actor.getText().length() == 0 ? View.GONE : View.VISIBLE);
         mBinding.contentLayout.setVisibility(visible ? View.GONE : mBinding.content.getText().length() == 0 ? View.GONE : View.VISIBLE);
-        mBinding.actionRow.setVisibility(visible ? View.GONE : View.VISIBLE);
         mBinding.flag.setVisibility(visible || mFlagAdapter == null || mFlagAdapter.isEmpty() ? View.GONE : View.VISIBLE);
         boolean qualityVisible = mQualityAdapter != null && mQualityAdapter.getItemCount() > 1;
         boolean episodeGroupVisible = mEpisodeGroupAdapter != null && mEpisodeGroupAdapter.getItemCount() > 1;
