@@ -28,6 +28,7 @@ import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.ui.adapter.SiteAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
+import com.fongmi.android.tv.ui.skin.SiteSkinApplier;
 import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -388,6 +389,14 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         params.width = (int) (ResUtil.getScreenWidth() * getWidth());
         params.height = WindowManager.LayoutParams.WRAP_CONTENT;
         window.setAttributes(params);
+        window.setLayout(params.width, WindowManager.LayoutParams.WRAP_CONTENT);
+        SiteSkinApplier.apply(window, binding);
+        int hint = SiteSkinApplier.columnHint();
+        if (hint > 0) {
+            GridLayoutManager manager = binding.recycler.getLayoutManager() instanceof GridLayoutManager
+                    ? (GridLayoutManager) binding.recycler.getLayoutManager() : null;
+            if (manager != null && manager.getSpanCount() != hint) manager.setSpanCount(hint);
+        }
     }
 
     private void runAfterFirstPreDraw(String label, Runnable action) {
