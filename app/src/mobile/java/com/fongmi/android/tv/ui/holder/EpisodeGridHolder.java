@@ -9,6 +9,7 @@ import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.databinding.AdapterEpisodeGridBinding;
 import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
 import com.fongmi.android.tv.ui.base.BaseEpisodeHolder;
+import com.fongmi.android.tv.ui.skin.DetailSkinApplier;
 import com.fongmi.android.tv.utils.ResUtil;
 
 public class EpisodeGridHolder extends BaseEpisodeHolder {
@@ -29,12 +30,16 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
     @Override
     public void initView(Episode item) {
         updateLayout();
+        DetailSkinApplier.styleTile(binding.text);
         binding.text.setActivated(item.isSelected());
         binding.text.setHorizontallyScrolling(true);
         binding.text.setText(item.isCached() && item.getCacheDot() == Episode.CACHE_DOT_NONE ? item.getDisplayName() + " ✓" : item.getDisplayName());
         applyCacheDot(binding.text, item);
         setMarquee(binding.text.hasFocus() || item.isSelected());
-        binding.text.setOnFocusChangeListener((view, hasFocus) -> setMarquee(hasFocus || binding.text.isActivated()));
+        binding.text.setOnFocusChangeListener((view, hasFocus) -> {
+            setMarquee(hasFocus || binding.text.isActivated());
+            DetailSkinApplier.animateFocus(view, hasFocus);
+        });
         binding.text.setOnClickListener(v -> {
             listener.onItemClick(item);
         });

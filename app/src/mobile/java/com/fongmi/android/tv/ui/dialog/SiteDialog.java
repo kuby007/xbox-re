@@ -39,6 +39,7 @@ import com.fongmi.android.tv.setting.SiteGroupOrderStore;
 import com.fongmi.android.tv.ui.adapter.SiteAdapter;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
+import com.fongmi.android.tv.ui.skin.SiteSkinApplier;
 import com.fongmi.android.tv.utils.AdaptiveLayout;
 import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.NameCleaner;
@@ -416,5 +417,9 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         window.getDecorView().setPadding(0, 0, 0, 0);
         window.setAttributes(params);
         window.setLayout(params.width, WindowManager.LayoutParams.WRAP_CONTENT);
+        SiteSkinApplier.apply(window, binding);
+        // 皮肤自带的列数偏好（全屏单列 / 三列磁贴）优先，其余风格不干预用户自己的列数设置。
+        int hint = SiteSkinApplier.columnHint();
+        if (hint > 0 && hint != columnCount) setColumnCount(hint);
     }
 }

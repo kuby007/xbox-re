@@ -1493,6 +1493,9 @@
     <string name="setting_home_vod_auto_load">Auto-load VOD</string>
     <string name="setting_interface_failover">VOD config failover</string>
     <string name="setting_personal">Personal</string>
+    <string name="setting_ui_skin">详情页风格</string>
+    <string name="setting_site_skin">站点切换风格</string>
+    <string name="skin_follow_detail">跟随详情页</string>
     <string name="setting_play_back_to_detail">Return playback to detail</string>
     <string name="setting_play_speed">Playback speed</string>
     <string name="setting_playback_overlay">Playback menu overlay</string>

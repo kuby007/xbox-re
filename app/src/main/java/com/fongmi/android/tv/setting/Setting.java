@@ -288,6 +288,26 @@ public class Setting {
         Prefers.put("site_mode", mode);
     }
 
+    /** 界面风格下标（0~9）：详情页与站点切换共用一套风格，切换后两边同步生效。 */
+    public static int getUiSkin() {
+        return Prefers.getInt("ui_skin", 0);
+    }
+
+    public static void putUiSkin(int id) {
+        Prefers.put("ui_skin", id);
+    }
+
+    /** 站点切换风格下标（0~9）；-1 表示跟随详情页风格。 */
+    public static int getSiteSkin() {
+        return Prefers.getInt("site_skin", FOLLOW_SKIN);
+    }
+
+    public static void putSiteSkin(int id) {
+        Prefers.put("site_skin", id);
+    }
+
+    public static final int FOLLOW_SKIN = -1;
+
     public static int getSiteColumn() {
         return Prefers.getInt("site_column", 2);
     }
