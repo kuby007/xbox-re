@@ -90,7 +90,7 @@ jobs:
       - name: Ensure NDK and CMake for Node runtime module
         # nodejs/ 模块用 externalNativeBuild + CMake 3.22.1 编 cnode.so 桥接层。
         # best-effort：runner 若已预装或 AGP 能自动下载，装不上也不阻断构建。
-        # 签名方案保持本分支的 v2-only 不变。
+        # 签名方案与官方发行包一致：apksigner 一次签 v1+v2+v3。
         run: |
           sdkmanager "ndk;28.2.13676358" "cmake;3.22.1" || echo "NDK/CMake already available or AGP will download"
 
@@ -206,7 +206,7 @@ jobs:
             echo "storePassword=$STORE_PASSWORD"
             echo "keyPassword=$KEY_PASS"
           } > local.properties
-          # 本轮统一从「完全未签名的 APK」开始，由 apksigner 只签 v2（v1、v3 均关闭）。
+          # 本轮统一从「完全未签名的 APK」开始，由 apksigner 一次签 v1+v2+v3（与官方发行包同方案）。
           # 这里只在 CI 工作副本里关闭 Gradle 签名，不改仓库里的 build.gradle；
           # 产出的 APK 之后不再做任何 ZIP 重建 / zipalign 重写（那是装不上的真因）。
           sed -i 's|signingConfig = hasReleaseSigning ? signingConfigs.release : signingConfigs.debug|signingConfig = null|' app/build.gradle
@@ -282,22 +282,23 @@ jobs:
           done
           ls -lh dist/
 
-      - name: Sign APK with v2 only (v1/v3 disabled, no ZIP rewrite)
-        # 唯一允许的通用解法（勿改回任何旧做法）：对齐默影视等同类发行包，
-        # **只签 v2**，v1(JAR) 与 v3 全部关闭。minSdk=24，v2 从 API 24 起
-        # 系统原生支持，任何合法目标设备都不需要 v1；v3 只服务于密钥轮换，
-        # 本仓库不做轮换，留着只会多一个签名块变量。
-        # 关掉 v1 后不做 JAR 签名，META-INF 下的依赖元数据全部由 v2 全文件
-        # 签名覆盖，apksigner 不再报 not protected by signature；
-        # 同时不需要排除/清理 META-INF，也不需要任何 ZIP 重写，安装包不会损坏。
-        #
-        # 历史两个互斥错误共用同一个开关，来回横跳的根因就在这里：
-        #   · 保留 META-INF 条目 + 开 v1 → not protected → MT「签名校验不通过」
-        #   · 为让 v1 干净而用 zip -d / Python zipfile / zipalign -f 重写 ZIP
-        #     → 丢 AGP 对齐 extra field 与 resources.arsc Stored →「安装包已损坏」
-        # 编译期 packaging.resources.excludes 也排除不干净（AGP 自生成的
-        # app-metadata.properties / version-control-info.textproto 等仍残留 10 条），
-        # 会让 payload=0 这类硬断言永不可达、构建必然失败，已废止。
+      - name: Sign APK with v1+v2+v3 (apksigner one pass, official scheme)
+        # 与官方 xbox-re 发行包同方案（2026-11-17 改，liam 指令）：从完全未
+        # 签名的 APK 开始，apksigner 一次签 v1+v2+v3，--min-sdk-version 21，
+        # 照上游 main 工作流的调用。官方包 v5.6.0-202611122343 实测 ground
+        # truth：META-INF 含 XBOX-RE.SF / XBOX-RE.RSA / MANIFEST.MF 三件套；
+        # apksigner verify 默认口径（minSdk 24）显示 v1=false、v2/v3=true，
+        # --min-sdk-version 21 则三者全 true——只是校验读数口径不同，物理
+        # 签名三套都在，证书指纹同为 827c755f…59d57b。
+        # 改回原因：v2-only 包（0850）在已装官方 v2+v3 包的设备上被拒覆盖
+        # 安装（liam 真机实证：0043 基座装不上 0850）。同证书、同包名之外，
+        # 签名方案也必须与官方一致才能任意互替。
+        # v1 只新增三件套 3 个 ZIP 条目，其余条目内容/压缩/对齐/顺序全部
+        # 原样保留；签前照上游做法删除未签名包里可能残留的旧 JAR 签名条目
+        # （本分支 AGP 产物实测无残留，该步为空操作；有残留才删，避免旧
+        # 签名与当前证书对不上）。历史「开 v1 必报 not protected」的顾虑
+        # 已证伪：官方包 verify 同样有 86 条该提示，属标准提示，校验步
+        # 只拦截除此之外的 WARNING（与上游 Verify 口径一致）。
         env:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -319,49 +320,62 @@ jobs:
             echo "== $apk : 结构保持 AGP 原生，不做任何 ZIP 改写"
             BEFORE="$(unzip -Z1 "$apk" | wc -l)"
             echo "  ZIP entries before signing: $BEFORE"
-            PRE="$("$APKSIGNER" verify --min-sdk-version 24 --verbose "$apk" 2>&1 || true)"
-            if echo "$PRE" | grep -qiE "verified using v[123] scheme.*: true"; then
+            # 照上游：先清掉未签名包里可能残留的旧 JAR 签名条目（第三方 jar
+            # 自带的 MANIFEST.MF / *.SF / *.RSA 等）。apksigner 只追加自己
+            # 那套、不清理旧的；本分支 AGP 产物实测无残留，此步为空操作。
+            LEGACY="$(unzip -Z1 "$apk" | grep -iE '^META-INF/.*\.(SF|RSA|DSA|EC)$|^META-INF/MANIFEST\.MF$' || true)"
+            if [ -n "$LEGACY" ]; then
+              echo "  removing stale JAR signature entries:"
+              echo "$LEGACY" | sed 's/^/    /'
+              while IFS= read -r entry; do
+                [ -z "$entry" ] || zip -d -q "$apk" "$entry" || true
+              done <<< "$LEGACY"
+              BEFORE="$(unzip -Z1 "$apk" | wc -l)"
+              echo "  ZIP entries after stale-entry cleanup: $BEFORE"
+            fi
+            PRE="$("$APKSIGNER" verify --min-sdk-version 21 --verbose "$apk" 2>&1 || true)"
+            if echo "$PRE" | grep -qi "verified using"; then
               echo "::error title=APK already signed::$apk already carries signatures; unsigned build is required"
               exit 1
             fi
-            # 唯一写操作：apksigner 插入 v2 signing block；不生成 v1 三件套，
-            # 不新增 ZIP 条目。已有条目内容、压缩方式、对齐、顺序全部原样保留。
+            # 唯一写操作：apksigner 一次写入 v1 三件套 + v2/v3 signing block。
+            # 已有条目内容、压缩方式、对齐、顺序全部原样保留。
             "$APKSIGNER" sign \
               --ks app/signing/release.jks \
               --ks-key-alias "$ALIAS" \
               --ks-pass "pass:$STORE_PASS" \
               --key-pass "pass:$KEY_PASS" \
-              --min-sdk-version 24 \
-              --v1-signing-enabled false \
+              --min-sdk-version 21 \
+              --v1-signing-enabled true \
               --v2-signing-enabled true \
-              --v3-signing-enabled false \
+              --v3-signing-enabled true \
               --out "${apk}.signed" "$apk"
             mv "${apk}.signed" "$apk"
             AFTER="$(unzip -Z1 "$apk" | wc -l)"
-            # v1 已关闭：apksigner 只插入 signing block，不新增任何 ZIP 条目。
-            # ADDED 必须为 0，这是「零 ZIP 条目改写」最直接的证据。
+            # v2/v3 只插入 signing block、不新增 ZIP 条目；v1 恰好新增三件套。
+            # ADDED 必须为 3，这是「除 v1 三件套外零条目改写」的直接证据。
             ADDED=$((AFTER-BEFORE))
-            echo "  ZIP entries after signing: $AFTER (added $ADDED, must be 0)"
-            if [ "$ADDED" -ne 0 ]; then
-              echo "::error title=Unexpected ZIP entries::$apk added $ADDED entries; v2 signing must not add ZIP entries"
+            echo "  ZIP entries after signing: $AFTER (added $ADDED, must be exactly the 3 v1 signature files)"
+            if [ "$ADDED" -ne 3 ]; then
+              echo "::error title=Unexpected ZIP entries::$apk added $ADDED entries; expected exactly the v1 trio (MANIFEST.MF + .SF + .RSA)"
               exit 1
             fi
-            VERBOSE="$("$APKSIGNER" verify --min-sdk-version 24 --verbose "$apk" 2>&1 || true)"
+            VERBOSE="$("$APKSIGNER" verify --min-sdk-version 21 --verbose "$apk" 2>&1 || true)"
             echo "$(echo "$VERBOSE" | tr '\n' ' ')"
             if echo "$VERBOSE" | grep -qi "DOES NOT VERIFY"; then
               echo "::error title=APK does not verify::$(echo "$VERBOSE" | tr '\n' ' ')"
               exit 1
             fi
-            for scheme in v2; do
+            for scheme in v1 v2 v3; do
               if ! echo "$VERBOSE" | grep -qi "$scheme scheme.*: true"; then
                 echo "::error title=$scheme scheme not verified::$(echo "$VERBOSE" | tr '\n' ' ')"
                 exit 1
               fi
             done
-            # v2-only 锁定：v1(JAR) 与 v3 一旦出现就是回归，硬失败。
-            for scheme in v1 v3; do
+            # 方案锁定：v3.1/v3.2/v4 不在本方案内，一旦出现就是回归，硬失败。
+            for scheme in v3.1 v3.2 v4; do
               if echo "$VERBOSE" | grep -qi "$scheme scheme.*: true"; then
-                echo "::error title=$scheme must stay disabled::$apk carries a $scheme signature; v2-only required"
+                echo "::error title=$scheme must stay disabled::$apk carries a $scheme signature; v1+v2+v3 required"
                 exit 1
               fi
             done
@@ -373,27 +387,28 @@ jobs:
               echo "::error title=zipalign -c 4 failed::$apk alignment is not clean; refusing to publish"
               exit 1
             fi
-            # v1 已关闭：META-INF 里的依赖元数据全部由 v2 全文件签名覆盖，
-            # 不再是「未受签名保护的条目」，只做记录，不做 payload=0 断言。
+            # META-INF 里的依赖元数据由 v2/v3 全文件签名覆盖；v1 校验时
+            # apksigner 会对它们报 'not protected by signature'，官方包实测
+            # 同样有 86 条，属标准提示，只做记录，不做 payload=0 断言。
             # 历史 payload=0 判据不可达（AGP 自生成条目排除不掉），会让构建必然失败。
             PAYLOAD="$(unzip -Z1 "$apk" | grep -iE '^META-INF/' | grep -viE '^META-INF/(MANIFEST\.MF|[^/]*\.(SF|RSA|DSA|EC)|SIG-[^/]*)$' | grep -c . || true)"
             KEEP="$(unzip -Z1 "$apk" | grep -icE '^META-INF/' || true)"
             V1TRIO="$(unzip -Z1 "$apk" | grep -icE '^META-INF/(MANIFEST\.MF|.*\.(SF|RSA|DSA|EC))$' || true)"
-            echo "  META-INF entries: $KEEP (dependency metadata $PAYLOAD, covered by v2; v1 trio $V1TRIO)"
-            if [ "$V1TRIO" -ne 0 ]; then
-              echo "::error title=v1 must stay disabled::$apk has $V1TRIO JAR signature entries"
+            echo "  META-INF entries: $KEEP (dependency metadata $PAYLOAD, covered by v2/v3; v1 trio $V1TRIO)"
+            if [ "$V1TRIO" -ne 3 ]; then
+              echo "::error title=v1 signature trio invalid::$apk has $V1TRIO JAR signature entries; expected exactly 3 (MANIFEST.MF + .SF + .RSA)"
               exit 1
             fi
             {
               echo "=== $(basename "$apk") ==="
               echo "ZIP entries before signing: $BEFORE"
-              echo "ZIP entries after signing:  $AFTER (added $ADDED = 0, no ZIP entry rewrite)"
-              echo "META-INF entries:           $KEEP (dependency metadata $PAYLOAD, all covered by v2)"
+              echo "ZIP entries after signing:  $AFTER (added $ADDED = 3, exactly the v1 signature trio; no other ZIP entry changes)"
+              echo "META-INF entries:           $KEEP (dependency metadata $PAYLOAD, covered by v2/v3; v1 trio = 3)"
               echo "zipalign -c 4: OK (read-only)"
               echo ""
             } >> /tmp/sign-report.txt
           done
-          echo "v2-only signing done in one pass; v1/v3 disabled, APK ZIP structure untouched (AGP native)"
+          echo "v1+v2+v3 signing done in one pass (official scheme); only the v1 trio was added, APK ZIP structure otherwise untouched (AGP native)"
 
       - name: Verify APK signatures and package identity
         run: |
@@ -414,35 +429,33 @@ jobs:
             fi
             CERTS="$("$APKSIGNER" verify --print-certs "$apk" 2>&1)"
             echo "$CERTS"
-            VERBOSE="$("$APKSIGNER" verify --min-sdk-version 24 --verbose "$apk" 2>&1)"
-            for scheme in v2; do
+            VERBOSE="$("$APKSIGNER" verify --min-sdk-version 21 --verbose "$apk" 2>&1)"
+            for scheme in v1 v2 v3; do
               if ! echo "$VERBOSE" | grep -qi "$scheme scheme.*: true"; then
                 echo "::error title=$scheme scheme not verified::$apk $(echo "$VERBOSE" | tr '\n' ' ')"
                 exit 1
               fi
             done
-            # v2-only 锁定：v1(JAR) 与 v3 一旦出现就是回归，硬失败。
-            for scheme in v1 v3; do
+            # 方案锁定：v3.1/v3.2/v4 不在本方案内，一旦出现就是回归，硬失败。
+            for scheme in v3.1 v3.2 v4; do
               if echo "$VERBOSE" | grep -qi "$scheme scheme.*: true"; then
-                echo "::error title=$scheme must stay disabled::$apk carries a $scheme signature; v2-only required"
+                echo "::error title=$scheme must stay disabled::$apk carries a $scheme signature; v1+v2+v3 required"
                 exit 1
               fi
             done
-            SIGCOUNT="$(unzip -Z1 "$apk" | grep -icE '^META-INF/.*\.(RSA|DSA|EC|SF)$|^META-INF/MANIFEST\.MF$' || true)"
-            if [ "$SIGCOUNT" -ne 0 ]; then
-              echo "::error title=v1 must stay disabled::$apk has $SIGCOUNT JAR signature entries; sign v2 only"
+            SIGFILES="$(unzip -Z1 "$apk" | grep -icE '^META-INF/.*\.(RSA|DSA|EC|SF)$|^META-INF/MANIFEST\.MF$' || true)"
+            SIGBLOCKS="$(unzip -Z1 "$apk" | grep -icE '^META-INF/.*\.(RSA|DSA|EC)$' || true)"
+            if [ "$SIGFILES" -ne 3 ] || [ "$SIGBLOCKS" -ne 1 ]; then
+              echo "::error title=v1 signature set invalid::$apk has $SIGFILES JAR signature entries / $SIGBLOCKS signature blocks; expected exactly one v1 set (MANIFEST.MF + .SF + one .RSA/.DSA/.EC)"
               exit 1
             fi
-            echo "  scheme: v2 only (v1/v3 disabled), JAR signature entries = 0"
-            # 硬断言：MT 判「签名状态」看的就是这两类 warning，必须都是 0。
-            # 过去把它们当 harmless notice 只统计不拦，正是问题反复出现的原因。
+            echo "  scheme: v1+v2+v3 (official scheme), JAR signature entries = 3 (one block)"
+            # 警告口径与官方包对齐：META-INF 依赖元数据在 v1 校验下必然报
+            # 'not protected by signature'（官方包实测 86 条），是标准提示、
+            # 与签名有效性无关，只记录不拦截；除此之外的 WARNING 硬失败。
             NOTPROT="$(echo "$VERBOSE" | grep -ci 'not protected by signature' || true)"
             OTHER_WARN="$(echo "$VERBOSE" | grep -i 'WARNING' | grep -viE 'not protected by signature' || true)"
-            echo "  apksigner warnings: not-protected=$NOTPROT other=$(echo "$OTHER_WARN" | grep -c . || true)"
-            if [ "$NOTPROT" -ne 0 ]; then
-              echo "::error title=MT signature check would fail::$apk has $NOTPROT 'not protected by signature' warnings"
-              exit 1
-            fi
+            echo "  apksigner warnings: not-protected=$NOTPROT (same as official package; tolerated) other=$(echo "$OTHER_WARN" | grep -c . || true)"
             if [ -n "$OTHER_WARN" ]; then
               echo "::error title=Unexpected apksigner warnings::$apk: $(echo "$OTHER_WARN" | tr '\n' ' ')"
               exit 1
@@ -460,11 +473,11 @@ jobs:
           EXPECTED="${{ steps.build_apks.outputs.expected_apk_count }}"
           [ -n "$EXPECTED" ] || EXPECTED=4
           test "$count" -eq "$EXPECTED" || { echo "::error title=APK count::Expected $EXPECTED APKs, got $count"; exit 1; }
-          echo "Verified $count v2-signed APKs (v1/v3 disabled, AGP native ZIP, no ZIP rewrite)"
+          echo "Verified $count v1+v2+v3-signed APKs (official scheme, AGP native ZIP)"
           # 可下载的自检报告：用户能拿 MT 显示的证书指纹 / 签名方案直接对照，
           # 不必依赖 CI 自述，也不必下载几十 MB 的 APK 去验。
           {
-            echo "xbox-re 签名与完整性自检报告（只签 v2 / v1、v3 关闭 / META-INF 由 v2 覆盖 / 零 ZIP 重写）"
+            echo "xbox-re 签名与完整性自检报告（v1+v2+v3 一次签成 / 与官方发行包同方案同证书 / 除 v1 三件套外零 ZIP 条目改写）"
             echo "tag: ${{ steps.meta.outputs.tag }}"
             echo "commit: $GITHUB_SHA"
             echo "SHA256 证书指纹: 82:7C:75:5F:F6:04:3C:5B:3B:F0:65:8B:BD:21:10:C5:79:88:6C:9B:DC:91:55:CA:00:4A:BF:66:E5:59:D5:7B"
@@ -475,8 +488,8 @@ jobs:
               echo "package: $("$AAPT2" dump packagename "$apk")"
               echo "META-INF 条目:"
               unzip -Z1 "$apk" | grep -iE '^META-INF/' | sed 's/^/  /'
-              echo "apksigner verify (minSdk 24):"
-              "$APKSIGNER" verify --min-sdk-version 24 --verbose "$apk" 2>&1 | sed 's/^/  /'
+              echo "apksigner verify (minSdk 21):"
+              "$APKSIGNER" verify --min-sdk-version 21 --verbose "$apk" 2>&1 | sed 's/^/  /'
               echo "证书:"
               "$APKSIGNER" verify --print-certs "$apk" 2>&1 | sed 's/^/  /'
               echo ""
@@ -486,7 +499,7 @@ jobs:
 
       - name: Verify APK completeness and installability
         # 把 APK 当安装包整体体检：ZIP 完整性、aapt2 能否解析出 package/
-        # versionCode/label、关键文件是否齐全、META-INF 里是否残留 v1 三件套、
+        # versionCode/label、关键文件是否齐全、META-INF 里 v1 三件套是否恰好一套、
         # resources.arsc 是否仍为 Stored 且 4 字节对齐（AGP 原生结构的判据）。
         # 全部硬失败，任何一条不满足都不发 Release。
         # 结果追加到 dist/signature-report.txt，再由后面的步骤回传 Release notes。
@@ -554,8 +567,8 @@ jobs:
                   "res/ (>=100)": len(res) >= 100,
                   "lib/ (>=1)": len(lib) >= 1,
                   "assets/ (>=1)": len(assets) >= 1,
-                  "META-INF payload covered by v2": True,
-                  "no v1 JAR signature files": len(sigleft) == 0,
+                  "META-INF payload covered by v1+v2+v3": True,
+                  "exactly one v1 JAR signature set": len(sigleft) == 3 and len([n for n in sigleft if re.search(r'\.(RSA|DSA|EC)$', n, re.I)]) == 1,
                   "resources.arsc Stored (AGP native)": arsc_stored,
               }
               record("--- %s ---" % name)
