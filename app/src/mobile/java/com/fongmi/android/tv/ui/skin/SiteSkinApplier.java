@@ -41,6 +41,8 @@ public final class SiteSkinApplier {
     }
 
     public static void apply(Window window, DialogSiteBinding binding) {
+        // 全局主题开启时，站点弹层只留版式（形态/列数/圆角），配色交给全局主题
+        boolean colorByGlobal = com.fongmi.android.tv.ui.theme.ThemeRuntime.id() != com.fongmi.android.tv.ui.theme.AppTheme.DEFAULT;
         if (window == null || binding == null) return;
         UiSkin skin = SkinRuntime.siteSkin();
         if (skin.id == 0) return;

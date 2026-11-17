@@ -1260,4 +1260,5 @@
     <string name="node_background">背景繼續</string>
     <string name="node_speed">%1$s/s</string>
     <string name="node_size_pair">%1$s / %2$s</string>
+    <string name="setting_app_theme">全域主題</string>
 </resources>

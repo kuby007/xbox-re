@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        全局主题的 ThemeOverlay：只叠「颜色角色」，不换父主题、不动窗口样式。
+        Activity 起来时由 ThemeEngine.applyTheme() 叠上去，Material 组件
+        （按钮、开关、弹窗、BottomSheet、输入框、TabLayout…）就会自动跟着这套色走；
+        剩下按控件细化的一层由 ThemeStyler 处理。四套色值与 AppTheme.java 一一对应，
+        改色必须两边一起改（tools/theme_contrast_audit.py 会核对对比度）。
+    -->
+
+    <!-- 1 · 琉璃 · 晨雾（明） -->
+    <style name="ThemeOverlay_Zaka_GlassLight" parent="">
+        <item name="isLightTheme">true</item>
+        <item name="android:colorBackground">#F3F7FD</item>
+        <item name="colorPrimary">#3568CF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#D9E6FF</item>
+        <item name="colorOnPrimaryContainer">#0E2A5C</item>
+        <item name="colorSecondary">#6F4FD8</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">#FBFDFF</item>
+        <item name="colorOnSurface">#18222E</item>
+        <item name="colorSurfaceVariant">#EDF2FA</item>
+        <item name="colorOnSurfaceVariant">#57636F</item>
+        <item name="colorOutline">#8FA6C4</item>
+        <item name="colorOutlineVariant">#C3D2E6</item>
+        <item name="colorControlHighlight">#243568CF</item>
+        <item name="android:textColorPrimary">#18222E</item>
+        <item name="android:textColorSecondary">#57636F</item>
+        <item name="android:textColorHint">#6B7784</item>
+        <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
+        <item name="android:popupMenuStyle">@style/ZakaPopupMenu1</item>
+        <item name="popupMenuStyle">@style/ZakaPopupMenu1</item>
+        <item name="actionOverflowMenuStyle">@style/ZakaPopupMenu1</item>
+        <item name="android:contextPopupMenuStyle">@style/ZakaPopupMenu1</item>
+        <item name="android:textAppearanceLargePopupMenu">@style/ZakaPopupText1</item>
+        <item name="android:textAppearanceSmallPopupMenu">@style/ZakaPopupText1</item>
+        <item name="android:itemTextAppearance">@style/ZakaPopupText1</item>
+    </style>
+
+    <!-- 2 · 霜白 · 浮雕（明） -->
+    <style name="ThemeOverlay_Zaka_Emboss" parent="">
+        <item name="isLightTheme">true</item>
+        <item name="android:colorBackground">#F0F3F7</item>
+        <item name="colorPrimary">#2A7361</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#D6EFE7</item>
+        <item name="colorOnPrimaryContainer">#08301F</item>
+        <item name="colorSecondary">#3F7F6E</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">#FAFCFE</item>
+        <item name="colorOnSurface">#1A242B</item>
+        <item name="colorSurfaceVariant">#E9EEF4</item>
+        <item name="colorOnSurfaceVariant">#525F69</item>
+        <item name="colorOutline">#93A5B5</item>
+        <item name="colorOutlineVariant">#C6D2DE</item>
+        <item name="colorControlHighlight">#242A7361</item>
+        <item name="android:textColorPrimary">#1A242B</item>
+        <item name="android:textColorSecondary">#525F69</item>
+        <item name="android:textColorHint">#66737D</item>
+        <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
+        <item name="android:popupMenuStyle">@style/ZakaPopupMenu2</item>
+        <item name="popupMenuStyle">@style/ZakaPopupMenu2</item>
+        <item name="actionOverflowMenuStyle">@style/ZakaPopupMenu2</item>
+        <item name="android:contextPopupMenuStyle">@style/ZakaPopupMenu2</item>
+        <item name="android:textAppearanceLargePopupMenu">@style/ZakaPopupText2</item>
+        <item name="android:textAppearanceSmallPopupMenu">@style/ZakaPopupText2</item>
+        <item name="android:itemTextAppearance">@style/ZakaPopupText2</item>
+    </style>
+
+    <!-- 3 · 玻璃 · 深潜（暗） -->
+    <style name="ThemeOverlay_Zaka_GlassDeep" parent="">
+        <item name="isLightTheme">false</item>
+        <item name="android:colorBackground">#0A0F16</item>
+        <item name="colorPrimary">#7FB2FF</item>
+        <item name="colorOnPrimary">#06121F</item>
+        <item name="colorPrimaryContainer">#1C3560</item>
+        <item name="colorOnPrimaryContainer">#D6E6FF</item>
+        <item name="colorSecondary">#9D8BFF</item>
+        <item name="colorOnSecondary">#0A0630</item>
+        <item name="colorSurface">#141C26</item>
+        <item name="colorOnSurface">#CBD8E8</item>
+        <item name="colorSurfaceVariant">#1B2530</item>
+        <item name="colorOnSurfaceVariant">#93A4BA</item>
+        <item name="colorOutline">#4D7FA8D0</item>
+        <item name="colorOutlineVariant">#2F4A66</item>
+        <item name="colorControlHighlight">#337FB2FF</item>
+        <item name="android:textColorPrimary">#F2F7FF</item>
+        <item name="android:textColorSecondary">#93A4BA</item>
+        <item name="android:textColorHint">#6D7F95</item>
+        <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
+        <item name="android:popupMenuStyle">@style/ZakaPopupMenu3</item>
+        <item name="popupMenuStyle">@style/ZakaPopupMenu3</item>
+        <item name="actionOverflowMenuStyle">@style/ZakaPopupMenu3</item>
+        <item name="android:contextPopupMenuStyle">@style/ZakaPopupMenu3</item>
+        <item name="android:textAppearanceLargePopupMenu">@style/ZakaPopupText3</item>
+        <item name="android:textAppearanceSmallPopupMenu">@style/ZakaPopupText3</item>
+        <item name="android:itemTextAppearance">@style/ZakaPopupText3</item>
+    </style>
+
+    <!-- 4 · 霓虹 · 极夜（暗） -->
+    <style name="ThemeOverlay_Zaka_NeonNight" parent="">
+        <item name="isLightTheme">false</item>
+        <item name="android:colorBackground">#06080E</item>
+        <item name="colorPrimary">#6EE7D0</item>
+        <item name="colorOnPrimary">#04211C</item>
+        <item name="colorPrimaryContainer">#0F3B36</item>
+        <item name="colorOnPrimaryContainer">#C8F3EA</item>
+        <item name="colorSecondary">#C08BFF</item>
+        <item name="colorOnSecondary">#1B0A2E</item>
+        <item name="colorSurface">#0E141C</item>
+        <item name="colorOnSurface">#C2E2EA</item>
+        <item name="colorSurfaceVariant">#131C26</item>
+        <item name="colorOnSurfaceVariant">#88A4B0</item>
+        <item name="colorOutline">#4D6EE7D0</item>
+        <item name="colorOutlineVariant">#1F3340</item>
+        <item name="colorControlHighlight">#336EE7D0</item>
+        <item name="android:textColorPrimary">#EAFBFF</item>
+        <item name="android:textColorSecondary">#88A4B0</item>
+        <item name="android:textColorHint">#63808C</item>
+        <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
+        <item name="android:popupMenuStyle">@style/ZakaPopupMenu4</item>
+        <item name="popupMenuStyle">@style/ZakaPopupMenu4</item>
+        <item name="actionOverflowMenuStyle">@style/ZakaPopupMenu4</item>
+        <item name="android:contextPopupMenuStyle">@style/ZakaPopupMenu4</item>
+        <item name="android:textAppearanceLargePopupMenu">@style/ZakaPopupText4</item>
+        <item name="android:textAppearanceSmallPopupMenu">@style/ZakaPopupText4</item>
+        <item name="android:itemTextAppearance">@style/ZakaPopupText4</item>
+    </style>
+
+</resources>

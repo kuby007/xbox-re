@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 全局主题只用来打标记，不是业务 id，不会和任何现有控件冲突 -->
+    <item name="tag_theme_skin" type="id" />
+    <item name="tag_theme_motion" type="id" />
+    <item name="tag_theme_enter" type="id" />
+    <item name="tag_theme_recycler" type="id" />
+    <item name="tag_theme_text" type="id" />
+    <item name="tag_theme_overlay" type="id" />
+</resources>

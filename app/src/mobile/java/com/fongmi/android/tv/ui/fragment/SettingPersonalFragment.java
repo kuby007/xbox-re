@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.fragment;
 
+import android.app.Activity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +24,9 @@ import com.fongmi.android.tv.ui.dialog.GroupRuleDialog;
 import com.fongmi.android.tv.ui.dialog.SpeedSettingDialog;
 import com.fongmi.android.tv.ui.dialog.SliderNumberDialog;
 import com.fongmi.android.tv.ui.skin.SkinRuntime;
+import com.fongmi.android.tv.ui.theme.AppTheme;
+import com.fongmi.android.tv.ui.theme.ThemeEngine;
+import com.fongmi.android.tv.ui.theme.ThemeRuntime;
 import com.fongmi.android.tv.ui.skin.UiSkin;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
@@ -61,6 +65,7 @@ public class SettingPersonalFragment extends BaseFragment {
     @Override
     protected void initEvent() {
         mBinding.searchThread.setOnClickListener(this::setSearchThread);
+        mBinding.appTheme.setOnClickListener(this::pickAppTheme);
         mBinding.uiSkin.setOnClickListener(this::pickUiSkin);
         mBinding.siteSkin.setOnClickListener(this::pickSiteSkin);
         mBinding.autoBackup.setOnClickListener(this::setAutoBackup);
@@ -92,6 +97,7 @@ public class SettingPersonalFragment extends BaseFragment {
         mBinding.searchResultSortText.setText((searchResultSort = getResources().getStringArray(R.array.select_search_result_sort))[Setting.getSearchResultSort()]);
         mBinding.appBrandingText.setText(AppBranding.getSummary(requireContext()));
         mBinding.touchOptimizationText.setText(getSwitch(Setting.isTouchOptimized()));
+        mBinding.appThemeText.setText(AppTheme.of(Setting.getAppTheme()).label);
         mBinding.uiSkinText.setText(UiSkin.of(Setting.getUiSkin()).label);
         mBinding.siteSkinText.setText(SkinRuntime.siteFollowsDetail() ? getString(R.string.skin_follow_detail) : UiSkin.of(Setting.getSiteSkin()).label);
     }
@@ -177,6 +183,23 @@ public class SettingPersonalFragment extends BaseFragment {
     }
 
     /** 详情页风格：十种，选中立刻生效。 */
+    /** 全局主题：原版 + 四套新主题，选中立即整机生效。 */
+    private void pickAppTheme(View view) {
+        AppTheme[] all = AppTheme.ALL.toArray(new AppTheme[0]);
+        String[] items = new String[all.length];
+        for (int i = 0; i < all.length; i++) items[i] = all[i].label + "  ·  " + all[i].hint;
+        new MaterialAlertDialogBuilder(requireActivity())
+                .setTitle(R.string.setting_app_theme)
+                .setSingleChoiceItems(items, Setting.getAppTheme(), (dialog, which) -> {
+                    ThemeRuntime.select(which);
+                    dialog.dismiss();
+                    setText();
+                    if (requireActivity() instanceof Activity) ThemeEngine.applyNow(requireActivity());
+                })
+                .setNegativeButton(R.string.dialog_negative, null)
+                .show();
+    }
+
     private void pickUiSkin(View view) {
         String[] labels = UiSkin.labels();
         new MaterialAlertDialogBuilder(requireActivity())

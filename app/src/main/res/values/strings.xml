@@ -1,7 +1,7 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- App -->
-    <string name="app_name">OK影视+</string>
+    <string name="app_name">OK影视·主题版</string>
 
     <!-- Live -->
     <string name="live_pass">Pass</string>
@@ -1577,4 +1577,5 @@
         <item>20 GB</item>
         <item>50 GB</item>
     </string-array>
+    <string name="setting_app_theme">Global theme</string>
 </resources>

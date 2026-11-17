@@ -43,6 +43,8 @@ public final class DetailSkinApplier {
 
     public static void apply(View root, String posterUrl) {
         if (root == null) return;
+        // 选了全局主题就以全局配色为准，这里不再刷自己的颜色（版式仍由 UiSkin 控制）
+        if (com.fongmi.android.tv.ui.theme.ThemeRuntime.id() != com.fongmi.android.tv.ui.theme.AppTheme.DEFAULT) return;
         UiSkin skin = SkinRuntime.skin();
         if (skin.id == 0) return;
 
@@ -89,6 +91,7 @@ public final class DetailSkinApplier {
     /** 选集格子（宫格）。只改外观，高度保持可配置值。 */
     public static void styleTile(TextView view) {
         if (view == null) return;
+        if (com.fongmi.android.tv.ui.theme.ThemeRuntime.id() != com.fongmi.android.tv.ui.theme.AppTheme.DEFAULT) return;
         UiSkin skin = SkinRuntime.skin();
         if (skin.id == 0) return;
         int focusBg = SkinPaint.alpha(skin.accent, 0.22f);
@@ -102,6 +105,7 @@ public final class DetailSkinApplier {
     /** 选集横滑 chip / 区间标签。 */
     public static void styleChip(TextView view) {
         if (view == null) return;
+        if (com.fongmi.android.tv.ui.theme.ThemeRuntime.id() != com.fongmi.android.tv.ui.theme.AppTheme.DEFAULT) return;
         UiSkin skin = SkinRuntime.skin();
         if (skin.id == 0) return;
         int focusBg = SkinPaint.alpha(skin.accent, 0.22f);

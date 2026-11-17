@@ -1549,4 +1549,5 @@
         <item>20G</item>
         <item>50G</item>
     </string-array>
+    <string name="setting_app_theme">全局主题</string>
 </resources>

@@ -39,6 +39,8 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 全局主题：必须在 setContentView 之前叠，页面里的 Material 组件才会按主题初始化
+        com.fongmi.android.tv.ui.theme.ThemeEngine.applyTheme(this);
         enableEdgeToEdge();
         enableDynamicColor();
         super.onCreate(savedInstanceState);
@@ -125,6 +127,8 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     private void enableDynamicColor() {
         try {
+            // 选了全局主题就以主题色为准，不再让系统动态取色覆盖，否则两套色会打架
+            if (com.fongmi.android.tv.ui.theme.ThemeRuntime.id() != com.fongmi.android.tv.ui.theme.AppTheme.DEFAULT) return;
             int color = Setting.getDynamicColor();
             if (color != 0) DynamicColors.applyToActivityIfAvailable(this, new DynamicColorsOptions.Builder().setContentBasedSource(color).build());
         } catch (Throwable ignored) {

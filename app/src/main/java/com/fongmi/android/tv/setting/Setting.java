@@ -289,6 +289,15 @@ public class Setting {
     }
 
     /** 界面风格下标（0~9）：详情页与站点切换共用一套风格，切换后两边同步生效。 */
+    /** 全局主题下标：0 = 原版默认，1~4 = 四套新主题（见 AppTheme）。 */
+    public static int getAppTheme() {
+        return Prefers.getInt("app_theme", 0);
+    }
+
+    public static void putAppTheme(int id) {
+        Prefers.put("app_theme", id);
+    }
+
     public static int getUiSkin() {
         return Prefers.getInt("ui_skin", 0);
     }

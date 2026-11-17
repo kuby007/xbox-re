@@ -39,6 +39,8 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // 全局主题：TV 版同样在 setContentView 之前叠，弹层与按钮才会跟着换色
+        com.fongmi.android.tv.ui.theme.ThemeEngine.applyTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(getBinding().getRoot());
         EventBus.getDefault().register(this);
