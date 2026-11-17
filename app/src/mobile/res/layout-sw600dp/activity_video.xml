@@ -379,7 +379,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="@color/white"
-                android:textSize="19sp"
+                android:textSize="13sp"
                 tools:text="慶餘年第二季" />
 
             <com.google.android.material.textview.MaterialTextView
@@ -397,57 +397,54 @@
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/site"
-            style="@style/Video.ContextText"
-            android:layout_width="wrap_content"
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/siteDirectorRow"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_below="@+id/titleRow"
             android:layout_alignStart="@+id/titleRow"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
             android:layout_marginEnd="16dp"
-            android:singleLine="true"
-            android:textColor="@color/white_80"
-            android:textSize="13sp"
-            tools:text="站源：泥巴" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/other"
-            style="@style/Video.ContextText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/site"
-            android:layout_alignStart="@+id/titleRow"
-            android:layout_marginTop="6dp"
-            android:layout_marginEnd="16dp"
-            android:singleLine="true"
-            android:textColor="@color/white_90"
-            android:textSize="13sp"
-            tools:text="年份：2022 地區：台灣 類型：科幻" />
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/site"
+                style="@style/Video.ContextText"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:textColor="@color/white_80"
+                android:textSize="13sp"
+                tools:text="站源：泥巴" />
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/director"
-            style="@style/Video.ContextText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/other"
-            android:layout_alignStart="@+id/titleRow"
-            android:layout_marginTop="6dp"
-            android:layout_marginEnd="16dp"
-            android:singleLine="true"
-            android:textColor="@color/white_80"
-            android:textSize="13sp"
-            tools:text="導演：FongMi" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/director"
+                style="@style/Video.ContextText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:ellipsize="end"
+                android:maxWidth="160dp"
+                android:singleLine="true"
+                android:textColor="@color/white_80"
+                android:textSize="13sp"
+                tools:text="導演：FongMi" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/actor"
             style="@style/Video.ContextText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/director"
+            android:layout_below="@+id/siteDirectorRow"
             android:layout_alignStart="@+id/titleRow"
             android:layout_alignBottom="@+id/video"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
             android:layout_marginEnd="16dp"
             android:ellipsize="end"
             android:maxLines="1"
@@ -480,7 +477,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="14dp"
                         android:layout_marginEnd="16dp"
                         android:gravity="top"
                         android:orientation="horizontal">
@@ -510,45 +507,7 @@
                     </androidx.appcompat.widget.LinearLayoutCompat>
 
                     <androidx.appcompat.widget.LinearLayoutCompat
-                        android:id="@+id/actionRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginEnd="16dp"
-                        android:gravity="center"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/shortDisplay"
-                            style="@style/VideoActionButton"
-                            android:layout_marginEnd="8dp"
-                            android:text="@string/play_short_display"
-                            app:drawableTopCompat="@drawable/ic_action_short_display_shadow" />
-
-                        <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/search"
-                            style="@style/VideoActionButton"
-                            android:layout_marginEnd="8dp"
-                            android:text="@string/play_search"
-                            app:drawableTopCompat="@drawable/ic_action_search_shadow" />
-
-                        <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/castAction"
-                            style="@style/VideoActionButton"
-                            android:layout_marginEnd="8dp"
-                            android:text="@string/play_cast"
-                            app:drawableTopCompat="@drawable/ic_control_cast_shadow" />
-
-                        <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/settingAction"
-                            style="@style/VideoActionButton"
-                            android:text="@string/nav_setting"
-                            app:drawableTopCompat="@drawable/ic_control_setting_shadow" />
-
-                    </androidx.appcompat.widget.LinearLayoutCompat>
-
-                    <androidx.appcompat.widget.LinearLayoutCompat
+                        android:layout_marginTop="12dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
@@ -562,12 +521,68 @@
                             android:layout_height="wrap_content"
                             android:text="@string/detail_flag"
                             android:textColor="@color/white"
-                            android:textSize="16sp" />
+                            android:textSize="13sp" />
 
                         <View
                             android:layout_width="0dp"
                             android:layout_height="0dp"
                             android:layout_weight="1" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/cacheEpisodes"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/app_cache"
+                            android:padding="6dp"
+                            android:scaleType="center"
+                            android:src="@drawable/ic_cache_control"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/search"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/play_search"
+                            android:padding="6dp"
+                            android:scaleType="center"
+                            android:src="@drawable/ic_action_search_shadow"
+                            tools:visibility="visible" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/castAction"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/play_cast"
+                            android:padding="6dp"
+                            android:scaleType="center"
+                            android:src="@drawable/ic_control_cast_shadow"
+                            tools:visibility="visible" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/keepAction"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/keep"
+                            android:padding="6dp"
+                            android:scaleType="center"
+                            android:src="@drawable/ic_control_keep_off"
+                            tools:visibility="visible" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/settingAction"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/nav_setting"
+                            android:padding="6dp"
+                            android:scaleType="center"
+                            android:src="@drawable/ic_control_setting_shadow"
+                            tools:visibility="visible" />
 
                     </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -575,7 +590,7 @@
                         android:id="@+id/flag"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
                         android:clipChildren="false"
                         android:clipToPadding="false"
                         android:orientation="horizontal"
@@ -589,11 +604,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
-                        android:layout_marginTop="14dp"
+                        android:layout_marginTop="18dp"
                         android:layout_marginEnd="16dp"
                         android:text="@string/detail_quality"
                         android:textColor="@color/white"
-                        android:textSize="16sp"
+                        android:textSize="13sp"
                         android:visibility="gone"
                         tools:visibility="visible" />
 
@@ -601,7 +616,7 @@
                         android:id="@+id/quality"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
                         android:clipChildren="false"
                         android:clipToPadding="false"
                         android:orientation="horizontal"
@@ -615,9 +630,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="16dp"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="20dp"
                         android:layout_marginEnd="12dp"
-                        android:gravity="center_vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <com.google.android.material.textview.MaterialTextView
                             style="@style/Video.ContextText"
@@ -625,22 +641,59 @@
                             android:layout_height="wrap_content"
                             android:text="@string/detail_episode"
                             android:textColor="@color/white"
-                            android:textSize="16sp" />
-
-                        <androidx.appcompat.widget.AppCompatImageView
-                            android:id="@+id/reverse"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_marginStart="8dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:src="@drawable/ic_action_reverse"
-                            android:visibility="gone"
-                            tools:visibility="visible" />
+                            android:textSize="13sp" />
 
                         <View
                             android:layout_width="0dp"
                             android:layout_height="0dp"
                             android:layout_weight="1" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/shortDisplay"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/play_short_display"
+                            android:padding="6dp"
+                            android:scaleType="center"
+                            android:src="@drawable/selector_detail_short_display"
+                            tools:visibility="visible" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/reverse"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/detail_episode"
+                            android:padding="6dp"
+                            android:scaleType="center"
+                            android:src="@drawable/ic_action_reverse"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/episodeFileName"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/detail_episode"
+                            android:padding="6dp"
+                            android:scaleType="center"
+                            android:src="@drawable/ic_detail_name_short"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/episodeViewMode"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/detail_episode"
+                            android:padding="6dp"
+                            android:scaleType="center"
+                            android:src="@drawable/ic_detail_view_list"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
 
                         <androidx.appcompat.widget.AppCompatImageView
                             android:id="@+id/more"
@@ -651,26 +704,13 @@
                             android:visibility="gone"
                             tools:visibility="visible" />
 
-                        <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/cacheEpisodes"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:padding="4dp"
-                            android:text="@string/app_cache"
-                            android:textColor="@color/white"
-                            android:textSize="14sp"
-                            android:visibility="gone"
-                            tools:visibility="visible" />
-
                     </androidx.appcompat.widget.LinearLayoutCompat>
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/episodeGroup"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="12dp"
                         android:clipChildren="false"
                         android:clipToPadding="false"
                         android:orientation="horizontal"
@@ -686,7 +726,7 @@
                         android:id="@+id/episode"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="8dp"
                         android:layout_marginBottom="8dp"
                         android:clipChildren="true"
                         android:clipToPadding="true"
