@@ -139,7 +139,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone"
-            app:boxBackgroundColor="@color/white"
+            app:boxBackgroundColor="?attr/colorSurface"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintEnabled="false">
 
@@ -162,7 +162,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone"
-            app:boxBackgroundColor="@color/white"
+            app:boxBackgroundColor="?attr/colorSurface"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintEnabled="false">
 
@@ -260,7 +260,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:hint="@string/web_home_extension_network_filter"
-                app:boxBackgroundColor="@color/white"
+                app:boxBackgroundColor="?attr/colorSurface"
                 app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                 app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -274,7 +274,7 @@
                     android:scrollbars="none"
                     android:singleLine="true"
                     android:textColor="?attr/colorOnSurface"
-                    android:textColorHint="#666666" />
+                    android:textColorHint="?attr/colorOnSurfaceVariant" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -398,7 +398,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone"
-            app:boxBackgroundColor="@color/white"
+            app:boxBackgroundColor="?attr/colorSurface"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintEnabled="false">
 
@@ -414,7 +414,7 @@
                 android:scrollbars="none"
                 android:singleLine="false"
                 android:textColor="?attr/colorOnSurface"
-                android:textColorHint="#666666" />
+                android:textColorHint="?attr/colorOnSurfaceVariant" />
 
         </com.google.android.material.textfield.TextInputLayout>
 

@@ -173,7 +173,7 @@
         android:layout_height="420dp"
         android:layout_marginTop="10dp"
         android:visibility="gone"
-        app:boxBackgroundColor="@color/white"
+        app:boxBackgroundColor="?attr/colorSurface"
         app:boxCollapsedPaddingTop="0dp"
         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
         app:hintEnabled="false"
@@ -195,7 +195,7 @@
             android:selectAllOnFocus="false"
             android:singleLine="false"
             android:textColor="?attr/colorOnSurface"
-            android:textColorHint="#666666" />
+            android:textColorHint="?attr/colorOnSurfaceVariant" />
 
     </com.google.android.material.textfield.TextInputLayout>
 

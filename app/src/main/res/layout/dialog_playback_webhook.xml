@@ -136,7 +136,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:hint="@string/playback_webhook_name"
-                    app:boxBackgroundColor="@color/white"
+                    app:boxBackgroundColor="?attr/colorSurface"
                     app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                     app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -151,7 +151,7 @@
                         android:selectAllOnFocus="false"
                         android:singleLine="true"
                         android:textColor="?attr/colorOnSurface"
-                        android:textColorHint="#666666" />
+                        android:textColorHint="?attr/colorOnSurfaceVariant" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -161,7 +161,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:hint="@string/playback_webhook_url"
-                    app:boxBackgroundColor="@color/white"
+                    app:boxBackgroundColor="?attr/colorSurface"
                     app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                     app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -176,7 +176,7 @@
                         android:selectAllOnFocus="false"
                         android:singleLine="true"
                         android:textColor="?attr/colorOnSurface"
-                        android:textColorHint="#666666" />
+                        android:textColorHint="?attr/colorOnSurfaceVariant" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -186,7 +186,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:hint="@string/playback_webhook_token_optional"
-                    app:boxBackgroundColor="@color/white"
+                    app:boxBackgroundColor="?attr/colorSurface"
                     app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                     app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -201,7 +201,7 @@
                         android:selectAllOnFocus="false"
                         android:singleLine="true"
                         android:textColor="?attr/colorOnSurface"
-                        android:textColorHint="#666666" />
+                        android:textColorHint="?attr/colorOnSurfaceVariant" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -334,7 +334,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:hint="@string/playback_webhook_site_keys"
-                        app:boxBackgroundColor="@color/white"
+                        app:boxBackgroundColor="?attr/colorSurface"
                         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                         app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -349,7 +349,7 @@
                             android:selectAllOnFocus="false"
                             android:singleLine="true"
                             android:textColor="?attr/colorOnSurface"
-                            android:textColorHint="#666666" />
+                            android:textColorHint="?attr/colorOnSurfaceVariant" />
 
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -365,7 +365,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:hint="@string/playback_webhook_interval"
-                            app:boxBackgroundColor="@color/white"
+                            app:boxBackgroundColor="?attr/colorSurface"
                             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -379,7 +379,7 @@
                                 android:selectAllOnFocus="true"
                                 android:singleLine="true"
                                 android:textColor="?attr/colorOnSurface"
-                                android:textColorHint="#666666" />
+                                android:textColorHint="?attr/colorOnSurfaceVariant" />
 
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -390,7 +390,7 @@
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
                             android:hint="@string/playback_webhook_retries"
-                            app:boxBackgroundColor="@color/white"
+                            app:boxBackgroundColor="?attr/colorSurface"
                             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -404,7 +404,7 @@
                                 android:selectAllOnFocus="true"
                                 android:singleLine="true"
                                 android:textColor="?attr/colorOnSurface"
-                                android:textColorHint="#666666" />
+                                android:textColorHint="?attr/colorOnSurfaceVariant" />
 
                         </com.google.android.material.textfield.TextInputLayout>
 

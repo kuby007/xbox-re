@@ -79,7 +79,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/setting_proxy_default_url"
-                app:boxBackgroundColor="@color/white"
+                app:boxBackgroundColor="?attr/colorSurface"
                 app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                 app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -94,7 +94,7 @@
                     android:selectAllOnFocus="false"
                     android:singleLine="true"
                     android:textColor="?attr/colorOnSurface"
-                    android:textColorHint="#666666" />
+                    android:textColorHint="?attr/colorOnSurfaceVariant" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -196,7 +196,7 @@
                     android:id="@+id/rulesLayout"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    app:boxBackgroundColor="@color/white"
+                    app:boxBackgroundColor="?attr/colorSurface"
                     app:boxCollapsedPaddingTop="0dp"
                     app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                     app:hintEnabled="false"
@@ -217,7 +217,7 @@
                         android:selectAllOnFocus="false"
                         android:singleLine="false"
                         android:textColor="?attr/colorOnSurface"
-                        android:textColorHint="#666666" />
+                        android:textColorHint="?attr/colorOnSurfaceVariant" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -242,7 +242,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:visibility="gone"
-                    app:boxBackgroundColor="@color/white"
+                    app:boxBackgroundColor="?attr/colorSurface"
                     app:boxCollapsedPaddingTop="0dp"
                     app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                     app:hintEnabled="true"
@@ -263,7 +263,7 @@
                         android:selectAllOnFocus="false"
                         android:singleLine="false"
                         android:textColor="?attr/colorOnSurface"
-                        android:textColorHint="#666666" />
+                        android:textColorHint="?attr/colorOnSurfaceVariant" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 

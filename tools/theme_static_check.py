@@ -183,6 +183,13 @@ vod = rd('app/src/mobile/res/layout/fragment_vod.xml')
 ck('backgroundTint="?attr/colorSecondaryContainer"' in vod, 'D-2 首页 FAB 已 attr 化（核对存档）')
 nav = rd('app/src/mobile/res/color/selector_nav.xml') or rd('app/src/main/res/color/selector_nav.xml')
 ck('?attr/colorPrimary' in nav, 'D-2 底部导航选中态走 colorPrimary（未选白字为压壁纸的 B 类设计，存档）')
+_d3 = ''.join(rd(p) for p in (
+    'app/src/main/res/layout/dialog_custom_csp.xml', 'app/src/main/res/layout/dialog_shell_proxy.xml',
+    'app/src/main/res/layout/dialog_playback_webhook.xml', 'app/src/mobile/res/layout/dialog_config.xml'))
+ck('boxBackgroundColor="@color/white"' not in _d3 and 'boxBackgroundColor="?attr/colorSurface"' in _d3,
+   'D-3 弹窗输入框盒底已 attr 化')
+ck('textColorHint="#666666"' not in _d3 and 'textColorHint="#8A8F98"' not in _d3,
+   'D-3 弹窗输入提示色已 attr 化（输入文字本体走 colorOnSurface）')
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

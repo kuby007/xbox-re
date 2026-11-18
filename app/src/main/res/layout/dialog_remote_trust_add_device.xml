@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
         android:hint="@string/remote_trust_bind_code"
-        app:boxBackgroundColor="@color/white"
+        app:boxBackgroundColor="?attr/colorSurface"
         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
         app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -41,7 +41,7 @@
             android:inputType="number"
             android:singleLine="true"
             android:textColor="?attr/colorOnSurface"
-            android:textColorHint="#8A8F98" />
+            android:textColorHint="?attr/colorOnSurfaceVariant" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -51,7 +51,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:hint="@string/remote_trust_device_alias"
-        app:boxBackgroundColor="@color/white"
+        app:boxBackgroundColor="?attr/colorSurface"
         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
         app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -64,7 +64,7 @@
             android:inputType="text"
             android:singleLine="true"
             android:textColor="?attr/colorOnSurface"
-            android:textColorHint="#8A8F98" />
+            android:textColorHint="?attr/colorOnSurfaceVariant" />
 
     </com.google.android.material.textfield.TextInputLayout>
 

@@ -27,7 +27,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
-        app:boxBackgroundColor="@color/white"
+        app:boxBackgroundColor="?attr/colorSurface"
         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
         app:hintTextColor="?attr/colorOnSurfaceVariant"
         tools:hint="搜索关键词">
@@ -41,7 +41,7 @@
             android:inputType="textUri"
             android:singleLine="true"
             android:textColor="?attr/colorOnSurface"
-            android:textColorHint="#8A8F98" />
+            android:textColorHint="?attr/colorOnSurfaceVariant" />
 
     </com.google.android.material.textfield.TextInputLayout>
 

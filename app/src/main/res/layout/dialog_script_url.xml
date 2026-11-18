@@ -24,8 +24,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:hint="@string/script_url_name"
-        app:boxBackgroundColor="@color/white"
-        app:hintTextColor="@color/sync_device_subtext">
+        app:boxBackgroundColor="?attr/colorSurface"
+        app:hintTextColor="?attr/colorOnSurfaceVariant">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/name"
@@ -43,8 +43,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:hint="@string/script_url_hint"
-        app:boxBackgroundColor="@color/white"
-        app:hintTextColor="@color/sync_device_subtext">
+        app:boxBackgroundColor="?attr/colorSurface"
+        app:hintTextColor="?attr/colorOnSurfaceVariant">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/url"
