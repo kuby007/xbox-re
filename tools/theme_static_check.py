@@ -150,6 +150,10 @@ ck('dialogThemeRes' in engine and 'styleDialog' not in engine,
    'D-1a ThemeEngine 提供 dialogThemeRes 且已删除 styleDialog 运行时重绘')
 ld = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java')
 ck('themedContext' in ld and 'isPlayerScreen' in ld, 'D-1a LightDialog 按主题包装上下文且豁免界面保持浅色')
+import glob as _glob
+dlg_sel = ''.join(rd(os.path.relpath(f, root)) for f in _glob.glob(os.path.join(root, 'app/src/main/res/color/dialog_*.xml')))
+ck('android:color="#' not in dlg_sel and '?attr/colorPrimary' in dlg_sel,
+   'D-1b dialog_* 颜色选择器已全部 attr 化（无写死色值）')
 for _f in ('BaseAlertDialog.java', 'BaseSideSheetDialog.java', 'ChoiceDialog.java', 'DanmakuSearchDialog.java'):
     ck('dialogThemeRes' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/' + _f),
        'D-1b ' + _f + ' 已挂弹窗主题路由')
