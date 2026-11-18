@@ -18,8 +18,6 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
-import com.fongmi.android.tv.ui.theme.AppTheme;
-import com.fongmi.android.tv.ui.theme.ThemeRuntime;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.textview.MaterialTextView;
 
@@ -29,7 +27,6 @@ public final class AppearanceDialog extends DialogFragment implements ThemeDialo
     private String[] imageSizes;
     private MaterialTextView uiScaleValue;
     private MaterialTextView themeValue;
-    private MaterialTextView appThemeValue;
     private MaterialTextView imageSizeValue;
 
     public static void show(Fragment fragment) {
@@ -47,7 +44,6 @@ public final class AppearanceDialog extends DialogFragment implements ThemeDialo
     private View createContent() {
         LinearLayout content = new LinearLayout(requireContext());
         content.setOrientation(LinearLayout.VERTICAL);
-        appThemeValue = addRow(content, R.string.setting_app_theme, getAppThemeText(), this::chooseAppTheme);
         uiScaleValue = addRow(content, R.string.setting_ui_scale, uiScales[Setting.getUiScaleIndex()], this::chooseUiScale);
         themeValue = addRow(content, R.string.setting_theme_color, getThemeText(), view -> ThemeDialog.show(this));
         imageSizeValue = addRow(content, R.string.setting_size, imageSizes[PlayerSetting.getSize()], this::chooseImageSize);
@@ -86,26 +82,6 @@ public final class AppearanceDialog extends DialogFragment implements ThemeDialo
         rowParams.bottomMargin = dp(8);
         content.addView(row, rowParams);
         return summary;
-    }
-
-    /** 全局主题入口：默认 / 霜白浮雕 / 玻璃紧凑。选择后写 pref、当前页重建，其它页回前台自动重建。 */
-    private void chooseAppTheme(View view) {
-        String[] items = new String[AppTheme.count()];
-        for (int i = 0; i < items.length; i++) {
-            AppTheme theme = AppTheme.ALL.get(i);
-            items[i] = theme.label + "  ·  " + theme.hint;
-        }
-        ChoiceDialog.showSingle(this, R.string.setting_app_theme, items, Setting.getAppTheme(), which -> {
-            if (which == Setting.getAppTheme()) return;
-            ThemeRuntime.select(which);
-            appThemeValue.setText(getAppThemeText());
-            dismissAllowingStateLoss();
-            requireActivity().recreate();
-        });
-    }
-
-    private String getAppThemeText() {
-        return AppTheme.of(Setting.getAppTheme()).label;
     }
 
     private void chooseUiScale(View view) {

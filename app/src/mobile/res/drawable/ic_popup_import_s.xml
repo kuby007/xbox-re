@@ -2,7 +2,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="20dp"
     android:height="20dp"
-    android:tint="?attr/colorOnSurface"
+    android:tint="#2D4C55"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path

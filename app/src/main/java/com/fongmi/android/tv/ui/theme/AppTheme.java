@@ -6,12 +6,14 @@ import java.util.List;
 /**
  * 全局主题（整机皮肤）总表。
  *
- * <p>收敛为三套全局主题：0 默认·原版、1 霜白·浮雕、2 玻璃·紧凑。
- * 用户确认：玻璃紧凑以原详情页/站点切换皮肤 UiSkin id=3 为蓝本细调，
- * 不再保留「琉璃·晨雾」「玻璃·深潜」「霓虹·极夜」三套。
+ * <p>与 {@code UiSkin}（详情页 / 站点切换的版式风格）是两层东西：
+ * UiSkin 决定「某一页怎么排」，AppTheme 决定「整个 app 长什么颜色、什么质感」——
+ * 页面底色、卡片、按钮、输入框、筛选 chip、弹窗、宫格、分隔线、文字层级全在这一套里，
+ * 换一次全 app 统一换，不会出现「首页浅色、设置页还是黑的」这种割裂。
  *
- * <p>主题链在编译期由 Theme_Global_Frost / Theme_Global_GlassCompact 静态提供
- * （parent="Theme.App" 完整链）；本类只负责运行时按角色取色，供 ThemeStyler 兜底。
+ * <p>四套新主题共用一套「立体半透」绘制语言：
+ * 半透明面 + 一条半透明外描边 + 顶部高光 + 底部内阴影 + 柔和外投影，
+ * 明色两套（琉璃·晨雾 / 霜白·浮雕），暗色两套（玻璃·深潜 / 霓虹·极夜）。
  * {@link #DEFAULT} 是原版，0 表示不改任何东西，老用户不动设置就是原样。
  */
 public final class AppTheme {
@@ -165,8 +167,25 @@ public final class AppTheme {
                 .motion(ENTER_NONE, 1f, 1f)
                 .build());
 
-        // 1：明色 · 霜白浮雕
-        list.add(new Builder(1, "霜白 · 浮雕", "冷白浮雕质感，墨绿点缀，上下双向阴影把控件「托」起来")
+        // 1：明色 · 琉璃晨雾
+        list.add(new Builder(1, "琉璃 · 晨雾", "明色雾面玻璃，晨光蓝调，五层立体半透，通透不刺眼")
+                .light(true)
+                .page(0xFFF3F7FD, 0xFFE3EBF7, 0x3887B6FF)
+                .glowSecondary(0x22A8C8FF)
+                .surface(0xF2FFFFFF, 0xEBFFFFFF, 0xFFFFFFFF)
+                .stroke(0x5987A8D0, 0xCCFFFFFF, 0x14708FB8)
+                .shadow(0x2E7C9CC4, 0x660A1424)
+                .text(0xFF18222E, 0xFF333F4B, 0xFF57636F, 0xFF6B7784, 0xFF3568CF, 0xFF6F4FD8, 0xFFFFFFFF, 0x1F5C7BA0)
+                .input(0xB3FFFFFF, 0x6B8FB4DC, 0xFF6E7A88)
+                .btn(0xFF3568CF, 0xFF2A52A8, 0xFFFFFFFF, 0xB3FFFFFF, 0x6693B6DE, 0xFF233040)
+                .chip(0x8CFFFFFF, 0x559FBCE0, 0xFF37444F, 0xFF2F63C8, 0xFFFFFFFF)
+                .dialog(0xF7FFFFFF, 0x4D9FBADE)
+                .metric(18, 14, 12, 12, 6, 3, 1f)
+                .motion(ENTER_RISE, 0.98f, 1.02f)
+                .build());
+
+        // 2：明色 · 霜白浮雕
+        list.add(new Builder(2, "霜白 · 浮雕", "冷白浮雕质感，墨绿点缀，上下双向阴影把控件「托」起来")
                 .light(true)
                 .page(0xFFF0F3F7, 0xFFE0E6EE, 0x55FFFFFF)
                 .glowSecondary(0x33D8E4F0)
@@ -182,23 +201,39 @@ public final class AppTheme {
                 .motion(ENTER_SCALE, 0.975f, 1.025f)
                 .build());
 
-        // 2：暗色 · 玻璃·紧凑（原 UiSkin id=3 蓝本，细调：填色胶囊、去硬编码色、紧凑度量）
-        list.add(new Builder(2, "玻璃 · 紧凑", "冷蓝雾面，五列小格，一屏看全集")
+        // 3：暗色 · 玻璃深潜
+        list.add(new Builder(3, "玻璃 · 深潜", "深潜冷蓝玻璃，冰蓝描边，多层叠影，比原版玻璃更沉更稳")
                 .light(false)
-                .page(0xFF101418, 0xFF171C22, 0x1A8FB8FF)
-                .glowSecondary(0x0F8FB8FF)
+                .page(0xFF0A0F16, 0xFF15202E, 0x2E5A9BFF)
+                .glowSecondary(0x1A6EC8FF)
                 .surface(0x1AFFFFFF, 0x12FFFFFF, 0x24FFFFFF)
-                .stroke(0x2E8FB8FF, 0x1AFFFFFF, 0x33000810)
+                .stroke(0x4D8FBCF0, 0x38FFFFFF, 0x33000810)
                 .shadow(0x66000000, 0x99020810)
-                .text(0xFFF2F6FF, 0xFFDCE6F5, 0xFF9FAAB8, 0xFF8FA0B2, 0xFF8FB8FF, 0xFF8FB8FF, 0xFF0A1A33, 0x1A8FB8FF)
-                .input(0x14FFFFFF, 0x2E8FB8FF, 0xFF8FA0B2)
-                .btn(0xFF8FB8FF, 0xFF6E9BE0, 0xFF0A1A33, 0x1AFFFFFF, 0x2E8FB8FF, 0xFFDCE6F5)
-                .chip(0x1AFFFFFF, 0x2E8FB8FF, 0xFFDCE6F5, 0xFF8FB8FF, 0xFF0A1A33)
-                .dialog(0xF2161B21, 0x2E8FB8FF)
-                .metric(18, 14, 12, 12, 6, 3, 1f)
-                .motion(ENTER_SCALE, 0.98f, 1.02f)
+                .text(0xFFF2F7FF, 0xFFCBD8E8, 0xFF93A4BA, 0xFF6D7F95, 0xFF7FB2FF, 0xFF9D8BFF, 0xFF0A1726, 0x1A5A87B8)
+                .input(0x14FFFFFF, 0x408FBCF0, 0xFF6D7F95)
+                .btn(0xFF86BAFF, 0xFF5A90E8, 0xFF06121F, 0x1AFFFFFF, 0x408FBCF0, 0xFFD6E2F2)
+                .chip(0x14FFFFFF, 0x408FBCF0, 0xFFD6E2F2, 0xFF7FB2FF, 0xFF0A1726)
+                .dialog(0xF20C141D, 0x408FBCF0)
+                .metric(16, 13, 11, 12, 8, 3, 1f)
+                .motion(ENTER_RISE, 0.98f, 1.02f)
                 .build());
 
+        // 4：暗色 · 霓虹极夜
+        list.add(new Builder(4, "霓虹 · 极夜", "近黑极夜底，青霓虹描边带紫调辉光，错峰上浮，前卫但不闹")
+                .light(false)
+                .page(0xFF06080E, 0xFF0D1520, 0x3D6EE7D0)
+                .glowSecondary(0x22C08BFF)
+                .surface(0x10FFFFFF, 0x14FFFFFF, 0x1FFFFFFF)
+                .stroke(0x556EE7D0, 0x33A8FFF0, 0x40000408)
+                .shadow(0x80000000, 0xCC03060A)
+                .text(0xFFEAFBFF, 0xFFC2E2EA, 0xFF88A4B0, 0xFF63808C, 0xFF6EE7D0, 0xFFC08BFF, 0xFF04211C, 0x266EE7D0)
+                .input(0x12FFFFFF, 0x556EE7D0, 0xFF63808C)
+                .btn(0xFF6EE7D0, 0xFF43C9B6, 0xFF04211C, 0x14FFFFFF, 0x556EE7D0, 0xFFC8F3EA)
+                .chip(0x12FFFFFF, 0x556EE7D0, 0xFFC8F3EA, 0xFF6EE7D0, 0xFF04211C)
+                .dialog(0xF80A1017, 0x556EE7D0)
+                .metric(18, 14, 12, 12, 8, 4, 1f)
+                .motion(ENTER_STAGGER, 0.975f, 1.03f)
+                .build());
 
         return list;
     }

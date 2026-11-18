@@ -79,19 +79,4 @@
     <color name="zk4_a_textColorSecondary">#88A4B0</color>
     <color name="zk4_a_textColorHint">#63808C</color>
     <color name="zk4_popup_text">#EAFBFF</color>
-    <!-- 主题 2 · 玻璃紧凑（冷蓝雾面，取自 UiSkin id=3 蓝本；选中态为填色胶囊 #8FB8FF / #0A1A33） -->
-    <color name="zkg_colorBackground">#101418</color>
-    <color name="zkg_colorPrimary">#8FB8FF</color>
-    <color name="zkg_colorOnPrimary">#0A1A33</color>
-    <color name="zkg_colorPrimaryContainer">#8FB8FF</color>
-    <color name="zkg_colorOnPrimaryContainer">#0A1A33</color>
-    <color name="zkg_colorSecondary">#7FB2FF</color>
-    <color name="zkg_colorOnSecondary">#0A1A33</color>
-    <color name="zkg_colorSurface">#161B21</color>
-    <color name="zkg_colorOnSurface">#F2F6FF</color>
-    <color name="zkg_colorSurfaceVariant">#1C2430</color>
-    <color name="zkg_colorOnSurfaceVariant">#9FAAB8</color>
-    <color name="zkg_colorOutline">#2E8FB8FF</color>
-    <color name="zkg_colorOutlineVariant">#334A6B</color>
-    <color name="zkg_colorControlHighlight">#338FB8FF</color>
 </resources>

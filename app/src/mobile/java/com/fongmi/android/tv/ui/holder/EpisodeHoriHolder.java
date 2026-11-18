@@ -6,6 +6,7 @@ import com.fongmi.android.tv.bean.Episode;
 import com.fongmi.android.tv.databinding.AdapterEpisodeHoriBinding;
 import com.fongmi.android.tv.ui.adapter.EpisodeAdapter;
 import com.fongmi.android.tv.ui.base.BaseEpisodeHolder;
+import com.fongmi.android.tv.ui.skin.DetailSkinApplier;
 import com.fongmi.android.tv.utils.ResUtil;
 
 public class EpisodeHoriHolder extends BaseEpisodeHolder {
@@ -27,6 +28,8 @@ public class EpisodeHoriHolder extends BaseEpisodeHolder {
         binding.text.setSelected(item.isSelected());
         binding.text.setText(item.getDisplayName());
         applyCacheDot(binding.text, item);
+        DetailSkinApplier.styleChip(binding.text);
+        binding.text.setOnFocusChangeListener((view, hasFocus) -> DetailSkinApplier.animateFocus(view, hasFocus));
         binding.text.setOnClickListener(v -> listener.onItemClick(item));
     }
 }

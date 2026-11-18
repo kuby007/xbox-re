@@ -39,7 +39,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // 全局主题：在 super.onCreate 之前切编译期静态 theme（完整 parent 链，不用 applyStyle）
+        // 全局主题：TV 版同样在 setContentView 之前叠，弹层与按钮才会跟着换色
         com.fongmi.android.tv.ui.theme.ThemeEngine.applyTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(getBinding().getRoot());

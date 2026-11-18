@@ -288,27 +288,34 @@ public class Setting {
         Prefers.put("site_mode", mode);
     }
 
-    /**
-     * 全局主题下标：0 默认·原版 / 1 霜白·浮雕 / 2 玻璃·紧凑。
-     *
-     * <p>绝不能在这里做「旧 5 套 id -> 新 3 套 id」的就地迁移并回写：Step 2 起
-     * {@link #putAppTheme(int)} 写入的已经是新 id，若每次读取仍按旧表迁移
-     * （1-&gt;0、2-&gt;1），用户刚选的「霜白」会立刻被改成「默认」、
-     * 「玻璃紧凑」被改成「霜白」并回写覆盖 pref，三套最终全部塌回默认；
-     * ThemeEngine 的 setTheme / ThemeStyler 又都在 isDefault() 处直接 return，
-     * 表现为「主题一个都不生效」。
-     *
-     * <p>旧版残留的 3 / 4（已删除主题）只在读取时钳到 0，不回写、不污染新选择。
-     */
+    /** 界面风格下标（0~9）：详情页与站点切换共用一套风格，切换后两边同步生效。 */
+    /** 全局主题下标：0 = 原版默认，1~4 = 四套新主题（见 AppTheme）。 */
     public static int getAppTheme() {
-        int id = Prefers.getInt("app_theme", 0);
-        return id >= 0 && id <= 2 ? id : 0;
+        return Prefers.getInt("app_theme", 0);
     }
 
-    /** 同步落盘：切换主题后会立即 recreate()，异步 apply() 在个别机型上可能读到旧值。 */
     public static void putAppTheme(int id) {
-        Prefers.getPrefers().edit().putInt("app_theme", id).commit();
+        Prefers.put("app_theme", id);
     }
+
+    public static int getUiSkin() {
+        return Prefers.getInt("ui_skin", 0);
+    }
+
+    public static void putUiSkin(int id) {
+        Prefers.put("ui_skin", id);
+    }
+
+    /** 站点切换风格下标（0~9）；-1 表示跟随详情页风格。 */
+    public static int getSiteSkin() {
+        return Prefers.getInt("site_skin", FOLLOW_SKIN);
+    }
+
+    public static void putSiteSkin(int id) {
+        Prefers.put("site_skin", id);
+    }
+
+    public static final int FOLLOW_SKIN = -1;
 
     public static int getSiteColumn() {
         return Prefers.getInt("site_column", 2);

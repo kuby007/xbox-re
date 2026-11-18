@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 站点切换的窗口进出场：三种底部上滑 + 居中缩放 + 侧滑抽屉 -->
+    <style name="SkinSheetAnim" parent="android:Animation">
+        <item name="android:windowEnterAnimation">@anim/skin_sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/skin_sheet_out</item>
+    </style>
+
+    <style name="SkinSheetPopAnim" parent="android:Animation">
+        <item name="android:windowEnterAnimation">@anim/skin_sheet_pop_in</item>
+        <item name="android:windowExitAnimation">@anim/skin_sheet_out</item>
+    </style>
+
+    <style name="SkinSideAnim" parent="android:Animation">
+        <item name="android:windowEnterAnimation">@anim/skin_side_in</item>
+        <item name="android:windowExitAnimation">@anim/skin_side_out</item>
+    </style>
+
+    <style name="SkinCenterAnim" parent="android:Animation">
+        <item name="android:windowEnterAnimation">@anim/skin_center_in</item>
+        <item name="android:windowExitAnimation">@anim/skin_center_out</item>
+    </style>
+
+    <style name="SkinLeftAnim" parent="android:Animation">
+        <item name="android:windowEnterAnimation">@anim/skin_left_in</item>
+        <item name="android:windowExitAnimation">@anim/skin_left_out</item>
+    </style>
+</resources>
