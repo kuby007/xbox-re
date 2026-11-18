@@ -78,6 +78,7 @@ public class SettingPersonalActivity extends BaseActivity {
         mBinding.searchThread.setOnClickListener(this::setSearchThread);
         mBinding.searchResultSort.setOnClickListener(this::setSearchResultSort);
         // mBinding.searchColumn.setOnClickListener(this::setSearchColumn); // 在搜索页面切换更方便
+        mBinding.appTheme.setOnClickListener(this::pickAppTheme);
         mBinding.appBranding.setOnClickListener(this::startAppBranding);
         mBinding.resetApp.setOnClickListener(this::showResetAppDialog);
         mBinding.touchOptimization.setOnClickListener(this::setTouchOptimization);
@@ -106,6 +107,7 @@ public class SettingPersonalActivity extends BaseActivity {
         mBinding.searchThreadText.setText(String.valueOf(Setting.getSearchThread()));
         mBinding.searchResultSortText.setText((searchResultSort = getResources().getStringArray(R.array.select_search_result_sort))[Setting.getSearchResultSort()]);
         // mBinding.searchColumnText.setText(getSearchColumnText()); // 在搜索页面切换更方便
+        mBinding.appThemeText.setText(com.fongmi.android.tv.ui.theme.AppTheme.of(Setting.getAppTheme()).label);
         mBinding.appBrandingText.setText(AppBranding.getSummary(this));
         mBinding.touchOptimizationText.setText(getSwitch(Setting.isTouchOptimized()));
     }
@@ -223,6 +225,27 @@ public class SettingPersonalActivity extends BaseActivity {
                 .setMessage(R.string.dialog_reset_app_data)
                 .setNegativeButton(R.string.dialog_negative, null)
                 .setPositiveButton(R.string.dialog_positive, (dialog, which) -> resetApp())
+                .show();
+    }
+
+    /** 全局主题：与手机版同一入口语义。选中写 pref 后重建本页，其它页回前台由 ThemeEngine 检测重建。 */
+    private void pickAppTheme(View view) {
+        com.fongmi.android.tv.ui.theme.AppTheme[] all = com.fongmi.android.tv.ui.theme.AppTheme.ALL.toArray(new com.fongmi.android.tv.ui.theme.AppTheme[0]);
+        String[] items = new String[all.length];
+        for (int i = 0; i < all.length; i++) items[i] = all[i].label + "  ·  " + all[i].hint;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.setting_app_theme)
+                .setSingleChoiceItems(items, Setting.getAppTheme(), (dialog, which) -> {
+                    if (which == Setting.getAppTheme()) {
+                        dialog.dismiss();
+                        return;
+                    }
+                    com.fongmi.android.tv.ui.theme.ThemeRuntime.select(which);
+                    dialog.dismiss();
+                    setText();
+                    recreate();
+                })
+                .setNegativeButton(R.string.dialog_negative, null)
                 .show();
     }
 

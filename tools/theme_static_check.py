@@ -1,16 +1,25 @@
 # -*- coding: utf-8 -*-
-"""Step 2 静态门禁：三套主题、静态完整链、无 applyStyle / 无 framework textColor 字面、对比度 >=4.5。
-只读源码，不依赖 Android SDK。CI 可挂，也可本地跑：python3 tools/theme_static_check.py <repo_root>
+"""Step 2 静态门禁：三套主题、静态完整链、无 applyStyle / 无 framework textColor 字面、
+对比度从 theme_colors.xml 真实令牌解析（不写死色值）、Phase B 收尾项（一次性迁移 /
+getter 纯读 / Lab 与 Crash 豁免 / leanback 入口）。
+只读源码，不依赖 Android SDK。本地跑：python3 tools/theme_static_check.py <repo_root>
+缺文件 / 解析失败输出 FAIL 并 exit 1，不抛堆栈。
 """
 import os, re, sys, xml.etree.ElementTree as ET
 
 root = sys.argv[1] if len(sys.argv) > 1 else '.'
-def rd(p): return open(os.path.join(root, p), encoding='utf-8').read()
-
 fails = []
+
 def ck(cond, msg):
     print(('  OK   ' if cond else '  FAIL ') + msg)
     if not cond: fails.append(msg)
+
+def rd(p):
+    try:
+        return open(os.path.join(root, p), encoding='utf-8').read()
+    except OSError:
+        ck(False, '文件缺失: ' + p)
+        return ''
 
 print('== 三套主题 ==')
 app = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/AppTheme.java')
@@ -23,15 +32,22 @@ ck('琉璃 · 晨雾' not in app and '霓虹 · 极夜' not in app and '玻璃 �
 
 print('\n== 编译期静态链 ==')
 tg = rd('app/src/main/res/values/theme_global.xml')
-ET.fromstring(tg)
+try:
+    ET.fromstring(tg)
+except ET.ParseError as e:
+    ck(False, 'theme_global.xml 解析失败: %s' % e)
 styles = re.findall(r'<style name="([^"]+)" parent="([^"]*)"', tg)
 ck(len(styles) == 2, '恰好 2 个非默认静态 style，实际 %s' % (styles,))
 ck(all(parent == 'Theme.App' for _, parent in styles), 'parent 均为 Theme.App 完整链，不是 parent=""')
-ck('applyStyle' not in rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java'), 'ThemeEngine 不再 applyStyle')
-ck('setTheme(STATIC_THEMES[id])' in rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java'), 'ThemeEngine 改用 setTheme')
-ck('overlayWall' not in rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java'), '不再往 content 插覆盖 View（重影根因）')
+engine = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
+ck('applyStyle' not in engine, 'ThemeEngine 不再 applyStyle')
+ck('setTheme(STATIC_THEMES[id])' in engine, 'ThemeEngine 改用 setTheme')
+ck('overlayWall' not in engine, '不再往 content 插覆盖 View（重影根因）')
 for pat in ['android:textColorPrimary', 'android:textColorSecondary', 'android:textColorHint']:
     ck(pat not in tg, '静态主题不写 framework %s' % pat)
+
+print('\n== 豁免名单 ==')
+ck('".lab."' in engine and 'crashactivity' in engine, 'Lab 系列与 CrashActivity 在豁免名单内')
 
 print('\n== 入口 ==')
 ad = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java')
@@ -39,8 +55,20 @@ sp = rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingPersonalFr
 ck('setting_app_theme' in ad and 'chooseAppTheme' in ad, '全局主题入口在外观与语言')
 ck('appTheme' not in sp and 'pickAppTheme' not in sp, '个性设置里旧入口已删')
 ck('setting_theme_color' in ad and 'getWall' not in ad, '主题色彩覆盖项保留')
+ck('setting_theme_color_paused' in ad, '全局主题生效时主题色有暂停提示（不静默失效）')
+lb_layout = rd('app/src/leanback/res/layout/activity_setting_personal.xml')
+lb_act = rd('app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingPersonalActivity.java')
+ck('@+id/appTheme' in lb_layout and 'pickAppTheme' in lb_act, 'leanback 有全局主题入口（不再锁死）')
 
-print('\n== 对比度（WCAG >= 4.5） ==')
+print('\n== 偏好迁移（一次性 + getter 纯读） ==')
+setting = rd('app/src/main/java/com/fongmi/android/tv/setting/Setting.java')
+m = re.search(r'public static int getAppTheme\(\) \{(.*?)\n    \}', setting, re.S)
+ck(m is not None and 'Prefers.put' not in m.group(1), 'getAppTheme() 纯读，无写回')
+ck('migrateAppThemeOnce' in setting and 'app_theme_migrated_v2' in setting, '一次性迁移带标记位')
+app_java = rd('app/src/main/java/com/fongmi/android/tv/App.java')
+ck('Setting.migrateAppThemeOnce()' in app_java, 'App 启动时执行迁移')
+
+print('\n== 对比度（WCAG >= 4.5，令牌取自 theme_colors.xml） ==')
 def lum(h):
     h = h.lstrip('#')
     if len(h) == 8: h = h[2:]
@@ -50,21 +78,31 @@ def lum(h):
 def ratio(a, b):
     x, y = sorted([lum(a), lum(b)], reverse=True)
     return (x + .05) / (y + .05)
+
+colors = {}
+tc = rd('app/src/main/res/values/theme_colors.xml')
+for name, val in re.findall(r'<color name="([^"]+)">(#[0-9A-Fa-f]+)</color>', tc):
+    colors[name] = val
 pairs = [
-    ('霜白 主文字/底', '#FAFCFE', '#1A242B'),
-    ('霜白 次文字/面', '#E9EEF4', '#525F69'),
-    ('霜白 强调/前景', '#2A7361', '#FFFFFF'),
-    ('玻璃紧凑 主文字/底', '#101418', '#F2F6FF'),
-    ('玻璃紧凑 次文字/面', '#161B21', '#9FAAB8'),
-    ('玻璃紧凑 选中胶囊', '#8FB8FF', '#0A1A33'),
+    ('霜白 主文字/面', 'zk2_colorOnSurface', 'zk2_colorSurface'),
+    ('霜白 次文字/次面', 'zk2_colorOnSurfaceVariant', 'zk2_colorSurfaceVariant'),
+    ('霜白 主按钮字/主色', 'zk2_colorOnPrimary', 'zk2_colorPrimary'),
+    ('玻璃紧凑 主文字/面', 'zkg_colorOnSurface', 'zkg_colorSurface'),
+    ('玻璃紧凑 次文字/次面', 'zkg_colorOnSurfaceVariant', 'zkg_colorSurfaceVariant'),
+    ('玻璃紧凑 主按钮字/主色', 'zkg_colorOnPrimary', 'zkg_colorPrimary'),
 ]
-for name, a, b in pairs:
-    r = ratio(a, b)
-    ck(r >= 4.5, '%s = %.2f:1' % (name, r))
+for label, fg_name, bg_name in pairs:
+    fg, bg = colors.get(fg_name), colors.get(bg_name)
+    if not fg or not bg:
+        ck(False, '%s 令牌缺失 (%s / %s)' % (label, fg_name, bg_name))
+        continue
+    r = ratio(fg, bg)
+    ck(r >= 4.5, '%s = %.2f:1 (%s on %s)' % (label, r, fg, bg))
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
-ck('--v1-signing-enabled false' in wf and '--v3-signing-enabled false' in wf, '仍为只签 V2')
+if wf:
+    ck('--v1-signing-enabled false' in wf and '--v3-signing-enabled false' in wf, '仍为只签 V2')
 
 print('\nRESULT:', 'PASS' if not fails else 'FAIL %d' % len(fails))
 sys.exit(1 if fails else 0)

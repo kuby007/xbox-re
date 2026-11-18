@@ -72,14 +72,19 @@ public final class ThemeEngine {
 
     // ------------------------------------------------------------------ Activity
 
-    /** 播放页 / 播放插件（播放器内核、字幕、弹幕）一律不套主题，保持原样。 */
+    /**
+     * 主题豁免名单，一律不套全局主题：
+     * 播放页 / 投屏页 / 海阔插件页（播放器内核、字幕、弹幕保持原样）；
+     * Lab 系列（自有 Theme.App.Lab 配色是功能性的，套全局主题会洗掉标题对比度）；
+     * CrashActivity（崩溃页不能依赖主题代码）。
+     * 播放设置页（SettingPlayerActivity）属于设置，不在豁免内，照常跟主题走。
+     */
     public static boolean isPlayerScreen(Activity activity) {
         if (activity == null) return false;
         String name = activity.getClass().getName().toLowerCase();
-        // 只排除真正在播的页面：播放页 / 投屏页 / 海阔插件页。
-        // 播放设置页（SettingPlayerActivity）属于设置，照常跟主题走。
         return name.contains("playback") || name.endsWith("castactivity")
-                || name.contains(".hk.") || name.contains("hklist");
+                || name.contains(".hk.") || name.contains("hklist")
+                || name.contains(".lab.") || name.endsWith("crashactivity");
     }
 
     static void onCreated(Activity activity) {

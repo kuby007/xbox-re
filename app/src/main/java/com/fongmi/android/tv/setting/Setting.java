@@ -288,16 +288,27 @@ public class Setting {
         Prefers.put("site_mode", mode);
     }
 
-    /** 全局主题下标：0 默认 / 1 霜白浮雕 / 2 玻璃紧凑。旧值 1/2/3/4 就地迁移，避免老用户升级后落在已删主题上。 */
+    /** 全局主题下标：0 默认 / 1 霜白浮雕 / 2 玻璃紧凑。纯读：不在读路径里写偏好，迁移见 migrateAppThemeOnce()。 */
     public static int getAppTheme() {
         int id = Prefers.getInt("app_theme", 0);
-        int migrated = id;
-        if (id == 1 || id == 4) migrated = 0;      // 琉璃晨雾 / 霓虹极夜 -> 默认
-        else if (id == 2) migrated = 1;            // 霜白浮雕
-        else if (id == 3) migrated = 2;            // 玻璃深潜 -> 玻璃紧凑
-        else if (id < 0 || id > 4) migrated = 0;
+        return id >= 0 && id < 3 ? id : 0;
+    }
+
+    /**
+     * 旧四套主题一次性迁移到新三套，只在 App 启动时调用（标记防重入）。
+     * 旧语义：0 默认 / 1 琉璃晨雾（明）/ 2 霜白浮雕（明）/ 3 玻璃深潜（暗）/ 4 霓虹极夜（暗）。
+     * 保明暗映射：明色 1/2 -&gt; 1 霜白浮雕，暗色 3/4 -&gt; 2 玻璃紧凑，越界 -&gt; 0。
+     * 不要把迁移放回 getAppTheme()：读路径写回曾导致全局主题完全不生效。
+     */
+    public static void migrateAppThemeOnce() {
+        if (Prefers.getBoolean("app_theme_migrated_v2")) return;
+        int id = Prefers.getInt("app_theme", 0);
+        int migrated;
+        if (id == 1 || id == 2) migrated = 1;
+        else if (id == 3 || id == 4) migrated = 2;
+        else migrated = 0;
         if (migrated != id) Prefers.put("app_theme", migrated);
-        return migrated;
+        Prefers.put("app_theme_migrated_v2", true);
     }
 
     public static void putAppTheme(int id) {

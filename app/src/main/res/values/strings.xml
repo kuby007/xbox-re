@@ -1575,4 +1575,5 @@
         <item>50 GB</item>
     </string-array>
     <string name="setting_app_theme">Global theme</string>
+    <string name="setting_theme_color_paused">Paused while a global theme is active</string>
 </resources>

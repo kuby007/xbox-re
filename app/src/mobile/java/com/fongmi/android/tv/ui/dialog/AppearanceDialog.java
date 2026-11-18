@@ -20,6 +20,7 @@ import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.theme.AppTheme;
 import com.fongmi.android.tv.ui.theme.ThemeRuntime;
+import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.textview.MaterialTextView;
 
@@ -49,7 +50,11 @@ public final class AppearanceDialog extends DialogFragment implements ThemeDialo
         content.setOrientation(LinearLayout.VERTICAL);
         appThemeValue = addRow(content, R.string.setting_app_theme, getAppThemeText(), this::chooseAppTheme);
         uiScaleValue = addRow(content, R.string.setting_ui_scale, uiScales[Setting.getUiScaleIndex()], this::chooseUiScale);
-        themeValue = addRow(content, R.string.setting_theme_color, getThemeText(), view -> ThemeDialog.show(this));
+        themeValue = addRow(content, R.string.setting_theme_color, getThemeText(), view -> {
+            // 全局主题生效时主题色（DynamicColors）被暂停：明示原因，不再静默失效
+            if (Setting.getAppTheme() != AppTheme.DEFAULT) Notify.show(R.string.setting_theme_color_paused);
+            else ThemeDialog.show(this);
+        });
         imageSizeValue = addRow(content, R.string.setting_size, imageSizes[PlayerSetting.getSize()], this::chooseImageSize);
         return content;
     }
@@ -66,14 +71,14 @@ public final class AppearanceDialog extends DialogFragment implements ThemeDialo
 
         MaterialTextView title = new MaterialTextView(requireContext());
         title.setText(titleRes);
-        title.setTextColor(Color.parseColor("#202124"));
+        title.setTextColor(lightDialogColor(com.google.android.material.R.attr.colorOnSurface));
         title.setTextSize(15);
         title.setSingleLine(true);
         row.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         MaterialTextView summary = new MaterialTextView(requireContext());
         summary.setText(value);
-        summary.setTextColor(Color.parseColor("#5F6368"));
+        summary.setTextColor(lightDialogColor(com.google.android.material.R.attr.colorOnSurfaceVariant));
         summary.setTextSize(14);
         summary.setGravity(Gravity.END);
         summary.setSingleLine(true);
@@ -135,12 +140,21 @@ public final class AppearanceDialog extends DialogFragment implements ThemeDialo
     }
 
     private String getThemeText() {
+        if (Setting.getAppTheme() != AppTheme.DEFAULT) return getString(R.string.setting_theme_color_paused);
         return themeText(Setting.getThemeColor());
     }
 
     private String themeText(int color) {
         if (color == -1) return getString(R.string.setting_off);
         return getString(color == 0 ? R.string.setting_auto : R.string.setting_custom);
+    }
+
+    /** 本弹窗是 LightDialog（浅色面）：文字色从 LightDialog 主题解析，不写死 hex，也不受全局主题污染。 */
+    private int lightDialogColor(int attr) {
+        android.content.Context themed = new android.view.ContextThemeWrapper(requireContext(), R.style.Theme_WebHTV_LightDialog);
+        android.util.TypedValue value = new android.util.TypedValue();
+        if (themed.getTheme().resolveAttribute(attr, value, true)) return value.data;
+        return Color.BLACK;
     }
 
     private int dp(int value) {
