@@ -115,6 +115,18 @@ sel_item = rd('app/src/mobile/res/color/selector_item.xml')
 ck('colorSurfaceContainer' in sel_item and '@color/black' not in sel_item,
    'C-2 卡片底 selector_item 已换主题角色色（不再 15% 黑半透）')
 ck(tg.count('colorSurfaceContainer') >= 2, 'C-2 两套静态主题都定义了 colorSurfaceContainer')
+styler = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeStyler.java')
+ck('tag_theme_static' in styler, 'C-3 ThemeStyler 识别静态化豁免标记 tag_theme_static')
+fs = rd('app/src/mobile/res/layout/fragment_search.xml')
+ck('selector_search_scope' in fs and 'selector_filter_glass_chip' not in fs and '@color/yellow' not in fs,
+   'C-3 搜索分段控件已换静态成对选择器（S3）')
+scope_bg = rd('app/src/main/res/drawable/selector_search_scope.xml')
+scope_tx = rd('app/src/main/res/color/selector_search_scope_text.xml')
+ck('colorPrimary' in scope_bg and 'colorOnPrimary' in scope_tx, 'C-3 分段选择器颜色全部走主题 attr')
+hot = rd('app/src/mobile/res/layout/adapter_search_hot_word.xml')
+ck('?attr/colorOnSurface' in hot, 'C-3 热榜 chip 文字已 attr 化（S4）')
+hwa = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/HotWordAdapter.java')
+ck('tag_theme_static' in hwa, 'C-3 热榜 chip 已打静态化豁免标记')
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

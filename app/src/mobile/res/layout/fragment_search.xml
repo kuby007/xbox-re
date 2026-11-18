@@ -31,7 +31,7 @@
 
     </com.google.android.material.appbar.MaterialToolbar>
 
-    <!-- 搜索范围三模式：顺序 all / 当前站点 / selected，选中态复用项目既有 selector_filter_glass_chip -->
+    <!-- 搜索范围三模式：顺序 all / 当前站点 / selected，静态成对选择器 selector_search_scope（S3），Styler 不接管 -->
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/modeBar"
         android:layout_width="match_parent"
@@ -48,11 +48,11 @@
             android:layout_height="36dp"
             android:layout_weight="1"
             android:layout_marginEnd="6dp"
-            android:background="@drawable/selector_filter_glass_chip"
+            android:background="@drawable/selector_search_scope"
             android:clickable="true"
             android:gravity="center"
             android:text="@string/search_scope_all"
-            android:textColor="@color/yellow"
+            android:textColor="@color/selector_search_scope_text"
             android:textSize="13sp" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -61,11 +61,11 @@
             android:layout_height="36dp"
             android:layout_weight="1"
             android:layout_marginEnd="6dp"
-            android:background="@drawable/selector_filter_glass_chip"
+            android:background="@drawable/selector_search_scope"
             android:clickable="true"
             android:gravity="center"
             android:text="@string/search_scope_current"
-            android:textColor="@color/yellow"
+            android:textColor="@color/selector_search_scope_text"
             android:textSize="13sp" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -73,11 +73,11 @@
             android:layout_width="0dp"
             android:layout_height="36dp"
             android:layout_weight="1"
-            android:background="@drawable/selector_filter_glass_chip"
+            android:background="@drawable/selector_search_scope"
             android:clickable="true"
             android:gravity="center"
             android:text="@string/search_scope_selected"
-            android:textColor="@color/yellow"
+            android:textColor="@color/selector_search_scope_text"
             android:textSize="13sp" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>

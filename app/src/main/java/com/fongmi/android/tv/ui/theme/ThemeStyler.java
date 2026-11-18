@@ -79,6 +79,9 @@ public final class ThemeStyler {
         Object tag = view.getTag(R.id.tag_theme_skin);
         if (tag instanceof Integer && (Integer) tag == theme.id) return;
         view.setTag(R.id.tag_theme_skin, theme.id);
+        // 已静态化的控件（布局/代码用主题 attr 自带状态样式）整体跳过：
+        // 再接管会把它的 ColorStateList 压成单色、把状态背景换成共享缓存 drawable（搜索页 S3/S4 的根因）。
+        if (Boolean.TRUE.equals(view.getTag(R.id.tag_theme_static))) return;
 
         try {
             if (view instanceof WebView) {

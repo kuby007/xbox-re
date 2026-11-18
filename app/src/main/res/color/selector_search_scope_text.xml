@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 搜索范围分段控件文字色：与 selector_search_scope 背景成对（选中 onPrimary / 未选 onSurfaceVariant）。 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorOnPrimary" android:state_selected="true" />
+    <item android:color="?attr/colorOnPrimaryContainer" android:state_pressed="true" />
+    <item android:color="?attr/colorOnSurfaceVariant" />
+</selector>

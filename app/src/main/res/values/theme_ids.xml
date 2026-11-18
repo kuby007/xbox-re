@@ -7,4 +7,6 @@
     <item name="tag_theme_recycler" type="id" />
     <item name="tag_theme_text" type="id" />
     <item name="tag_theme_overlay" type="id" />
+    <!-- 已静态化的控件打此标记（Boolean.TRUE），ThemeStyler 整体跳过，不再运行时接管 -->
+    <item name="tag_theme_static" type="id" />
 </resources>
