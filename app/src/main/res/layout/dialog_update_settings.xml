@@ -65,11 +65,11 @@
                 android:layout_marginTop="6dp"
                 android:background="@android:color/transparent"
                 app:tabGravity="fill"
-                app:tabIndicatorColor="#1A73E8"
+                app:tabIndicatorColor="?attr/colorPrimary"
                 app:tabMode="fixed"
                 app:tabRippleColor="@android:color/transparent"
-                app:tabSelectedTextColor="#1A73E8"
-                app:tabTextColor="#5F6368" />
+                app:tabSelectedTextColor="?attr/colorPrimary"
+                app:tabTextColor="?attr/colorOnSurfaceVariant" />
 
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:id="@+id/githubPanel"

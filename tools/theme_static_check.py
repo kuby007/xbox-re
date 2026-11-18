@@ -176,6 +176,13 @@ ck('DynamicColors' not in mbase and 'getDynamicColor' not in setting_j and 'getT
    '主题色下线：DynamicColors 注入与 Setting 主题色 API 已删除')
 ck(not os.path.exists(os.path.join(root, 'app/src/mobile/java/com/fongmi/android/tv/ui/dialog/ThemeDialog.java')),
    '主题色下线：ThemeDialog 已删除')
+upd = rd('app/src/main/res/layout/dialog_update_settings.xml')
+ck('tabIndicatorColor="?attr/colorPrimary"' in upd and 'tabTextColor="?attr/colorOnSurfaceVariant"' in upd,
+   'D-2 更新设置 TabLayout 已 attr 化')
+vod = rd('app/src/mobile/res/layout/fragment_vod.xml')
+ck('backgroundTint="?attr/colorSecondaryContainer"' in vod, 'D-2 首页 FAB 已 attr 化（核对存档）')
+nav = rd('app/src/mobile/res/color/selector_nav.xml') or rd('app/src/main/res/color/selector_nav.xml')
+ck('?attr/colorPrimary' in nav, 'D-2 底部导航选中态走 colorPrimary（未选白字为压壁纸的 B 类设计，存档）')
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
