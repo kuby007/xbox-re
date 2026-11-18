@@ -12,20 +12,20 @@
     <!-- 1 · 琉璃 · 晨雾（明） -->
     <style name="ThemeOverlay_Zaka_GlassLight" parent="">
         <item name="isLightTheme">true</item>
-        <item name="android:colorBackground">#F3F7FD</item>
-        <item name="colorPrimary">#3568CF</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">#D9E6FF</item>
-        <item name="colorOnPrimaryContainer">#0E2A5C</item>
-        <item name="colorSecondary">#6F4FD8</item>
-        <item name="colorOnSecondary">#FFFFFF</item>
-        <item name="colorSurface">#FBFDFF</item>
-        <item name="colorOnSurface">#18222E</item>
-        <item name="colorSurfaceVariant">#EDF2FA</item>
-        <item name="colorOnSurfaceVariant">#57636F</item>
-        <item name="colorOutline">#8FA6C4</item>
-        <item name="colorOutlineVariant">#C3D2E6</item>
-        <item name="colorControlHighlight">#243568CF</item>
+        <item name="android:colorBackground">@color/zk1_a_colorBackground</item>
+        <item name="colorPrimary">@color/zk1_colorPrimary</item>
+        <item name="colorOnPrimary">@color/zk1_colorOnPrimary</item>
+        <item name="colorPrimaryContainer">@color/zk1_colorPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/zk1_colorOnPrimaryContainer</item>
+        <item name="colorSecondary">@color/zk1_colorSecondary</item>
+        <item name="colorOnSecondary">@color/zk1_colorOnSecondary</item>
+        <item name="colorSurface">@color/zk1_colorSurface</item>
+        <item name="colorOnSurface">@color/zk1_colorOnSurface</item>
+        <item name="colorSurfaceVariant">@color/zk1_colorSurfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/zk1_colorOnSurfaceVariant</item>
+        <item name="colorOutline">@color/zk1_colorOutline</item>
+        <item name="colorOutlineVariant">@color/zk1_colorOutlineVariant</item>
+        <item name="colorControlHighlight">@color/zk1_colorControlHighlight</item>
         <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
         <item name="android:popupMenuStyle">@style/ZakaPopupMenu1</item>
         <item name="popupMenuStyle">@style/ZakaPopupMenu1</item>
@@ -39,20 +39,20 @@
     <!-- 2 · 霜白 · 浮雕（明） -->
     <style name="ThemeOverlay_Zaka_Emboss" parent="">
         <item name="isLightTheme">true</item>
-        <item name="android:colorBackground">#F0F3F7</item>
-        <item name="colorPrimary">#2A7361</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">#D6EFE7</item>
-        <item name="colorOnPrimaryContainer">#08301F</item>
-        <item name="colorSecondary">#3F7F6E</item>
-        <item name="colorOnSecondary">#FFFFFF</item>
-        <item name="colorSurface">#FAFCFE</item>
-        <item name="colorOnSurface">#1A242B</item>
-        <item name="colorSurfaceVariant">#E9EEF4</item>
-        <item name="colorOnSurfaceVariant">#525F69</item>
-        <item name="colorOutline">#93A5B5</item>
-        <item name="colorOutlineVariant">#C6D2DE</item>
-        <item name="colorControlHighlight">#242A7361</item>
+        <item name="android:colorBackground">@color/zk2_a_colorBackground</item>
+        <item name="colorPrimary">@color/zk2_colorPrimary</item>
+        <item name="colorOnPrimary">@color/zk2_colorOnPrimary</item>
+        <item name="colorPrimaryContainer">@color/zk2_colorPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/zk2_colorOnPrimaryContainer</item>
+        <item name="colorSecondary">@color/zk2_colorSecondary</item>
+        <item name="colorOnSecondary">@color/zk2_colorOnSecondary</item>
+        <item name="colorSurface">@color/zk2_colorSurface</item>
+        <item name="colorOnSurface">@color/zk2_colorOnSurface</item>
+        <item name="colorSurfaceVariant">@color/zk2_colorSurfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/zk2_colorOnSurfaceVariant</item>
+        <item name="colorOutline">@color/zk2_colorOutline</item>
+        <item name="colorOutlineVariant">@color/zk2_colorOutlineVariant</item>
+        <item name="colorControlHighlight">@color/zk2_colorControlHighlight</item>
         <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
         <item name="android:popupMenuStyle">@style/ZakaPopupMenu2</item>
         <item name="popupMenuStyle">@style/ZakaPopupMenu2</item>
@@ -66,20 +66,20 @@
     <!-- 3 · 玻璃 · 深潜（暗） -->
     <style name="ThemeOverlay_Zaka_GlassDeep" parent="">
         <item name="isLightTheme">false</item>
-        <item name="android:colorBackground">#0A0F16</item>
-        <item name="colorPrimary">#7FB2FF</item>
-        <item name="colorOnPrimary">#06121F</item>
-        <item name="colorPrimaryContainer">#1C3560</item>
-        <item name="colorOnPrimaryContainer">#D6E6FF</item>
-        <item name="colorSecondary">#9D8BFF</item>
-        <item name="colorOnSecondary">#0A0630</item>
-        <item name="colorSurface">#141C26</item>
-        <item name="colorOnSurface">#CBD8E8</item>
-        <item name="colorSurfaceVariant">#1B2530</item>
-        <item name="colorOnSurfaceVariant">#93A4BA</item>
-        <item name="colorOutline">#4D7FA8D0</item>
-        <item name="colorOutlineVariant">#2F4A66</item>
-        <item name="colorControlHighlight">#337FB2FF</item>
+        <item name="android:colorBackground">@color/zk3_a_colorBackground</item>
+        <item name="colorPrimary">@color/zk3_colorPrimary</item>
+        <item name="colorOnPrimary">@color/zk3_colorOnPrimary</item>
+        <item name="colorPrimaryContainer">@color/zk3_colorPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/zk3_colorOnPrimaryContainer</item>
+        <item name="colorSecondary">@color/zk3_colorSecondary</item>
+        <item name="colorOnSecondary">@color/zk3_colorOnSecondary</item>
+        <item name="colorSurface">@color/zk3_colorSurface</item>
+        <item name="colorOnSurface">@color/zk3_colorOnSurface</item>
+        <item name="colorSurfaceVariant">@color/zk3_colorSurfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/zk3_colorOnSurfaceVariant</item>
+        <item name="colorOutline">@color/zk3_colorOutline</item>
+        <item name="colorOutlineVariant">@color/zk3_colorOutlineVariant</item>
+        <item name="colorControlHighlight">@color/zk3_colorControlHighlight</item>
         <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
         <item name="android:popupMenuStyle">@style/ZakaPopupMenu3</item>
         <item name="popupMenuStyle">@style/ZakaPopupMenu3</item>
@@ -93,20 +93,20 @@
     <!-- 4 · 霓虹 · 极夜（暗） -->
     <style name="ThemeOverlay_Zaka_NeonNight" parent="">
         <item name="isLightTheme">false</item>
-        <item name="android:colorBackground">#06080E</item>
-        <item name="colorPrimary">#6EE7D0</item>
-        <item name="colorOnPrimary">#04211C</item>
-        <item name="colorPrimaryContainer">#0F3B36</item>
-        <item name="colorOnPrimaryContainer">#C8F3EA</item>
-        <item name="colorSecondary">#C08BFF</item>
-        <item name="colorOnSecondary">#1B0A2E</item>
-        <item name="colorSurface">#0E141C</item>
-        <item name="colorOnSurface">#C2E2EA</item>
-        <item name="colorSurfaceVariant">#131C26</item>
-        <item name="colorOnSurfaceVariant">#88A4B0</item>
-        <item name="colorOutline">#4D6EE7D0</item>
-        <item name="colorOutlineVariant">#1F3340</item>
-        <item name="colorControlHighlight">#336EE7D0</item>
+        <item name="android:colorBackground">@color/zk4_a_colorBackground</item>
+        <item name="colorPrimary">@color/zk4_colorPrimary</item>
+        <item name="colorOnPrimary">@color/zk4_colorOnPrimary</item>
+        <item name="colorPrimaryContainer">@color/zk4_colorPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/zk4_colorOnPrimaryContainer</item>
+        <item name="colorSecondary">@color/zk4_colorSecondary</item>
+        <item name="colorOnSecondary">@color/zk4_colorOnSecondary</item>
+        <item name="colorSurface">@color/zk4_colorSurface</item>
+        <item name="colorOnSurface">@color/zk4_colorOnSurface</item>
+        <item name="colorSurfaceVariant">@color/zk4_colorSurfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/zk4_colorOnSurfaceVariant</item>
+        <item name="colorOutline">@color/zk4_colorOutline</item>
+        <item name="colorOutlineVariant">@color/zk4_colorOutlineVariant</item>
+        <item name="colorControlHighlight">@color/zk4_colorControlHighlight</item>
         <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
         <item name="android:popupMenuStyle">@style/ZakaPopupMenu4</item>
         <item name="popupMenuStyle">@style/ZakaPopupMenu4</item>

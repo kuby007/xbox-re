@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 全局主题颜色：把原先写在 ThemeOverlay 里的字面色集中为 @color 引用。
+         framework 颜色 attr 必须是引用而非字面色，否则 Material 组件在 inflate 时
+         resolveAttribute 得到 resourceId=0，触发 Resources$NotFoundException #0x0。 -->
+    <!-- 主题 1 -->
+    <color name="zk1_a_colorBackground">#F3F7FD</color>
+    <color name="zk1_colorPrimary">#3568CF</color>
+    <color name="zk1_colorOnPrimary">#FFFFFF</color>
+    <color name="zk1_colorPrimaryContainer">#D9E6FF</color>
+    <color name="zk1_colorOnPrimaryContainer">#0E2A5C</color>
+    <color name="zk1_colorSecondary">#6F4FD8</color>
+    <color name="zk1_colorOnSecondary">#FFFFFF</color>
+    <color name="zk1_colorSurface">#FBFDFF</color>
+    <color name="zk1_colorOnSurface">#18222E</color>
+    <color name="zk1_colorSurfaceVariant">#EDF2FA</color>
+    <color name="zk1_colorOnSurfaceVariant">#57636F</color>
+    <color name="zk1_colorOutline">#8FA6C4</color>
+    <color name="zk1_colorOutlineVariant">#C3D2E6</color>
+    <color name="zk1_colorControlHighlight">#243568CF</color>
+    <color name="zk1_a_textColorPrimary">#18222E</color>
+    <color name="zk1_a_textColorSecondary">#57636F</color>
+    <color name="zk1_a_textColorHint">#6B7784</color>
+    <color name="zk1_popup_text">#18222E</color>
+    <!-- 主题 2 -->
+    <color name="zk2_a_colorBackground">#F0F3F7</color>
+    <color name="zk2_colorPrimary">#2A7361</color>
+    <color name="zk2_colorOnPrimary">#FFFFFF</color>
+    <color name="zk2_colorPrimaryContainer">#D6EFE7</color>
+    <color name="zk2_colorOnPrimaryContainer">#08301F</color>
+    <color name="zk2_colorSecondary">#3F7F6E</color>
+    <color name="zk2_colorOnSecondary">#FFFFFF</color>
+    <color name="zk2_colorSurface">#FAFCFE</color>
+    <color name="zk2_colorOnSurface">#1A242B</color>
+    <color name="zk2_colorSurfaceVariant">#E9EEF4</color>
+    <color name="zk2_colorOnSurfaceVariant">#525F69</color>
+    <color name="zk2_colorOutline">#93A5B5</color>
+    <color name="zk2_colorOutlineVariant">#C6D2DE</color>
+    <color name="zk2_colorControlHighlight">#242A7361</color>
+    <color name="zk2_a_textColorPrimary">#1A242B</color>
+    <color name="zk2_a_textColorSecondary">#525F69</color>
+    <color name="zk2_a_textColorHint">#66737D</color>
+    <color name="zk2_popup_text">#1A242B</color>
+    <!-- 主题 3 -->
+    <color name="zk3_a_colorBackground">#0A0F16</color>
+    <color name="zk3_colorPrimary">#7FB2FF</color>
+    <color name="zk3_colorOnPrimary">#06121F</color>
+    <color name="zk3_colorPrimaryContainer">#1C3560</color>
+    <color name="zk3_colorOnPrimaryContainer">#D6E6FF</color>
+    <color name="zk3_colorSecondary">#9D8BFF</color>
+    <color name="zk3_colorOnSecondary">#0A0630</color>
+    <color name="zk3_colorSurface">#141C26</color>
+    <color name="zk3_colorOnSurface">#CBD8E8</color>
+    <color name="zk3_colorSurfaceVariant">#1B2530</color>
+    <color name="zk3_colorOnSurfaceVariant">#93A4BA</color>
+    <color name="zk3_colorOutline">#4D7FA8D0</color>
+    <color name="zk3_colorOutlineVariant">#2F4A66</color>
+    <color name="zk3_colorControlHighlight">#337FB2FF</color>
+    <color name="zk3_a_textColorPrimary">#F2F7FF</color>
+    <color name="zk3_a_textColorSecondary">#93A4BA</color>
+    <color name="zk3_a_textColorHint">#6D7F95</color>
+    <color name="zk3_popup_text">#E8F1FF</color>
+    <!-- 主题 4 -->
+    <color name="zk4_a_colorBackground">#06080E</color>
+    <color name="zk4_colorPrimary">#6EE7D0</color>
+    <color name="zk4_colorOnPrimary">#04211C</color>
+    <color name="zk4_colorPrimaryContainer">#0F3B36</color>
+    <color name="zk4_colorOnPrimaryContainer">#C8F3EA</color>
+    <color name="zk4_colorSecondary">#C08BFF</color>
+    <color name="zk4_colorOnSecondary">#1B0A2E</color>
+    <color name="zk4_colorSurface">#0E141C</color>
+    <color name="zk4_colorOnSurface">#C2E2EA</color>
+    <color name="zk4_colorSurfaceVariant">#131C26</color>
+    <color name="zk4_colorOnSurfaceVariant">#88A4B0</color>
+    <color name="zk4_colorOutline">#4D6EE7D0</color>
+    <color name="zk4_colorOutlineVariant">#1F3340</color>
+    <color name="zk4_colorControlHighlight">#336EE7D0</color>
+    <color name="zk4_a_textColorPrimary">#EAFBFF</color>
+    <color name="zk4_a_textColorSecondary">#88A4B0</color>
+    <color name="zk4_a_textColorHint">#63808C</color>
+    <color name="zk4_popup_text">#EAFBFF</color>
+</resources>
