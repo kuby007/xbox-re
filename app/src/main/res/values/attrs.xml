@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 弹窗面板底色：默认主题与浅色弹窗主题下为白色（保持弹窗既有浅色设计），
+         全局静态主题下为该主题的 surface。shape_shell_proxy_dialog 引用它，
+         保证弹窗面板跟随主题而默认观感不变。 -->
+    <attr name="webhtvDialogPanel" format="color" />
+
     <declare-styleable name="CustomRecyclerView">
         <attr name="android:minWidth" />
         <attr name="android:minHeight" />

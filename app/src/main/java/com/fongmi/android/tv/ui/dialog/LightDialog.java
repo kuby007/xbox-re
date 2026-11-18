@@ -1,12 +1,15 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
 import android.util.TypedValue;
+import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,10 +24,12 @@ import androidx.core.widget.TextViewCompat;
 import androidx.appcompat.app.AlertDialog;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.ui.helper.TouchOptimizationHelper;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.textview.MaterialTextView;
 
 public final class LightDialog {
@@ -118,16 +123,36 @@ public final class LightDialog {
     }
 
     private static Dialog createInternal(Context context, CharSequence title, View content, String positive, View.OnClickListener onPositive, String negative, View.OnClickListener onNegative, String neutral, View.OnClickListener onNeutral, float landFactor, float portFactor, int maxDp) {
-        Dialog dialog = new Dialog(context);
+        Context themed = themedContext(context);
+        Dialog dialog = new Dialog(themed);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(root(context, title, content, positive, listener(dialog, onPositive), negative, listener(dialog, onNegative), neutral, listener(dialog, onNeutral)));
+        dialog.setContentView(root(themed, title, content, positive, listener(dialog, onPositive), negative, listener(dialog, onNegative), neutral, listener(dialog, onNeutral)));
         dialog.setCanceledOnTouchOutside(true);
         // 窗口参数必须在 show 之前定好：窗口是居中的，若等 onShow 再改尺寸，
         // 首帧会以默认尺寸居中、随后整体位移，表现为「弹窗跳一下」。
-        applyWindow(dialog, context, landFactor, portFactor, maxDp);
+        applyWindow(dialog, themed, landFactor, portFactor, maxDp);
         // 幂等兜底（旋转 / 窗口重建后同值重算，不会产生可见跳变）。
-        dialog.setOnShowListener(d -> applyWindow(dialog, context, landFactor, portFactor, maxDp));
+        dialog.setOnShowListener(d -> applyWindow(dialog, themed, landFactor, portFactor, maxDp));
         return dialog;
+    }
+
+    /**
+     * 弹窗上下文按当前全局主题包装（阶段 D-1：弹窗跟随主题）：
+     * 默认主题 → 既有浅色弹窗主题（观感不变）；静态主题 → 该主题的弹窗主题。
+     * 豁免界面（播放器/投屏/海阔/Lab/Crash）保持浅色原设计，与 ThemeEngine 豁免名单一致。
+     */
+    private static Context themedContext(Context context) {
+        Activity activity = activityOf(context);
+        if (activity != null && ThemeEngine.isPlayerScreen(activity)) return new ContextThemeWrapper(context, R.style.Theme_WebHTV_LightDialog);
+        return new ContextThemeWrapper(context, ThemeEngine.dialogThemeRes());
+    }
+
+    private static Activity activityOf(Context context) {
+        while (context instanceof ContextWrapper) {
+            if (context instanceof Activity) return (Activity) context;
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return null;
     }
 
     private static View.OnClickListener listener(Dialog dialog, View.OnClickListener listener) {
@@ -149,7 +174,7 @@ public final class LightDialog {
         if (title != null) {
             MaterialTextView titleView = new MaterialTextView(context);
             titleView.setText(title);
-            titleView.setTextColor(Color.parseColor("#202124"));
+            titleView.setTextColor(MaterialColors.getColor(context, R.attr.colorOnSurface, Color.parseColor("#202124")));
             titleView.setTextSize(18);
             titleView.setGravity(Gravity.CENTER_VERTICAL);
             root.addView(titleView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

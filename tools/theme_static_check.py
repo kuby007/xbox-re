@@ -140,6 +140,16 @@ ck('?attr/colorOnSurface' in lb_hot and 'colorSurfaceContainer' in lb_norm,
    'C-4 leanback 热榜 chip 底/字成对 attr 化')
 lb_act = rd('app/src/leanback/java/com/fongmi/android/tv/ui/activity/SearchActivity.java')
 ck('tag_theme_static' in lb_act, 'C-4 leanback 三段按钮已打静态化豁免标记')
+shape = rd('app/src/main/res/drawable/shape_shell_proxy_dialog.xml')
+ck('?attr/webhtvDialogPanel' in shape, 'D-1a 弹窗面板底走 webhtvDialogPanel attr')
+main_styles = rd('app/src/main/res/values/styles.xml')
+ck(all(n in main_styles for n in ('Theme.WebHTV.Dialog.Frost', 'Theme.WebHTV.Dialog.Glass', 'Theme.WebHTV.Dialog.Muse')),
+   'D-1a 三套静态主题各有弹窗主题')
+engine = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
+ck('dialogThemeRes' in engine and 'styleDialog' not in engine,
+   'D-1a ThemeEngine 提供 dialogThemeRes 且已删除 styleDialog 运行时重绘')
+ld = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java')
+ck('themedContext' in ld and 'isPlayerScreen' in ld, 'D-1a LightDialog 按主题包装上下文且豁免界面保持浅色')
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

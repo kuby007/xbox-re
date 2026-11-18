@@ -13,7 +13,10 @@
         <item name="android:windowBackground">@drawable/startup_window_background</item>
     </style>
 
-    <style name="Theme.App" parent="Theme.Base" />
+    <style name="Theme.App" parent="Theme.Base">
+        <!-- 弹窗面板默认白色（弹窗浅色设计）；全局静态主题各自覆盖为其 surface -->
+        <item name="webhtvDialogPanel">@color/white</item>
+    </style>
 
     <style name="Theme.Crash" parent="Theme.Base">
         <item name="android:windowBackground">@color/grey_800</item>

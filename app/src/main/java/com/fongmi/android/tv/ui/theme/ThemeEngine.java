@@ -2,15 +2,11 @@ package com.fongmi.android.tv.ui.theme;
 
 import android.app.Activity;
 import android.app.Application;
-import android.app.Dialog;
-import android.content.Context;
-import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -189,37 +185,28 @@ public final class ThemeEngine {
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment fragment) {
                 AppTheme theme = ThemeRuntime.theme();
                 if (theme.isDefault()) return;
-                if (fragment instanceof DialogFragment) styleDialog(((DialogFragment) fragment).getDialog(), theme);
-                else if (fragment.getView() != null) ThemeStyler.styleTree(fragment.getView(), theme);
+                // 弹窗已静态化（D-1）：跟随 dialogThemeRes() 的主题，不再运行时重绘（S7 重影根源）。
+                if (!(fragment instanceof DialogFragment) && fragment.getView() != null) ThemeStyler.styleTree(fragment.getView(), theme);
             }
         }, true);
     }
 
-    /** 弹窗：普通对话框换底与描边，底部抽屉只处理抽屉本体（不去染整个遮罩层）。 */
-    public static void styleDialog(Dialog dialog, AppTheme theme) {
-        if (dialog == null || theme == null || theme.isDefault()) return;
-        Window window = dialog.getWindow();
-        if (window == null) return;
-        window.setDimAmount(Color.alpha(theme.scrim) / 255f);
-        View decor = window.getDecorView();
-        boolean sheet = dialog.getClass().getName().toLowerCase().contains("bottomsheet");
-        int panelId = panelId(dialog.getContext(), sheet ? "design_bottom_sheet" : "contentPanel");
-        View panel = panelId == 0 ? null : decor.findViewById(panelId);
-        if (sheet) {
-            window.setBackgroundDrawableResource(android.R.color.transparent);
-            if (panel != null) panel.setBackground(ThemePaint.sheet(theme));
-        } else {
-            if (panel != null) panel.setBackground(ThemePaint.dialog(theme));
-            else window.setBackgroundDrawable(ThemePaint.dialog(theme));
-        }
-        decor.post(() -> ThemeStyler.styleTree(decor, ThemeRuntime.theme()));
-    }
-
-    private static int panelId(Context context, String name) {
-        try {
-            return context.getResources().getIdentifier(name, "id", "com.google.android.material");
-        } catch (Throwable ignored) {
-            return 0;
+    /**
+     * 弹窗主题（阶段 D-1 起弹窗改为静态跟随主题，不再运行时重绘）：
+     * 默认主题 → 既有浅色弹窗 Theme.WebHTV.LightDialog（观感不变）；
+     * 全局静态主题 → 该主题对应的弹窗主题（面板/文字由主题 attr 决定）。
+     * 播放器等豁免界面不走这里（见 LightDialog 的豁免处理）。
+     */
+    public static int dialogThemeRes() {
+        switch (ThemeRuntime.id()) {
+            case 1:
+                return R.style.Theme_WebHTV_Dialog_Frost;
+            case 2:
+                return R.style.Theme_WebHTV_Dialog_Glass;
+            case 3:
+                return R.style.Theme_WebHTV_Dialog_Muse;
+            default:
+                return R.style.Theme_WebHTV_LightDialog;
         }
     }
 

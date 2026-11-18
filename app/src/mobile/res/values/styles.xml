@@ -10,7 +10,10 @@
         <item name="android:windowBackground">@drawable/mobile_startup_window_background</item>
     </style>
 
-    <style name="Theme.App" parent="Theme.Base" />
+    <style name="Theme.App" parent="Theme.Base">
+        <!-- 弹窗面板默认白色（弹窗浅色设计）；全局静态主题各自覆盖为其 surface -->
+        <item name="webhtvDialogPanel">@color/white</item>
+    </style>
 
     <!-- ImportActivity 总门主题（自星辰 Theme.XingChen.ImportGate 摘录，父主题按本仓口径改挂 Theme.App）：
          本类是 AppCompatActivity，必须挂 AppCompat 血统的透明样式，挂平台 Translucent 主题会在

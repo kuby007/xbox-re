@@ -61,6 +61,7 @@
         <item name="colorPrimary">#1A73E8</item>
         <item name="colorControlNormal">#5F6368</item>
         <item name="colorControlActivated">#1A73E8</item>
+        <item name="webhtvDialogPanel">@color/white</item>
         <item name="isLightTheme">true</item>
     </style>
 
@@ -70,6 +71,67 @@
         <item name="colorOnSurface">#202124</item>
         <item name="colorOnSurfaceVariant">#5F6368</item>
         <item name="colorPrimary">#1A73E8</item>
+        <item name="webhtvDialogPanel">@color/white</item>
+        <item name="isLightTheme">true</item>
+    </style>
+
+    <!-- 全局静态主题各自的弹窗主题：与 Theme.WebHTV.LightDialog 同构，
+         取值换成对应主题的令牌色。ThemeEngine.dialogThemeRes() 按当前主题选用。
+         弹窗跟随主题（用户 2026-11-18 定）：深色主题下弹窗即深色面板。 -->
+    <style name="Theme.WebHTV.Dialog.Frost" parent="Theme.Material3.Light.Dialog.Alert">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/transparent</item>
+        <item name="android:colorBackground">@color/zk2_colorSurface</item>
+        <item name="android:textColorPrimary">@color/zk2_colorOnSurface</item>
+        <item name="android:textColorSecondary">@color/zk2_colorOnSurfaceVariant</item>
+        <item name="android:textColorHint">@color/zk2_colorOnSurfaceVariant</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:textCursorDrawable">@drawable/shape_cursor_dialog</item>
+        <item name="colorSurface">@color/zk2_colorSurface</item>
+        <item name="colorOnSurface">@color/zk2_colorOnSurface</item>
+        <item name="colorOnSurfaceVariant">@color/zk2_colorOnSurfaceVariant</item>
+        <item name="colorPrimary">@color/zk2_colorPrimary</item>
+        <item name="colorControlNormal">@color/zk2_colorOnSurfaceVariant</item>
+        <item name="colorControlActivated">@color/zk2_colorPrimary</item>
+        <item name="webhtvDialogPanel">@color/zk2_colorSurface</item>
+        <item name="isLightTheme">true</item>
+    </style>
+
+    <style name="Theme.WebHTV.Dialog.Glass" parent="Theme.Material3.Dark.Dialog.Alert">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/transparent</item>
+        <item name="android:colorBackground">@color/zkg_colorSurface</item>
+        <item name="android:textColorPrimary">@color/zkg_colorOnSurface</item>
+        <item name="android:textColorSecondary">@color/zkg_colorOnSurfaceVariant</item>
+        <item name="android:textColorHint">@color/zkg_colorOnSurfaceVariant</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:textCursorDrawable">@drawable/shape_cursor_dialog</item>
+        <item name="colorSurface">@color/zkg_colorSurface</item>
+        <item name="colorOnSurface">@color/zkg_colorOnSurface</item>
+        <item name="colorOnSurfaceVariant">@color/zkg_colorOnSurfaceVariant</item>
+        <item name="colorPrimary">@color/zkg_colorPrimary</item>
+        <item name="colorControlNormal">@color/zkg_colorOnSurfaceVariant</item>
+        <item name="colorControlActivated">@color/zkg_colorPrimary</item>
+        <item name="webhtvDialogPanel">@color/zkg_colorSurface</item>
+        <item name="isLightTheme">false</item>
+    </style>
+
+    <style name="Theme.WebHTV.Dialog.Muse" parent="Theme.Material3.Light.Dialog.Alert">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/transparent</item>
+        <item name="android:colorBackground">@color/zkm_colorSurface</item>
+        <item name="android:textColorPrimary">@color/zkm_colorOnSurface</item>
+        <item name="android:textColorSecondary">@color/zkm_colorOnSurfaceVariant</item>
+        <item name="android:textColorHint">@color/zkm_colorOnSurfaceVariant</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:textCursorDrawable">@drawable/shape_cursor_dialog</item>
+        <item name="colorSurface">@color/zkm_colorSurface</item>
+        <item name="colorOnSurface">@color/zkm_colorOnSurface</item>
+        <item name="colorOnSurfaceVariant">@color/zkm_colorOnSurfaceVariant</item>
+        <item name="colorPrimary">@color/zkm_colorPrimary</item>
+        <item name="colorControlNormal">@color/zkm_colorOnSurfaceVariant</item>
+        <item name="colorControlActivated">@color/zkm_colorPrimary</item>
+        <item name="webhtvDialogPanel">@color/zkm_colorSurface</item>
         <item name="isLightTheme">true</item>
     </style>
 
