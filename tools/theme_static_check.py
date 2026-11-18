@@ -186,8 +186,8 @@ ck('?attr/colorPrimary' in nav, 'D-2 底部导航选中态走 colorPrimary（未
 _d3 = ''.join(rd(p) for p in (
     'app/src/main/res/layout/dialog_custom_csp.xml', 'app/src/main/res/layout/dialog_shell_proxy.xml',
     'app/src/main/res/layout/dialog_playback_webhook.xml', 'app/src/mobile/res/layout/dialog_config.xml'))
-ck('boxBackgroundColor="@color/white"' not in _d3 and 'boxBackgroundColor="?attr/colorSurface"' in _d3,
-   'D-3 弹窗输入框盒底已 attr 化')
+ck('boxBackgroundColor="@color/white"' not in _d3 and 'boxBackgroundColor="?attr/' in _d3,
+   'D-3 弹窗输入框盒底已 attr 化（具体底色角色由 D-3b 断言锁定为 colorSurfaceContainer）')
 ck('textColorHint="#666666"' not in _d3 and 'textColorHint="#8A8F98"' not in _d3,
    'D-3 弹窗输入提示色已 attr 化（输入文字本体走 colorOnSurface）')
 ck('boxBackgroundColor="?attr/colorSurfaceContainer"' in _d3 and 'boxBackgroundColor="?attr/colorSurface"' not in _d3,
