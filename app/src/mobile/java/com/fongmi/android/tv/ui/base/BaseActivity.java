@@ -39,7 +39,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // 全局主题：必须在 setContentView 之前叠，页面里的 Material 组件才会按主题初始化
+        // 全局主题：在 super.onCreate 之前切编译期静态 theme（完整 parent 链，不用 applyStyle）
         com.fongmi.android.tv.ui.theme.ThemeEngine.applyTheme(this);
         enableEdgeToEdge();
         enableDynamicColor();

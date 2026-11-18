@@ -26,22 +26,23 @@ import com.fongmi.android.tv.R;
  * 全局主题引擎：在 Application 层挂钩，一次装好，整个 app（所有 Activity、所有 Fragment、
  * 所有弹窗、所有列表项）都跟着当前主题走。
  *
- * <p>为什么不逐个页面改：这个工程 54 个 Activity、200 多个布局、40 多个弹窗，
- * 逐个改既漏又容易改坏原有交互。这里做两件事就够了：
- * <ol>
- *   <li>给 Activity 主题叠一层 ThemeOverlay（Material 组件、系统弹窗、BottomSheet 自动跟着变）；</li>
- *   <li>内容视图建好后按角色刷一遍（{@link ThemeStyler}），列表项在挂到窗口时再刷。</li>
- * </ol>
- * 换主题时当前页 recreate，其它页回到前台时自动重刷，不需要重启 app。
+ * <p>Step 2 起改为编译期静态主题：Activity 在 super.onCreate() 之前用
+ * {@link Activity#setTheme(int)} 切到 parent="Theme.App" 的完整链 style，
+ * 不再在运行时叠加 parent="" 的裸 overlay —— 那条通道正是
+ * {@code Resources$NotFoundException #0x0} 反复出现的结构来源。
+ *
+ * <p>ThemeStyler 暂留作兜底：业务布局里仍有大量写死 @color/white，
+ * 直接删除会造成白底白字。Step 3 全量补齐布局 attr 后再移除。
+ * 生命周期回调只负责「主题变更检测 -> recreate」与 contentView 之后的兜底染色，
+ * 不再往 content 里插覆盖 View（弹窗重影的根因）。
  */
 public final class ThemeEngine {
 
-    private static final int[] OVERLAYS = {
+    /** 编译期静态主题，下标与 AppTheme.id 一致。0 = 不切换（Manifest 的 Theme.App）。 */
+    private static final int[] STATIC_THEMES = {
             0,
-            R.style.ThemeOverlay_Zaka_GlassLight,
-            R.style.ThemeOverlay_Zaka_Emboss,
-            R.style.ThemeOverlay_Zaka_GlassDeep,
-            R.style.ThemeOverlay_Zaka_NeonNight
+            R.style.Theme_Global_Frost,
+            R.style.Theme_Global_GlassCompact
     };
 
     private static boolean installed;
@@ -55,12 +56,16 @@ public final class ThemeEngine {
         app.registerActivityLifecycleCallbacks(new Callbacks());
     }
 
-    /** Activity 起步时（setContentView 之前）调用，让这一页的 Material 组件按主题初始化。 */
-    public static void applyTheme(Context context) {
-        AppTheme theme = ThemeRuntime.theme();
-        if (theme.isDefault()) return;
+    /**
+     * Activity 起步时（super.onCreate 之前）切换编译期静态主题。
+     * 播放器页面保持 Manifest 的 Theme.App，不参与换肤（用户确认豁免）。
+     */
+    public static void applyTheme(Activity activity) {
+        if (activity == null || isPlayerScreen(activity)) return;
+        int id = ThemeRuntime.id();
+        if (id <= 0 || id >= STATIC_THEMES.length) return;
         try {
-            if (theme.id < OVERLAYS.length && OVERLAYS[theme.id] != 0) context.getTheme().applyStyle(OVERLAYS[theme.id], true);
+            activity.setTheme(STATIC_THEMES[id]);
         } catch (Throwable ignored) {
         }
     }
@@ -87,7 +92,6 @@ public final class ThemeEngine {
             clearApplied(activity);
             return;
         }
-        applyTheme(activity);
         styleWindow(activity, theme);
         styleContent(activity, theme);
         registerFragments(activity);
@@ -96,7 +100,6 @@ public final class ThemeEngine {
     private static void styleWindow(Activity activity, AppTheme theme) {
         try {
             Window window = activity.getWindow();
-            window.setBackgroundDrawable(ThemePaint.page(theme));
             View decor = window.getDecorView();
             WindowCompat.getInsetsController(window, decor).setAppearanceLightStatusBars(theme.light);
             WindowCompat.getInsetsController(window, decor).setAppearanceLightNavigationBars(theme.light);
@@ -113,7 +116,6 @@ public final class ThemeEngine {
             try {
                 AppTheme current = ThemeRuntime.theme();
                 if (current.isDefault()) return;
-                overlayWall(activity, content, current);
                 ThemeStyler.styleTree(content, current);
                 markApplied(activity, current.id);
                 View root = content;
@@ -125,31 +127,6 @@ public final class ThemeEngine {
             } catch (Throwable ignored) {
             }
         });
-    }
-
-    /**
-     * 内容区底下有一层自定义壁纸（CustomWallView）。整页渐变压在它上面、留一点透明度，
-     * 用户自己的壁纸还在，只是被主题染成同一个调子——这就是「半透」的来源之一。
-     */
-    private static void overlayWall(Activity activity, View content, AppTheme theme) {
-        if (!(content instanceof ViewGroup)) return;
-        ViewGroup group = (ViewGroup) content;
-        View existing = group.findViewWithTag(R.id.tag_theme_overlay);
-        if (existing != null) {
-            existing.setBackground(ThemePaint.page(theme));
-            return;
-        }
-        View wall = group.getChildCount() > 0 ? group.getChildAt(0) : null;
-        if (wall == null || !wall.getClass().getName().contains("CustomWallView")) return;
-        View overlay = new View(activity);
-        overlay.setTag(R.id.tag_theme_overlay, theme.id);
-        overlay.setBackground(ThemePaint.page(theme));
-        overlay.setClickable(false);
-        overlay.setFocusable(false);
-        try {
-            group.addView(overlay, 1, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        } catch (Throwable ignored) {
-        }
     }
 
     private static void markApplied(Activity activity, int id) {

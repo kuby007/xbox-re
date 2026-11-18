@@ -288,9 +288,16 @@ public class Setting {
         Prefers.put("site_mode", mode);
     }
 
-    /** 全局主题下标：见 AppTheme。 */
+    /** 全局主题下标：0 默认 / 1 霜白浮雕 / 2 玻璃紧凑。旧值 1/2/3/4 就地迁移，避免老用户升级后落在已删主题上。 */
     public static int getAppTheme() {
-        return Prefers.getInt("app_theme", 0);
+        int id = Prefers.getInt("app_theme", 0);
+        int migrated = id;
+        if (id == 1 || id == 4) migrated = 0;      // 琉璃晨雾 / 霓虹极夜 -> 默认
+        else if (id == 2) migrated = 1;            // 霜白浮雕
+        else if (id == 3) migrated = 2;            // 玻璃深潜 -> 玻璃紧凑
+        else if (id < 0 || id > 4) migrated = 0;
+        if (migrated != id) Prefers.put("app_theme", migrated);
+        return migrated;
     }
 
     public static void putAppTheme(int id) {
