@@ -94,4 +94,19 @@
     <color name="zkg_colorOutline">#2E8FB8FF</color>
     <color name="zkg_colorOutlineVariant">#334A6B</color>
     <color name="zkg_colorControlHighlight">#338FB8FF</color>
+    <!-- 主题 3 · Muse（暖纸明色：纸面底、暖墨字、陶土橙点缀，Muse App 观感） -->
+    <color name="zkm_colorBackground">#F7F3EC</color>
+    <color name="zkm_colorPrimary">#B4552D</color>
+    <color name="zkm_colorOnPrimary">#FFFFFF</color>
+    <color name="zkm_colorPrimaryContainer">#F7E3D7</color>
+    <color name="zkm_colorOnPrimaryContainer">#592B12</color>
+    <color name="zkm_colorSecondary">#8A7A6B</color>
+    <color name="zkm_colorOnSecondary">#FFFFFF</color>
+    <color name="zkm_colorSurface">#FFFEFB</color>
+    <color name="zkm_colorOnSurface">#211A15</color>
+    <color name="zkm_colorSurfaceVariant">#F1EAE0</color>
+    <color name="zkm_colorOnSurfaceVariant">#6E6259</color>
+    <color name="zkm_colorOutline">#C9BBA9</color>
+    <color name="zkm_colorOutlineVariant">#E3DACA</color>
+    <color name="zkm_colorControlHighlight">#1FB4552D</color>
 </resources>

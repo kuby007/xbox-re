@@ -2,7 +2,7 @@
 <resources>
 
     <!--
-        Step 2：三套全局主题的「非默认两套」走编译期静态 theme。
+        Step 2：全局主题的「非默认各套」走编译期静态 theme（原三套 + 后加的 Muse）。
         parent="Theme.App" 是完整 M3 链（mobile: DynamicColors.DayNight / leanback: Dark），
         由 ThemeEngine.applyTheme() 在 super.onCreate 之前 setTheme() 切换。
         这里只覆盖颜色角色与弹窗样式，绝不写 framework 的 android:textColor* ——
@@ -65,6 +65,35 @@
         <item name="android:textAppearanceLargePopupMenu">@style/ZakaPopupText3</item>
         <item name="android:textAppearanceSmallPopupMenu">@style/ZakaPopupText3</item>
         <item name="android:itemTextAppearance">@style/ZakaPopupText3</item>
+    </style>
+
+    <!-- 3 · Muse（暖纸明色，Muse App 观感：纸面底、暖墨字、陶土橙点缀；弹窗复用霜白的浅色菜单） -->
+    <style name="Theme_Global_Muse" parent="Theme.App">
+        <item name="isLightTheme">true</item>
+        <item name="android:colorBackground">@color/zkm_colorBackground</item>
+        <item name="android:windowBackground">@color/zkm_colorBackground</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="colorPrimary">@color/zkm_colorPrimary</item>
+        <item name="colorOnPrimary">@color/zkm_colorOnPrimary</item>
+        <item name="colorPrimaryContainer">@color/zkm_colorPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/zkm_colorOnPrimaryContainer</item>
+        <item name="colorSecondary">@color/zkm_colorSecondary</item>
+        <item name="colorOnSecondary">@color/zkm_colorOnSecondary</item>
+        <item name="colorSurface">@color/zkm_colorSurface</item>
+        <item name="colorOnSurface">@color/zkm_colorOnSurface</item>
+        <item name="colorSurfaceVariant">@color/zkm_colorSurfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/zkm_colorOnSurfaceVariant</item>
+        <item name="colorSurfaceContainer">@color/zkm_colorSurfaceVariant</item>
+        <item name="colorOutline">@color/zkm_colorOutline</item>
+        <item name="colorOutlineVariant">@color/zkm_colorOutlineVariant</item>
+        <item name="colorControlHighlight">@color/zkm_colorControlHighlight</item>
+        <item name="android:popupMenuStyle">@style/ZakaPopupMenu2</item>
+        <item name="popupMenuStyle">@style/ZakaPopupMenu2</item>
+        <item name="actionOverflowMenuStyle">@style/ZakaPopupMenu2</item>
+        <item name="android:contextPopupMenuStyle">@style/ZakaPopupMenu2</item>
+        <item name="android:textAppearanceLargePopupMenu">@style/ZakaPopupText2</item>
+        <item name="android:textAppearanceSmallPopupMenu">@style/ZakaPopupText2</item>
+        <item name="android:itemTextAppearance">@style/ZakaPopupText2</item>
     </style>
 
 </resources>

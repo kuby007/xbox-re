@@ -6,9 +6,10 @@ import java.util.List;
 /**
  * 全局主题（整机皮肤）总表。
  *
- * <p>收敛为三套全局主题：0 默认·原版、1 霜白·浮雕、2 玻璃·紧凑。
+ * <p>全局主题：0 默认·原版、1 霜白·浮雕、2 玻璃·紧凑、3 Muse。
  * 用户确认：玻璃紧凑以原详情页/站点切换皮肤 UiSkin id=3 为蓝本细调，
- * 不再保留「琉璃·晨雾」「玻璃·深潜」「霓虹·极夜」三套。
+ * 不再保留「琉璃·晨雾」「玻璃·深潜」「霓虹·极夜」三套；
+ * Muse 为 2026-11-18 按用户要求新增的第四套（Muse App 暖纸观感），id 只增不改。
  *
  * <p>主题链在编译期由 Theme_Global_Frost / Theme_Global_GlassCompact 静态提供
  * （parent="Theme.App" 完整链）；本类只负责运行时按角色取色，供 ThemeStyler 兜底。
@@ -199,6 +200,23 @@ public final class AppTheme {
                 .motion(ENTER_SCALE, 0.98f, 1.02f)
                 .build());
 
+        // 3：明色 · Muse（暖纸：纸面底 #F7F3EC、暖墨字、陶土橙 #B4552D 点缀；
+        // 大圆角 + 淡入上浮的慢动效，弹窗全不透明——吸取 S7 重影教训）
+        list.add(new Builder(3, "Muse", "暖纸底色、暖墨字、陶土橙点缀，Muse App 同款观感")
+                .light(true)
+                .page(0xFFFBF8F3, 0xFFF3EEE6, 0x55FFFFFF)
+                .glowSecondary(0x33E8DCC8)
+                .surface(0xFFFEFEFE, 0xFFF7F2EA, 0xFFFFFFFF)
+                .stroke(0x4DD8CDBE, 0xE6FFFFFF, 0x14705A45)
+                .shadow(0x33A08B74, 0x5C241A12)
+                .text(0xFF211A15, 0xFF38302A, 0xFF6E6259, 0xFF7D6E60, 0xFFB4552D, 0xFFC4662F, 0xFFFFFFFF, 0x1AD8CDBE)
+                .input(0xFFFDFBF8, 0x6BC9BBA9, 0xFF7D6E60)
+                .btn(0xFFB4552D, 0xFFA34A24, 0xFFFFFFFF, 0xFFF5F0E8, 0x8AC9BBA9, 0xFF38302A)
+                .chip(0xFFF5F0E8, 0x5CC9BBA9, 0xFF4A4038, 0xFFB4552D, 0xFFFFFFFF)
+                .dialog(0xFFFEFEFE, 0x4DC9BBA9)
+                .metric(24, 18, 16, 16, 6, 3, 1f)
+                .motion(ENTER_RISE, 0.98f, 1.02f)
+                .build());
 
         return list;
     }

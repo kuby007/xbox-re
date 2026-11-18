@@ -42,7 +42,8 @@ public final class ThemeEngine {
     private static final int[] STATIC_THEMES = {
             0,
             R.style.Theme_Global_Frost,
-            R.style.Theme_Global_GlassCompact
+            R.style.Theme_Global_GlassCompact,
+            R.style.Theme_Global_Muse
     };
 
     private static boolean installed;

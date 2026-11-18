@@ -21,13 +21,13 @@ def rd(p):
         ck(False, '文件缺失: ' + p)
         return ''
 
-print('== 三套主题 ==')
+print('== 四套主题 ==')
 app = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/AppTheme.java')
 ids = [('0' if i == 'DEFAULT' else i, n) for i, n in
        re.findall(r'new Builder\((DEFAULT|\d+), "([^"]+)"', app)]
-ck(len(ids) == 3, 'AppTheme.ALL 恰好 3 套，实际 %s' % (ids,))
-ck([i for i, _ in ids] == ['0', '1', '2'], 'id 连续 0/1/2')
-ck('玻璃 · 紧凑' in app and '霜白 · 浮雕' in app, '保留霜白浮雕与玻璃紧凑')
+ck(len(ids) == 4, 'AppTheme.ALL 恰好 4 套，实际 %s' % (ids,))
+ck([i for i, _ in ids] == ['0', '1', '2', '3'], 'id 连续 0/1/2/3')
+ck('玻璃 · 紧凑' in app and '霜白 · 浮雕' in app and '"Muse"' in app, '保留霜白浮雕、玻璃紧凑与 Muse')
 ck('琉璃 · 晨雾' not in app and '霓虹 · 极夜' not in app and '玻璃 · 深潜' not in app, '已删另外三套')
 
 print('\n== 编译期静态链 ==')
@@ -37,7 +37,7 @@ try:
 except ET.ParseError as e:
     ck(False, 'theme_global.xml 解析失败: %s' % e)
 styles = re.findall(r'<style name="([^"]+)" parent="([^"]*)"', tg)
-ck(len(styles) == 2, '恰好 2 个非默认静态 style，实际 %s' % (styles,))
+ck(len(styles) == 3, '恰好 3 个非默认静态 style，实际 %s' % (styles,))
 ck(all(parent == 'Theme.App' for _, parent in styles), 'parent 均为 Theme.App 完整链，不是 parent=""')
 engine = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
 ck('applyStyle' not in engine, 'ThemeEngine 不再 applyStyle')
@@ -65,6 +65,7 @@ setting = rd('app/src/main/java/com/fongmi/android/tv/setting/Setting.java')
 m = re.search(r'public static int getAppTheme\(\) \{(.*?)\n    \}', setting, re.S)
 ck(m is not None and 'Prefers.put' not in m.group(1), 'getAppTheme() 纯读，无写回')
 ck('migrateAppThemeOnce' in setting and 'app_theme_migrated_v2' in setting, '一次性迁移带标记位')
+ck('id < 4' in setting, 'getAppTheme() 合法范围与 AppTheme 4 套同步')
 app_java = rd('app/src/main/java/com/fongmi/android/tv/App.java')
 ck('Setting.migrateAppThemeOnce()' in app_java, 'App 启动时执行迁移')
 
@@ -90,6 +91,9 @@ pairs = [
     ('玻璃紧凑 主文字/面', 'zkg_colorOnSurface', 'zkg_colorSurface'),
     ('玻璃紧凑 次文字/次面', 'zkg_colorOnSurfaceVariant', 'zkg_colorSurfaceVariant'),
     ('玻璃紧凑 主按钮字/主色', 'zkg_colorOnPrimary', 'zkg_colorPrimary'),
+    ('Muse 主文字/面', 'zkm_colorOnSurface', 'zkm_colorSurface'),
+    ('Muse 次文字/次面', 'zkm_colorOnSurfaceVariant', 'zkm_colorSurfaceVariant'),
+    ('Muse 主按钮字/主色', 'zkm_colorOnPrimary', 'zkm_colorPrimary'),
 ]
 for label, fg_name, bg_name in pairs:
     fg, bg = colors.get(fg_name), colors.get(bg_name)
