@@ -54,8 +54,7 @@ ad = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.ja
 sp = rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingPersonalFragment.java')
 ck('setting_app_theme' in ad and 'chooseAppTheme' in ad, '全局主题入口在外观与语言')
 ck('appTheme' not in sp and 'pickAppTheme' not in sp, '个性设置里旧入口已删')
-ck('setting_theme_color' in ad and 'getWall' not in ad, '主题色彩覆盖项保留')
-ck('setting_theme_color_paused' in ad, '全局主题生效时主题色有暂停提示（不静默失效）')
+ck('setting_theme_color' not in ad, '主题色已下线（用户定：只添麻烦就去掉；原 B 期「保留 + 暂停提示」断言随之作废）')
 lb_layout = rd('app/src/leanback/res/layout/activity_setting_personal.xml')
 lb_act = rd('app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingPersonalActivity.java')
 ck('@+id/appTheme' in lb_layout and 'pickAppTheme' in lb_act, 'leanback 有全局主题入口（不再锁死）')
@@ -168,6 +167,15 @@ for _d in ('main', 'mobile', 'leanback'):
                                   'textColor="#303134"', 'textColor="#B3261E"', 'textColor="@color/black"')):
             _bad.append(os.path.basename(_p))
 ck(not _bad, 'D-1b-2 弹窗布局写死文字色已清零（残留: %s）' % (_bad[:5],))
+appear = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java')
+mbase = rd('app/src/mobile/java/com/fongmi/android/tv/ui/base/BaseActivity.java')
+setting_j = rd('app/src/main/java/com/fongmi/android/tv/setting/Setting.java')
+ck('setting_theme_color' not in appear and 'ThemeDialog' not in appear,
+   '主题色下线：外观弹窗已无主题色行')
+ck('DynamicColors' not in mbase and 'getDynamicColor' not in setting_j and 'getThemeColor' not in setting_j,
+   '主题色下线：DynamicColors 注入与 Setting 主题色 API 已删除')
+ck(not os.path.exists(os.path.join(root, 'app/src/mobile/java/com/fongmi/android/tv/ui/dialog/ThemeDialog.java')),
+   '主题色下线：ThemeDialog 已删除')
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

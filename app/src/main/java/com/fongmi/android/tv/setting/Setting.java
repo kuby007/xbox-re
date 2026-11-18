@@ -797,28 +797,6 @@ public class Setting {
         Prefers.put("zhuyin", zhuyin);
     }
 
-    public static int getThemeColor() {
-        return Prefers.getInt("theme_color", -1);
-    }
-
-    public static void putThemeColor(int color) {
-        Prefers.put("theme_color", color);
-    }
-
-    public static int getWallColor() {
-        return Prefers.getInt("wall_color", 0);
-    }
-
-    public static void putWallColor(int color) {
-        Prefers.put("wall_color", color);
-    }
-
-    public static int getDynamicColor() {
-        int color = getThemeColor();
-        if (color == -1) return 0;
-        return color != 0 ? color : getWallColor();
-    }
-
     public static boolean hasFileAccess() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return Environment.isExternalStorageManager();
         return ContextCompat.checkSelfPermission(App.get(), Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED && ContextCompat.checkSelfPermission(App.get(), Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;

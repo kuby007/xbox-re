@@ -21,8 +21,6 @@ import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.custom.CustomWallView;
 import com.fongmi.android.tv.utils.ResUtil;
-import com.google.android.material.color.DynamicColors;
-import com.google.android.material.color.DynamicColorsOptions;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -42,7 +40,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         // 全局主题：在 super.onCreate 之前切编译期静态 theme（完整 parent 链，不用 applyStyle）
         com.fongmi.android.tv.ui.theme.ThemeEngine.applyTheme(this);
         enableEdgeToEdge();
-        enableDynamicColor();
         super.onCreate(savedInstanceState);
         setContentView(getBinding().getRoot());
         EventBus.getDefault().register(this);
@@ -122,24 +119,6 @@ public abstract class BaseActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             getWindow().setStatusBarContrastEnforced(false);
             getWindow().setNavigationBarContrastEnforced(false);
-        }
-    }
-
-    private void enableDynamicColor() {
-        try {
-            // 选了全局主题就以主题色为准，不再让系统动态取色覆盖，否则两套色会打架
-            if (com.fongmi.android.tv.ui.theme.ThemeRuntime.id() != com.fongmi.android.tv.ui.theme.AppTheme.DEFAULT) return;
-            int color = Setting.getDynamicColor();
-            if (color != 0) DynamicColors.applyToActivityIfAvailable(this, new DynamicColorsOptions.Builder().setContentBasedSource(color).build());
-        } catch (Throwable ignored) {
-            // Theme.Base 已是 Material3.DynamicColors.*，叠加 contentBasedSource 在
-            // 部分 Material/系统组合会抛异常。用户改主题色后 recreate 会走到这里，
-            // 原实现未兜底 → 表现为「点确定 app 就退出」。回退到系统动态色，不崩。
-            try {
-                DynamicColors.applyToActivityIfAvailable(this);
-            } catch (Throwable ignoredToo) {
-                // 最终兜底：保持基础主题，保证 Activity 一定能起来。
-            }
         }
     }
 
