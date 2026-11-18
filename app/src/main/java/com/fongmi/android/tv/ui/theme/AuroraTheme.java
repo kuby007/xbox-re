@@ -390,8 +390,10 @@ public final class AuroraTheme {
             drawable.setColor(high);
             drawable.setStroke(px(context, 1f), outline);
         } else if ("glass".equals(style)) {
-            drawable.setColor(Color.argb(242, 26, 25, 48));
-            drawable.setStroke(px(context, 1.5f), Color.argb(170, 255, 255, 255));
+            // 提高不透明度：原 argb(95,...) 会让弹窗背后的业务文字透上来，
+            // 与按钮/文字叠成重影（用户看到的「文字出按钮、重影模糊」）。保留毛玻璃质感但压住穿透。
+            drawable.setColor(Color.argb(248, 20, 24, 42));
+            drawable.setStroke(px(context, 1.5f), Color.argb(190, 255, 255, 255));
         } else {
             drawable.setColor(high);
         }
@@ -511,7 +513,20 @@ public final class AuroraTheme {
                 Dialog dialog = ((DialogFragment) f).getDialog();
                 if (dialog == null || dialog.getWindow() == null) return;
                 Context c = f.getContext();
-                if (c != null && dialogCustomized(c)) decorateWindow(dialog.getWindow(), c);
+                if (c == null) return;
+                Context themed = previewContext(c);
+                int backdrop = color(themed, R.attr.auroraBackdrop, 0xFF0E1512);
+                // 弹窗是独立 Window，不在 Activity 的 content 视图树里，applyBackdrop 覆盖不到。
+                // 浅色主题下必须单独把弹窗内写死的白字/白图标反色，否则文字与底同色、看不清。
+                if (isLight(backdrop)) {
+                    int onSurface = color(themed, R.attr.auroraOnSurface, 0xFF101A16);
+                    View decor = dialog.getWindow().getDecorView();
+                    decor.post(() -> {
+                        recolorLightText(decor, onSurface);
+                        recolorLightIcons(decor, onSurface);
+                    });
+                }
+                if (dialogCustomized(c)) decorateWindow(dialog.getWindow(), c);
             } catch (Throwable ignored) {
                 // 弹窗装饰失败不影响弹窗本身。
             }
@@ -664,7 +679,10 @@ public final class AuroraTheme {
             tint.setBackgroundColor(Color.argb(0xD6, Color.red(backdrop),
                     Color.green(backdrop), Color.blue(backdrop)));
             tintNavigation(group, surface, accent, onSurface);
-            if (isLight(backdrop)) recolorLightText(group, onSurface);
+            if (isLight(backdrop)) {
+                recolorLightText(group, onSurface);
+                recolorLightIcons(group, onSurface);
+            }
         } catch (Throwable ignored) {
             // 主题底色是锦上添花，绝不允许影响业务界面。
         }
@@ -717,12 +735,42 @@ public final class AuroraTheme {
             if (v instanceof TextView) {
                 TextView tv = (TextView) v;
                 int c = tv.getCurrentTextColor();
-                if (Color.alpha(c) > 200 && Color.red(c) > 200
-                        && Color.green(c) > 200 && Color.blue(c) > 200) tv.setTextColor(onSurface);
+                // 阈值放宽到 >120：覆盖 white_70 / white_80 等半透明白字，浅底上同样看不清。
+                if (Color.alpha(c) > 120 && Color.red(c) > 190
+                        && Color.green(c) > 190 && Color.blue(c) > 190) tv.setTextColor(onSurface);
             }
             if (v instanceof ViewGroup) {
                 ViewGroup g = (ViewGroup) v;
                 for (int i = 0; i < g.getChildCount(); i++) walkText(g.getChildAt(i), onSurface);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 浅色预设下把写死近白 tint 的图标改成深色，解决「白图标白底看不清 / 无法黑白互换」。 */
+    private static void recolorLightIcons(@NonNull View root, int onSurface) {
+        try {
+            walkIcons(root, onSurface);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void walkIcons(@NonNull View v, int onSurface) {
+        try {
+            if (v instanceof NavigationBarView) return;
+            if (v instanceof ImageView) {
+                ImageView iv = (ImageView) v;
+                ColorStateList tint = iv.getImageTintList();
+                if (tint != null) {
+                    int c = tint.getColorForState(new int[0], 0);
+                    if (Color.alpha(c) > 120 && Color.red(c) > 190
+                            && Color.green(c) > 190 && Color.blue(c) > 190)
+                        iv.setImageTintList(ColorStateList.valueOf(onSurface));
+                }
+            }
+            if (v instanceof ViewGroup) {
+                ViewGroup g = (ViewGroup) v;
+                for (int i = 0; i < g.getChildCount(); i++) walkIcons(g.getChildAt(i), onSurface);
             }
         } catch (Throwable ignored) {
         }
