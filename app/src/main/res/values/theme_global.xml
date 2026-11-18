@@ -26,9 +26,6 @@
         <item name="colorOutline">#8FA6C4</item>
         <item name="colorOutlineVariant">#C3D2E6</item>
         <item name="colorControlHighlight">#243568CF</item>
-        <item name="android:textColorPrimary">#18222E</item>
-        <item name="android:textColorSecondary">#57636F</item>
-        <item name="android:textColorHint">#6B7784</item>
         <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
         <item name="android:popupMenuStyle">@style/ZakaPopupMenu1</item>
         <item name="popupMenuStyle">@style/ZakaPopupMenu1</item>
@@ -56,9 +53,6 @@
         <item name="colorOutline">#93A5B5</item>
         <item name="colorOutlineVariant">#C6D2DE</item>
         <item name="colorControlHighlight">#242A7361</item>
-        <item name="android:textColorPrimary">#1A242B</item>
-        <item name="android:textColorSecondary">#525F69</item>
-        <item name="android:textColorHint">#66737D</item>
         <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
         <item name="android:popupMenuStyle">@style/ZakaPopupMenu2</item>
         <item name="popupMenuStyle">@style/ZakaPopupMenu2</item>
@@ -86,9 +80,6 @@
         <item name="colorOutline">#4D7FA8D0</item>
         <item name="colorOutlineVariant">#2F4A66</item>
         <item name="colorControlHighlight">#337FB2FF</item>
-        <item name="android:textColorPrimary">#F2F7FF</item>
-        <item name="android:textColorSecondary">#93A4BA</item>
-        <item name="android:textColorHint">#6D7F95</item>
         <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
         <item name="android:popupMenuStyle">@style/ZakaPopupMenu3</item>
         <item name="popupMenuStyle">@style/ZakaPopupMenu3</item>
@@ -116,9 +107,6 @@
         <item name="colorOutline">#4D6EE7D0</item>
         <item name="colorOutlineVariant">#1F3340</item>
         <item name="colorControlHighlight">#336EE7D0</item>
-        <item name="android:textColorPrimary">#EAFBFF</item>
-        <item name="android:textColorSecondary">#88A4B0</item>
-        <item name="android:textColorHint">#63808C</item>
         <!-- 溢出菜单 / 长按菜单 / 下拉菜单：跟着主题走 -->
         <item name="android:popupMenuStyle">@style/ZakaPopupMenu4</item>
         <item name="popupMenuStyle">@style/ZakaPopupMenu4</item>
