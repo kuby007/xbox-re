@@ -1,6 +1,5 @@
 package com.fongmi.android.tv.ui.fragment;
 
-import android.app.Activity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,9 +22,6 @@ import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.GroupRuleDialog;
 import com.fongmi.android.tv.ui.dialog.SpeedSettingDialog;
 import com.fongmi.android.tv.ui.dialog.SliderNumberDialog;
-import com.fongmi.android.tv.ui.theme.AppTheme;
-import com.fongmi.android.tv.ui.theme.ThemeEngine;
-import com.fongmi.android.tv.ui.theme.ThemeRuntime;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.Util;
@@ -63,7 +59,6 @@ public class SettingPersonalFragment extends BaseFragment {
     @Override
     protected void initEvent() {
         mBinding.searchThread.setOnClickListener(this::setSearchThread);
-        mBinding.appTheme.setOnClickListener(this::pickAppTheme);
         mBinding.autoBackup.setOnClickListener(this::setAutoBackup);
         mBinding.playbackOverlay.setOnClickListener(this::setPlaybackOverlay);
         mBinding.episodeHistory.setOnClickListener(this::setEpisodeHistory);
@@ -93,7 +88,6 @@ public class SettingPersonalFragment extends BaseFragment {
         mBinding.searchResultSortText.setText((searchResultSort = getResources().getStringArray(R.array.select_search_result_sort))[Setting.getSearchResultSort()]);
         mBinding.appBrandingText.setText(AppBranding.getSummary(requireContext()));
         mBinding.touchOptimizationText.setText(getSwitch(Setting.isTouchOptimized()));
-        mBinding.appThemeText.setText(AppTheme.of(Setting.getAppTheme()).label);
     }
 
     private String getSearchColumnText() {
@@ -177,22 +171,6 @@ public class SettingPersonalFragment extends BaseFragment {
     }
 
     /** 全局主题：原版 + 四套新主题，选中立即整机生效。 */
-    private void pickAppTheme(View view) {
-        AppTheme[] all = AppTheme.ALL.toArray(new AppTheme[0]);
-        String[] items = new String[all.length];
-        for (int i = 0; i < all.length; i++) items[i] = all[i].label + "  ·  " + all[i].hint;
-        new MaterialAlertDialogBuilder(requireActivity())
-                .setTitle(R.string.setting_app_theme)
-                .setSingleChoiceItems(items, Setting.getAppTheme(), (dialog, which) -> {
-                    ThemeRuntime.select(which);
-                    dialog.dismiss();
-                    setText();
-                    if (requireActivity() instanceof Activity) ThemeEngine.applyNow(requireActivity());
-                })
-                .setNegativeButton(R.string.dialog_negative, null)
-                .show();
-    }
-
     private void setSiteColumn(View view) {
         Setting.putSiteColumn(Setting.getSiteColumn() == 1 ? 2 : 1);
         setText();

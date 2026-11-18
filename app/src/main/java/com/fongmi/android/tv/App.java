@@ -119,7 +119,7 @@ public class App extends Application implements Application.ActivityLifecycleCal
         SiteFeature.apply();
         DanmakuSearchListFocusFixer.start();
         registerActivityLifecycleCallbacks(this);
-        // 全局主题：一次装好，全 app（Activity / Fragment / 弹窗 / 列表项）跟着走
+        // 全局主题：只留主题变更检测与 contentView 之后的兜底染色；启动期切 theme 由 BaseActivity.setTheme 完成
         com.fongmi.android.tv.ui.theme.ThemeEngine.install(this);
         // 海阔：8.83 本体 ActivityManager 登记（聚阅等插件经它取当前页）
         registerActivityLifecycleCallbacks(com.example.hikerview.ui.ActivityManager.getInstance());
