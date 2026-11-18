@@ -330,6 +330,7 @@ print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
     ck('--v1-signing-enabled false' in wf and '--v3-signing-enabled false' in wf, '仍为只签 V2')
+    ck('theme_static_check.py' in wf, '发布工作流已接入静态主题门禁（构建前执行）')
 
 print('\nRESULT:', 'PASS' if not fails else 'FAIL %d' % len(fails))
 sys.exit(1 if fails else 0)

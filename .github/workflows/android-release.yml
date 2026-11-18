@@ -114,8 +114,8 @@ jobs:
           # 分类筛选第一个按钮 = 全部（所有站点列表弹窗）
           grep -q 'getGroupView("")' app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java
           grep -q 'string name="site_group_all"' app/src/mobile/res/values-zh/strings.xml
-          # 三模式按钮选中态用项目已有的 yellow 色表
-          grep -q '@color/yellow' app/src/mobile/res/layout/fragment_search.xml
+          # 三模式按钮选中态走静态主题选择器（C-3 起已换 selector_search_scope，不再用 yellow 色表）
+          grep -q 'selector_search_scope' app/src/mobile/res/layout/fragment_search.xml
           echo "Mobile search scope feature verified in source before build"
           # 弹窗窗口参数必须在 show 之前应用，避免首帧居中后跳位（A 类 bug）
           grep -q 'applyWindow(dialog, context, landFactor, portFactor, maxDp);' app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java
@@ -129,6 +129,14 @@ jobs:
           # 远程托管弹窗：6 个子弹窗的窗口参数必须在 show 之前应用
           test "$(grep -c '窗口参数必须在 show 之前定好' app/src/main/java/com/fongmi/android/tv/ui/dialog/RemoteTrustDialog.java)" -eq 6
           echo "Remote trust dialog windows applied before show"
+
+      - name: Verify static theme gate
+        # 静态主题门禁（tools/theme_static_check.py）：四套主题令牌/对比度、弹窗跟随、
+        # 输入框与搜索页静态化、D-4 白字豁免集合、D-5 运行时重绘退役、E 系列字号标尺。
+        # 任何一条回潮都在构建前拦下；脚本自带退出码（FAIL 时非 0）。
+        run: |
+          set -euo pipefail
+          python3 tools/theme_static_check.py .
 
       # 构建提速（2026-11-16）：发布路径不再跑 danmaku 单元测试。该步每轮单独冷启一次
       # Gradle（--no-daemon）实测占 1分17秒～2分22秒，且只是发布门禁外的窄测试；
