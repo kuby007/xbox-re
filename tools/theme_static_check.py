@@ -300,6 +300,13 @@ _ids_xml = rd('app/src/main/res/values/theme_ids.xml')
 ck('tag_theme_skin' in _ids_xml and 'tag_theme_static' not in _ids_xml and 'tag_theme_motion' not in _ids_xml,
    'D-5 theme_ids 只保留 tag_theme_skin 已套用标记')
 
+print('\n== E-1 mobile 详情页尺寸/层次 ==')
+_mv = rd('app/src/mobile/res/layout/activity_video.xml')
+ck('textSize="13sp"' not in _mv and 'textSize="20sp"' in _mv,
+   'E-1 详情页字号阶梯已建立（标题 20/区块 15/正文 14/辅助 12，无 13sp 平层）')
+ck('layout_width="32dp"' not in _mv and _mv.count('layout_height="40dp"') >= 10,
+   'E-1 详情页图标按钮已放大到 40dp 且行内等高（原 32dp 清零）')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
