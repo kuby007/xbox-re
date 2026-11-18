@@ -118,7 +118,9 @@ jobs:
           grep -q 'selector_search_scope' app/src/mobile/res/layout/fragment_search.xml
           echo "Mobile search scope feature verified in source before build"
           # 弹窗窗口参数必须在 show 之前应用，避免首帧居中后跳位（A 类 bug）
-          grep -q 'applyWindow(dialog, context, landFactor, portFactor, maxDp);' app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java
+          # D-1a 起 LightDialog 先把上下文包装成弹窗主题（变量 themed），show 前与 OnShow 两处都调 applyWindow
+          grep -q 'applyWindow(dialog, themed, landFactor, portFactor, maxDp);' app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java
+          grep -q 'setOnShowListener(d -> applyWindow(dialog, themed, landFactor, portFactor, maxDp))' app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java
           grep -q 'if (window != null) applyWindow(window);' app/src/main/java/com/fongmi/android/tv/ui/dialog/ChoiceDialog.java
           echo "Dialog window applied before show in both shared dialog classes"
           # 自动简繁转换必须保持关闭（不跟随系统地区自动转繁体）
