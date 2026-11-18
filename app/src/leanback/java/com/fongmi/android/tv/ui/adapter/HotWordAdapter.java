@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.bean.Word;
 import com.fongmi.android.tv.databinding.AdapterSearchHotWordBinding;
 
@@ -20,7 +21,10 @@ public class HotWordAdapter extends BaseDiffAdapter<Word.Data, HotWordAdapter.Vi
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(AdapterSearchHotWordBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        AdapterSearchHotWordBinding binding = AdapterSearchHotWordBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        // 热榜 chip 已静态化（底/字走主题 attr）：打标记让 ThemeStyler 跳过（与手机版 C-3 同构）。
+        binding.text.setTag(R.id.tag_theme_static, Boolean.TRUE);
+        return new ViewHolder(binding);
     }
 
     @Override

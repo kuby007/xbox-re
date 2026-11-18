@@ -131,6 +131,15 @@ hot = rd('app/src/mobile/res/layout/adapter_search_hot_word.xml')
 ck('?attr/colorOnSurface' in hot, 'C-3 热榜 chip 文字已 attr 化（S4）')
 hwa = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/HotWordAdapter.java')
 ck('tag_theme_static' in hwa, 'C-3 热榜 chip 已打静态化豁免标记')
+lb_search = rd('app/src/leanback/res/layout/activity_search.xml')
+ck('selector_search_scope' in lb_search and 'selector_site_item' not in lb_search,
+   'C-4 leanback 搜索三段控件复用静态选择器')
+lb_hot = rd('app/src/leanback/res/layout/adapter_search_hot_word.xml')
+lb_norm = rd('app/src/leanback/res/drawable/shape_search_hot_word_normal.xml')
+ck('?attr/colorOnSurface' in lb_hot and 'colorSurfaceContainer' in lb_norm,
+   'C-4 leanback 热榜 chip 底/字成对 attr 化')
+lb_act = rd('app/src/leanback/java/com/fongmi/android/tv/ui/activity/SearchActivity.java')
+ck('tag_theme_static' in lb_act, 'C-4 leanback 三段按钮已打静态化豁免标记')
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

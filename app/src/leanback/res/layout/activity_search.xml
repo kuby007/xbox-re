@@ -74,7 +74,7 @@
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
-        <!-- 三个搜索模式：顺序 all / current / selected，选中态沿用 selector_site_item -->
+        <!-- 三个搜索模式：顺序 all / current / selected，静态成对选择器 selector_search_scope（与手机版共用），Styler 不接管 -->
         <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/modeBar"
             android:layout_width="match_parent"
@@ -88,7 +88,7 @@
                 android:layout_height="40dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/selector_site_item"
+                android:background="@drawable/selector_search_scope"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
                 android:gravity="center"
@@ -96,7 +96,7 @@
                 android:nextFocusDown="@id/keyboard"
                 android:nextFocusRight="@id/modeCurrent"
                 android:text="@string/search_scope_all"
-                android:textColor="@color/site_action_icon"
+                android:textColor="@color/selector_search_scope_text"
                 android:textSize="14sp" />
 
             <com.google.android.material.textview.MaterialTextView
@@ -105,7 +105,7 @@
                 android:layout_height="40dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/selector_site_item"
+                android:background="@drawable/selector_search_scope"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
                 android:gravity="center"
@@ -114,7 +114,7 @@
                 android:nextFocusLeft="@id/modeAll"
                 android:nextFocusRight="@id/modeSelected"
                 android:text="@string/search_scope_current"
-                android:textColor="@color/site_action_icon"
+                android:textColor="@color/selector_search_scope_text"
                 android:textSize="14sp" />
 
             <com.google.android.material.textview.MaterialTextView
@@ -122,7 +122,7 @@
                 android:layout_width="0dp"
                 android:layout_height="40dp"
                 android:layout_weight="1"
-                android:background="@drawable/selector_site_item"
+                android:background="@drawable/selector_search_scope"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
                 android:gravity="center"
@@ -130,7 +130,7 @@
                 android:nextFocusDown="@id/keyboard"
                 android:nextFocusLeft="@id/modeCurrent"
                 android:text="@string/search_scope_selected"
-                android:textColor="@color/site_action_icon"
+                android:textColor="@color/selector_search_scope_text"
                 android:textSize="14sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
