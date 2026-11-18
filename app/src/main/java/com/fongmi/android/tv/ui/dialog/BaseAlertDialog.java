@@ -16,6 +16,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public abstract class BaseAlertDialog extends DialogFragment {
 
+    // 弹窗静态主题（阶段 D-1）：内容按当前全局主题对应的弹窗主题解析 attr；
+    // 默认主题即既有浅色弹窗主题，观感不变。
+    @Override
+    public int getTheme() {
+        return com.fongmi.android.tv.ui.theme.ThemeEngine.dialogThemeRes();
+    }
+
     /** 由 setWidth() 记录，show 之前就写进 window attributes */
     private float widthFactor;
 

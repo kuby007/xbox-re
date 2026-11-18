@@ -56,6 +56,13 @@ import java.util.Map;
 
 public final class PanNetworkDiagnosticDialog extends DialogFragment implements PanNetworkDiagnosticRunner.Listener {
 
+    // 弹窗静态主题（阶段 D-1）：内容按当前全局主题对应的弹窗主题解析 attr；
+    // 默认主题即既有浅色弹窗主题，观感不变。
+    @Override
+    public int getTheme() {
+        return com.fongmi.android.tv.ui.theme.ThemeEngine.dialogThemeRes();
+    }
+
     private static final int BLUE = Color.rgb(26, 115, 232);
     private static final int BLUE_DARK = Color.rgb(23, 78, 166);
     private static final int TEXT = Color.rgb(32, 33, 36);
