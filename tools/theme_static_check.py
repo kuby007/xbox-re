@@ -99,6 +99,13 @@ for label, fg_name, bg_name in pairs:
     r = ratio(fg, bg)
     ck(r >= 4.5, '%s = %.2f:1 (%s on %s)' % (label, r, fg, bg))
 
+print('\n== 阶段 C 迁移进度（已迁移面不许回退写死色） ==')
+lb_settings = ['activity_setting.xml', 'activity_setting_enhance.xml', 'activity_setting_player.xml',
+               'activity_setting_danmaku.xml', 'activity_setting_personal.xml', 'dialog_danmaku_setting.xml']
+lb_all = ''.join(rd('app/src/leanback/res/layout/' + f) for f in lb_settings)
+ck('textColor="@color/white"' not in lb_all and '?attr/colorOnSurface' in lb_all,
+   'C-1 leanback 设置家族文字色已 attr 化（?attr/colorOnSurface）')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
