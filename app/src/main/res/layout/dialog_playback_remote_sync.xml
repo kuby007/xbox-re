@@ -136,7 +136,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:hint="@string/playback_remote_sync_name"
-                    app:boxBackgroundColor="?attr/colorSurface"
+                    app:boxBackgroundColor="?attr/colorSurfaceContainer"
                     app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                     app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -161,7 +161,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:hint="@string/playback_remote_sync_url"
-                    app:boxBackgroundColor="?attr/colorSurface"
+                    app:boxBackgroundColor="?attr/colorSurfaceContainer"
                     app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                     app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -186,7 +186,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:hint="@string/playback_remote_sync_token_optional"
-                    app:boxBackgroundColor="?attr/colorSurface"
+                    app:boxBackgroundColor="?attr/colorSurfaceContainer"
                     app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                     app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -230,7 +230,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:hint="@string/playback_webhook_site_keys"
-                        app:boxBackgroundColor="?attr/colorSurface"
+                        app:boxBackgroundColor="?attr/colorSurfaceContainer"
                         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                         app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -261,7 +261,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:hint="@string/playback_remote_sync_interval"
-                            app:boxBackgroundColor="?attr/colorSurface"
+                            app:boxBackgroundColor="?attr/colorSurfaceContainer"
                             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -286,7 +286,7 @@
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
                             android:hint="@string/playback_remote_sync_max_items"
-                            app:boxBackgroundColor="?attr/colorSurface"
+                            app:boxBackgroundColor="?attr/colorSurfaceContainer"
                             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
                             app:hintTextColor="?attr/colorOnSurfaceVariant">
 

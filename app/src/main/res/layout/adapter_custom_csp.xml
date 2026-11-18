@@ -256,7 +256,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:hint="@string/dialog_config_name"
-        app:boxBackgroundColor="?attr/colorSurface"
+        app:boxBackgroundColor="?attr/colorSurfaceContainer"
         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
         app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -279,7 +279,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:hint="@string/setting_custom_csp_api"
-        app:boxBackgroundColor="?attr/colorSurface"
+        app:boxBackgroundColor="?attr/colorSurfaceContainer"
         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
         app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -303,7 +303,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:hint="@string/setting_custom_csp_home_page"
-        app:boxBackgroundColor="?attr/colorSurface"
+        app:boxBackgroundColor="?attr/colorSurfaceContainer"
         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
         app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -327,7 +327,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:hint="@string/setting_custom_csp_live_url"
-        app:boxBackgroundColor="?attr/colorSurface"
+        app:boxBackgroundColor="?attr/colorSurfaceContainer"
         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
         app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -495,7 +495,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_key"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -519,7 +519,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:hint="@string/setting_custom_csp_type"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -579,7 +579,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:hint="@string/setting_custom_csp_extensions"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant"
             app:placeholderText="@string/setting_custom_csp_extensions_example"
@@ -639,7 +639,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -675,7 +675,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_logo"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -699,7 +699,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_epg"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -731,7 +731,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_ua"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -755,7 +755,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_referer"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -787,7 +787,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_origin"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -811,7 +811,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_time_zone"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -834,7 +834,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:hint="@string/setting_custom_csp_timeout"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -916,7 +916,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_ext"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -940,7 +940,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_jar"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -972,7 +972,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_click"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 
@@ -997,7 +997,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:hint="@string/setting_custom_csp_play_url"
-            app:boxBackgroundColor="?attr/colorSurface"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
             app:boxStrokeColor="@color/dialog_outlined_button_stroke"
             app:hintTextColor="?attr/colorOnSurfaceVariant">
 

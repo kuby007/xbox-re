@@ -173,7 +173,7 @@
         android:layout_height="420dp"
         android:layout_marginTop="10dp"
         android:visibility="gone"
-        app:boxBackgroundColor="?attr/colorSurface"
+        app:boxBackgroundColor="?attr/colorSurfaceContainer"
         app:boxCollapsedPaddingTop="0dp"
         app:boxStrokeColor="@color/dialog_outlined_button_stroke"
         app:hintEnabled="false"

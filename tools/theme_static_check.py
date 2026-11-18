@@ -190,6 +190,8 @@ ck('boxBackgroundColor="@color/white"' not in _d3 and 'boxBackgroundColor="?attr
    'D-3 弹窗输入框盒底已 attr 化')
 ck('textColorHint="#666666"' not in _d3 and 'textColorHint="#8A8F98"' not in _d3,
    'D-3 弹窗输入提示色已 attr 化（输入文字本体走 colorOnSurface）')
+ck('boxBackgroundColor="?attr/colorSurfaceContainer"' in _d3 and 'boxBackgroundColor="?attr/colorSurface"' not in _d3,
+   'D-3b 输入框底色按 Muse 方案：软底 colorSurfaceContainer（边框 outlineVariant/焦点 colorPrimary 已由 D-1b-1 选择器承载）')
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
