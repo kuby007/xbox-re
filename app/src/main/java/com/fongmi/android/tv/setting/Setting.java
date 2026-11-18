@@ -288,20 +288,26 @@ public class Setting {
         Prefers.put("site_mode", mode);
     }
 
-    /** 全局主题下标：0 默认 / 1 霜白浮雕 / 2 玻璃紧凑。旧值 1/2/3/4 就地迁移，避免老用户升级后落在已删主题上。 */
+    /**
+     * 全局主题下标：0 默认·原版 / 1 霜白·浮雕 / 2 玻璃·紧凑。
+     *
+     * <p>绝不能在这里做「旧 5 套 id -> 新 3 套 id」的就地迁移并回写：Step 2 起
+     * {@link #putAppTheme(int)} 写入的已经是新 id，若每次读取仍按旧表迁移
+     * （1-&gt;0、2-&gt;1），用户刚选的「霜白」会立刻被改成「默认」、
+     * 「玻璃紧凑」被改成「霜白」并回写覆盖 pref，三套最终全部塌回默认；
+     * ThemeEngine 的 setTheme / ThemeStyler 又都在 isDefault() 处直接 return，
+     * 表现为「主题一个都不生效」。
+     *
+     * <p>旧版残留的 3 / 4（已删除主题）只在读取时钳到 0，不回写、不污染新选择。
+     */
     public static int getAppTheme() {
         int id = Prefers.getInt("app_theme", 0);
-        int migrated = id;
-        if (id == 1 || id == 4) migrated = 0;      // 琉璃晨雾 / 霓虹极夜 -> 默认
-        else if (id == 2) migrated = 1;            // 霜白浮雕
-        else if (id == 3) migrated = 2;            // 玻璃深潜 -> 玻璃紧凑
-        else if (id < 0 || id > 4) migrated = 0;
-        if (migrated != id) Prefers.put("app_theme", migrated);
-        return migrated;
+        return id >= 0 && id <= 2 ? id : 0;
     }
 
+    /** 同步落盘：切换主题后会立即 recreate()，异步 apply() 在个别机型上可能读到旧值。 */
     public static void putAppTheme(int id) {
-        Prefers.put("app_theme", id);
+        Prefers.getPrefers().edit().putInt("app_theme", id).commit();
     }
 
     public static int getSiteColumn() {

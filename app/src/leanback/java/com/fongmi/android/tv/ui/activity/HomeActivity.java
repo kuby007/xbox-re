@@ -135,7 +135,9 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        setTheme(R.style.Theme_App);
+        // 全局主题由 BaseActivity.onCreate() 里的 ThemeEngine.applyTheme() 统一设置。
+        // 这里不要再显式 setTheme(Theme_App)：它排在 super.onCreate() 之前，
+        // 会把已切换的 Theme_Global_Frost / Theme_Global_GlassCompact 冲回默认。
         super.onCreate(savedInstanceState);
     }
 

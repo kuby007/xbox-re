@@ -93,6 +93,9 @@ public final class ThemeEngine {
             return;
         }
         styleWindow(activity, theme);
+        // 立刻标记，不等 content.post()：返回栈里的页面回前台时 onResumed() 才能
+        // 可靠发现「主题已变」并 recreate()，否则只有设置页自己会刷新。
+        markApplied(activity, theme.id);
         styleContent(activity, theme);
         registerFragments(activity);
     }
