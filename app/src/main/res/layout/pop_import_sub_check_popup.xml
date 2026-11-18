@@ -19,7 +19,7 @@
             android:maxLines="1"
             android:padding="15.0dip"
             android:textColor="@color/blackText"
-            android:textSize="18.0sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
     </RelativeLayout>
 
@@ -34,7 +34,7 @@
         android:maxHeight="80.0dip"
         android:textColor="@color/blackText"
         android:textColorHint="@color/tabText2"
-        android:textSize="14.0sp" />
+        android:textSize="14sp" />
 
     <EditText
         android:id="@+id/edit_url"
@@ -46,7 +46,7 @@
         android:maxHeight="80.0dip"
         android:textColor="@color/blackText"
         android:textColorHint="@color/tabText2"
-        android:textSize="14.0sp" />
+        android:textSize="14sp" />
 
     <CheckBox
         android:id="@+id/checkbox"
@@ -58,7 +58,7 @@
         android:text="是否立即启用"
         android:textColor="@color/blackText"
         android:textColorHint="@color/tabText2"
-        android:textSize="14.0sp" />
+        android:textSize="14sp" />
 
     <CheckBox
         android:id="@+id/update_checkbox"
@@ -70,7 +70,7 @@
         android:text="自动新增、更新和删除（取消勾选则只更新）"
         android:textColor="@color/blackText"
         android:textColorHint="@color/tabText2"
-        android:textSize="14.0sp" />
+        android:textSize="14sp" />
 
     <View
         android:id="@+id/xpopup_divider"
@@ -95,7 +95,7 @@
             android:paddingBottom="10.0dip"
             android:text="取消"
             android:textColor="@color/black_666"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
 
         <View
             android:id="@+id/xpopup_divider_h"
@@ -114,6 +114,6 @@
             android:paddingBottom="10.0dip"
             android:text="确认"
             android:textColor="@color/black_666"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>

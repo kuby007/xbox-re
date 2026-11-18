@@ -20,7 +20,7 @@
             android:padding="15.0dip"
             android:text="请选择导入模式"
             android:textColor="@color/blackText"
-            android:textSize="18.0sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
     </RelativeLayout>
 
@@ -34,7 +34,7 @@
         android:minHeight="44.0dip"
         android:text="删除已有规则即导入后所有规则均变成合集中规则；默认会覆盖规则，但不会更新规则的分组信息"
         android:textColor="@color/blackText"
-        android:textSize="16.0sp" />
+        android:textSize="16sp" />
 
     <CheckBox
         android:id="@+id/checkbox"
@@ -46,7 +46,7 @@
         android:text="自动备份所有规则"
         android:textColor="@color/blackText"
         android:textColorHint="@color/tabText2"
-        android:textSize="16.0sp" />
+        android:textSize="16sp" />
 
     <TextView
         android:layout_width="wrap_content"
@@ -56,7 +56,7 @@
         android:layout_marginEnd="10.0dip"
         android:layout_marginBottom="10.0dip"
         android:text="将自动备份在视界的backup文件夹内，在数据备份与同步里面可以恢复备份"
-        android:textSize="12.0sp" />
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/showDetailView"
@@ -69,7 +69,7 @@
         android:paddingTop="3.0dip"
         android:paddingBottom="3.0dip"
         android:textColor="@color/gray_text2"
-        android:textSize="14.0sp" />
+        android:textSize="14sp" />
 
     <View
         android:id="@+id/xpopup_divider"
@@ -94,7 +94,7 @@
             android:paddingBottom="10.0dip"
             android:text="逐个导入"
             android:textColor="@color/black_666"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
 
         <View
             android:id="@+id/xpopup_divider_h"
@@ -113,6 +113,6 @@
             android:paddingBottom="10.0dip"
             android:text="覆盖导入"
             android:textColor="@color/black_666"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>

@@ -34,7 +34,7 @@
                 android:lines="1"
                 android:maxLines="1"
                 android:textColor="#333333"
-                android:textSize="20.0sp" />
+                android:textSize="20sp" />
         </RelativeLayout>
     </RelativeLayout>
 

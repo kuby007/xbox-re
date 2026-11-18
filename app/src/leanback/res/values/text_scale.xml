@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 字号标尺的 TV 覆盖值（与 main 的 text_scale.xml 同名同级，观看距离更大）。 -->
+    <dimen name="text_h1">24sp</dimen>
+    <dimen name="text_h2">18sp</dimen>
+    <dimen name="text_body">16sp</dimen>
+    <dimen name="text_aux">14sp</dimen>
+</resources>

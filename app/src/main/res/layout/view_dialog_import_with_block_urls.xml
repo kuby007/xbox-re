@@ -13,7 +13,7 @@
         android:layout_margin="10.0dip"
         android:text="剪贴板检测到搜索引擎规则，是否立即导入？"
         android:textColor="@color/black"
-        android:textSize="16.0sp" />
+        android:textSize="16sp" />
 
     <LinearLayout
         android:layout_width="wrap_content"

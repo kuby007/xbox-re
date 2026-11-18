@@ -19,7 +19,7 @@
             android:maxLines="1"
             android:padding="15.0dip"
             android:textColor="@color/blackText"
-            android:textSize="18.0sp" />
+            android:textSize="18sp" />
     </RelativeLayout>
 
     <EditText
@@ -33,7 +33,7 @@
         android:maxHeight="80.0dip"
         android:textColor="@color/blackText"
         android:textColorHint="@color/tabText2"
-        android:textSize="14.0sp" />
+        android:textSize="14sp" />
 
     <View
         android:id="@+id/xpopup_divider"
@@ -58,7 +58,7 @@
             android:paddingTop="10.0dip"
             android:paddingBottom="10.0dip"
             android:text="取消"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
 
         <View
             android:id="@+id/xpopup_divider_h"
@@ -76,6 +76,6 @@
             android:paddingTop="10.0dip"
             android:paddingBottom="10.0dip"
             android:text="确认"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>

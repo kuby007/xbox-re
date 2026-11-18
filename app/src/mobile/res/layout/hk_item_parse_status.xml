@@ -19,7 +19,7 @@
             android:layout_marginStart="10.0dip"
             android:layout_marginTop="10.0dip"
             android:textStyle="bold"
-            android:textSize="15.0sp" />
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/hk_parse_status_item_status"

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 全局字号标尺（E-3）：新布局只准用这四级，杜绝每页自创字号。
+         mobile 用本文件的值；leanback 在自己的 values 里覆盖为 TV 值。
+         h1 页面标题 / h2 区块标题 / body 正文 / aux 辅助信息。 -->
+    <dimen name="text_h1">20sp</dimen>
+    <dimen name="text_h2">15sp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_aux">12sp</dimen>
+</resources>

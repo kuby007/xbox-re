@@ -25,7 +25,7 @@
             android:padding="10.0dip"
             android:text="规则执行过程中出现错误"
             android:textColor="@color/black"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/dismiss"
@@ -40,7 +40,7 @@
             android:paddingVertical="8.0dip"
             android:text="忽略"
             android:textColor="@color/black"
-            android:textSize="13.0sp" />
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/btn_show"
@@ -54,6 +54,6 @@
             android:paddingVertical="8.0dip"
             android:text="查看详情"
             android:textColor="@color/black"
-            android:textSize="13.0sp" />
+            android:textSize="13sp" />
     </RelativeLayout>
 </FrameLayout>

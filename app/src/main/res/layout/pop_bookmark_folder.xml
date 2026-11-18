@@ -24,7 +24,7 @@
             android:padding="10.0dip"
             android:text="文件夹"
             android:textColor="#ff000000"
-            android:textSize="20.0sp" />
+            android:textSize="20sp" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

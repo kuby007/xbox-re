@@ -19,7 +19,7 @@
             android:maxLines="1"
             android:padding="15.0dip"
             android:textColor="@color/blackText"
-            android:textSize="18.0sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
     </RelativeLayout>
 
@@ -39,7 +39,7 @@
             android:inputType="textMultiLine"
             android:maxLines="3"
             android:textColor="@color/blackText"
-            android:textSize="14.0sp" />
+            android:textSize="14sp" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -57,7 +57,7 @@
             android:inputType="textMultiLine"
             android:maxLines="3"
             android:textColor="@color/blackText"
-            android:textSize="14.0sp" />
+            android:textSize="14sp" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <View
@@ -83,7 +83,7 @@
             android:paddingBottom="10.0dip"
             android:text="取消"
             android:textColor="@color/black_666"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
 
         <View
             android:id="@+id/xpopup_divider_h"
@@ -102,6 +102,6 @@
             android:paddingBottom="10.0dip"
             android:text="确认"
             android:textColor="@color/black_666"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>

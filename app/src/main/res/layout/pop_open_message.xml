@@ -15,7 +15,7 @@
         android:ellipsize="end"
         android:maxLines="2"
         android:textColor="@color/white"
-        android:textSize="14.0sp" />
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/btn_cancel"
@@ -24,7 +24,7 @@
         android:padding="5.0dip"
         android:text="忽略"
         android:textColor="#ff838383"
-        android:textSize="14.0sp" />
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/btn_ok"
@@ -34,5 +34,5 @@
         android:padding="5.0dip"
         android:text="打开"
         android:textColor="@color/colorAccent"
-        android:textSize="14.0sp" />
+        android:textSize="14sp" />
 </LinearLayout>

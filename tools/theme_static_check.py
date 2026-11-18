@@ -302,15 +302,29 @@ ck('tag_theme_skin' in _ids_xml and 'tag_theme_static' not in _ids_xml and 'tag_
 
 print('\n== E-1 mobile 详情页尺寸/层次 ==')
 _mv = rd('app/src/mobile/res/layout/activity_video.xml')
-ck('textSize="13sp"' not in _mv and 'textSize="20sp"' in _mv,
-   'E-1 详情页字号阶梯已建立（标题 20/区块 15/正文 14/辅助 12，无 13sp 平层）')
+ck('textSize="13sp"' not in _mv and 'textSize="@dimen/text_h1"' in _mv,
+   'E-1 详情页字号阶梯已建立（标题/区块/正文/辅助四级令牌，无 13sp 平层）')
 ck('layout_width="32dp"' not in _mv and _mv.count('layout_height="40dp"') >= 10,
    'E-1 详情页图标按钮已放大到 40dp 且行内等高（原 32dp 清零）')
 
 print('\n== E-2 leanback 详情页字号收敛 ==')
 _lv = rd('app/src/leanback/res/layout/activity_video.xml')
-ck('textSize="12sp"' not in _lv and 'textSize="13sp"' not in _lv and 'textSize="24sp"' in _lv,
-   'E-2 TV 详情页字号收敛为 24/22/16/14 四级（12/13sp 小字清零）')
+ck('textSize="12sp"' not in _lv and 'textSize="13sp"' not in _lv and 'textSize="@dimen/text_h1"' in _lv,
+   'E-2 TV 详情页字号收敛为四级令牌（12/13sp 小字清零）')
+
+print('\n== E-3 字号标尺令牌 ==')
+_ts = rd('app/src/main/res/values/text_scale.xml')
+_ts_lb = rd('app/src/leanback/res/values/text_scale.xml')
+ck('name="text_h1">20sp' in _ts and 'name="text_body">14sp' in _ts and 'name="text_aux">12sp' in _ts,
+   'E-3 字号标尺令牌已定义（mobile 值）')
+ck('name="text_h1">24sp' in _ts_lb and 'name="text_body">16sp' in _ts_lb,
+   'E-3 leanback 字号标尺为 TV 覆盖值')
+import glob as _g2
+_dot0 = 0
+for _pat in ('app/src/main/res/layout/*.xml', 'app/src/mobile/res/layout/*.xml', 'app/src/leanback/res/layout/*.xml'):
+    for _p in _g2.glob(os.path.join(root, _pat)):
+        _dot0 += len(re.findall(r'textSize="\d+\.0sp"', open(_p, encoding='utf-8', errors='ignore').read()))
+ck(_dot0 == 0, 'E-3 布局中已无 15.0sp 式同义异写（归一为整数 sp）')
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

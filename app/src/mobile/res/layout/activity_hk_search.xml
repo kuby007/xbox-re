@@ -39,7 +39,7 @@
             android:singleLine="true"
             android:textColor="#FF222222"
             android:textColorHint="#FF999999"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
 
         <ImageView
             android:id="@+id/search_clear"
@@ -58,7 +58,7 @@
             android:paddingStart="8.0dip"
             android:paddingEnd="4.0dip"
             android:textColor="#FF8A6D00"
-            android:textSize="14.0sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/hk_search_mode"
@@ -68,7 +68,7 @@
             android:paddingStart="8.0dip"
             android:paddingEnd="4.0dip"
             android:textColor="#FF222222"
-            android:textSize="14.0sp" />
+            android:textSize="14sp" />
     </LinearLayout>
 
     <View

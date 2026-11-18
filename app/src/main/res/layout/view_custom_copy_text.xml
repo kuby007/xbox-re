@@ -21,7 +21,7 @@
             android:paddingEnd="15.0dip"
             android:text="@string/hk_code"
             android:textColor="@color/black_666"
-            android:textSize="18.0sp" />
+            android:textSize="18sp" />
 
         <TextView
             android:id="@+id/title"
@@ -34,7 +34,7 @@
             android:padding="15.0dip"
             android:text="长按自由复制"
             android:textColor="#ff000000"
-            android:textSize="20.0sp" />
+            android:textSize="20sp" />
     </RelativeLayout>
 
     <ScrollView
@@ -59,6 +59,6 @@
             android:paddingBottom="10.0dip"
             android:textColor="@color/blackText"
             android:textIsSelectable="true"
-            android:textSize="15.0sp" />
+            android:textSize="15sp" />
     </ScrollView>
 </LinearLayout>

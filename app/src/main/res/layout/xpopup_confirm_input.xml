@@ -16,7 +16,7 @@
         android:gravity="center_horizontal"
         android:lines="1"
         android:textColor="@color/_xpopup_title_color"
-        android:textSize="20.0sp" />
+        android:textSize="20sp" />
 
     <TextView
         android:id="@+id/tv_content"
@@ -34,7 +34,7 @@
         android:scrollbars="vertical"
         android:text=""
         android:textColor="@color/_xpopup_content_color"
-        android:textSize="16.0sp" />
+        android:textSize="16sp" />
 
     <EditText
         android:id="@+id/et_input"
@@ -48,7 +48,7 @@
         android:minLines="1"
         android:textColor="@color/_xpopup_content_color"
         android:textColorHint="#ff999999"
-        android:textSize="16.0sp"
+        android:textSize="16sp"
         android:visibility="gone" />
 
     <View
@@ -75,7 +75,7 @@
             android:paddingBottom="10.0dip"
             android:text="@string/xpopup_cancel"
             android:textColor="#ff222222"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
 
         <View
             android:id="@+id/xpopup_divider2"
@@ -93,6 +93,6 @@
             android:paddingTop="10.0dip"
             android:paddingBottom="10.0dip"
             android:text="@string/xpopup_ok"
-            android:textSize="16.0sp" />
+            android:textSize="16sp" />
     </LinearLayout>
 </LinearLayout>

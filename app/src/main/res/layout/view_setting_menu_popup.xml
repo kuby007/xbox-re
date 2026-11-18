@@ -33,7 +33,7 @@
                 android:maxLines="1"
                 android:text="设置"
                 android:textColor="@color/black_third"
-                android:textSize="20.0sp" />
+                android:textSize="20sp" />
         </RelativeLayout>
     </RelativeLayout>
 

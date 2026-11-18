@@ -30,7 +30,7 @@
         android:maxLines="1"
         android:minHeight="24.0dip"
         android:textColor="@color/gray_text"
-        android:textSize="14.0sp" />
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/textView"
@@ -44,5 +44,5 @@
         android:maxLines="1"
         android:minHeight="24.0dip"
         android:textColor="@color/text"
-        android:textSize="16.0sp" />
+        android:textSize="16sp" />
 </RelativeLayout>
