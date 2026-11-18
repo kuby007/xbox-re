@@ -137,7 +137,7 @@
                                 android:paddingEnd="10dp"
                                 android:text="@string/player_audio_badge_audio"
                                 android:textColor="@color/white_90"
-                                android:textSize="13sp" />
+                                android:textSize="14sp" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/audioBadgeLyrics"
@@ -152,7 +152,7 @@
                                 android:paddingEnd="10dp"
                                 android:text="@string/player_audio_badge_lyrics"
                                 android:textColor="@color/white_90"
-                                android:textSize="13sp" />
+                                android:textSize="14sp" />
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/audioBadgeQueue"
@@ -167,7 +167,7 @@
                                 android:paddingEnd="10dp"
                                 android:text="@string/player_audio_badge_queue"
                                 android:textColor="@color/white_90"
-                                android:textSize="13sp" />
+                                android:textSize="14sp" />
 
                         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -238,7 +238,7 @@
                                     android:singleLine="true"
                                     android:text="@string/player_audio_repeat"
                                     android:textColor="@color/white_80"
-                                    android:textSize="12sp" />
+                                    android:textSize="14sp" />
 
                             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -262,7 +262,7 @@
                                     android:singleLine="true"
                                     android:text="@string/play_prev"
                                     android:textColor="@color/white_80"
-                                    android:textSize="12sp" />
+                                    android:textSize="14sp" />
 
                             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -286,7 +286,7 @@
                                     android:singleLine="true"
                                     android:text="@string/play"
                                     android:textColor="@color/white_80"
-                                    android:textSize="12sp" />
+                                    android:textSize="14sp" />
 
                             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -310,7 +310,7 @@
                                     android:singleLine="true"
                                     android:text="@string/play_next"
                                     android:textColor="@color/white_80"
-                                    android:textSize="12sp" />
+                                    android:textSize="14sp" />
 
                             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -334,7 +334,7 @@
                                     android:singleLine="true"
                                     android:text="@string/player_audio_playlist"
                                     android:textColor="@color/white_80"
-                                    android:textSize="12sp" />
+                                    android:textSize="14sp" />
 
                             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -369,7 +369,7 @@
                                     android:singleLine="true"
                                     android:text="@string/player_lyrics_search"
                                     android:textColor="@color/white_80"
-                                    android:textSize="12sp" />
+                                    android:textSize="14sp" />
 
                             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -389,7 +389,7 @@
                                     android:singleLine="true"
                                     android:text="@string/player_audio_options"
                                     android:textColor="@color/white_80"
-                                    android:textSize="12sp" />
+                                    android:textSize="14sp" />
 
                             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -414,7 +414,7 @@
                                     android:singleLine="true"
                                     android:text="@string/player_audio_more"
                                     android:textColor="@color/white_80"
-                                    android:textSize="12sp" />
+                                    android:textSize="14sp" />
 
                             </androidx.appcompat.widget.LinearLayoutCompat>
 

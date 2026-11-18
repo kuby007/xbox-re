@@ -307,6 +307,11 @@ ck('textSize="13sp"' not in _mv and 'textSize="20sp"' in _mv,
 ck('layout_width="32dp"' not in _mv and _mv.count('layout_height="40dp"') >= 10,
    'E-1 详情页图标按钮已放大到 40dp 且行内等高（原 32dp 清零）')
 
+print('\n== E-2 leanback 详情页字号收敛 ==')
+_lv = rd('app/src/leanback/res/layout/activity_video.xml')
+ck('textSize="12sp"' not in _lv and 'textSize="13sp"' not in _lv and 'textSize="24sp"' in _lv,
+   'E-2 TV 详情页字号收敛为 24/22/16/14 四级（12/13sp 小字清零）')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
