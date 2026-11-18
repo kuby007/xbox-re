@@ -147,7 +147,6 @@ import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
 import com.fongmi.android.tv.ui.dialog.TitleDialog;
 import com.fongmi.android.tv.ui.dialog.TrackDialog;
 import com.fongmi.android.tv.ui.dialog.VideoContentDialog;
-import com.fongmi.android.tv.ui.skin.DetailSkinApplier;
 import com.fongmi.android.tv.utils.Clock;
 import com.fongmi.android.tv.utils.DetailText;
 import com.fongmi.android.tv.utils.EpisodeTitleCompact;
@@ -1594,7 +1593,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         updateKeep();
         updateCacheVisibility();
         refreshCacheBadges(true);
-        DetailSkinApplier.apply(mBinding.getRoot(), item.getPic());
     }
 
     private void setText(Vod item) {
@@ -1996,9 +1994,6 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
                 isLand(),
                 ResUtil.isLand(this));
         int span = width / ResUtil.dp2px(ideal);
-        // 风格自带的选集列数偏好:只在标题够短时生效,超长标题仍走自适应,避免挤成省略号。
-        int skinSpan = DetailSkinApplier.episodeSpanHint();
-        if (skinSpan > 0) span = skinSpan;
         return Math.max(2, Math.min(getEpisodeSpanCount(), span));
     }
 

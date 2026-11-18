@@ -23,11 +23,9 @@ import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.GroupRuleDialog;
 import com.fongmi.android.tv.ui.dialog.SpeedSettingDialog;
 import com.fongmi.android.tv.ui.dialog.SliderNumberDialog;
-import com.fongmi.android.tv.ui.skin.SkinRuntime;
 import com.fongmi.android.tv.ui.theme.AppTheme;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.ui.theme.ThemeRuntime;
-import com.fongmi.android.tv.ui.skin.UiSkin;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
 import com.fongmi.android.tv.utils.Util;
@@ -66,8 +64,6 @@ public class SettingPersonalFragment extends BaseFragment {
     protected void initEvent() {
         mBinding.searchThread.setOnClickListener(this::setSearchThread);
         mBinding.appTheme.setOnClickListener(this::pickAppTheme);
-        mBinding.uiSkin.setOnClickListener(this::pickUiSkin);
-        mBinding.siteSkin.setOnClickListener(this::pickSiteSkin);
         mBinding.autoBackup.setOnClickListener(this::setAutoBackup);
         mBinding.playbackOverlay.setOnClickListener(this::setPlaybackOverlay);
         mBinding.episodeHistory.setOnClickListener(this::setEpisodeHistory);
@@ -98,8 +94,6 @@ public class SettingPersonalFragment extends BaseFragment {
         mBinding.appBrandingText.setText(AppBranding.getSummary(requireContext()));
         mBinding.touchOptimizationText.setText(getSwitch(Setting.isTouchOptimized()));
         mBinding.appThemeText.setText(AppTheme.of(Setting.getAppTheme()).label);
-        mBinding.uiSkinText.setText(UiSkin.of(Setting.getUiSkin()).label);
-        mBinding.siteSkinText.setText(SkinRuntime.siteFollowsDetail() ? getString(R.string.skin_follow_detail) : UiSkin.of(Setting.getSiteSkin()).label);
     }
 
     private String getSearchColumnText() {
@@ -182,7 +176,6 @@ public class SettingPersonalFragment extends BaseFragment {
         setText();
     }
 
-    /** 详情页风格：十种，选中立刻生效。 */
     /** 全局主题：原版 + 四套新主题，选中立即整机生效。 */
     private void pickAppTheme(View view) {
         AppTheme[] all = AppTheme.ALL.toArray(new AppTheme[0]);
@@ -195,37 +188,6 @@ public class SettingPersonalFragment extends BaseFragment {
                     dialog.dismiss();
                     setText();
                     if (requireActivity() instanceof Activity) ThemeEngine.applyNow(requireActivity());
-                })
-                .setNegativeButton(R.string.dialog_negative, null)
-                .show();
-    }
-
-    private void pickUiSkin(View view) {
-        String[] labels = UiSkin.labels();
-        new MaterialAlertDialogBuilder(requireActivity())
-                .setTitle(R.string.setting_ui_skin)
-                .setSingleChoiceItems(labels, Setting.getUiSkin(), (dialog, which) -> {
-                    SkinRuntime.select(which);
-                    setText();
-                    dialog.dismiss();
-                })
-                .setNegativeButton(R.string.dialog_negative, null)
-                .show();
-    }
-
-    /** 站点切换风格：十种 + 跟随详情页。 */
-    private void pickSiteSkin(View view) {
-        String[] labels = UiSkin.labels();
-        String[] items = new String[labels.length + 1];
-        items[0] = getString(R.string.skin_follow_detail);
-        System.arraycopy(labels, 0, items, 1, labels.length);
-        int checked = Setting.getSiteSkin() + 1;
-        new MaterialAlertDialogBuilder(requireActivity())
-                .setTitle(R.string.setting_site_skin)
-                .setSingleChoiceItems(items, checked, (dialog, which) -> {
-                    SkinRuntime.selectSite(which - 1);
-                    setText();
-                    dialog.dismiss();
                 })
                 .setNegativeButton(R.string.dialog_negative, null)
                 .show();

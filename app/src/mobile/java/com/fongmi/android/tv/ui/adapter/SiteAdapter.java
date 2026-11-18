@@ -17,7 +17,6 @@ import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteHealthStore;
 import com.fongmi.android.tv.setting.SiteBlockSetting;
 import com.fongmi.android.tv.setting.SiteOrderStore;
-import com.fongmi.android.tv.ui.skin.SiteSkinApplier;
 import com.fongmi.android.tv.utils.NameCleaner;
 
 import java.util.ArrayList;
@@ -194,7 +193,6 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         holder.binding.text.setOnLongClickListener(v -> listener.onTextLongClick(holder));
         holder.binding.search.setOnLongClickListener(v -> listener.onSearchLongClick(item));
         holder.binding.change.setOnLongClickListener(v -> listener.onChangeLongClick(item));
-        SiteSkinApplier.styleItem(holder.binding, holder.binding.text.isSelected());
     }
 
     private int getSearchIcon(Site item) {
