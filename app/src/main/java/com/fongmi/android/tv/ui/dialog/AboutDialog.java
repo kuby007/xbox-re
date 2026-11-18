@@ -23,7 +23,7 @@ public final class AboutDialog {
     }
 
     public static void show(FragmentActivity activity) {
-        DialogAboutBinding binding = DialogAboutBinding.inflate(LayoutInflater.from(activity));
+        DialogAboutBinding binding = DialogAboutBinding.inflate(LayoutInflater.from(LightDialog.context(activity)));
         binding.version.setText(activity.getString(R.string.about_version, AppVersion.fullName(), BuildConfig.FLAVOR_mode, BuildConfig.FLAVOR_abi));
         configureContentHeight(activity, binding);
 

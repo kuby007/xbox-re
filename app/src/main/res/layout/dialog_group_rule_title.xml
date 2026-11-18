@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:text="@string/setting_group_rule"
-        android:textColor="#202124"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="22sp" />
 
     <com.google.android.material.button.MaterialButton

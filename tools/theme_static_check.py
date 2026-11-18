@@ -157,6 +157,17 @@ ck('android:color="#' not in dlg_sel and '?attr/colorPrimary' in dlg_sel,
 for _f in ('BaseAlertDialog.java', 'BaseSideSheetDialog.java', 'ChoiceDialog.java', 'DanmakuSearchDialog.java'):
     ck('dialogThemeRes' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/' + _f),
        'D-1b ' + _f + ' 已挂弹窗主题路由')
+_bad = []
+for _d in ('main', 'mobile', 'leanback'):
+    for _p in _glob.glob(os.path.join(root, 'app/src', _d, 'res/layout/*.xml')):
+        _s = open(_p, encoding='utf-8').read()
+        if 'dialog_player_osd' in _p or 'lab_' in _s or 'selector_control_sheet' in _s:
+            continue  # 播放器豁免面 / Lab / 播放控制面不参与弹窗转换
+        if ('shape_shell_proxy_dialog' in _s or '/dialog_' in _p) and any(
+                h in _s for h in ('textColor="#202124"', 'textColor="#5F6368"', 'textColor="#174EA6"',
+                                  'textColor="#303134"', 'textColor="#B3261E"', 'textColor="@color/black"')):
+            _bad.append(os.path.basename(_p))
+ck(not _bad, 'D-1b-2 弹窗布局写死文字色已清零（残留: %s）' % (_bad[:5],))
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

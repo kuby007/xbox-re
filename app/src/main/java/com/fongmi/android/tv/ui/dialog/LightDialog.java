@@ -136,6 +136,11 @@ public final class LightDialog {
         return dialog;
     }
 
+    /** 供调用方在 inflate 弹窗内容时使用：与 create() 相同的主题包装（阶段 D-1）。 */
+    public static Context context(Context context) {
+        return themedContext(context);
+    }
+
     /**
      * 弹窗上下文按当前全局主题包装（阶段 D-1：弹窗跟随主题）：
      * 默认主题 → 既有浅色弹窗主题（观感不变）；静态主题 → 该主题的弹窗主题。
