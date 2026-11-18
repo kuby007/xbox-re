@@ -105,6 +105,16 @@ lb_settings = ['activity_setting.xml', 'activity_setting_enhance.xml', 'activity
 lb_all = ''.join(rd('app/src/leanback/res/layout/' + f) for f in lb_settings)
 ck('textColor="@color/white"' not in lb_all and '?attr/colorOnSurface' in lb_all,
    'C-1 leanback 设置家族文字色已 attr 化（?attr/colorOnSurface）')
+mb_settings = ['fragment_setting.xml', 'fragment_setting_personal.xml', 'fragment_setting_enhance.xml',
+               'fragment_setting_player.xml', 'fragment_setting_danmaku.xml', 'dialog_cache_setting.xml',
+               'adapter_cache_episode.xml', 'adapter_search_record.xml', 'adapter_search_word.xml']
+mb_all = ''.join(rd('app/src/mobile/res/layout/' + f) for f in mb_settings)
+ck('textColor="@color/white"' not in mb_all and '?attr/colorOnSurface' in mb_all,
+   'C-2 mobile 设置家族文字色已 attr 化')
+sel_item = rd('app/src/mobile/res/color/selector_item.xml')
+ck('colorSurfaceContainer' in sel_item and '@color/black' not in sel_item,
+   'C-2 卡片底 selector_item 已换主题角色色（不再 15% 黑半透）')
+ck(tg.count('colorSurfaceContainer') >= 2, 'C-2 两套静态主题都定义了 colorSurfaceContainer')
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

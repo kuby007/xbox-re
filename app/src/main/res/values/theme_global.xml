@@ -26,6 +26,7 @@
         <item name="colorOnSurface">@color/zk2_colorOnSurface</item>
         <item name="colorSurfaceVariant">@color/zk2_colorSurfaceVariant</item>
         <item name="colorOnSurfaceVariant">@color/zk2_colorOnSurfaceVariant</item>
+        <item name="colorSurfaceContainer">@color/zk2_colorSurfaceVariant</item>
         <item name="colorOutline">@color/zk2_colorOutline</item>
         <item name="colorOutlineVariant">@color/zk2_colorOutlineVariant</item>
         <item name="colorControlHighlight">@color/zk2_colorControlHighlight</item>
@@ -53,6 +54,7 @@
         <item name="colorOnSurface">@color/zkg_colorOnSurface</item>
         <item name="colorSurfaceVariant">@color/zkg_colorSurfaceVariant</item>
         <item name="colorOnSurfaceVariant">@color/zkg_colorOnSurfaceVariant</item>
+        <item name="colorSurfaceContainer">@color/zkg_colorSurfaceVariant</item>
         <item name="colorOutline">@color/zkg_colorOutline</item>
         <item name="colorOutlineVariant">@color/zkg_colorOutlineVariant</item>
         <item name="colorControlHighlight">@color/zkg_colorControlHighlight</item>
