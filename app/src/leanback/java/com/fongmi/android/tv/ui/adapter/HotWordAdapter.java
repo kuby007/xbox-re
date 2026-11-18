@@ -22,8 +22,7 @@ public class HotWordAdapter extends BaseDiffAdapter<Word.Data, HotWordAdapter.Vi
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         AdapterSearchHotWordBinding binding = AdapterSearchHotWordBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
-        // 热榜 chip 已静态化（底/字走主题 attr）：打标记让 ThemeStyler 跳过（与手机版 C-3 同构）。
-        binding.text.setTag(R.id.tag_theme_static, Boolean.TRUE);
+        // 热榜 chip 已静态化（底/字走主题 attr，与手机版 C-3 同构）。
         return new ViewHolder(binding);
     }
 

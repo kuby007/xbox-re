@@ -32,7 +32,6 @@ public final class ThemeRuntime {
 
     public static void select(int id) {
         Setting.putAppTheme(id);
-        ThemePaint.clearCache();
         invalidate();
     }
 }

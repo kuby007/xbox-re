@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 全局主题只用来打标记，不是业务 id，不会和任何现有控件冲突 -->
+    <!-- 主题引擎的「已套用主题 id」标记（ThemeEngine 用它检测主题变更后重建旧页面），不是业务 id -->
     <item name="tag_theme_skin" type="id" />
-    <item name="tag_theme_motion" type="id" />
-    <item name="tag_theme_enter" type="id" />
-    <item name="tag_theme_recycler" type="id" />
-    <item name="tag_theme_text" type="id" />
-    <item name="tag_theme_overlay" type="id" />
-    <!-- 已静态化的控件打此标记（Boolean.TRUE），ThemeStyler 整体跳过，不再运行时接管 -->
-    <item name="tag_theme_static" type="id" />
 </resources>

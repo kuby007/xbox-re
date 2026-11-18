@@ -24,7 +24,7 @@ def rd(p):
 print('== 四套主题 ==')
 app = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/AppTheme.java')
 ids = [('0' if i == 'DEFAULT' else i, n) for i, n in
-       re.findall(r'new Builder\((DEFAULT|\d+), "([^"]+)"', app)]
+       re.findall(r'new AppTheme\((DEFAULT|\d+), "([^"]+)"', app)]
 ck(len(ids) == 4, 'AppTheme.ALL 恰好 4 套，实际 %s' % (ids,))
 ck([i for i, _ in ids] == ['0', '1', '2', '3'], 'id 连续 0/1/2/3')
 ck('玻璃 · 紧凑' in app and '霜白 · 浮雕' in app and '"Muse"' in app, '保留霜白浮雕、玻璃紧凑与 Muse')
@@ -118,8 +118,8 @@ sel_item = rd('app/src/mobile/res/color/selector_item.xml')
 ck('colorSurfaceContainer' in sel_item and '@color/black' not in sel_item,
    'C-2 卡片底 selector_item 已换主题角色色（不再 15% 黑半透）')
 ck(tg.count('colorSurfaceContainer') >= 2, 'C-2 两套静态主题都定义了 colorSurfaceContainer')
-styler = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeStyler.java')
-ck('tag_theme_static' in styler, 'C-3 ThemeStyler 识别静态化豁免标记 tag_theme_static')
+ck(not os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeStyler.java')),
+   'D-5 ThemeStyler 已退役（C-3 的 tag_theme_static 机制随之删除，静态选择器本身保留）')
 fs = rd('app/src/mobile/res/layout/fragment_search.xml')
 ck('selector_search_scope' in fs and 'selector_filter_glass_chip' not in fs and '@color/yellow' not in fs,
    'C-3 搜索分段控件已换静态成对选择器（S3）')
@@ -129,7 +129,7 @@ ck('colorPrimary' in scope_bg and 'colorOnPrimary' in scope_tx, 'C-3 分段选�
 hot = rd('app/src/mobile/res/layout/adapter_search_hot_word.xml')
 ck('?attr/colorOnSurface' in hot, 'C-3 热榜 chip 文字已 attr 化（S4）')
 hwa = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/HotWordAdapter.java')
-ck('tag_theme_static' in hwa, 'C-3 热榜 chip 已打静态化豁免标记')
+ck('tag_theme_static' not in hwa, 'D-5 热榜适配器不再打已退役的 tag_theme_static 标记')
 lb_search = rd('app/src/leanback/res/layout/activity_search.xml')
 ck('selector_search_scope' in lb_search and 'selector_site_item' not in lb_search,
    'C-4 leanback 搜索三段控件复用静态选择器')
@@ -138,7 +138,7 @@ lb_norm = rd('app/src/leanback/res/drawable/shape_search_hot_word_normal.xml')
 ck('?attr/colorOnSurface' in lb_hot and 'colorSurfaceContainer' in lb_norm,
    'C-4 leanback 热榜 chip 底/字成对 attr 化')
 lb_act = rd('app/src/leanback/java/com/fongmi/android/tv/ui/activity/SearchActivity.java')
-ck('tag_theme_static' in lb_act, 'C-4 leanback 三段按钮已打静态化豁免标记')
+ck('tag_theme_static' not in lb_act, 'D-5 leanback 搜索页不再打已退役的 tag_theme_static 标记')
 shape = rd('app/src/main/res/drawable/shape_shell_proxy_dialog.xml')
 ck('?attr/webhtvDialogPanel' in shape, 'D-1a 弹窗面板底走 webhtvDialogPanel attr')
 main_styles = rd('app/src/main/res/values/styles.xml')
@@ -282,6 +282,23 @@ if _white_now != B_EXEMPT:
     print('  D-4 diff: extra=%s missing=%s' % (sorted(_white_now - B_EXEMPT), sorted(B_EXEMPT - _white_now)))
 ck(_white_now == B_EXEMPT,
    'D-4 白字布局集合与 B 类豁免登记完全一致（A 类已清零，新增白字必须先分类）')
+
+print('\n== 阶段D-5 运行时重绘退役 ==')
+_theme_dir = os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/theme')
+ck(not os.path.exists(os.path.join(_theme_dir, 'ThemePaint.java')), 'D-5 ThemePaint 已删除')
+ck(not os.path.exists(os.path.join(_theme_dir, 'ThemeMotion.java')), 'D-5 ThemeMotion 已删除')
+_engine = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
+ck('ThemeStyler.' not in _engine and 'ThemePaint.' not in _engine and 'ThemeMotion.' not in _engine
+   and 'styleTree' not in _engine and 'pageBackground' not in _engine,
+   'D-5 ThemeEngine 已瘦身（只剩静态套主题/变更重建/弹窗主题）')
+ck('applyTheme' in _engine and 'dialogThemeRes' in _engine and 'isPlayerScreen' in _engine,
+   'D-5 ThemeEngine 保留 applyTheme/dialogThemeRes/豁免名单')
+_runtime = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeRuntime.java')
+ck('clearCache' not in _runtime, 'D-5 ThemeRuntime 不再清 ThemePaint 缓存')
+ck('0xFF' not in app and 'new Builder' not in app, 'D-5 AppTheme 不再保存配色副本（真源只剩 theme_colors.xml）')
+_ids_xml = rd('app/src/main/res/values/theme_ids.xml')
+ck('tag_theme_skin' in _ids_xml and 'tag_theme_static' not in _ids_xml and 'tag_theme_motion' not in _ids_xml,
+   'D-5 theme_ids 只保留 tag_theme_skin 已套用标记')
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

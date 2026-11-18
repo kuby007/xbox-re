@@ -22,9 +22,7 @@ public class HotWordAdapter extends BaseDiffAdapter<Word.Data, HotWordAdapter.Vi
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         AdapterSearchHotWordBinding binding = AdapterSearchHotWordBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
-        // 热榜 chip 已静态化（底走 selector_item 主题角色色、字走 ?attr/colorOnSurface）：
-        // 打标记让 ThemeStyler 跳过，避免共享缓存 drawable 的 padding 串扰造成胶囊溢出/叠边（S4）。
-        binding.text.setTag(R.id.tag_theme_static, Boolean.TRUE);
+        // 热榜 chip 已静态化（底走 selector_item 主题角色色、字走 ?attr/colorOnSurface）。
         return new ViewHolder(binding);
     }
 

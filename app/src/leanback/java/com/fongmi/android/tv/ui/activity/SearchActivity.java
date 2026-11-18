@@ -186,11 +186,7 @@ public class SearchActivity extends BaseActivity implements WordAdapter.OnClickL
         mBinding.modeAll.setSelected(all);
         mBinding.modeCurrent.setSelected(current);
         mBinding.modeSelected.setSelected(selected);
-        // 三段按钮已静态化（与手机版共用 selector_search_scope 成对状态样式）：打标记让
-        // ThemeStyler 整体跳过；加粗保留，保证 TV 聚焦态下仍可区分。
-        mBinding.modeAll.setTag(com.fongmi.android.tv.R.id.tag_theme_static, Boolean.TRUE);
-        mBinding.modeCurrent.setTag(com.fongmi.android.tv.R.id.tag_theme_static, Boolean.TRUE);
-        mBinding.modeSelected.setTag(com.fongmi.android.tv.R.id.tag_theme_static, Boolean.TRUE);
+        // 三段按钮已静态化（与手机版共用 selector_search_scope 成对状态样式）；加粗保留，保证 TV 聚焦态下仍可区分。
         styleScopeButton(mBinding.modeAll, all);
         styleScopeButton(mBinding.modeCurrent, current);
         styleScopeButton(mBinding.modeSelected, selected);

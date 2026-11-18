@@ -164,11 +164,7 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
         mBinding.modeAll.setSelected(all);
         mBinding.modeCurrent.setSelected(current);
         mBinding.modeSelected.setSelected(selected);
-        // 三段按钮已静态化（selector_search_scope 成对状态样式）：打标记让 ThemeStyler 整体跳过，
-        // 否则运行时接管会把选中态压回单色（S3 白字白底的根因）。加粗保留作选中区分。
-        mBinding.modeAll.setTag(R.id.tag_theme_static, Boolean.TRUE);
-        mBinding.modeCurrent.setTag(R.id.tag_theme_static, Boolean.TRUE);
-        mBinding.modeSelected.setTag(R.id.tag_theme_static, Boolean.TRUE);
+        // 三段按钮已静态化（selector_search_scope 成对状态样式，选中态由选择器决定）。加粗保留作选中区分。
         styleScopeButton(mBinding.modeAll, all);
         styleScopeButton(mBinding.modeCurrent, current);
         styleScopeButton(mBinding.modeSelected, selected);

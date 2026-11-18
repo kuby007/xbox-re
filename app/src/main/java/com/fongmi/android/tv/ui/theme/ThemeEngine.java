@@ -2,35 +2,24 @@ package com.fongmi.android.tv.ui.theme;
 
 import android.app.Activity;
 import android.app.Application;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.view.View;
-import android.view.ViewGroup;
-import android.view.Window;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.WindowCompat;
-import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
-import androidx.fragment.app.FragmentManager;
 
 import com.fongmi.android.tv.R;
 
 /**
- * 全局主题引擎：在 Application 层挂钩，一次装好，整个 app（所有 Activity、所有 Fragment、
- * 所有弹窗、所有列表项）都跟着当前主题走。
+ * 全局主题引擎（静态版）：只做三件事——
+ * 1) Activity 起步时（super.onCreate 之前）用 {@link Activity#setTheme(int)}
+ *    切到编译期静态主题（parent="Theme.App" 完整链）；
+ * 2) 主题变更后，旧页面回前台时按「已套用主题 id」标记检测并 recreate；
+ * 3) 给弹窗提供跟随主题的 dialog 主题（{@link #dialogThemeRes()}）。
  *
- * <p>Step 2 起改为编译期静态主题：Activity 在 super.onCreate() 之前用
- * {@link Activity#setTheme(int)} 切到 parent="Theme.App" 的完整链 style，
- * 不再在运行时叠加 parent="" 的裸 overlay —— 那条通道正是
- * {@code Resources$NotFoundException #0x0} 反复出现的结构来源。
- *
- * <p>ThemeStyler 暂留作兜底：业务布局里仍有大量写死 @color/white，
- * 直接删除会造成白底白字。Step 3 全量补齐布局 attr 后再移除。
- * 生命周期回调只负责「主题变更检测 -> recreate」与 contentView 之后的兜底染色，
- * 不再往 content 里插覆盖 View（弹窗重影的根因）。
+ * <p>阶段 D-5 起运行时重绘（ThemeStyler / ThemePaint / ThemeMotion）已退役：
+ * 所有界面的颜色都由布局 attr 与静态主题在编译期决定，本类不再遍历视图树染色，
+ * 也不再往 content 里插覆盖 View（弹窗重影的根因）。状态栏明暗由各静态主题的
+ * windowLightStatusBar 自带，不再运行时设置。
  */
 public final class ThemeEngine {
 
@@ -67,8 +56,6 @@ public final class ThemeEngine {
         }
     }
 
-    // ------------------------------------------------------------------ Activity
-
     /**
      * 主题豁免名单，一律不套全局主题：
      * 播放页 / 投屏页 / 海阔插件页（播放器内核、字幕、弹幕保持原样）；
@@ -84,51 +71,26 @@ public final class ThemeEngine {
                 || name.contains(".lab.") || name.endsWith("crashactivity");
     }
 
+    // ------------------------------------------------------------------ 已套用标记
+
     static void onCreated(Activity activity) {
-        AppTheme theme = ThemeRuntime.theme();
         if (isPlayerScreen(activity)) {
             clearApplied(activity);
             return;
         }
-        if (theme.isDefault()) {
-            clearApplied(activity);
-            return;
-        }
-        styleWindow(activity, theme);
-        styleContent(activity, theme);
-        registerFragments(activity);
+        markApplied(activity, ThemeRuntime.id());
     }
 
-    private static void styleWindow(Activity activity, AppTheme theme) {
-        try {
-            Window window = activity.getWindow();
-            View decor = window.getDecorView();
-            WindowCompat.getInsetsController(window, decor).setAppearanceLightStatusBars(theme.light);
-            WindowCompat.getInsetsController(window, decor).setAppearanceLightNavigationBars(theme.light);
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static void styleContent(Activity activity, AppTheme theme) {
+    /** 主题换过（含切回默认）但这一页还是旧主题建的 → 重建，让静态主题重新套用。 */
+    static void onResumed(Activity activity) {
         if (isPlayerScreen(activity)) return;
-        View content = activity.findViewById(android.R.id.content);
-        if (content == null) return;
-        content.post(() -> {
-            if (activity.isFinishing()) return;
+        int applied = appliedOf(activity);
+        if (applied != Integer.MIN_VALUE && applied != ThemeRuntime.id()) {
             try {
-                AppTheme current = ThemeRuntime.theme();
-                if (current.isDefault()) return;
-                ThemeStyler.styleTree(content, current);
-                markApplied(activity, current.id);
-                View root = content;
-                if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 1) {
-                    ViewGroup group = (ViewGroup) content;
-                    root = group.getChildAt(group.getChildCount() - 1);
-                }
-                ThemeMotion.enter(root, current);
+                activity.recreate();
             } catch (Throwable ignored) {
             }
-        });
+        }
     }
 
     private static void markApplied(Activity activity, int id) {
@@ -150,49 +112,10 @@ public final class ThemeEngine {
         return tag instanceof Integer ? (Integer) tag : Integer.MIN_VALUE;
     }
 
-    /** 主题换过但这一页还是旧的 → 重建；没换就补刷一次（新加的视图）。 */
-    static void onResumed(Activity activity) {
-        if (isPlayerScreen(activity)) return;
-        AppTheme theme = ThemeRuntime.theme();
-        int applied = appliedOf(activity);
-        // 主题改过（含从某套主题切回默认）→ 这一页必须重建，否则会留下上一套的底色
-        if (applied != Integer.MIN_VALUE && applied != theme.id) {
-            try {
-                activity.recreate();
-            } catch (Throwable ignored) {
-            }
-            return;
-        }
-        if (theme.isDefault()) return;
-        View content = activity.findViewById(android.R.id.content);
-        if (content != null) ThemeStyler.styleTree(content, theme);
-    }
-
-    // ------------------------------------------------------------------ Fragment / 弹窗
-
-    private static void registerFragments(Activity activity) {
-        if (!(activity instanceof FragmentActivity)) return;
-        FragmentManager manager = ((FragmentActivity) activity).getSupportFragmentManager();
-        manager.registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
-            @Override
-            public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment fragment, @NonNull View view, @Nullable Bundle saved) {
-                AppTheme theme = ThemeRuntime.theme();
-                if (theme.isDefault()) return;
-                ThemeStyler.styleTree(view, theme);
-            }
-
-            @Override
-            public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment fragment) {
-                AppTheme theme = ThemeRuntime.theme();
-                if (theme.isDefault()) return;
-                // 弹窗已静态化（D-1）：跟随 dialogThemeRes() 的主题，不再运行时重绘（S7 重影根源）。
-                if (!(fragment instanceof DialogFragment) && fragment.getView() != null) ThemeStyler.styleTree(fragment.getView(), theme);
-            }
-        }, true);
-    }
+    // ------------------------------------------------------------------ 弹窗
 
     /**
-     * 弹窗主题（阶段 D-1 起弹窗改为静态跟随主题，不再运行时重绘）：
+     * 弹窗主题（阶段 D-1 起弹窗静态跟随主题，不运行时重绘）：
      * 默认主题 → 既有浅色弹窗 Theme.WebHTV.LightDialog（观感不变）；
      * 全局静态主题 → 该主题对应的弹窗主题（面板/文字由主题 attr 决定）。
      * 播放器等豁免界面不走这里（见 LightDialog 的豁免处理）。
@@ -252,10 +175,5 @@ public final class ThemeEngine {
         @Override
         public void onActivityDestroyed(@NonNull Activity activity) {
         }
-    }
-
-    /** 供外部（设置页预览）取当前页面底色。 */
-    public static Drawable pageBackground() {
-        return ThemePaint.page(ThemeRuntime.theme());
     }
 }
