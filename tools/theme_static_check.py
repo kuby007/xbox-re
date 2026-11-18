@@ -193,6 +193,96 @@ ck('textColorHint="#666666"' not in _d3 and 'textColorHint="#8A8F98"' not in _d3
 ck('boxBackgroundColor="?attr/colorSurfaceContainer"' in _d3 and 'boxBackgroundColor="?attr/colorSurface"' not in _d3,
    'D-3b 输入框底色按 Muse 方案：软底 colorSurfaceContainer（边框 outlineVariant/焦点 colorPrimary 已由 D-1b-1 选择器承载）')
 
+print('\n== 阶段D-4 长尾白字 A/B 分类 ==')
+# B 类 = 文字位于媒体/自带深色设计面上（播放器与控制层、弹幕、Lab 豁免页、
+# 海报与抓帧条目、玻璃面板弹窗、键盘/站点等自带选择器底的条目、XPopup 深色变体、
+# TV 首页与崩溃页）。这些文件保留 @color/white 系文字，属设计豁免；
+# 清单外任何布局再出现白色文字即判失败，防止长尾回潮。
+B_EXEMPT = {
+    "leanback/res/layout/activity_crash.xml",
+    "leanback/res/layout/activity_home.xml",
+    "leanback/res/layout/activity_video.xml",
+    "leanback/res/layout/adapter_array.xml",
+    "leanback/res/layout/adapter_home_button.xml",
+    "leanback/res/layout/adapter_keyboard_text.xml",
+    "leanback/res/layout/adapter_part.xml",
+    "leanback/res/layout/adapter_quick.xml",
+    "leanback/res/layout/adapter_search.xml",
+    "leanback/res/layout/adapter_search_record.xml",
+    "leanback/res/layout/adapter_search_word.xml",
+    "leanback/res/layout/adapter_site.xml",
+    "leanback/res/layout/adapter_site_switch.xml",
+    "leanback/res/layout/dialog_content.xml",
+    "leanback/res/layout/dialog_danmaku.xml",
+    "leanback/res/layout/dialog_episode_list.xml",
+    "leanback/res/layout/dialog_home_button.xml",
+    "leanback/res/layout/dialog_offset.xml",
+    "leanback/res/layout/dialog_pass.xml",
+    "leanback/res/layout/dialog_quick_search.xml",
+    "leanback/res/layout/dialog_site.xml",
+    "leanback/res/layout/dialog_timer.xml",
+    "leanback/res/layout/dialog_title.xml",
+    "leanback/res/layout/dialog_track.xml",
+    "leanback/res/layout/view_control_seek.xml",
+    "leanback/res/layout/view_danmaku_appearance.xml",
+    "leanback/res/layout/view_danmaku_timing.xml",
+    "leanback/res/layout/view_widget_cast.xml",
+    "leanback/res/layout/view_widget_live.xml",
+    "leanback/res/layout/view_widget_vod.xml",
+    "main/res/layout/activity_app_branding.xml",
+    "main/res/layout/activity_lab_detail.xml",
+    "main/res/layout/activity_lab_output.xml",
+    "main/res/layout/adapter_lab_command_compact.xml",
+    "main/res/layout/adapter_lab_group_tab.xml",
+    "main/res/layout/adapter_lab_package.xml",
+    "main/res/layout/dialog_lab_command_sheet.xml",
+    "main/res/layout/item_rect_radius2_dark.xml",
+    "main/res/layout/item_rect_radius_dark.xml",
+    "main/res/layout/pop_custom_center_recycler_view_dark.xml",
+    "main/res/layout/pop_open_message.xml",
+    "main/res/layout/view_lab_empty.xml",
+    "main/res/layout/view_player_osd.xml",
+    "mobile/res/layout/activity_live.xml",
+    "mobile/res/layout/activity_video.xml",
+    "mobile/res/layout/adapter_quick.xml",
+    "mobile/res/layout/adapter_search.xml",
+    "mobile/res/layout/dialog_danmaku.xml",
+    "mobile/res/layout/dialog_danmaku_search.xml",
+    "mobile/res/layout/dialog_danmaku_setting.xml",
+    "mobile/res/layout/dialog_episode_list.xml",
+    "mobile/res/layout/dialog_live.xml",
+    "mobile/res/layout/dialog_live_epg.xml",
+    "mobile/res/layout/dialog_offset.xml",
+    "mobile/res/layout/dialog_quick_search.xml",
+    "mobile/res/layout/dialog_timer.xml",
+    "mobile/res/layout/dialog_title.xml",
+    "mobile/res/layout/dialog_track.xml",
+    "mobile/res/layout/dialog_video_content.xml",
+    "mobile/res/layout/item_icon_3_fill.xml",
+    "mobile/res/layout/item_movie_tools.xml",
+    "mobile/res/layout/item_movie_tools_marquee.xml",
+    "mobile/res/layout/item_movie_two_col.xml",
+    "mobile/res/layout/item_pic_square.xml",
+    "mobile/res/layout/item_pic_square2.xml",
+    "mobile/res/layout/item_pic_two_card_col.xml",
+    "mobile/res/layout/item_pic_two_col.xml",
+    "mobile/res/layout/view_control_live.xml",
+    "mobile/res/layout/view_control_seek.xml",
+    "mobile/res/layout/view_control_vod.xml",
+    "mobile/res/layout/view_widget_live.xml",
+    "mobile/res/layout/view_widget_vod.xml",
+}
+import glob as _glob
+_white_now = set()
+for _pat in ('app/src/main/res/layout/*.xml', 'app/src/mobile/res/layout/*.xml', 'app/src/leanback/res/layout/*.xml'):
+    for _p in _glob.glob(os.path.join(root, _pat)):
+        if 'textColor="@color/white' in open(_p, encoding='utf-8', errors='ignore').read():
+            _white_now.add(os.path.relpath(_p, os.path.join(root, 'app/src')))
+if _white_now != B_EXEMPT:
+    print('  D-4 diff: extra=%s missing=%s' % (sorted(_white_now - B_EXEMPT), sorted(B_EXEMPT - _white_now)))
+ck(_white_now == B_EXEMPT,
+   'D-4 白字布局集合与 B 类豁免登记完全一致（A 类已清零，新增白字必须先分类）')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
