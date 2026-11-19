@@ -25,5 +25,6 @@ include ':app'
 include ':catvod'
 include ':chaquo'
 include ':quickjs'
+include ':quickjsng'
 include ':nodejs'
 rootProject.name = "TV"
