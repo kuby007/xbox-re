@@ -351,6 +351,11 @@ _st = rd('app/src/mobile/res/color/selector_text.xml')
 ck('<item android:color="?attr/colorOnSurface" />' in _st,
    'F-2 selector_text 未选中字色与 selector_item 的 surfaceContainer 底配对（不再写死白色）')
 
+print('\n== F-3 ChoiceDialog 弹窗主题取色 ==')
+_cd = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ChoiceDialog.java')
+ck('parseColor("#' not in _cd and 'dialogThemeRes' in _cd,
+   'F-3 ChoiceDialog 标题/消息/选项全部按弹窗主题取色（无写死浅色）')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:

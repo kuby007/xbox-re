@@ -2,6 +2,7 @@ package com.fongmi.android.tv.ui.dialog;
 
 import android.app.Dialog;
 import android.content.res.ColorStateList;
+import android.view.ContextThemeWrapper;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.text.TextUtils;
@@ -29,6 +30,7 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.textview.MaterialTextView;
 
 import java.util.Arrays;
@@ -213,6 +215,18 @@ public final class ChoiceDialog extends DialogFragment {
         window.setLayout(params.width, params.height);
     }
 
+    private android.content.Context themed;
+
+    private android.content.Context themedContext() {
+        if (themed == null) themed = new ContextThemeWrapper(requireContext(),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.dialogThemeRes());
+        return themed;
+    }
+
+    private int themeColor(int attr) {
+        return MaterialColors.getColor(themedContext(), attr, Color.BLACK);
+    }
+
     private View createView(LayoutInflater inflater) {
         if (showCancel && !multi && items != null && items.length > 0 && negative == null) negative = getString(R.string.dialog_negative);
         LinearLayout root = new LinearLayout(requireContext());
@@ -224,7 +238,7 @@ public final class ChoiceDialog extends DialogFragment {
 
         MaterialTextView titleView = new MaterialTextView(requireContext());
         titleView.setText(title);
-        titleView.setTextColor(Color.parseColor("#202124"));
+        titleView.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurface));
         titleView.setTextSize(18);
         titleView.setGravity(Gravity.CENTER_VERTICAL);
         titleView.setSingleLine(false);
@@ -239,7 +253,7 @@ public final class ChoiceDialog extends DialogFragment {
     private void addMessage(LinearLayout root) {
         MaterialTextView messageView = new MaterialTextView(requireContext());
         messageView.setText(message);
-        messageView.setTextColor(Color.parseColor("#5F6368"));
+        messageView.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant));
         messageView.setTextSize(14);
         messageView.setLineSpacing(dp(2), 1f);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -305,16 +319,21 @@ public final class ChoiceDialog extends DialogFragment {
 
     private void styleItem(MaterialButton button, int position) {
         if (!itemEnabled(position)) {
-            button.setTextColor(ColorStateList.valueOf(Color.parseColor("#9AA0A6")));
-            button.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#F1F3F4")));
-            button.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#E0E0E0")));
+            button.setTextColor(ColorStateList.valueOf(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant)));
+            button.setBackgroundTintList(ColorStateList.valueOf(themeColor(com.google.android.material.R.attr.colorSurfaceContainer)));
+            button.setStrokeColor(ColorStateList.valueOf(themeColor(com.google.android.material.R.attr.colorOutlineVariant)));
             return;
         }
         boolean on = itemSelected(position);
         boolean focused = button.isFocused();
-        int text = focused ? Color.WHITE : on ? Color.parseColor("#174EA6") : Color.parseColor("#202124");
-        int bg = focused ? Color.parseColor("#1A73E8") : on ? Color.parseColor("#E8F0FE") : Color.WHITE;
-        int stroke = focused ? Color.parseColor("#174EA6") : on ? Color.parseColor("#8AB4F8") : Color.parseColor("#DADCE0");
+        int text = focused ? themeColor(com.google.android.material.R.attr.colorOnPrimary)
+                : on ? themeColor(com.google.android.material.R.attr.colorOnPrimaryContainer)
+                : themeColor(com.google.android.material.R.attr.colorOnSurface);
+        int bg = focused ? themeColor(com.google.android.material.R.attr.colorPrimary)
+                : on ? themeColor(com.google.android.material.R.attr.colorPrimaryContainer)
+                : themeColor(com.google.android.material.R.attr.colorSurface);
+        int stroke = focused || on ? themeColor(com.google.android.material.R.attr.colorPrimary)
+                : themeColor(com.google.android.material.R.attr.colorOutlineVariant);
         button.setTextColor(ColorStateList.valueOf(text));
         button.setBackgroundTintList(ColorStateList.valueOf(bg));
         button.setStrokeColor(ColorStateList.valueOf(stroke));
