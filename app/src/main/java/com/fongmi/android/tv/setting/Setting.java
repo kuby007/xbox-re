@@ -154,8 +154,8 @@ public class Setting {
     }
 
     public static int getWall() {
-        int wall = Prefers.getInt("wall", WALL_DAYLIGHT_MINIMAL);
-        return wall == WALL_GREEN || isLegacyColorWall(wall) ? WALL_DAYLIGHT_MINIMAL : wall;
+        int wall = Prefers.getInt("wall", WALL_PURE_WHITE);
+        return wall == WALL_GREEN || isLegacyColorWall(wall) ? WALL_PURE_WHITE : wall;
     }
 
     public static void putWall(int wall) {
@@ -175,7 +175,7 @@ public class Setting {
         for (int i = 0; i < DEFAULT_WALLS.length; i++) {
             if (DEFAULT_WALLS[i] == wall) return DEFAULT_WALLS[(i + 1) % DEFAULT_WALLS.length];
         }
-        return WALL_DAYLIGHT_MINIMAL;
+        return WALL_PURE_WHITE;
     }
 
     public static int[] getDefaultWalls() {
@@ -291,10 +291,10 @@ public class Setting {
         Prefers.put("site_mode", mode);
     }
 
-    /** 全局主题下标：0 默认 / 1 霜白浮雕 / 2 玻璃紧凑 / 3 Muse（与 AppTheme.ALL 同步，门禁校验）。纯读：不在读路径里写偏好，迁移见 migrateAppThemeOnce()。 */
+    /** 全局主题下标：0 原版 / 1 霜白浮雕（默认，无已存偏好时回退 1） / 2 玻璃紧凑 / 3 Muse（与 AppTheme.ALL 同步，门禁校验）。纯读：不在读路径里写偏好，迁移见 migrateAppThemeOnce()。 */
     public static int getAppTheme() {
-        int id = Prefers.getInt("app_theme", 0);
-        return id >= 0 && id < 5 ? id : 0;
+        int id = Prefers.getInt("app_theme", 1);
+        return id >= 0 && id < 5 ? id : 1;
     }
 
     /**

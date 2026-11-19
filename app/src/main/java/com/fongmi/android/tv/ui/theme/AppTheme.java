@@ -56,7 +56,7 @@ public final class AppTheme {
     private static List<AppTheme> build() {
         List<AppTheme> list = new ArrayList<>();
         // id 只追加不重排：已迁移用户的偏好值按 id 定位（见 Setting.migrateAppThemeOnce）。
-        list.add(new AppTheme(DEFAULT, "默认 · 原版", "不动原版配色，功能与观感跟以前完全一致"));
+        list.add(new AppTheme(DEFAULT, "原版", "不动原版配色，功能与观感跟以前完全一致"));
         list.add(new AppTheme(1, "霜白 · 浮雕", "冷白浮雕质感，墨绿点缀，上下双向阴影把控件「托」起来"));
         list.add(new AppTheme(2, "玻璃 · 紧凑", "冷蓝雾面，五列小格，一屏看全集"));
         list.add(new AppTheme(3, "Muse", "暖纸底色、暖墨字、陶土橙点缀，Muse App 同款观感"));

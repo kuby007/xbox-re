@@ -410,6 +410,16 @@ for _df, _da in (('shape_shell_proxy_dialog.xml', 'webhtvRadiusDialog'),
        'G %s 圆角已走 ?attr/%s（实际 %s）' % (_df, _da, _radii))
 ck(os.path.exists(os.path.join(root, 'tools/tweakcn_to_theme.py')), 'G tweakcn 转换脚本存在')
 
+print('\n== J 默认主题霜白 + 默认壁纸纯白 ==')
+_sj = rd('app/src/main/java/com/fongmi/android/tv/setting/Setting.java')
+ck('Prefers.getInt("app_theme", 1)' in _sj and '? id : 1;' in _sj, 'J 无已存偏好时默认主题=霜白(1)')
+ck('Prefers.getInt("wall", WALL_PURE_WHITE)' in _sj and '? WALL_PURE_WHITE : wall' in _sj,
+   'J 默认壁纸=纯白（getWall 缺省与 legacy 兜底一致）')
+_ndw = _sj[_sj.index('nextDefaultWall()'):_sj.index('getDefaultWalls()')]
+ck('return WALL_PURE_WHITE' in _ndw, 'J nextDefaultWall 兜底=纯白（§27 三处一致）')
+_atj = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/AppTheme.java')
+ck('"默认 · 原版"' not in _atj and '"原版"' in _atj, 'J 主题 0 标签去掉「默认」')
+
 print('\n== I 详情页文字随主题（播放器内不动） ==')
 _mv = rd('app/src/mobile/res/layout/activity_video.xml')
 _mt = _mv[_mv.index('android:id="@+id/name"'):]
