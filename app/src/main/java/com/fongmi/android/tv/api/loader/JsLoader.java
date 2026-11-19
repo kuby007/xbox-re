@@ -1,7 +1,9 @@
 package com.fongmi.android.tv.api.loader;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.quickjs.crawler.DrpySpider;
 import com.fongmi.quickjs.crawler.Loader;
+import com.fongmi.quickjs.crawler.WvSpider;
 import com.fongmi.quickjs.utils.Module;
 import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderDebug;
@@ -47,7 +49,18 @@ public class JsLoader {
     public Spider getSpider(String key, String api, String ext, String jar) {
         return spiders.computeIfAbsent(key, k -> {
             try {
-                Spider spider = isNewGen(api) ? ngSpider(api, jar) : loader.spider(api, BaseLoader.get().dex(jar));
+                // Channel dispatch (mutually exclusive, order fixed):
+                // 1) api named as the drpy2 engine -> DrpySpider (no fetch;
+                //    remote engines always run the bundled pinned engine)
+                // 2) new-generation content (imports the "catvod" SDK)
+                // 3) wv host-style content (with .wv suffix fallback)
+                // 4) drpy content (engine fingerprint or bare rule)
+                // 5) legacy channel
+                Spider spider = DrpySpider.isEngineApi(api) ? loader.drpySpider(api, BaseLoader.get().dex(jar))
+                        : isNewGen(api) ? ngSpider(api, jar)
+                        : isWv(api) ? loader.wvSpider(api)
+                        : isDrpyContent(api) ? loader.drpySpider(api, BaseLoader.get().dex(jar))
+                        : loader.spider(api, BaseLoader.get().dex(jar));
                 spider.siteKey = key;
                 spider.init(App.get(), ext);
                 return spider;
@@ -72,6 +85,28 @@ public class JsLoader {
             return content != null && NEW_GEN.matcher(content).find();
         } catch (Throwable e) {
             return false;
+        }
+    }
+
+    private boolean isWv(String api) {
+        try {
+            String content = Module.get().fetch(api);
+            if (content != null && !content.isEmpty()) return WvSpider.isWvSource(content);
+        } catch (Throwable ignored) {
+        }
+        return api != null && api.contains(".wv");
+    }
+
+    private boolean isDrpyContent(String api) {
+        try {
+            String content = Module.get().fetch(api);
+            if (content == null || content.isEmpty()) return false;
+            return DrpySpider.isEngineContent(content) || DrpySpider.isBareRule(content);
+        } catch (Throwable e) {
+            // Content unreachable: fail the load (SpiderNull, retried next
+            // time) instead of silently misrouting to the legacy channel.
+            SpiderDebug.log("jsloader", "fetch for engine detect failed api=%s error=%s", api, e.getMessage());
+            throw new IllegalStateException("engine detect fetch failed api=" + api, e);
         }
     }
 
