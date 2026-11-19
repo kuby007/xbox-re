@@ -647,20 +647,8 @@ public class ImportActivity extends AppCompatActivity {
      * 归入对应子夹；基名归一（剥避让缀号、.wv→.js）。含 .. 段的条目拒绝（防穿出包根）。
      */
     private static String zipTargetRel(String entryName, String kind) {
-        String name = entryName;
-        while (name.startsWith("/")) name = name.substring(1);
-        for (String seg : name.split("/")) if ("..".equals(seg)) return null;
-        String base = name.substring(name.lastIndexOf('/') + 1);
-        String canonical = PluginFileJudge.canonicalName(base);
-        if (canonical != null) {
-            if (canonical.toLowerCase(Locale.ROOT).endsWith(".wv")) {
-                canonical = canonical.substring(0, canonical.length() - 3) + ".js";
-            }
-            name = name.substring(0, name.length() - base.length()) + canonical;
-        }
-        String first = name.contains("/") ? name.substring(0, name.indexOf('/')) : "";
-        if ("py".equals(first) || "js".equals(first) || "html".equals(first)) return name;
-        return kind + "/" + name;
+        // 落盘相对路径口径下沉到 ScriptImport（脚本管理共用同一份）
+        return ScriptImport.zipScriptRel(entryName, kind);
     }
 
     /** 读当前 zip 条目全文（脚本上限 10MB，超限返回 null 跳过该条目） */

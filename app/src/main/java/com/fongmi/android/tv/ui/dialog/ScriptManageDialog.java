@@ -2,6 +2,9 @@ package com.fongmi.android.tv.ui.dialog;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
@@ -39,13 +42,19 @@ import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.ScriptImport;
 import com.fongmi.android.tv.utils.Task;
+import com.github.catvod.net.OkHttp;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -53,6 +62,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+import okhttp3.Response;
 
 /**
  * 脚本管理：外观与按钮风格参照「登录态学习窗口」，两栏站点交换参照 AVBox xbox 的
@@ -83,6 +96,22 @@ public final class ScriptManageDialog extends BaseAlertDialog {
                 Uri uri = result.getData().getData();
                 if (uri == null) return;
                 onFolderPicked(FileChooser.getPathFromUri(uri));
+            });
+
+    private final ActivityResultLauncher<Intent> scriptFileLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
+                Uri uri = result.getData().getData();
+                if (uri == null) return;
+                importLocalFile(uri, false);
+            });
+
+    private final ActivityResultLauncher<Intent> zipFileLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
+                Uri uri = result.getData().getData();
+                if (uri == null) return;
+                importLocalFile(uri, true);
             });
 
     public static void show(Fragment fragment) {
@@ -229,6 +258,13 @@ public final class ScriptManageDialog extends BaseAlertDialog {
         add.setCheckable(false);
         add.setOnClickListener(v -> onTool(0));
         binding.filterRow.addView(add);
+        // 「导入」紧跟 +url：远程/本地脚本与压缩包都落当前包（不问文件夹）
+        MaterialButton imp = makeChip(getString(R.string.script_import_chip), false, true);
+        imp.setTextSize(11);
+        imp.setPadding(dp(3), dp(6), dp(3), dp(6));
+        imp.setCheckable(false);
+        imp.setOnClickListener(v -> showImportMenu());
+        binding.filterRow.addView(imp);
 
         // 第 5 行：固定 264dp 一行；「全」「反」分列栏名两侧，图标与文字同尺寸
         addText(binding.actionLeft, "全", v -> onSelect(0), 0);
@@ -520,6 +556,7 @@ public final class ScriptManageDialog extends BaseAlertDialog {
         if (dialog.getWindow() != null)
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(ContextCompat.getColor(requireContext(), R.color.transparent)));
         b.delete.setVisibility(editing == null ? View.GONE : View.VISIBLE);
+        b.paste.setOnClickListener(v -> pasteInto(b.url));
         b.negative.setOnClickListener(v -> dialog.dismiss());
         b.delete.setOnClickListener(v -> {
             dialog.dismiss();
@@ -564,6 +601,186 @@ public final class ScriptManageDialog extends BaseAlertDialog {
             });
         });
         dialog.show();
+    }
+
+    /* ---------------- 导入（落当前包，只认脚本） ---------------- */
+
+    private static final int SCRIPT_CAP = 16 * 1024 * 1024;
+    private static final int ZIP_CAP = 64 * 1024 * 1024;
+
+    /** 粘贴按钮：把粘贴板文本填进给定输入框（不自动提交） */
+    private void pasteInto(android.widget.EditText field) {
+        ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData clip = cm == null ? null : cm.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) return;
+        CharSequence text = clip.getItemAt(0).coerceToText(requireContext());
+        if (TextUtils.isEmpty(text)) return;
+        field.setText(text.toString().trim());
+        field.setSelection(field.getText().length());
+    }
+
+    private void showImportMenu() {
+        if (TextUtils.isEmpty(currentDir)) return;
+        String[] items = {
+                getString(R.string.script_import_remote_script),
+                getString(R.string.script_import_local_script),
+                getString(R.string.script_import_local_zip),
+                getString(R.string.script_import_remote_zip)};
+        new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                .setItems(items, (d, which) -> {
+                    switch (which) {
+                        case 0 -> showRemoteImportDialog(false);
+                        case 1 -> FileChooser.from(scriptFileLauncher).show();
+                        case 2 -> FileChooser.from(zipFileLauncher).show();
+                        case 3 -> showRemoteImportDialog(true);
+                    }
+                }).show();
+    }
+
+    /** 远程导入输入面：与 +url 共用 dialog_script_url，只用地址一栏（名称从地址取，代理不适用） */
+    private void showRemoteImportDialog(boolean zip) {
+        if (TextUtils.isEmpty(currentDir)) return;
+        DialogScriptUrlBinding b = DialogScriptUrlBinding.inflate(getLayoutInflater());
+        b.title.setText(zip ? R.string.script_import_remote_zip : R.string.script_import_remote_script);
+        ((View) b.name.getParent()).setVisibility(View.GONE);
+        b.proxy.setVisibility(View.GONE);
+        b.delete.setVisibility(View.GONE);
+        Dialog dialog = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                .setView(b.getRoot()).create();
+        if (dialog.getWindow() != null)
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(ContextCompat.getColor(requireContext(), R.color.transparent)));
+        b.paste.setOnClickListener(v -> pasteInto(b.url));
+        b.negative.setOnClickListener(v -> dialog.dismiss());
+        b.positive.setOnClickListener(v -> {
+            String url = b.url.getText().toString().trim();
+            if (url.isEmpty()) {
+                Notify.show(R.string.script_url_required);
+                return;
+            }
+            dialog.dismiss();
+            Task.execute(() -> {
+                byte[] bytes = downloadBytes(url, zip ? ZIP_CAP : SCRIPT_CAP);
+                if (bytes == null) {
+                    App.post(() -> Notify.show(R.string.script_import_download_failed));
+                    return;
+                }
+                int count = zip ? landZipBytes(bytes) : landScriptBytes(fileNameFromUrl(url), bytes);
+                afterImport(count);
+            });
+        });
+        dialog.show();
+    }
+
+    private void importLocalFile(Uri uri, boolean zip) {
+        if (TextUtils.isEmpty(currentDir)) return;
+        String name = displayName(uri);
+        Task.execute(() -> {
+            try (InputStream in = requireContext().getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new IOException("open failed");
+                byte[] bytes = readAll(in, zip ? ZIP_CAP : SCRIPT_CAP);
+                if (bytes == null) throw new IOException("too large");
+                afterImport(zip ? landZipBytes(bytes) : landScriptBytes(name, bytes));
+            } catch (Exception e) {
+                App.post(() -> Notify.show(R.string.script_import_failed));
+            }
+        });
+    }
+
+    private String displayName(Uri uri) {
+        String name = null;
+        try (android.database.Cursor c = requireContext().getContentResolver().query(uri, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) name = c.getString(idx);
+            }
+        } catch (Exception ignored) {
+        }
+        if (TextUtils.isEmpty(name)) {
+            String path = FileChooser.getPathFromUri(uri);
+            if (!TextUtils.isEmpty(path)) name = new File(path).getName();
+        }
+        return name;
+    }
+
+    /** 单脚本落盘：按扩展名定型（py/js/html，.wv 归 js），基名走 ScriptImport 归一 */
+    private int landScriptBytes(String displayName, byte[] bytes) {
+        if (bytes == null || bytes.length == 0 || TextUtils.isEmpty(displayName)) return 0;
+        String kind = ScriptImport.kindOfName(displayName);
+        if (kind == null) return 0;
+        String base = displayName.substring(Math.max(displayName.lastIndexOf('/'), displayName.lastIndexOf('\\')) + 1);
+        String canonical = ScriptImport.canonicalScriptName(base);
+        if (canonical.isEmpty()) return 0;
+        File dest = ScriptImport.landBytes(new File(currentDir), kind + "/" + canonical, bytes);
+        return dest == null ? 0 : 1;
+    }
+
+    /** 压缩包落盘：只取脚本条目，相对路径口径与分享总门共用 ScriptImport.zipScriptRel */
+    private int landZipBytes(byte[] zipBytes) {
+        int count = 0;
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                if (entry.isDirectory()) continue;
+                String kind = ScriptImport.kindOfName(entry.getName());
+                if (kind == null) continue;
+                String rel = ScriptImport.zipScriptRel(entry.getName(), kind);
+                if (rel == null) continue;
+                byte[] bytes = readAll(zip, SCRIPT_CAP);
+                if (bytes == null || bytes.length == 0) continue;
+                if (ScriptImport.landBytes(new File(currentDir), rel, bytes) != null) count++;
+                if (count >= 200) break;
+            }
+        } catch (Exception ignored) {
+        }
+        return count;
+    }
+
+    /** 落盘后统一收尾：重扫当前包让列表立刻更新（dirty 让关窗时重载接口） */
+    private void afterImport(int count) {
+        if (count <= 0) {
+            App.post(() -> Notify.show(R.string.script_import_none));
+            return;
+        }
+        Task.execute(() -> {
+            LocalScriptSource.refresh(currentDir);
+            App.post(() -> {
+                dirty = true;
+                Notify.show(getString(R.string.script_imported_count, count));
+                bindState();
+            });
+        });
+    }
+
+    private static byte[] downloadBytes(String url, int cap) {
+        try (Response res = OkHttp.newCall(url, "script-import").execute()) {
+            if (!res.isSuccessful() || res.body() == null) return null;
+            return readAll(res.body().byteStream(), cap);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 读满输入流；超过 cap 返回 null（不落半截文件） */
+    private static byte[] readAll(InputStream in, int cap) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) != -1) {
+            out.write(buf, 0, n);
+            if (out.size() > cap) return null;
+        }
+        return out.toByteArray();
+    }
+
+    private static String fileNameFromUrl(String url) {
+        String s = url;
+        int cut = s.indexOf('#');
+        if (cut >= 0) s = s.substring(0, cut);
+        cut = s.indexOf('?');
+        if (cut >= 0) s = s.substring(0, cut);
+        int slash = s.lastIndexOf('/');
+        String name = slash >= 0 ? s.substring(slash + 1) : s;
+        return name.isEmpty() ? null : name;
     }
 
     private void onPositive() {

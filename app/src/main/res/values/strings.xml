@@ -1329,6 +1329,16 @@
     <string name="share_import_cat">导入猫源</string>
     <string name="share_ask_json">这个文件可能是接口、小程序或书源，要按哪种导入？</string>
     <string name="share_ask_zip">这个压缩包可能是脚本、小程序或猫源，要按哪种导入？</string>
+    <string name="share_paste">粘贴</string>
+    <string name="script_import_chip">导入</string>
+    <string name="script_import_remote_script">导入远程脚本</string>
+    <string name="script_import_local_script">导入本地脚本</string>
+    <string name="script_import_local_zip">导入本地压缩包</string>
+    <string name="script_import_remote_zip">导入远程压缩包</string>
+    <string name="script_imported_count">已导入 %1$d 个脚本</string>
+    <string name="script_import_none">没有可导入的脚本</string>
+    <string name="script_import_failed">导入失败，请检查文件或地址</string>
+    <string name="script_import_download_failed">下载失败，请检查地址</string>
     <string name="script_edit">编辑脚本</string>
     <string name="menu_proxy">代理开关</string>
     <string name="menu_ext">扩展参数</string>

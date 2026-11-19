@@ -1,6 +1,9 @@
 package com.fongmi.android.tv.ui.dialog;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -92,6 +95,7 @@ public class ConfigDialog extends BaseAlertDialog {
     @Override
     protected void initEvent() {
         binding.negative.setOnClickListener(v -> dismiss());
+        binding.paste.setOnClickListener(v -> onPaste());
         // 导入脚本只属于点播接口；直播 / 壁纸接口弹窗不显示该按钮
         binding.importScript.setVisibility(type == 0 ? View.VISIBLE : View.GONE);
         binding.importScript.setOnClickListener(v -> onImportScript());
@@ -173,6 +177,17 @@ public class ConfigDialog extends BaseAlertDialog {
         }
     }
 
+
+    /** 粘贴按钮：把粘贴板文本填进地址框（不自动提交，用户核对后点确定） */
+    private void onPaste() {
+        ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData clip = cm == null ? null : cm.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) return;
+        CharSequence text = clip.getItemAt(0).coerceToText(requireContext());
+        if (TextUtils.isEmpty(text)) return;
+        binding.url.setText(text.toString().trim());
+        binding.url.setSelection(binding.url.getText().length());
+    }
 
     /** 关闭新增点播弹窗并打开脚本管理弹窗。 */
     private void onImportScript() {

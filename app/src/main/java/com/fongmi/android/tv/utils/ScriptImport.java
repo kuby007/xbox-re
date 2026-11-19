@@ -80,6 +80,61 @@ public final class ScriptImport {
         }
     }
 
+    /** 文件名 → 脚本类型目录（py/js/html）；.wv 归 js；认不出返回 null */
+    public static String kindOfName(String name) {
+        if (name == null) return null;
+        String lower = name.toLowerCase(java.util.Locale.ROOT);
+        if (lower.endsWith(".py")) return "py";
+        if (lower.endsWith(".js") || lower.endsWith(".wv")) return "js";
+        if (lower.endsWith(".html")) return "html";
+        return null;
+    }
+
+    /** 避让缀号（与 PluginFileJudge 同口径）：基名尾部的「(数字)」「（数字）」不是脚本名的一部分 */
+    private static final java.util.regex.Pattern AVOID_SUFFIX =
+            java.util.regex.Pattern.compile("\\s*[\\(（][0-9]+[\\)）]$");
+
+    /**
+     * 基名归一（与 PluginFileJudge.canonicalName 同口径）：逐层剥避让缀号，
+     * 扩展名原样保留；无扩展名或基名剥空时原样返回。.wv 换 .js（脚本文件夹只认 .js）。
+     */
+    public static String canonicalScriptName(String name) {
+        if (name == null) return null;
+        int dot = name.lastIndexOf('.');
+        if (dot <= 0 || dot == name.length() - 1) return name;
+        String base = name.substring(0, dot);
+        while (true) {
+            java.util.regex.Matcher m = AVOID_SUFFIX.matcher(base);
+            if (!m.find()) break;
+            base = base.substring(0, m.start());
+            if (base.isEmpty()) return name;
+        }
+        String canonical = base + name.substring(dot);
+        if (canonical.toLowerCase(java.util.Locale.ROOT).endsWith(".wv")) {
+            canonical = canonical.substring(0, canonical.length() - 3) + ".js";
+        }
+        return canonical;
+    }
+
+    /**
+     * zip 条目落盘相对路径（分享总门与脚本管理共用）：已在 py/js/html 子夹里的
+     * 保持内部结构，否则按类型归入对应子夹；基名走 canonicalScriptName 归一。
+     * 含 .. 段的条目返回 null（防穿出包根）。
+     */
+    public static String zipScriptRel(String entryName, String kind) {
+        if (entryName == null || kind == null) return null;
+        String name = entryName.replace('\\', '/');
+        while (name.startsWith("/")) name = name.substring(1);
+        for (String seg : name.split("/")) if ("..".equals(seg)) return null;
+        String base = name.substring(name.lastIndexOf('/') + 1);
+        String canonical = canonicalScriptName(base);
+        if (canonical.isEmpty()) return null;
+        name = name.substring(0, name.length() - base.length()) + canonical;
+        String first = name.contains("/") ? name.substring(0, name.indexOf('/')) : "";
+        if ("py".equals(first) || "js".equals(first) || "html".equals(first)) return name;
+        return kind + "/" + name;
+    }
+
     /**
      * 包根对应的点播配置（登记口径与 ScriptManageDialog 一致：
      * Config.create(0, configUrl, 文件夹名)；已登记同 url 的直接复用）。
