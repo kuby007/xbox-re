@@ -410,6 +410,25 @@ for _df, _da in (('shape_shell_proxy_dialog.xml', 'webhtvRadiusDialog'),
        'G %s 圆角已走 ?attr/%s（实际 %s）' % (_df, _da, _radii))
 ck(os.path.exists(os.path.join(root, 'tools/tweakcn_to_theme.py')), 'G tweakcn 转换脚本存在')
 
+print('\n== K 彩色图标保色（文件夹等本色图标不被主题 tint 压黑） ==')
+for _kf in ('app/src/main/res/drawable/ic_folder.xml', 'app/src/main/res/drawable-anydpi/ic_bookmark_folder.xml'):
+    _kx = rd(_kf)
+    ck('?attr' not in _kx and '#F9AB00' in _kx, 'K 文件夹图标保琥珀本色：%s' % _kf)
+import glob as _g2, re as _re2
+def _is_color(_h):
+    _h = _h.lstrip('#')
+    if len(_h) == 8: _h = _h[2:]
+    if len(_h) != 6: return False
+    try: _r, _g, _b = int(_h[0:2], 16), int(_h[2:4], 16), int(_h[4:6], 16)
+    except ValueError: return False
+    return not (_r == _g == _b)
+_bad = []
+for _p in _g2.glob(os.path.join(root, 'app/src/**/res/drawable*/*.xml'), recursive=True):
+    _x = open(_p, encoding='utf-8', errors='ignore').read()
+    if '<vector' in _x and 'android:tint="?attr' in _x and any(_is_color(_c) for _c in _re2.findall(r'fillColor="([^"]+)"', _x)):
+        _bad.append(os.path.relpath(_p, root))
+ck(not _bad, 'K 带本色填充的矢量不得带根 ?attr tint：%s' % (_bad or '全部合规'))
+
 print('\n== J 默认主题霜白 + 默认壁纸纯白 ==')
 _sj = rd('app/src/main/java/com/fongmi/android/tv/setting/Setting.java')
 ck('Prefers.getInt("app_theme", 1)' in _sj and '? id : 1;' in _sj, 'J 无已存偏好时默认主题=霜白(1)')
