@@ -21,12 +21,13 @@ def rd(p):
         ck(False, '文件缺失: ' + p)
         return ''
 
-print('== 五套主题 ==')
+print('== 四套主题 ==')
 app = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/AppTheme.java')
-ids = [('0' if i == 'DEFAULT' else i, n) for i, n in
+ids = [(i, n) for i, n in
        re.findall(r'new AppTheme\((DEFAULT|\d+), "([^"]+)"', app)]
-ck(len(ids) == 5, 'AppTheme.ALL 恰好 5 套，实际 %s' % (ids,))
-ck([i for i, _ in ids] == ['0', '1', '2', '3', '4'], 'id 连续 0/1/2/3/4（只追加）')
+ck(len(ids) == 4, 'AppTheme.ALL 恰好 4 套（原版已取消），实际 %s' % (ids,))
+ck([i for i, _ in ids] == ['1', '2', '3', '4'], 'id 为 1/2/3/4（只追加不重排）')
+ck('String hint' not in app and 'hints()' not in app and '"原版"' not in app, 'AppTheme 无描述字段、无原版条目（选择器只显示名字）')
 ck('玻璃 · 紧凑' in app and '霜白 · 浮雕' in app and '"Muse"' in app and 'Muse · 深' in app, '保留霜白浮雕、玻璃紧凑、Muse 与 Muse · 深')
 ck('琉璃 · 晨雾' not in app and '霓虹 · 极夜' not in app and '玻璃 · 深潜' not in app, '已删另外三套')
 
@@ -64,7 +65,7 @@ setting = rd('app/src/main/java/com/fongmi/android/tv/setting/Setting.java')
 m = re.search(r'public static int getAppTheme\(\) \{(.*?)\n    \}', setting, re.S)
 ck(m is not None and 'Prefers.put' not in m.group(1), 'getAppTheme() 纯读，无写回')
 ck('migrateAppThemeOnce' in setting and 'app_theme_migrated_v2' in setting, '一次性迁移带标记位')
-ck('id < 5' in setting, 'getAppTheme() 合法范围与 AppTheme 5 套同步')
+ck('id >= 1 && id < 5' in setting, 'getAppTheme() 合法范围 [1,5) 与 AppTheme 4 套同步（0 归 1）')
 app_java = rd('app/src/main/java/com/fongmi/android/tv/App.java')
 ck('Setting.migrateAppThemeOnce()' in app_java, 'App 启动时执行迁移')
 
@@ -367,7 +368,7 @@ _te = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
 ck('dialogOverlayRes' in _te and 'ThemeOverlay_WebHTV_Dialog_Frost' in _te
    and 'ThemeOverlay_WebHTV_Dialog_Glass' in _te and 'ThemeOverlay_WebHTV_Dialog_Muse' in _te
    and 'ThemeOverlay_WebHTV_Dialog_MuseDark' in _te,
-   'F-5 ThemeEngine.dialogOverlayRes 已建立（五主题 overlay 路由）')
+   'F-5 ThemeEngine.dialogOverlayRes 已建立（四主题 overlay 路由）')
 _hard = []
 for _p in _g2.glob(os.path.join(root, 'app/src/*/java/**/*.java'), recursive=True):
     if _p.endswith('ui/theme/ThemeEngine.java'):
@@ -429,6 +430,19 @@ for _p in _g2.glob(os.path.join(root, 'app/src/**/res/drawable*/*.xml'), recursi
         _bad.append(os.path.relpath(_p, root))
 ck(not _bad, 'K 带本色填充的矢量不得带根 ?attr tint：%s' % (_bad or '全部合规'))
 
+print('\n== L 取消原版主题 + 选择器只留名字 ==')
+_tl = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
+ck(_tl.count('Theme_WebHTV_Dialog_Frost') >= 2 and _tl.count('ThemeOverlay_WebHTV_Dialog_Frost') >= 2,
+   'L dialogThemeRes/dialogOverlayRes 兜底改指霜白（原 LightDialog 兜底取消）')
+ck('id < 1 || id >= STATIC_THEMES.length) id = 1' in _tl, 'L applyTheme 对 0/越界 id 按霜白套用')
+_adl = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java')
+_spl = rd('app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingPersonalActivity.java')
+ck('"  \u00b7  "' not in _adl and '"  \u00b7  "' not in _spl, 'L 双端主题选择器只显示名字（无描述拼接）')
+ck('AppTheme.ALL.get(which).id' in _adl and 'all[which].id' in _spl,
+   'L 双端选择器选中经 id 映射（不再下标即 id）')
+_trt = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeRuntime.java')
+ck('AppTheme.ALL.get(0)' in _trt and 'AppTheme.DEFAULT' not in _trt, 'L ThemeRuntime 初始缓存指向首套（霜白）')
+
 print('\n== J 默认主题霜白 + 默认壁纸纯白 ==')
 _sj = rd('app/src/main/java/com/fongmi/android/tv/setting/Setting.java')
 ck('Prefers.getInt("app_theme", 1)' in _sj and '? id : 1;' in _sj, 'J 无已存偏好时默认主题=霜白(1)')
@@ -437,7 +451,7 @@ ck('Prefers.getInt("wall", WALL_PURE_WHITE)' in _sj and '? WALL_PURE_WHITE : wal
 _ndw = _sj[_sj.index('nextDefaultWall()'):_sj.index('getDefaultWalls()')]
 ck('return WALL_PURE_WHITE' in _ndw, 'J nextDefaultWall 兜底=纯白（§27 三处一致）')
 _atj = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/AppTheme.java')
-ck('"默认 · 原版"' not in _atj and '"原版"' in _atj, 'J 主题 0 标签去掉「默认」')
+ck('"原版"' not in _atj, 'J/L 原版主题条目已取消（并入 L 段断言）')
 
 print('\n== I 详情页文字随主题（播放器内不动） ==')
 _mv = rd('app/src/mobile/res/layout/activity_video.xml')

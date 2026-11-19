@@ -89,13 +89,16 @@ public final class AppearanceDialog extends DialogFragment {
     /** 全局主题入口：默认 / 霜白浮雕 / 玻璃紧凑。选择后写 pref、当前页重建，其它页回前台自动重建。 */
     private void chooseAppTheme(View view) {
         String[] items = new String[AppTheme.count()];
+        int checked = 0;
         for (int i = 0; i < items.length; i++) {
             AppTheme theme = AppTheme.ALL.get(i);
-            items[i] = theme.label + "  ·  " + theme.hint;
+            items[i] = theme.label;
+            if (theme.id == Setting.getAppTheme()) checked = i;
         }
-        ChoiceDialog.showSingle(this, R.string.setting_app_theme, items, Setting.getAppTheme(), which -> {
-            if (which == Setting.getAppTheme()) return;
-            ThemeRuntime.select(which);
+        ChoiceDialog.showSingle(this, R.string.setting_app_theme, items, checked, which -> {
+            int id = AppTheme.ALL.get(which).id;
+            if (id == Setting.getAppTheme()) return;
+            ThemeRuntime.select(id);
             appThemeValue.setText(getAppThemeText());
             dismissAllowingStateLoss();
             requireActivity().recreate();

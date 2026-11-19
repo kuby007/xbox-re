@@ -232,15 +232,19 @@ public class SettingPersonalActivity extends BaseActivity {
     private void pickAppTheme(View view) {
         com.fongmi.android.tv.ui.theme.AppTheme[] all = com.fongmi.android.tv.ui.theme.AppTheme.ALL.toArray(new com.fongmi.android.tv.ui.theme.AppTheme[0]);
         String[] items = new String[all.length];
-        for (int i = 0; i < all.length; i++) items[i] = all[i].label + "  ·  " + all[i].hint;
+        int checked = 0;
+        for (int i = 0; i < all.length; i++) {
+            items[i] = all[i].label;
+            if (all[i].id == Setting.getAppTheme()) checked = i;
+        }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.setting_app_theme)
-                .setSingleChoiceItems(items, Setting.getAppTheme(), (dialog, which) -> {
-                    if (which == Setting.getAppTheme()) {
+                .setSingleChoiceItems(items, checked, (dialog, which) -> {
+                    if (all[which].id == Setting.getAppTheme()) {
                         dialog.dismiss();
                         return;
                     }
-                    com.fongmi.android.tv.ui.theme.ThemeRuntime.select(which);
+                    com.fongmi.android.tv.ui.theme.ThemeRuntime.select(all[which].id);
                     dialog.dismiss();
                     setText();
                     recreate();

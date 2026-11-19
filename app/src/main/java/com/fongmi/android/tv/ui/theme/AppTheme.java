@@ -5,29 +5,25 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 全局主题目录：只保留主题的身份信息（id / 名称 / 说明），供选择器与运行时定位使用。
+ * 全局主题目录：只保留主题的身份信息（id / 名称），供选择器与运行时定位使用。
  *
  * <p>配色、度量与动效的真源是编译期静态主题（res/values/theme_colors.xml 的令牌 +
  * theme_global.xml 的 Theme_Global_* 链）。阶段 D-5 起运行时重绘引擎
  * （ThemeStyler / ThemePaint / ThemeMotion）已退役，本类不再保存任何色值副本，
  * 避免同一套配色在多处漂移。
+ *
+ * <p>2026-11-19 起取消原版主题（原 id=0），只保留 4 套静态主题，默认霜白（id=1）；
+ * 已存偏好为 0 的用户由 Setting.getAppTheme() 读时归 1。选择器只显示名称，
+ * 不再有描述文案（原 hint 字段已删）。
  */
 public final class AppTheme {
 
-    public static final int DEFAULT = 0;
-
     public final int id;
     public final String label;
-    public final String hint;
 
-    private AppTheme(int id, String label, String hint) {
+    private AppTheme(int id, String label) {
         this.id = id;
         this.label = label;
-        this.hint = hint;
-    }
-
-    public boolean isDefault() {
-        return id == DEFAULT;
     }
 
     public static final List<AppTheme> ALL = build();
@@ -47,20 +43,13 @@ public final class AppTheme {
         return out;
     }
 
-    public static String[] hints() {
-        String[] out = new String[ALL.size()];
-        for (int i = 0; i < ALL.size(); i++) out[i] = ALL.get(i).hint;
-        return out;
-    }
-
     private static List<AppTheme> build() {
         List<AppTheme> list = new ArrayList<>();
         // id 只追加不重排：已迁移用户的偏好值按 id 定位（见 Setting.migrateAppThemeOnce）。
-        list.add(new AppTheme(DEFAULT, "原版", "不动原版配色，功能与观感跟以前完全一致"));
-        list.add(new AppTheme(1, "霜白 · 浮雕", "冷白浮雕质感，墨绿点缀，上下双向阴影把控件「托」起来"));
-        list.add(new AppTheme(2, "玻璃 · 紧凑", "冷蓝雾面，五列小格，一屏看全集"));
-        list.add(new AppTheme(3, "Muse", "暖纸底色、暖墨字、陶土橙点缀，Muse App 同款观感"));
-        list.add(new AppTheme(4, "Muse · 深", "暖炭底色、暖灰字、珊瑚橙点缀，Claude 深色同款观感"));
+        list.add(new AppTheme(1, "霜白 · 浮雕"));
+        list.add(new AppTheme(2, "玻璃 · 紧凑"));
+        list.add(new AppTheme(3, "Muse"));
+        list.add(new AppTheme(4, "Muse · 深"));
         return Collections.unmodifiableList(list);
     }
 }

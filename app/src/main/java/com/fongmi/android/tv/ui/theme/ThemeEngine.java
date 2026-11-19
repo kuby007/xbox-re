@@ -23,9 +23,9 @@ import com.fongmi.android.tv.R;
  */
 public final class ThemeEngine {
 
-    /** 编译期静态主题，下标与 AppTheme.id 一致。0 = 不切换（Manifest 的 Theme.App）。 */
+    /** 编译期静态主题，下标与 AppTheme.id 一致。0 号槽位已随原版主题取消，仅作兜底指向霜白。 */
     private static final int[] STATIC_THEMES = {
-            0,
+            R.style.Theme_Global_Frost,
             R.style.Theme_Global_Frost,
             R.style.Theme_Global_GlassCompact,
             R.style.Theme_Global_Muse,
@@ -50,7 +50,7 @@ public final class ThemeEngine {
     public static void applyTheme(Activity activity) {
         if (activity == null || isPlayerScreen(activity)) return;
         int id = ThemeRuntime.id();
-        if (id <= 0 || id >= STATIC_THEMES.length) return;
+        if (id < 1 || id >= STATIC_THEMES.length) id = 1;
         try {
             activity.setTheme(STATIC_THEMES[id]);
         } catch (Throwable ignored) {
@@ -132,7 +132,7 @@ public final class ThemeEngine {
             case 4:
                 return R.style.Theme_WebHTV_Dialog_MuseDark;
             default:
-                return R.style.Theme_WebHTV_LightDialog;
+                return R.style.Theme_WebHTV_Dialog_Frost;
         }
     }
 
@@ -153,7 +153,7 @@ public final class ThemeEngine {
             case 4:
                 return R.style.ThemeOverlay_WebHTV_Dialog_MuseDark;
             default:
-                return R.style.ThemeOverlay_WebHTV_LightDialog;
+                return R.style.ThemeOverlay_WebHTV_Dialog_Frost;
         }
     }
 

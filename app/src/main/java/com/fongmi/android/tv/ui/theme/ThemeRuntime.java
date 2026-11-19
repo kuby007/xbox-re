@@ -8,7 +8,7 @@ import com.fongmi.android.tv.setting.Setting;
 public final class ThemeRuntime {
 
     private static int cachedId = Integer.MIN_VALUE;
-    private static AppTheme cached = AppTheme.ALL.get(AppTheme.DEFAULT);
+    private static AppTheme cached = AppTheme.ALL.get(0);
 
     private ThemeRuntime() {
     }
