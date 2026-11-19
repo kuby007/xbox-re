@@ -82,7 +82,7 @@ public class AdBlockActivity extends BaseActivity {
         input.setHint("输入广告关键词");
         int pad = (int) (16 * getResources().getDisplayMetrics().density);
         input.setPadding(pad, pad, pad, pad);
-        new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.R.style.ThemeOverlay_WebHTV_LightDialog)
+        new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle("添加关键词")
                 .setView(input)
                 .setPositiveButton("添加", (d, w) -> {

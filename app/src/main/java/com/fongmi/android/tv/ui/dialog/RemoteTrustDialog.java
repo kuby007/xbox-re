@@ -121,7 +121,7 @@ public final class RemoteTrustDialog {
 
     public static void show(FragmentActivity activity, Runnable callback) {
         Binding binding = build(activity);
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_LightDialog)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setView(binding.root)
                 .create();
         // 窗口参数必须在 show 之前定好，避免首帧居中后跳位（A 类 bug）
@@ -448,7 +448,7 @@ public final class RemoteTrustDialog {
         MaterialTextView hint = text(activity, activity.getString(R.string.remote_trust_send_server_hint), 12, "#5F6368", false);
         hint.setPadding(0, dp(activity, 8), 0, 0);
         root.addView(hint, matchWrap());
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_LightDialog)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.remote_trust_send_server_title)
                 .setView(root)
                 .setNegativeButton(R.string.dialog_cancel, null)
@@ -832,7 +832,7 @@ public final class RemoteTrustDialog {
         code.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         root.addView(code, matchWrap());
         root.addView(caption(activity, R.string.remote_trust_bind_code_hint), topMargin(matchWrap(), 8));
-        showModal(new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_LightDialog)
+        showModal(new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.remote_trust_bind_local_title)
                 .setView(root)
                 .setNegativeButton(R.string.dialog_cancel, null)
@@ -897,7 +897,7 @@ public final class RemoteTrustDialog {
             return;
         }
         DialogRemoteTrustAddDeviceBinding dialogBinding = DialogRemoteTrustAddDeviceBinding.inflate(LayoutInflater.from(activity));
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_LightDialog)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setView(dialogBinding.getRoot())
                 .create();
         // 窗口参数必须在 show 之前定好，避免首帧居中后跳位（A 类 bug）
@@ -1115,7 +1115,7 @@ public final class RemoteTrustDialog {
         dialogBinding.inputLayout.setHint(activity.getString(hint));
         dialogBinding.input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         dialogBinding.positive.setText("action.push".equals(type) ? R.string.remote_trust_send_push : R.string.remote_trust_send_search);
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_LightDialog)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setView(dialogBinding.getRoot())
                 .create();
         // 窗口参数必须在 show 之前定好，避免首帧居中后跳位（A 类 bug）
@@ -1216,7 +1216,7 @@ public final class RemoteTrustDialog {
         state.contentScroll.addView(state.content, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(state.contentScroll, topMargin(new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, configContentHeight(activity)), 10));
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_LightDialog)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setView(root)
                 .create();
         // 窗口参数必须在 show 之前定好，避免首帧居中后跳位（A 类 bug）
@@ -2137,7 +2137,7 @@ public final class RemoteTrustDialog {
         DialogRemoteTrustConfirmBinding dialogBinding = DialogRemoteTrustConfirmBinding.inflate(LayoutInflater.from(activity));
         dialogBinding.title.setText(R.string.remote_trust_action_sync);
         dialogBinding.message.setText(activity.getString(R.string.remote_trust_sync_confirm, deviceName(selected.device)));
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_LightDialog)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setView(dialogBinding.getRoot())
                 .create();
         // 窗口参数必须在 show 之前定好，避免首帧居中后跳位（A 类 bug）
@@ -2937,7 +2937,7 @@ public final class RemoteTrustDialog {
         DialogRemoteTrustQrBinding dialogBinding = DialogRemoteTrustQrBinding.inflate(LayoutInflater.from(activity));
         dialogBinding.image.setImageBitmap(QRCode.getLightBitmap(server, 220, 1));
         dialogBinding.value.setText(server);
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_LightDialog)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setView(dialogBinding.getRoot())
                 .create();
         // 窗口参数必须在 show 之前定好，避免首帧居中后跳位（A 类 bug）

@@ -18,7 +18,7 @@ public final class SiteFeatureDialog {
 
     public static void proxyUrl(FragmentActivity activity, Runnable callback) {
         EditText input = input(activity, SiteFeature.proxyUrl(), R.string.setting_default_proxy_hint);
-        new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_LightDialog)
+        new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.setting_default_proxy)
                 .setView(box(activity, input))
                 .setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
@@ -32,7 +32,7 @@ public final class SiteFeatureDialog {
 
     public static void ext(FragmentActivity activity, Site site, Runnable callback) {
         EditText input = input(activity, SiteFeature.ext(site), 0);
-        new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_WebHTV_LightDialog)
+        new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.menu_ext)
                 .setView(box(activity, input))
                 .setPositiveButton(R.string.dialog_positive, (dialog, which) -> {

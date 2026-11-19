@@ -104,7 +104,7 @@ public final class ScriptManageDialog extends BaseAlertDialog {
 
     @Override
     protected MaterialAlertDialogBuilder getBuilder() {
-        return new MaterialAlertDialogBuilder(requireActivity(), R.style.ThemeOverlay_WebHTV_LightDialog)
+        return new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setView(getBinding().getRoot());
     }
 
@@ -515,7 +515,7 @@ public final class ScriptManageDialog extends BaseAlertDialog {
             b.proxy.setChecked("proxy".equals(editing.optString("proxy"))
                     || url.endsWith("#" + LocalScriptSource.PROXY_KEY));
         }
-        Dialog dialog = new MaterialAlertDialogBuilder(requireActivity(), R.style.ThemeOverlay_WebHTV_LightDialog)
+        Dialog dialog = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setView(b.getRoot()).create();
         if (dialog.getWindow() != null)
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(ContextCompat.getColor(requireContext(), R.color.transparent)));

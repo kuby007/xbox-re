@@ -367,6 +367,21 @@ _ad = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.j
 ck('Theme_WebHTV_LightDialog' not in _ad and 'dialogThemeRes' in _ad,
    'F-4 AppearanceDialog 内容行改以弹窗主题构建/取色（与面板同源）')
 
+print('\n== F-5 弹窗 overlay 改走 dialogOverlayRes ==')
+_te = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
+ck('dialogOverlayRes' in _te and 'ThemeOverlay_WebHTV_Dialog_Frost' in _te
+   and 'ThemeOverlay_WebHTV_Dialog_Glass' in _te and 'ThemeOverlay_WebHTV_Dialog_Muse' in _te,
+   'F-5 ThemeEngine.dialogOverlayRes 已建立（四主题 overlay 路由）')
+_hard = []
+for _p in _g2.glob(os.path.join(root, 'app/src/*/java/**/*.java'), recursive=True):
+    if _p.endswith('ui/theme/ThemeEngine.java'):
+        continue
+    if 'ThemeOverlay_WebHTV_LightDialog' in open(_p, encoding='utf-8', errors='ignore').read():
+        _hard.append(os.path.basename(_p))
+ck(not _hard, 'F-5 无弹窗再写死浅色 overlay：%s' % (_hard or '全部改走 dialogOverlayRes'))
+_ba = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/BaseAlertDialog.java')
+ck('dialogOverlayRes' in _ba, 'F-5 BaseAlertDialog.builder() 已带弹窗 overlay')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:

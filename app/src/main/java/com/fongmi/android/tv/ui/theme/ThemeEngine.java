@@ -133,6 +133,25 @@ public final class ThemeEngine {
         }
     }
 
+    /**
+     * 弹窗 overlay（阶段 F-5）：与 {@link #dialogThemeRes()} 平行，供
+     * MaterialAlertDialogBuilder 的 themeResId 使用。默认主题仍返回既有
+     * ThemeOverlay.WebHTV.LightDialog（观感不变），静态主题返回各自同构的 overlay，
+     * 不再有弹窗把浅色 overlay 写死、与主题面板分家的问题。
+     */
+    public static int dialogOverlayRes() {
+        switch (ThemeRuntime.id()) {
+            case 1:
+                return R.style.ThemeOverlay_WebHTV_Dialog_Frost;
+            case 2:
+                return R.style.ThemeOverlay_WebHTV_Dialog_Glass;
+            case 3:
+                return R.style.ThemeOverlay_WebHTV_Dialog_Muse;
+            default:
+                return R.style.ThemeOverlay_WebHTV_LightDialog;
+        }
+    }
+
     /** 换主题：把当前页重建，其它页回前台自己就换。 */
     public static void applyNow(Activity activity) {
         if (activity == null) return;
