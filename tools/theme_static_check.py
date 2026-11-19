@@ -326,6 +326,18 @@ for _pat in ('app/src/main/res/layout/*.xml', 'app/src/mobile/res/layout/*.xml',
         _dot0 += len(re.findall(r'textSize="\d+\.0sp"', open(_p, encoding='utf-8', errors='ignore').read()))
 ck(_dot0 == 0, 'E-3 布局中已无 15.0sp 式同义异写（归一为整数 sp）')
 
+print('\n== F-1 媒体面图标不得带主题 tint ==')
+_media_prefix = ('ic_control_', 'ic_widget_', 'ic_detail_', 'ic_audio_', 'ic_cache_', 'ic_osd_')
+_media_exact = {'ic_action_more', 'ic_action_reverse', 'ic_action_search_shadow', 'ic_action_short_display_shadow'}
+_media_tinted = []
+for _p in _g2.glob(os.path.join(root, 'app/src/*/res/drawable*/*.xml')):
+    _nm = os.path.basename(_p)[:-4]
+    if _nm.startswith(_media_prefix) or _nm in _media_exact:
+        _t = open(_p, encoding='utf-8', errors='ignore').read()
+        if '<vector' in _t and 'android:tint="?attr' in _t:
+            _media_tinted.append(_nm)
+ck(not _media_tinted, 'F-1 播放/详情/OSD 媒体面矢量保持设计白色（无 ?attr tint）：%s' % (_media_tinted or '全部合规'))
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
