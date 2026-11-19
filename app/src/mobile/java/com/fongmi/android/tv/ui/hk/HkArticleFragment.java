@@ -1751,6 +1751,19 @@ public class HkArticleFragment extends Fragment implements HkArticleListModel.Ca
     public boolean bindArrayToView(String key, List<HkItem> list, boolean fromCache) {
         if (getContext() == null) return false;
         if (fromCache && adapter != null && !adapter.getList().isEmpty()) return true;
+        // 条目无 col_type 时继承本页规则的 col_type（官口径：页级样式管辖条目——
+        // 如 rich_text 详情页的条目只给 title 不给 col_type，靠页级 rich_text 渲染；
+        // 缺此继承时条目落 HkColType.byCode 的 MOVIE_3 兜底：海报卡＋原始 HTML
+        // 标题、条目无 url 点击弹「链接为空，规则有误！」，YINRSS 详情页实证）。
+        // 只填空缺：自带 col_type 的条目（首页 icon_round_4、列表 movie_1 等）不动。
+        if (list != null && articleListRule != null) {
+            String pageColType = articleListRule.getColType();
+            if (!TextUtils.isEmpty(pageColType)) {
+                for (HkItem it : list) {
+                    if (it != null && TextUtils.isEmpty(it.getColType())) it.setColType(pageColType);
+                }
+            }
+        }
         boolean isNew = !TextUtils.isEmpty(key) && key.endsWith("ARTICLE_LIST_NEW");
         boolean isPre = !TextUtils.isEmpty(key) && key.startsWith("ARTICLE_LIST_PRE");
         boolean isAfter = !TextUtils.isEmpty(key) && key.startsWith("ARTICLE_LIST_AFTER");
