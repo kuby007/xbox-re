@@ -1,4 +1,4 @@
-package com.fongmi.android.tv.ui.activity;
+package com.fongmi.android.tv.utils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;

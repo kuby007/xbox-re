@@ -9,9 +9,12 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
+import com.fongmi.android.tv.bean.Device;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.RefreshEvent;
@@ -22,13 +25,22 @@ import com.fongmi.android.tv.localbook.LocalBookImporter;
 import com.fongmi.android.tv.localbook.LocalBookSession;
 import com.fongmi.android.tv.read.ReadingRouter;
 import com.fongmi.android.tv.read.ReadingSession;
+import com.fongmi.android.tv.ui.dialog.PushPlayDialog;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.LocalScriptSource;
+import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ScriptImport;
+import com.fongmi.android.tv.utils.ShareJudge;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.ToastUtil;
+import com.github.catvod.net.OkHttp;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import okhttp3.Call;
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -86,6 +98,13 @@ public class ImportActivity extends AppCompatActivity {
     /** 接口/猫源文件复制兜底上限：分享拿不到真实路径时整文件复制进默认包根 */
     private static final long CONFIG_MAX_BYTES = 50L * 1024 * 1024;
 
+    /* 局域网推送材料：本地处理成功后询问用。bytes 已在手直接用；
+       只有 uri 时在选完设备后懒读（见 startLanUpload） */
+    private byte[] lanBytes;
+    private Uri lanUri;
+    private String lanName;
+    private String shareDisplayName;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -119,6 +138,7 @@ public class ImportActivity extends AppCompatActivity {
 
     private void doImport(Uri uri) {
         String displayName = queryDisplayName(uri);
+        shareDisplayName = displayName;
         String ext = PluginFileJudge.extensionOf(PluginFileJudge.sanitize(displayName));
         if ("txt".equals(ext)) {
             // .txt 钉死走阅读分发，不许脚本嗅探翻案（取舍见类头注）
@@ -193,6 +213,9 @@ public class ImportActivity extends AppCompatActivity {
         }
         String kind = py ? "py" : "js";
         String rel = kind + "/" + targetName;
+        lanBytes = bytes;
+        lanUri = null;
+        lanName = targetName;
         pickScriptRoot(root -> {
             File dest = ScriptImport.landBytes(root, rel, bytes);
             if (dest == null) {
@@ -258,8 +281,10 @@ public class ImportActivity extends AppCompatActivity {
                         }
                         if (doneToast != null) ToastUtil.show(ImportActivity.this, doneToast, Toast.LENGTH_LONG);
                         RefreshEvent.home();
-                        startActivity(new Intent(ImportActivity.this, HomeActivity.class));
-                        finish();
+                        offerLanThen(() -> {
+                            startActivity(new Intent(ImportActivity.this, HomeActivity.class));
+                            finish();
+                        });
                     }
 
                     @Override
@@ -352,7 +377,10 @@ public class ImportActivity extends AppCompatActivity {
             fail("书源没导进来，格式可能不对");
             return;
         }
-        runOnUiThread(() -> {
+        lanBytes = bytes;
+        lanUri = null;
+        lanName = shareDisplayName;
+        offerLanThen(() -> {
             LegadoActivity.start(this);
             finish();
         });
@@ -586,6 +614,10 @@ public class ImportActivity extends AppCompatActivity {
 
     /** zip 脚本集合：先收齐 py/js/html 条目，再按文件夹三档落盘；单个切站点、多个只切接口（D7） */
     private void importScriptZip(Uri uri) {
+        // 局域网推送送原 zip（TV 端自己解），选完设备后按 uri 懒读整包
+        lanBytes = null;
+        lanUri = uri;
+        lanName = shareDisplayName;
         List<ZipScript> scripts = new ArrayList<>();
         InputStream in;
         try {
@@ -687,6 +719,9 @@ public class ImportActivity extends AppCompatActivity {
             name = PluginFileJudge.normalizeExtCase(name);
         }
         String rel = "html/" + name;
+        lanBytes = bytes;
+        lanUri = null;
+        lanName = name;
         pickScriptRoot(root -> {
             File dest = ScriptImport.landBytes(root, rel, bytes);
             if (dest == null) {
@@ -715,6 +750,10 @@ public class ImportActivity extends AppCompatActivity {
      * 文件复制进默认包根、登记副本地址（D2）。登记后 VodConfig.load 切换。
      */
     private void registerConfig(Uri uri, String displayName) {
+        // 局域网推送送原文件字节（手机本地路径对 TV 无意义），选完设备后按 uri 懒读
+        lanBytes = null;
+        lanUri = uri;
+        lanName = displayName;
         String path = resolveStablePath(uri, displayName);
         if (path == null) {
             fail("读不到这个文件");
@@ -729,8 +768,10 @@ public class ImportActivity extends AppCompatActivity {
                 VodConfig.load(config, new Callback() {
                     @Override
                     public void success() {
-                        startActivity(new Intent(ImportActivity.this, HomeActivity.class));
-                        finish();
+                        offerLanThen(() -> {
+                            startActivity(new Intent(ImportActivity.this, HomeActivity.class));
+                            finish();
+                        });
                     }
 
                     @Override
@@ -778,6 +819,103 @@ public class ImportActivity extends AppCompatActivity {
         name = PluginFileJudge.canonicalName(name);
         int dot = name.lastIndexOf('.');
         return dot > 0 ? name.substring(0, dot) : name;
+    }
+
+    // ---------- 局域网推送（本地处理成功后询问，默认不推） ----------
+
+    /**
+     * 终点前询问：没备好推送材料（lanName/bytes/uri 全空）直接走终点；
+     * 选「不推送」走终点；选「选择设备」选完先发起上传再走终点（上传结果
+     * 走 Notify，不阻塞页面跳转）。terminal 恒在 UI 线程执行。
+     */
+    private void offerLanThen(Runnable terminal) {
+        runOnUiThread(() -> {
+            if (lanName == null || (lanBytes == null && lanUri == null) || isFinishing()) {
+                terminal.run();
+                return;
+            }
+            new MaterialAlertDialogBuilder(this, ThemeEngine.dialogOverlayRes())
+                    .setTitle(R.string.share_lan_title)
+                    .setNegativeButton(R.string.share_lan_skip, (dialog, which) -> terminal.run())
+                    .setPositiveButton(R.string.share_lan_pick, (dialog, which) ->
+                            PushPlayDialog.create().listener(device -> {
+                                startLanUpload(device);
+                                terminal.run();
+                            }).show(this))
+                    .setOnCancelListener(dialog -> terminal.run())
+                    .show();
+        });
+    }
+
+    private void startLanUpload(Device device) {
+        byte[] ready = lanBytes;
+        Uri source = lanUri;
+        String name = lanName;
+        Task.execute(() -> {
+            byte[] data = ready;
+            if (data == null && source != null) {
+                try {
+                    data = readAll(source, CONFIG_MAX_BYTES);
+                } catch (Exception ignored) {
+                }
+            }
+            if (data == null || name == null) {
+                App.post(() -> Notify.show(getString(R.string.share_lan_failed, "")));
+                return;
+            }
+            uploadScript(device, name, data);
+        });
+    }
+
+    /** multipart 上传到 TV 的 /action?do=script（仿 ApkPushDialog 的 apk 通道） */
+    private void uploadScript(Device device, String name, byte[] data) {
+        RequestBody fileBody = RequestBody.create(MediaType.parse("application/octet-stream"), data);
+        MultipartBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
+                .addFormDataPart("device", Device.get().toString())
+                .addFormDataPart("name", name)
+                .addFormDataPart("size", String.valueOf(data.length))
+                .addFormDataPart("sha256", sha256Hex(data))
+                .addFormDataPart("file", name, fileBody)
+                .build();
+        String url = device.getIp() + "/action?do=script";
+        OkHttp.newCall(OkHttp.client(Constant.TIMEOUT_SYNC_TRANSFER), url, body)
+                .enqueue(new okhttp3.Callback() {
+                    @Override
+                    public void onFailure(Call call, java.io.IOException e) {
+                        App.post(() -> Notify.show(getString(R.string.share_lan_failed, String.valueOf(e.getMessage()))));
+                    }
+
+                    @Override
+                    public void onResponse(Call call, okhttp3.Response response) {
+                        try (okhttp3.Response res = response) {
+                            String ack = "";
+                            try {
+                                if (res.body() != null) ack = res.body().string().trim();
+                            } catch (Exception ignored) {
+                            }
+                            String result = ack;
+                            App.post(() -> {
+                                if (res.isSuccessful() && "Script received".equals(result)) {
+                                    Notify.show(R.string.share_lan_success);
+                                } else {
+                                    Notify.show(getString(R.string.share_lan_failed,
+                                            result.isEmpty() ? "HTTP " + res.code() : result));
+                                }
+                            });
+                        }
+                    }
+                });
+    }
+
+    private static String sha256Hex(byte[] data) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(data);
+            StringBuilder sb = new StringBuilder();
+            for (byte b : digest) sb.append(String.format("%02x", b & 0xff));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     /** 嗅不出时的选择弹窗：现有 Material 弹窗元素＋跟随主题的 dialog overlay */

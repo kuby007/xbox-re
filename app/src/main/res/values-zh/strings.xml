@@ -1316,6 +1316,16 @@
     <string name="script_import_none">没有可导入的脚本</string>
     <string name="script_import_failed">导入失败，请检查文件或地址</string>
     <string name="script_import_download_failed">下载失败，请检查地址</string>
+    <string name="share_lan_title">是否同时推送到局域网设备？</string>
+    <string name="share_lan_pick">选择设备</string>
+    <string name="share_lan_skip">不推送</string>
+    <string name="share_lan_success">已推送到局域网设备</string>
+    <string name="share_lan_failed">推送局域网设备失败：%1$s</string>
+    <string name="server_script_push_received">已收到局域网推送，正在导入</string>
+    <string name="server_script_unsupported_hk">TV 端暂不支持导入小程序</string>
+    <string name="server_script_unsupported">TV 端暂不支持这类文件</string>
+    <string name="server_script_unknown">TV 端无法识别这个文件</string>
+    <string name="server_script_failed">TV 端导入失败</string>
     <string name="script_edit">编辑脚本</string>
     <string name="menu_proxy">代理开关</string>
     <string name="menu_ext">扩展参数</string>

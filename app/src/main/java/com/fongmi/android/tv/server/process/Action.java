@@ -13,34 +13,45 @@ import com.fongmi.android.tv.bean.History;
 import com.fongmi.android.tv.bean.Keep;
 import com.fongmi.android.tv.bean.SyncOptions;
 import com.fongmi.android.tv.bean.Vod;
+import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.CastEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.event.ServerEvent;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.legado.LegadoStore;
 import com.fongmi.android.tv.remote.RemoteStore;
 import com.fongmi.android.tv.server.Nano;
 import com.fongmi.android.tv.server.Server;
 import com.fongmi.android.tv.server.impl.Process;
 import com.fongmi.android.tv.service.PlaybackService;
 import com.fongmi.android.tv.utils.FileUtil;
+import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.LoginStateSync;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ProgressRequestBody;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.ScriptImport;
+import com.fongmi.android.tv.utils.ShareJudge;
 import com.fongmi.android.tv.utils.SyncFiles;
 import com.fongmi.android.tv.utils.Task;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.crawler.SpiderDebug;
 import com.github.catvod.utils.Path;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 import fi.iki.elonen.NanoHTTPD.IHTTPSession;
 import fi.iki.elonen.NanoHTTPD.Response;
@@ -53,6 +64,8 @@ public class Action implements Process {
 
     private static final MediaType ZIP = MediaType.parse("application/zip");
     private static final String APK_PART = "apk";
+    private static final String SCRIPT_PART = "file";
+    private static final long SCRIPT_MAX = 64L * 1024 * 1024;
 
     @Override
     public boolean isRequest(IHTTPSession session, String url) {
@@ -82,6 +95,7 @@ public class Action implements Process {
                 yield Nano.ok();
             }
             case "sync" -> onSync(params, files);
+            case "script" -> onScript(params, files);
             case "apk" -> onApk(params, files);
             case "apk_url" -> onApkUrl(params);
             case "search" -> {
@@ -242,6 +256,210 @@ public class Action implements Process {
             SpiderDebug.log("apk-push", e);
             return Nano.error(fi.iki.elonen.NanoHTTPD.Response.Status.BAD_REQUEST, e.getMessage());
         }
+    }
+
+    /**
+     * 局域网分享接收（do=script）：手机分享总门本地处理后可选推送过来，
+     * TV 端用同一套嗅探（ShareJudge）＋落盘口径（ScriptImport）处理。
+     * 文件夹规则简化：已登记取第一个、没有建默认包根。海阔小程序 TV 端
+     * 没有交互导入链，明确回不支持，不装作收下。
+     */
+    private Response onScript(Map<String, String> params, Map<String, String> files) {
+        try {
+            if (files == null || !files.containsKey(SCRIPT_PART)) throw new IllegalArgumentException("Missing file");
+            String name = sanitizePushName(params.get("name"));
+            if (name == null) throw new IllegalArgumentException("Invalid file name");
+            File source = new File(files.get(SCRIPT_PART));
+            long expectedSize = parseLong(params.get("size"));
+            if (!source.isFile() || source.length() <= 0) throw new IllegalArgumentException("Empty file");
+            if (source.length() > SCRIPT_MAX) throw new IllegalArgumentException("File too large");
+            if (expectedSize > 0 && source.length() != expectedSize) throw new IllegalArgumentException("Size mismatch");
+            String expectedSha256 = params.get("sha256");
+            if (!TextUtils.isEmpty(expectedSha256) && !expectedSha256.equalsIgnoreCase(sha256(source))) throw new IllegalArgumentException("Checksum mismatch");
+            byte[] bytes = java.nio.file.Files.readAllBytes(source.toPath());
+            Device senderDevice = Device.objectFrom(params.get("device"));
+            String sender = senderDevice == null ? "" : senderDevice.getName();
+            SpiderDebug.log("script-push", "received name=%s size=%d sender=%s", name, bytes.length, sender);
+            return tvDispatchPush(name, bytes);
+        } catch (Exception e) {
+            SpiderDebug.log("script-push", e);
+            return Nano.error(Response.Status.BAD_REQUEST, e.getMessage());
+        }
+    }
+
+    private static String sanitizePushName(String name) {
+        if (TextUtils.isEmpty(name)) return null;
+        String base = name.replace('\\', '/');
+        base = base.substring(base.lastIndexOf('/') + 1).trim();
+        return base.isEmpty() || base.contains("\u0000") ? null : base;
+    }
+
+    private Response tvDispatchPush(String name, byte[] bytes) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".zip")) return tvPushZip(name, bytes);
+        if (lower.endsWith(".json")) return tvPushJson(name, bytes);
+        if (lower.endsWith(".txt")) return tvPushBook(bytes);
+        String kind = ScriptImport.kindOfName(name);
+        if (kind == null) return Nano.error(ResUtil.getString(R.string.server_script_unsupported));
+        File root = tvScriptRoot();
+        if (root == null) return Nano.error(ResUtil.getString(R.string.server_script_failed));
+        File dest = ScriptImport.landBytes(root, kind + "/" + ScriptImport.canonicalScriptName(name), bytes);
+        if (dest == null) return Nano.error(ResUtil.getString(R.string.server_script_failed));
+        tvLoadPackage(root);
+        tvReceived();
+        return Nano.ok("Script received");
+    }
+
+    private Response tvPushJson(String name, byte[] bytes) {
+        return switch (ShareJudge.judgeJson(bytes)) {
+            case VOD_CONFIG -> tvRegisterConfig(name, bytes);
+            case BOOK_SOURCE -> tvPushBook(bytes);
+            case HK_RULE -> Nano.error(ResUtil.getString(R.string.server_script_unsupported_hk));
+            default -> Nano.error(ResUtil.getString(R.string.server_script_unknown));
+        };
+    }
+
+    private Response tvPushZip(String name, byte[] bytes) {
+        List<String> names = new ArrayList<>();
+        List<byte[]> jsonHeads = new ArrayList<>();
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
+            ZipEntry entry;
+            byte[] buf = new byte[8192];
+            while ((entry = zip.getNextEntry()) != null) {
+                String entryName = entry.getName();
+                names.add(entryName);
+                if (jsonHeads.size() < 3 && !entryName.contains("/")
+                        && entryName.toLowerCase(Locale.ROOT).endsWith(".json")) {
+                    ByteArrayOutputStream head = new ByteArrayOutputStream();
+                    int len;
+                    while (head.size() < 64 * 1024 && (len = zip.read(buf, 0,
+                            Math.min(buf.length, 64 * 1024 - head.size()))) > 0) {
+                        head.write(buf, 0, len);
+                    }
+                    jsonHeads.add(head.toByteArray());
+                }
+            }
+        } catch (Exception e) {
+            return Nano.error(ResUtil.getString(R.string.server_script_unknown));
+        }
+        return switch (ShareJudge.judgeZip(names, jsonHeads)) {
+            case CAT -> tvRegisterConfig(name, bytes);
+            case SCRIPTS -> tvLandScriptZip(bytes);
+            case HK -> Nano.error(ResUtil.getString(R.string.server_script_unsupported_hk));
+            case BOOK -> Nano.error(ResUtil.getString(R.string.server_script_unsupported));
+            default -> Nano.error(ResUtil.getString(R.string.server_script_unknown));
+        };
+    }
+
+    private Response tvLandScriptZip(byte[] bytes) {
+        File root = tvScriptRoot();
+        if (root == null) return Nano.error(ResUtil.getString(R.string.server_script_failed));
+        int landed = 0;
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                if (entry.isDirectory()) continue;
+                String entryName = entry.getName().replace('\\', '/');
+                if (entryName.contains("__MACOSX")) continue;
+                String base = entryName.substring(entryName.lastIndexOf('/') + 1);
+                if (base.startsWith(".")) continue;
+                String kind = ScriptImport.kindOfName(base);
+                if (kind == null) continue;
+                String rel = ScriptImport.zipScriptRel(entryName, kind);
+                if (rel == null) continue;
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] chunk = new byte[8192];
+                int len;
+                boolean tooLarge = false;
+                while ((len = zip.read(chunk)) > 0) {
+                    if (buf.size() + len > 10L * 1024 * 1024) {
+                        tooLarge = true;
+                        break;
+                    }
+                    buf.write(chunk, 0, len);
+                }
+                if (tooLarge || buf.size() == 0) continue;
+                if (ScriptImport.landBytes(root, rel, buf.toByteArray()) != null) landed++;
+                if (landed >= 200) break;
+            }
+        } catch (Exception ignored) {
+        }
+        if (landed == 0) return Nano.error(ResUtil.getString(R.string.server_script_unknown));
+        tvLoadPackage(root);
+        tvReceived();
+        return Nano.ok("Script received");
+    }
+
+    /** 接口登记（点播 json／猫源 zip）：只落字节＋登记地址＋加载切换，与手机端同口径 */
+    private Response tvRegisterConfig(String name, byte[] bytes) {
+        String fileName = name;
+        // 副本落默认包根：名字撞脚本文件夹自己的扫描清单会把清单覆盖掉，避开（同手机端）
+        if (LocalScriptSource.STORE_FILE.equals(fileName)) fileName = "shared_" + fileName;
+        File dest = ScriptImport.landBytes(ScriptImport.defaultRoot(), fileName, bytes);
+        if (dest == null) return Nano.error(ResUtil.getString(R.string.server_script_failed));
+        String path = dest.getAbsolutePath();
+        int dot = name.lastIndexOf('.');
+        String configName = dot > 0 ? name.substring(0, dot) : name;
+        App.post(() -> {
+            try {
+                Config exists = AppDatabase.get().getConfigDao().find(path, 0);
+                Config config = exists != null ? exists
+                        : Config.create(0).url(path).name(configName).update();
+                VodConfig.load(config, new Callback() {
+                    @Override
+                    public void success() {
+                        RefreshEvent.home();
+                    }
+
+                    @Override
+                    public void error(String msg) {
+                    }
+                });
+            } catch (Throwable ignored) {
+            }
+        });
+        tvReceived();
+        return Nano.ok("Script received");
+    }
+
+    private Response tvPushBook(byte[] bytes) {
+        try {
+            LegadoStore.importText(new String(bytes, StandardCharsets.UTF_8));
+        } catch (Throwable t) {
+            return Nano.error(ResUtil.getString(R.string.server_script_failed));
+        }
+        tvReceived();
+        return Nano.ok("Script received");
+    }
+
+    /** TV 文件夹规则：已登记取第一个（多个不问），没有建默认包根 */
+    private File tvScriptRoot() {
+        List<String> dirs = ScriptImport.roots();
+        if (!dirs.isEmpty()) return new File(dirs.get(0));
+        return ScriptImport.ensureDefaultRoot();
+    }
+
+    /** 落盘后切到该包接口（load 自带重扫），新脚本立刻进站点列表 */
+    private void tvLoadPackage(File root) {
+        App.post(() -> {
+            try {
+                VodConfig.load(ScriptImport.configFor(root), new Callback() {
+                    @Override
+                    public void success() {
+                        RefreshEvent.home();
+                    }
+
+                    @Override
+                    public void error(String msg) {
+                    }
+                });
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
+    private void tvReceived() {
+        App.post(() -> Notify.show(R.string.server_script_push_received));
     }
 
     private Response onApkUrl(Map<String, String> params) {
