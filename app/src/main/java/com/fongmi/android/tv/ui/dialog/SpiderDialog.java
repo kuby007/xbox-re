@@ -229,7 +229,7 @@ public final class SpiderDialog implements LifecycleEventObserver {
 
     private void setQRCode(Object code) {
         if (!(code instanceof String value) || value.isBlank()) throw new IllegalArgumentException("Dialog qrcode must be a nonempty string");
-        int surface = MaterialColors.getColor(qrcode.getContext(), R.attr.colorSurfaceContainerHigh, "SpiderDialog");
+        int surface = MaterialColors.getColor(qrcode.getContext(), com.google.android.material.R.attr.colorSurfaceContainerHigh, "SpiderDialog");
         Bitmap bitmap = MaterialColors.isColorLight(surface) ? QRCode.getLightBitmap(value, qrcodeSize, 4) : QRCode.getBitmap(value, qrcodeSize, 4);
         if (bitmap == null) throw new IllegalArgumentException("Dialog qrcode cannot be encoded");
         qrcode.setImageBitmap(bitmap);
