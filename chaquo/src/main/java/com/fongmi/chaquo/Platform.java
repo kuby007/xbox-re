@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.os.Build;
 
+import com.chaquo.python.PyObject;
 import com.chaquo.python.Python;
 import com.chaquo.python.internal.Common;
 import com.github.catvod.Init;
@@ -89,6 +90,9 @@ public class Platform extends Python.Platform {
     @Override
     public void onStart(@NotNull Python py) {
         String[] appPath = {Common.ASSET_APP, Common.ASSET_REQUIREMENTS, Common.ASSET_STDLIB + "-" + ABI};
+        // 模块包装与 initialize 返回的 None 都是进程级共享包装，永不关
+        // （与 chaquo Spider 类头纪律统一）：getModule 经身份缓存返回同一
+        // 实例，close 关掉的是所有人手里的那一份。
         py.getModule("java.android").callAttr("initialize", context, buildJson, appPath);
     }
 
