@@ -13,6 +13,7 @@
     <attr name="webhtvOnWallpaper" format="color" />
     <attr name="webhtvOnWallpaperShadow" format="color" />
     <attr name="webhtvDetailScrim" format="color" />
+    <attr name="webhtvDetailTextShadow" format="color" />
 
     <declare-styleable name="CustomRecyclerView">
         <attr name="android:minWidth" />

@@ -430,6 +430,22 @@ for _p in _g2.glob(os.path.join(root, 'app/src/**/res/drawable*/*.xml'), recursi
         _bad.append(os.path.relpath(_p, root))
 ck(not _bad, 'K 带本色填充的矢量不得带根 ?attr tint：%s' % (_bad or '全部合规'))
 
+print('\n== M-1 详情文字投影随主题（浅色无影、深色保留） ==')
+_ms = rd('app/src/main/res/values/styles.xml')
+_ctx = _ms[_ms.index('name="Video.ContextText"'):]
+_ctx = _ctx[:_ctx.index('</style>')]
+ck('?attr/webhtvDetailTextShadow' in _ctx, 'M-1 Video.ContextText 投影色走 webhtvDetailTextShadow attr')
+for _vf in ('app/src/mobile/res/values/styles.xml', 'app/src/leanback/res/values/styles.xml'):
+    ck('webhtvDetailTextShadow">@color/black_90' in rd(_vf), 'M-1 %s Theme.App 投影默认 black_90（深色压墙图）' % _vf.split('/')[2])
+for _sn in ('Theme_Global_Frost', 'Theme_Global_Muse'):
+    _seg = tg[tg.index('name="%s"' % _sn):]
+    _seg = _seg[:_seg.index('</style>')]
+    ck('webhtvDetailTextShadow">@color/transparent' in _seg, 'M-1 %s 投影透明（浅色衬底无黑影）' % _sn)
+_mas = rd('app/src/mobile/res/values/styles.xml')
+_aab = _mas[_mas.index('name="AudioActionButton"'):]
+_aab = _aab[:_aab.index('</style>')]
+ck('shadowColor">@color/black_90' in _aab, 'M-1 AudioActionButton 自带媒体面投影（不随 ContextText 变化）')
+
 print('\n== L 取消原版主题 + 选择器只留名字 ==')
 _tl = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
 ck(_tl.count('Theme_WebHTV_Dialog_Frost') >= 2 and _tl.count('ThemeOverlay_WebHTV_Dialog_Frost') >= 2,
