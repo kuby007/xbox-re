@@ -338,6 +338,16 @@ for _p in _g2.glob(os.path.join(root, 'app/src/*/res/drawable*/*.xml')):
             _media_tinted.append(_nm)
 ck(not _media_tinted, 'F-1 播放/详情/OSD 媒体面矢量保持设计白色（无 ?attr tint）：%s' % (_media_tinted or '全部合规'))
 
+print('\n== F-2 首页片名压壁纸 + chip 色对 ==')
+for _vf in ('adapter_vod', 'adapter_vod_list', 'adapter_vod_oval'):
+    _vx = rd('app/src/mobile/res/layout/%s.xml' % _vf)
+    _seg = _vx[_vx.index('@+id/name'):_vx.index('@+id/name') + 600]
+    ck('?attr/colorOnSurface' not in _seg and '@color/white' in _seg,
+       'F-2 %s 片名保持白色（压壁纸面，不跟浅色主题变深）' % _vf)
+_st = rd('app/src/mobile/res/color/selector_text.xml')
+ck('<item android:color="?attr/colorOnSurface" />' in _st,
+   'F-2 selector_text 未选中字色与 selector_item 的 surfaceContainer 底配对（不再写死白色）')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
