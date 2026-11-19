@@ -14,4 +14,11 @@ public final class Runtime {
     public static Context context() {
         return Init.context();
     }
+
+    // TV's Runtime.activity() returns the foreground Activity; this fork's
+    // catvod has no activity tracker, so this returns the application
+    // context. Only used by the Python base class's getActivity() helper.
+    public static Context activity() {
+        return Init.context();
+    }
 }
