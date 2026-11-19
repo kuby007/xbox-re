@@ -50,7 +50,6 @@
                 <data android:scheme="file" />
                 <data android:mimeType="video/*" />
                 <data android:mimeType="audio/*" />
-                <data android:mimeType="text/plain" />
                 <data android:mimeType="application/x-bittorrent" />
             </intent-filter>
             <intent-filter>
@@ -372,6 +371,8 @@
                 <data android:pathPattern=".*\\.rar" />
                 <data android:pathPattern=".*\\.7z" />
                 <data android:pathPattern=".*\\.epub" />
+                <data android:pathPattern=".*\\.m3u" />
+                <data android:pathPattern=".*\\.M3U" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -382,7 +383,6 @@
                 <data android:mimeType="application/javascript" />
                 <data android:mimeType="application/x-javascript" />
                 <data android:mimeType="text/x-javascript" />
-                <data android:mimeType="text/plain" />
                 <data android:mimeType="text/html" />
                 <data android:mimeType="application/json" />
                 <data android:mimeType="application/zip" />

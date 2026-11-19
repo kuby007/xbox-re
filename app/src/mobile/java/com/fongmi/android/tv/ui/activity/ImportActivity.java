@@ -153,6 +153,11 @@ public class ImportActivity extends AppCompatActivity {
             doImportHtml(uri, displayName);
             return;
         }
+        if ("m3u".equals(ext)) {
+            // 直播文件不归总门处理：转交首页按 .m3u 走 loadLive（HomeActivity.checkType）
+            forwardToLive(uri);
+            return;
+        }
         if ("zip".equals(ext) || "hkzip".equals(ext) || "hkpkg".equals(ext)
                 || "hiker".equals(ext) || "rar".equals(ext) || "7z".equals(ext)
                 || (displayName != null && displayName.toLowerCase(Locale.ROOT).endsWith(".hiker..bin"))) {
@@ -959,6 +964,21 @@ public class ImportActivity extends AppCompatActivity {
         } catch (Exception ignored) {
         }
         finish();
+    }
+
+    /** m3u 直播文件转交首页：显式 VIEW＋原 Uri，首页 checkType 按后缀走 loadLive */
+    private void forwardToLive(Uri uri) {
+        runOnUiThread(() -> {
+            try {
+                Intent it = new Intent(Intent.ACTION_VIEW, uri);
+                it.setClass(this, HomeActivity.class);
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(it);
+                finish();
+            } catch (Exception e) {
+                fail("无法打开此文件");
+            }
+        });
     }
 
     /** epub／漫画包 zip 转交本地书打开页（与海阔页现行 epub 支同路） */

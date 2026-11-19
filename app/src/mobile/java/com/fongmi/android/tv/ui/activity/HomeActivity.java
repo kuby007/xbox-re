@@ -51,6 +51,7 @@ import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.MobileWindow;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
+import com.fongmi.android.tv.utils.Sniffer;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.web.WebHomeChromeStartup;
@@ -134,13 +135,37 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
             change(intent.getIntExtra(EXTRA_NAV_POSITION, 0));
             intent.removeExtra(EXTRA_NAV_POSITION);
         } else if (Intent.ACTION_SEND.equals(intent.getAction())) {
-            VideoActivity.push(this, intent.getStringExtra(Intent.EXTRA_TEXT));
+            handleSend(intent);
         } else if (Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null) {
             PermissionUtil.requestFile(this, allGranted -> checkType(intent));
         } else if (Intent.ACTION_SEARCH.equals(intent.getAction())) {
             String keyword = intent.getStringExtra(SearchManager.QUERY);
             if (!TextUtils.isEmpty(keyword)) SearchActivity.start(this, keyword);
         }
+    }
+
+    /**
+     * SEND 分发：text/plain 是分享面板里 OK影视 的唯一入口（总门已摘该 mime），
+     * 这里按内容再分——带文件流的、空文本、非网址文本（海阔口令/规则文本/
+     * magnet 等）转交总门 ImportActivity 分发；只有网址文本走推送播放。
+     * 文件分享只有 EXTRA_STREAM 没有 EXTRA_TEXT，旧逻辑无条件 push(null)
+     * 会在 VideoActivity.push 里 Uri.parse(null) 崩溃，此为根因修法之一。
+     */
+    private void handleSend(Intent intent) {
+        boolean hasStream = intent.getParcelableExtra(Intent.EXTRA_STREAM) != null;
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        String trimmed = text == null ? "" : text.trim();
+        boolean pushable = !hasStream && !trimmed.isEmpty()
+                && (trimmed.startsWith("http://") || trimmed.startsWith("https://")
+                || !Sniffer.getUrl(trimmed).equals(trimmed));
+        if (pushable) {
+            VideoActivity.push(this, text);
+            return;
+        }
+        Intent gate = new Intent(intent);
+        gate.setClass(this, ImportActivity.class);
+        gate.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(gate);
     }
 
     private void checkType(Intent intent) {

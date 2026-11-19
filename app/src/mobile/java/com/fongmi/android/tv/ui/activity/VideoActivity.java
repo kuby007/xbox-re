@@ -297,6 +297,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
 
     public static void push(FragmentActivity activity, String text) {
+        if (TextUtils.isEmpty(text)) return;
         if (FileChooser.isValid(activity, Uri.parse(text))) file(activity, FileChooser.getPathFromUri(Uri.parse(text)));
         else start(activity, Sniffer.getUrl(text));
     }
