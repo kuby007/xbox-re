@@ -101,6 +101,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
     public void onCreate() {
         super.onCreate();
         if (PlaybackRecoveryMonitor.isRecoveryProcess(this)) return;
+        // 海阔借面存量清理（2026-11-14 不留痕新规）：新版首启把音乐/阅读
+        // 自家存档里的海阔旧痕清掉（一次性、后台跑，判据见 HkTraceCleanup）。
+        com.fongmi.android.tv.api.hk.HkTraceCleanup.kick(this);
         PlaybackMemoryMonitor.process().initialize(this);
         PlaybackSystemConditionMonitor.process().initialize(this);
         Setting.applyLanguage();
