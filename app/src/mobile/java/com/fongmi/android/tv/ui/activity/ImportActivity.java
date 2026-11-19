@@ -287,7 +287,7 @@ public class ImportActivity extends AppCompatActivity {
                         if (doneToast != null) ToastUtil.show(ImportActivity.this, doneToast, Toast.LENGTH_LONG);
                         RefreshEvent.home();
                         offerLanThen(() -> {
-                            startActivity(new Intent(ImportActivity.this, HomeActivity.class));
+                            startActivity(new Intent(ImportActivity.this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                             finish();
                         });
                     }
@@ -774,7 +774,7 @@ public class ImportActivity extends AppCompatActivity {
                     @Override
                     public void success() {
                         offerLanThen(() -> {
-                            startActivity(new Intent(ImportActivity.this, HomeActivity.class));
+                            startActivity(new Intent(ImportActivity.this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                             finish();
                         });
                     }
@@ -944,7 +944,7 @@ public class ImportActivity extends AppCompatActivity {
             try {
                 Intent it = new Intent(Intent.ACTION_VIEW, uri);
                 it.setClass(this, HkPageActivity.class);
-                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(it);
                 finish();
             } catch (Exception e) {
@@ -960,6 +960,7 @@ public class ImportActivity extends AppCompatActivity {
             it.setAction(Intent.ACTION_SEND);
             it.setType("text/plain");
             it.putExtra(Intent.EXTRA_TEXT, src.getStringExtra(Intent.EXTRA_TEXT));
+            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(it);
         } catch (Exception ignored) {
         }
@@ -972,7 +973,7 @@ public class ImportActivity extends AppCompatActivity {
             try {
                 Intent it = new Intent(Intent.ACTION_VIEW, uri);
                 it.setClass(this, HomeActivity.class);
-                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(it);
                 finish();
             } catch (Exception e) {
@@ -987,7 +988,7 @@ public class ImportActivity extends AppCompatActivity {
             try {
                 Intent it = new Intent(Intent.ACTION_VIEW, uri);
                 it.setClass(this, com.fongmi.android.tv.localbook.LocalBookOpenActivity.class);
-                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(it);
                 finish();
             } catch (Exception e) {
