@@ -128,6 +128,20 @@
         <item name="isLightTheme">true</item>
     </style>
 
+    <style name="ThemeOverlay.WebHTV.Dialog.MuseDark" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:colorBackground">@color/zkmd_colorSurface</item>
+        <item name="colorSurface">@color/zkmd_colorSurface</item>
+        <item name="colorOnSurface">@color/zkmd_colorOnSurface</item>
+        <item name="colorOnSurfaceVariant">@color/zkmd_colorOnSurfaceVariant</item>
+        <item name="colorPrimary">@color/zkmd_colorPrimary</item>
+        <item name="colorPrimaryContainer">@color/zkmd_colorPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/zkmd_colorOnPrimaryContainer</item>
+        <item name="colorSurfaceContainer">@color/zkmd_colorSurfaceVariant</item>
+        <item name="colorOutlineVariant">@color/zkmd_colorOutlineVariant</item>
+        <item name="webhtvDialogPanel">@color/zkmd_colorSurface</item>
+        <item name="isLightTheme">false</item>
+    </style>
+
     <!-- 全局静态主题各自的弹窗主题：与 Theme.WebHTV.LightDialog 同构，
          取值换成对应主题的令牌色。ThemeEngine.dialogThemeRes() 按当前主题选用。
          弹窗跟随主题（用户 2026-11-18 定）：深色主题下弹窗即深色面板。 -->
@@ -198,6 +212,29 @@
         <item name="colorControlActivated">@color/zkm_colorPrimary</item>
         <item name="webhtvDialogPanel">@color/zkm_colorSurface</item>
         <item name="isLightTheme">true</item>
+    </style>
+
+    <style name="Theme.WebHTV.Dialog.MuseDark" parent="Theme.Material3.Dark.Dialog.Alert">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/transparent</item>
+        <item name="android:colorBackground">@color/zkmd_colorSurface</item>
+        <item name="android:textColorPrimary">@color/zkmd_colorOnSurface</item>
+        <item name="android:textColorSecondary">@color/zkmd_colorOnSurfaceVariant</item>
+        <item name="android:textColorHint">@color/zkmd_colorOnSurfaceVariant</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:textCursorDrawable">@drawable/shape_cursor_dialog</item>
+        <item name="colorSurface">@color/zkmd_colorSurface</item>
+        <item name="colorOnSurface">@color/zkmd_colorOnSurface</item>
+        <item name="colorOnSurfaceVariant">@color/zkmd_colorOnSurfaceVariant</item>
+        <item name="colorPrimary">@color/zkmd_colorPrimary</item>
+        <item name="colorPrimaryContainer">@color/zkmd_colorPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/zkmd_colorOnPrimaryContainer</item>
+        <item name="colorSurfaceContainer">@color/zkmd_colorSurfaceVariant</item>
+        <item name="colorOutlineVariant">@color/zkmd_colorOutlineVariant</item>
+        <item name="colorControlNormal">@color/zkmd_colorOnSurfaceVariant</item>
+        <item name="colorControlActivated">@color/zkmd_colorPrimary</item>
+        <item name="webhtvDialogPanel">@color/zkmd_colorSurface</item>
+        <item name="isLightTheme">false</item>
     </style>
 
     <style name="TextAppearance.WebHTV.LightDialogSliderLabel" parent="TextAppearance.MaterialComponents.Tooltip">

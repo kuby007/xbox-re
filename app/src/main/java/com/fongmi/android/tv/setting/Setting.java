@@ -291,7 +291,7 @@ public class Setting {
     /** 全局主题下标：0 默认 / 1 霜白浮雕 / 2 玻璃紧凑 / 3 Muse（与 AppTheme.ALL 同步，门禁校验）。纯读：不在读路径里写偏好，迁移见 migrateAppThemeOnce()。 */
     public static int getAppTheme() {
         int id = Prefers.getInt("app_theme", 0);
-        return id >= 0 && id < 4 ? id : 0;
+        return id >= 0 && id < 5 ? id : 0;
     }
 
     /**

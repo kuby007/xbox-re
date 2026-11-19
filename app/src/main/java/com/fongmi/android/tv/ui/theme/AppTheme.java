@@ -60,6 +60,7 @@ public final class AppTheme {
         list.add(new AppTheme(1, "霜白 · 浮雕", "冷白浮雕质感，墨绿点缀，上下双向阴影把控件「托」起来"));
         list.add(new AppTheme(2, "玻璃 · 紧凑", "冷蓝雾面，五列小格，一屏看全集"));
         list.add(new AppTheme(3, "Muse", "暖纸底色、暖墨字、陶土橙点缀，Muse App 同款观感"));
+        list.add(new AppTheme(4, "Muse · 深", "暖炭底色、暖灰字、珊瑚橙点缀，Claude 深色同款观感"));
         return Collections.unmodifiableList(list);
     }
 }

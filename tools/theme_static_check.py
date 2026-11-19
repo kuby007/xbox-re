@@ -21,13 +21,13 @@ def rd(p):
         ck(False, '文件缺失: ' + p)
         return ''
 
-print('== 四套主题 ==')
+print('== 五套主题 ==')
 app = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/AppTheme.java')
 ids = [('0' if i == 'DEFAULT' else i, n) for i, n in
        re.findall(r'new AppTheme\((DEFAULT|\d+), "([^"]+)"', app)]
-ck(len(ids) == 4, 'AppTheme.ALL 恰好 4 套，实际 %s' % (ids,))
-ck([i for i, _ in ids] == ['0', '1', '2', '3'], 'id 连续 0/1/2/3')
-ck('玻璃 · 紧凑' in app and '霜白 · 浮雕' in app and '"Muse"' in app, '保留霜白浮雕、玻璃紧凑与 Muse')
+ck(len(ids) == 5, 'AppTheme.ALL 恰好 5 套，实际 %s' % (ids,))
+ck([i for i, _ in ids] == ['0', '1', '2', '3', '4'], 'id 连续 0/1/2/3/4（只追加）')
+ck('玻璃 · 紧凑' in app and '霜白 · 浮雕' in app and '"Muse"' in app and 'Muse · 深' in app, '保留霜白浮雕、玻璃紧凑、Muse 与 Muse · 深')
 ck('琉璃 · 晨雾' not in app and '霓虹 · 极夜' not in app and '玻璃 · 深潜' not in app, '已删另外三套')
 
 print('\n== 编译期静态链 ==')
@@ -37,7 +37,7 @@ try:
 except ET.ParseError as e:
     ck(False, 'theme_global.xml 解析失败: %s' % e)
 styles = re.findall(r'<style name="([^"]+)" parent="([^"]*)"', tg)
-ck(len(styles) == 3, '恰好 3 个非默认静态 style，实际 %s' % (styles,))
+ck(len(styles) == 4, '恰好 4 个非默认静态 style，实际 %s' % (styles,))
 ck(all(parent == 'Theme.App' for _, parent in styles), 'parent 均为 Theme.App 完整链，不是 parent=""')
 engine = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
 ck('applyStyle' not in engine, 'ThemeEngine 不再 applyStyle')
@@ -64,7 +64,7 @@ setting = rd('app/src/main/java/com/fongmi/android/tv/setting/Setting.java')
 m = re.search(r'public static int getAppTheme\(\) \{(.*?)\n    \}', setting, re.S)
 ck(m is not None and 'Prefers.put' not in m.group(1), 'getAppTheme() 纯读，无写回')
 ck('migrateAppThemeOnce' in setting and 'app_theme_migrated_v2' in setting, '一次性迁移带标记位')
-ck('id < 4' in setting, 'getAppTheme() 合法范围与 AppTheme 4 套同步')
+ck('id < 5' in setting, 'getAppTheme() 合法范围与 AppTheme 5 套同步')
 app_java = rd('app/src/main/java/com/fongmi/android/tv/App.java')
 ck('Setting.migrateAppThemeOnce()' in app_java, 'App 启动时执行迁移')
 
@@ -93,6 +93,9 @@ pairs = [
     ('Muse 主文字/面', 'zkm_colorOnSurface', 'zkm_colorSurface'),
     ('Muse 次文字/次面', 'zkm_colorOnSurfaceVariant', 'zkm_colorSurfaceVariant'),
     ('Muse 主按钮字/主色', 'zkm_colorOnPrimary', 'zkm_colorPrimary'),
+    ('Muse深 主文字/面', 'zkmd_colorOnSurface', 'zkmd_colorSurface'),
+    ('Muse深 次文字/次面', 'zkmd_colorOnSurfaceVariant', 'zkmd_colorSurfaceVariant'),
+    ('Muse深 主按钮字/主色', 'zkmd_colorOnPrimary', 'zkmd_colorPrimary'),
 ]
 for label, fg_name, bg_name in pairs:
     fg, bg = colors.get(fg_name), colors.get(bg_name)
@@ -142,8 +145,8 @@ ck('tag_theme_static' not in lb_act, 'D-5 leanback 搜索页不再打已退役�
 shape = rd('app/src/main/res/drawable/shape_shell_proxy_dialog.xml')
 ck('?attr/webhtvDialogPanel' in shape, 'D-1a 弹窗面板底走 webhtvDialogPanel attr')
 main_styles = rd('app/src/main/res/values/styles.xml')
-ck(all(n in main_styles for n in ('Theme.WebHTV.Dialog.Frost', 'Theme.WebHTV.Dialog.Glass', 'Theme.WebHTV.Dialog.Muse')),
-   'D-1a 三套静态主题各有弹窗主题')
+ck(all(n in main_styles for n in ('Theme.WebHTV.Dialog.Frost', 'Theme.WebHTV.Dialog.Glass', 'Theme.WebHTV.Dialog.Muse', 'Theme.WebHTV.Dialog.MuseDark')),
+   'D-1a 四套静态主题各有弹窗主题')
 engine = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
 ck('dialogThemeRes' in engine and 'styleDialog' not in engine,
    'D-1a ThemeEngine 提供 dialogThemeRes 且已删除 styleDialog 运行时重绘')
@@ -370,8 +373,9 @@ ck('Theme_WebHTV_LightDialog' not in _ad and 'dialogThemeRes' in _ad,
 print('\n== F-5 弹窗 overlay 改走 dialogOverlayRes ==')
 _te = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
 ck('dialogOverlayRes' in _te and 'ThemeOverlay_WebHTV_Dialog_Frost' in _te
-   and 'ThemeOverlay_WebHTV_Dialog_Glass' in _te and 'ThemeOverlay_WebHTV_Dialog_Muse' in _te,
-   'F-5 ThemeEngine.dialogOverlayRes 已建立（四主题 overlay 路由）')
+   and 'ThemeOverlay_WebHTV_Dialog_Glass' in _te and 'ThemeOverlay_WebHTV_Dialog_Muse' in _te
+   and 'ThemeOverlay_WebHTV_Dialog_MuseDark' in _te,
+   'F-5 ThemeEngine.dialogOverlayRes 已建立（五主题 overlay 路由）')
 _hard = []
 for _p in _g2.glob(os.path.join(root, 'app/src/*/java/**/*.java'), recursive=True):
     if _p.endswith('ui/theme/ThemeEngine.java'):

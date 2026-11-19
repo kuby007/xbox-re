@@ -99,4 +99,34 @@
         <item name="android:itemTextAppearance">@style/ZakaPopupText2</item>
     </style>
 
+    <!-- 4 · Muse · 深（暖炭深色，tweakcn Claude 深色变体：炭底、暖灰字、珊瑚橙点缀） -->
+    <style name="Theme_Global_MuseDark" parent="Theme.App">
+        <item name="isLightTheme">false</item>
+        <item name="android:colorBackground">@color/zkmd_colorBackground</item>
+        <item name="android:windowBackground">@color/zkmd_colorBackground</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorPrimary">@color/zkmd_colorPrimary</item>
+        <item name="colorOnPrimary">@color/zkmd_colorOnPrimary</item>
+        <item name="colorPrimaryContainer">@color/zkmd_colorPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/zkmd_colorOnPrimaryContainer</item>
+        <item name="colorSecondary">@color/zkmd_colorSecondary</item>
+        <item name="colorOnSecondary">@color/zkmd_colorOnSecondary</item>
+        <item name="colorSurface">@color/zkmd_colorSurface</item>
+        <item name="webhtvDialogPanel">@color/zkmd_colorSurface</item>
+        <item name="colorOnSurface">@color/zkmd_colorOnSurface</item>
+        <item name="colorSurfaceVariant">@color/zkmd_colorSurfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/zkmd_colorOnSurfaceVariant</item>
+        <item name="colorSurfaceContainer">@color/zkmd_colorSurfaceVariant</item>
+        <item name="colorOutline">@color/zkmd_colorOutline</item>
+        <item name="colorOutlineVariant">@color/zkmd_colorOutlineVariant</item>
+        <item name="colorControlHighlight">@color/zkmd_colorControlHighlight</item>
+        <item name="android:popupMenuStyle">@style/ZakaPopupMenu5</item>
+        <item name="popupMenuStyle">@style/ZakaPopupMenu5</item>
+        <item name="actionOverflowMenuStyle">@style/ZakaPopupMenu5</item>
+        <item name="android:contextPopupMenuStyle">@style/ZakaPopupMenu5</item>
+        <item name="android:textAppearanceLargePopupMenu">@style/ZakaPopupText5</item>
+        <item name="android:textAppearanceSmallPopupMenu">@style/ZakaPopupText5</item>
+        <item name="android:itemTextAppearance">@style/ZakaPopupText5</item>
+    </style>
+
 </resources>

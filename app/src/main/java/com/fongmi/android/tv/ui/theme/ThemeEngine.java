@@ -28,7 +28,8 @@ public final class ThemeEngine {
             0,
             R.style.Theme_Global_Frost,
             R.style.Theme_Global_GlassCompact,
-            R.style.Theme_Global_Muse
+            R.style.Theme_Global_Muse,
+            R.style.Theme_Global_MuseDark
     };
 
     private static boolean installed;
@@ -128,6 +129,8 @@ public final class ThemeEngine {
                 return R.style.Theme_WebHTV_Dialog_Glass;
             case 3:
                 return R.style.Theme_WebHTV_Dialog_Muse;
+            case 4:
+                return R.style.Theme_WebHTV_Dialog_MuseDark;
             default:
                 return R.style.Theme_WebHTV_LightDialog;
         }
@@ -147,6 +150,8 @@ public final class ThemeEngine {
                 return R.style.ThemeOverlay_WebHTV_Dialog_Glass;
             case 3:
                 return R.style.ThemeOverlay_WebHTV_Dialog_Muse;
+            case 4:
+                return R.style.ThemeOverlay_WebHTV_Dialog_MuseDark;
             default:
                 return R.style.ThemeOverlay_WebHTV_LightDialog;
         }

@@ -45,4 +45,15 @@
         <item name="android:textSize">15sp</item>
     </style>
 
+    <style name="ZakaPopupMenu5" parent="Widget.AppCompat.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/bg_popup_theme5</item>
+        <item name="android:overlapAnchor">false</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
+    </style>
+
+    <style name="ZakaPopupText5" parent="TextAppearance.AppCompat.Widget.PopupMenu.Large">
+        <item name="android:textColor">@color/zkmd_popup_text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
 </resources>

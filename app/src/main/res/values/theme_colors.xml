@@ -109,4 +109,22 @@
     <color name="zkm_colorOutline">#C9BBA9</color>
     <color name="zkm_colorOutlineVariant">#E3DACA</color>
     <color name="zkm_colorControlHighlight">#1FB4552D</color>
+
+    <!-- Muse · 深（id=4）：tweakcn Claude 预设深色变体。暖炭底、暖灰字、官方珊瑚 #D97757；
+         onPrimary 用底色墨字（白字压珊瑚仅 3.1:1，过不了 4.5 门禁，玻璃主题同例）。 -->
+    <color name="zkmd_colorBackground">#262624</color>
+    <color name="zkmd_colorPrimary">#D97757</color>
+    <color name="zkmd_colorOnPrimary">#262624</color>
+    <color name="zkmd_colorPrimaryContainer">#B05730</color>
+    <color name="zkmd_colorOnPrimaryContainer">#FAF9F5</color>
+    <color name="zkmd_colorSecondary">#B7B5A9</color>
+    <color name="zkmd_colorOnSecondary">#1B1B19</color>
+    <color name="zkmd_colorSurface">#30302E</color>
+    <color name="zkmd_colorOnSurface">#C3C0B6</color>
+    <color name="zkmd_colorSurfaceVariant">#1B1B19</color>
+    <color name="zkmd_colorOnSurfaceVariant">#B7B5A9</color>
+    <color name="zkmd_colorOutline">#52514A</color>
+    <color name="zkmd_colorOutlineVariant">#3E3E38</color>
+    <color name="zkmd_colorControlHighlight">#33D97757</color>
+    <color name="zkmd_popup_text">#C3C0B6</color>
 </resources>
