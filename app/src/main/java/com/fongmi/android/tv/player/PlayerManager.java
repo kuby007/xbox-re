@@ -317,6 +317,10 @@ public class PlayerManager implements ParseCallback {
         return spec != null ? spec.getUrl() : null;
     }
 
+    public PlaySpec getSpec() {
+        return spec;
+    }
+
     public String getKey() {
         return spec != null ? spec.getKey() : null;
     }
