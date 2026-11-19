@@ -49,7 +49,6 @@ public final class R {
         public static final int item_movie_one_col_nopic = com.fongmi.android.tv.R.layout.item_movie_one_col_nopic;
         public static final int item_article_flex_btn_item = com.fongmi.android.tv.R.layout.item_article_flex_btn_item;
         public static final int item_input = com.fongmi.android.tv.R.layout.item_input;
-        public static final int xpopup_confirm_input_max = com.fongmi.android.tv.R.layout.xpopup_confirm_input_max;
     }
 
     public static final class id {
@@ -327,8 +326,6 @@ public final class R {
         public static final int ripple_trans2 = com.fongmi.android.tv.R.drawable.ripple_trans2;
         public static final int ripple_gray_corners = com.fongmi.android.tv.R.drawable.ripple_gray_corners;
         public static final int home_left_menu = com.fongmi.android.tv.R.drawable.home_left_menu;
-        public static final int ic_arrow_start = com.fongmi.android.tv.R.drawable.ic_arrow_start;
-        public static final int ic_arrow_end = com.fongmi.android.tv.R.drawable.ic_arrow_end;
     }
 
     public static final class color {
