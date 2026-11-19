@@ -10,9 +10,6 @@ lxml==5.3.0
 pyquery==2.1.0
 cachetools==7.2.1
 pycryptodome==3.21.0
-cryptography==50.0.2
-cffi==2.0.0
-pycparser==3.11
 typing_extensions==4.16.0
 ujson==5.11.0
 PySocks==1.7.1
