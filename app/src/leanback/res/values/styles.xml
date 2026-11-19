@@ -18,6 +18,7 @@
         <item name="webhtvDialogPanel">@color/white</item>
         <item name="webhtvOnWallpaper">@color/white</item>
         <item name="webhtvOnWallpaperShadow">#80000000</item>
+        <item name="webhtvDetailScrim">@color/transparent</item>
         <item name="webhtvRadiusCard">8dp</item>
         <item name="webhtvRadiusDialog">8dp</item>
         <item name="webhtvRadiusPopup">12dp</item>

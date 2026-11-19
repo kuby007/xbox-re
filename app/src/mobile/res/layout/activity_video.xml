@@ -22,6 +22,13 @@
         android:background="@drawable/shape_video_context_scrim_top" />
 
     <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/video"
+        android:layout_alignParentBottom="true"
+        android:background="?attr/webhtvDetailScrim" />
+
+    <View
         android:id="@+id/statusBar"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -459,7 +466,7 @@
                                 android:layout_weight="1"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="@color/white"
+                                android:textColor="?attr/colorOnSurface"
                                 android:textSize="@dimen/text_h1"
                                 tools:text="慶餘年第二季" />
 
@@ -472,7 +479,7 @@
                                 android:ellipsize="end"
                                 android:maxWidth="112dp"
                                 android:singleLine="true"
-                                android:textColor="@color/white_80"
+                                android:textColor="?attr/colorOnSurfaceVariant"
                                 android:textSize="@dimen/text_aux"
                                 tools:text="更新至第30集" />
 
@@ -494,7 +501,7 @@
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
                                 android:singleLine="true"
-                                android:textColor="@color/white_80"
+                                android:textColor="?attr/colorOnSurfaceVariant"
                                 android:textSize="@dimen/text_aux"
                                 tools:text="站源：泥巴" />
 
@@ -508,7 +515,7 @@
                                 android:ellipsize="end"
                                 android:maxWidth="160dp"
                                 android:singleLine="true"
-                                android:textColor="@color/white_80"
+                                android:textColor="?attr/colorOnSurfaceVariant"
                                 android:textSize="@dimen/text_aux"
                                 tools:text="導演：FongMi" />
 
@@ -522,7 +529,7 @@
                             android:layout_marginTop="8dp"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/white_80"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             android:textSize="@dimen/text_aux"
                             tools:text="演員：FongMi" />
 
@@ -543,7 +550,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/detail_content"
-                            android:textColor="@color/white_70"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             android:textSize="@dimen/text_h2" />
 
                         <com.google.android.material.textview.MaterialTextView
@@ -556,7 +563,7 @@
                             android:ellipsize="end"
                             android:lineSpacingExtra="3dp"
                             android:maxLines="2"
-                            android:textColor="@color/white_90"
+                            android:textColor="?attr/colorOnSurface"
                             android:textSize="@dimen/text_body"
                             tools:text="一個身世神秘的少年范閒，因對自身身世的好奇而離開故鄉澹州，前赴南慶京都。" />
 
@@ -576,7 +583,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/detail_flag"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/colorOnSurface"
                             android:textSize="@dimen/text_h2" />
 
                         <View
@@ -667,7 +674,7 @@
                         android:layout_marginTop="14dp"
                         android:layout_marginEnd="16dp"
                         android:text="@string/detail_quality"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="@dimen/text_aux"
                         android:visibility="gone"
                         tools:visibility="visible" />
@@ -700,7 +707,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/detail_episode"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/colorOnSurface"
                             android:textSize="@dimen/text_h2" />
 
                         <View

@@ -205,10 +205,7 @@ print('\n== 阶段D-4 长尾白字 A/B 分类 ==')
 B_EXEMPT = {
     "leanback/res/layout/activity_crash.xml",
     "leanback/res/layout/activity_video.xml",
-    "leanback/res/layout/adapter_array.xml",
     "leanback/res/layout/adapter_keyboard_text.xml",
-    "leanback/res/layout/adapter_part.xml",
-    "leanback/res/layout/adapter_quick.xml",
     "leanback/res/layout/adapter_search.xml",
     "leanback/res/layout/adapter_search_record.xml",
     "leanback/res/layout/adapter_search_word.xml",
@@ -246,7 +243,6 @@ B_EXEMPT = {
     "main/res/layout/view_player_osd.xml",
     "mobile/res/layout/activity_live.xml",
     "mobile/res/layout/activity_video.xml",
-    "mobile/res/layout/adapter_quick.xml",
     "mobile/res/layout/adapter_search.xml",
     "mobile/res/layout/dialog_danmaku.xml",
     "mobile/res/layout/dialog_danmaku_search.xml",
@@ -413,6 +409,24 @@ for _df, _da in (('shape_shell_proxy_dialog.xml', 'webhtvRadiusDialog'),
     ck(bool(_radii) and all(r == '?attr/' + _da for r in _radii),
        'G %s 圆角已走 ?attr/%s（实际 %s）' % (_df, _da, _radii))
 ck(os.path.exists(os.path.join(root, 'tools/tweakcn_to_theme.py')), 'G tweakcn 转换脚本存在')
+
+print('\n== I 详情页文字随主题（播放器内不动） ==')
+_mv = rd('app/src/mobile/res/layout/activity_video.xml')
+_mt = _mv[_mv.index('android:id="@+id/name"'):]
+ck('textColor="@color/white' not in _mt and _mt.count('?attr/colorOnSurface') >= 5,
+   'I 手机详情段文字走主题角色（音频舞台在 name 之前，未触碰）')
+_lv = rd('app/src/leanback/res/layout/activity_video.xml')
+_lt = _lv[_lv.index('android:id="@+id/name"'):]
+ck('textColor="@color/white' not in _lt and _lt.count('?attr/colorOnSurface') >= 10,
+   'I TV 详情段文字走主题角色')
+ck('?attr/webhtvDetailScrim' in _mv and '?attr/webhtvDetailScrim' in _lv, 'I 双端详情页已加主题衬底')
+_tg2 = rd('app/src/main/res/values/theme_global.xml')
+ck('#EBFAFCFE' in _tg2 and '#EBFFFEFB' in _tg2, 'I 霜白/Muse 衬底为各自 surface 约 92%')
+ck('<item android:color="?attr/colorOnSurface" />' in rd('app/src/mobile/res/color/selector_video_text.xml')
+   and '<item android:color="?attr/colorOnSurface" />' in rd('app/src/leanback/res/color/text.xml'),
+   'I 集数/线路文字选择器默认态走主题角色')
+ck('?attr/colorSurfaceContainer' in rd('app/src/mobile/res/color/selector_quick_search_item.xml'),
+   'I 快捷卡卡底走主题面')
 
 print('\n== H 压壁纸前景随主题（webhtvOnWallpaper） ==')
 _at = rd('app/src/main/res/values/attrs.xml')
