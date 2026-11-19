@@ -58,7 +58,7 @@ public class PyLoader {
                 // Loader 构造时已启动 Python；按当前总闸刷新 os.environ，
                 // 让 requests / urllib 立即走代理，无需重载脚本、无需改 ext。
                 ProxyEnv.apply(SiteFeature.globalUrl());
-                Spider spider = loader.spider(api);
+                Spider spider = loader.spider(api, key);
                 spider.siteKey = key;
                 spider.init(App.get(), normalizeExt(ext));
                 return spider;

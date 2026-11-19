@@ -106,7 +106,7 @@ def _fix_pics(spider_obj, result):
     return result
 
 
-def spider(cache, source, file_name=None):
+def spider(cache, source, file_name=None, site_key=None):
     name = file_name or "spider.py"
     if len(name) > 100 or "\n" in name or "class Spider" in name:
         name = "spider.py"
@@ -121,7 +121,7 @@ def spider(cache, source, file_name=None):
     mod_name = name.split('.')[0] + '_' + str(next(_module_seq))
     from importlib.machinery import SourceFileLoader
     raw = SourceFileLoader(mod_name, path).load_module().Spider()
-    _bind_ng(raw, name)
+    _bind_ng(raw, name, site_key)
     return _Runner(raw) if _Runner is not None else raw
 
 
@@ -476,7 +476,7 @@ class _NgRuntime:
         self._closed = True
 
 
-def _bind_ng(raw, file_name):
+def _bind_ng(raw, file_name, site_key=None):
     try:
         from runtime.net import NetAdapter, LocalAdapter, JsAdapter
         from runtime.dialog import DialogAdapter
@@ -484,7 +484,7 @@ def _bind_ng(raw, file_name):
         from com.github.catvod.utils import Local as _Local
         from com.github.catvod.utils import Js as _Js
 
-        key = file_name.rsplit('.', 1)[0] if file_name else 'spider'
+        key = site_key if site_key else (file_name.rsplit('.', 1)[0] if file_name else 'spider')
         runtime = _NgRuntime()
         runtime.track(raw)
         raw.net = NetAdapter(_Net(_host(), key))

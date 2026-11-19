@@ -88,10 +88,17 @@ public class Loader {
     }
 
     public Spider spider(String api) {
+        return spider(api, "");
+    }
+
+    // siteKey: the real site key from PyLoader, forwarded so the python
+    // side can bind its new-gen adapters (net/local/siteKey) per site
+    // instead of per script file name.
+    public Spider spider(String api, String siteKey) {
         String name = scriptName(api);
         String source = source(api, name);
         PyObject obj;
-        java.util.concurrent.Future<PyObject> create = CREATE_EXECUTOR.submit(() -> app.callAttr("spider", Path.py().getAbsolutePath(), source, name));
+        java.util.concurrent.Future<PyObject> create = CREATE_EXECUTOR.submit(() -> app.callAttr("spider", Path.py().getAbsolutePath(), source, name, siteKey));
         try {
             obj = create.get(60, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
