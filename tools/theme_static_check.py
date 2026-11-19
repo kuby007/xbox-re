@@ -196,7 +196,7 @@ ck('boxBackgroundColor="?attr/colorSurfaceContainer"' in _d3 and 'boxBackgroundC
 print('\n== 阶段D-4 长尾白字 A/B 分类 ==')
 # B 类 = 文字位于媒体/自带深色设计面上（播放器与控制层、弹幕、Lab 豁免页、
 # 海报与抓帧条目、玻璃面板弹窗、键盘/站点等自带选择器底的条目、XPopup 深色变体、
-# TV 首页与崩溃页）。这些文件保留 @color/white 系文字，属设计豁免；
+# TV 首页与崩溃页、手机首页压壁纸片名 adapter_vod*——F-2 由 A 类回判 B 类）。这些文件保留 @color/white 系文字，属设计豁免；
 # 清单外任何布局再出现白色文字即判失败，防止长尾回潮。
 B_EXEMPT = {
     "leanback/res/layout/activity_crash.xml",
@@ -246,6 +246,9 @@ B_EXEMPT = {
     "mobile/res/layout/activity_video.xml",
     "mobile/res/layout/adapter_quick.xml",
     "mobile/res/layout/adapter_search.xml",
+    "mobile/res/layout/adapter_vod.xml",
+    "mobile/res/layout/adapter_vod_list.xml",
+    "mobile/res/layout/adapter_vod_oval.xml",
     "mobile/res/layout/dialog_danmaku.xml",
     "mobile/res/layout/dialog_danmaku_search.xml",
     "mobile/res/layout/dialog_danmaku_setting.xml",
@@ -341,7 +344,7 @@ ck(not _media_tinted, 'F-1 播放/详情/OSD 媒体面矢量保持设计白色�
 print('\n== F-2 首页片名压壁纸 + chip 色对 ==')
 for _vf in ('adapter_vod', 'adapter_vod_list', 'adapter_vod_oval'):
     _vx = rd('app/src/mobile/res/layout/%s.xml' % _vf)
-    _seg = _vx[_vx.index('@+id/name'):_vx.index('@+id/name') + 600]
+    _seg = _vx[_vx.index('android:id="@+id/name"'):_vx.index('android:id="@+id/name"') + 600]
     ck('?attr/colorOnSurface' not in _seg and '@color/white' in _seg,
        'F-2 %s 片名保持白色（压壁纸面，不跟浅色主题变深）' % _vf)
 _st = rd('app/src/mobile/res/color/selector_text.xml')
