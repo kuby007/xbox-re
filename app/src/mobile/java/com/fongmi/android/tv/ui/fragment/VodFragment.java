@@ -176,6 +176,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         mBinding.link.setOnClickListener(this::onLink);
         mBinding.title.setOnClickListener(this::onSite);
         mBinding.title.setOnLongClickListener(this::reloadConfig);
+        mBinding.title.setTextColor(MaterialColors.getColor(requireContext(), R.attr.webhtvOnWallpaper, Color.WHITE));
         mBinding.typeMore.setOnTouchListener(this::onTypeMoreTouch);
         mBinding.typeMore.setOnClickListener(this::onTypeMore);
         mBinding.filter.setOnClickListener(this::onFilter);

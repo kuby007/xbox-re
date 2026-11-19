@@ -424,11 +424,12 @@ ck('<item name="webhtvOnWallpaper">@color/zk2_colorOnSurface</item>' in _tg
    and '<item name="webhtvOnWallpaper">@color/zkm_colorOnSurface</item>' in _tg,
    'H 霜白/Muse 覆盖为各自墨色')
 ck('?attr/webhtvOnWallpaper' in rd('app/src/mobile/res/color/selector_nav.xml'), 'H 底部导航未选态走 attr')
-ck(rd('app/src/mobile/res/menu/menu_vod.xml').count('?attr/webhtvOnWallpaper') >= 6, 'H 顶栏菜单图标走 attr')
+ck('webhtvOnWallpaper' not in rd('app/src/mobile/res/menu/menu_vod.xml'), 'H 防崩溃：menu_vod 静态 tint 不用自定义 attr（运行时重建着色）')
 _vf2 = rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java')
-ck('R.attr.webhtvOnWallpaper' in _vf2, 'H 顶栏运行时图标 tint 走 attr')
+ck('R.attr.webhtvOnWallpaper' in _vf2 and 'mBinding.title.setTextColor' in _vf2, 'H 顶栏图标 tint 与标题色运行时走 attr')
 for _sp in ('app/src/main/res/values/styles.xml', 'app/src/mobile/res/values/styles.xml'):
-    ck('<item name="android:textColor">?attr/webhtvOnWallpaper</item>' in rd(_sp), 'H 顶栏标题走 attr：%s' % _sp)
+    _tb = rd(_sp).split('ToolbarTextAppearance')[1].split('</style>')[0]
+    ck('webhtvOnWallpaper' not in _tb and '@color/white' in _tb, 'H 防崩溃：ToolbarTextAppearance 保持白色（工具栏构造期解析不了自定义 attr）：%s' % _sp)
 ck(rd('app/src/leanback/res/layout/activity_home.xml').count('?attr/webhtvOnWallpaper') == 2
    and '?attr/webhtvOnWallpaper' in rd('app/src/leanback/res/layout/adapter_home_button.xml'),
    'H TV 首页应用名/时钟/功能按钮走 attr')
