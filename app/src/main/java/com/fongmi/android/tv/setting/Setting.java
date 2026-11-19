@@ -85,10 +85,11 @@ public class Setting {
     public static final int WALL_MIDNIGHT_MOON = 34;
     public static final int WALL_CYAN_CRYSTAL = 35;
     public static final int WALL_LAVENDER_CRYSTAL = 36;
+    public static final int WALL_PURE_WHITE = 37;
     public static final int WALL_GREEN = 1;
 
     private static final int[] DEFAULT_WALLS = {
-            WALL_DAYLIGHT_MINIMAL, WALL_LAVENDER_CRYSTAL, WALL_PASTEL_PRISM, WALL_ROSE_VEIL, WALL_VIOLET_SMOKE,
+            WALL_DAYLIGHT_MINIMAL, WALL_PURE_WHITE, WALL_LAVENDER_CRYSTAL, WALL_PASTEL_PRISM, WALL_ROSE_VEIL, WALL_VIOLET_SMOKE,
             WALL_NEON_BERRY, WALL_MIDNIGHT_MOON, WALL_NEON_CYBER, WALL_DEEP_SPACE_GLASS, WALL_GRAPHITE_SMOKE,
             WALL_DREAM_PURPLE, WALL_SKY_MINT, WALL_POLAR_LIGHT_GLASS, WALL_GLASS_GRADIENT, WALL_CRYSTAL_SKY,
             WALL_BLUE_SILK, WALL_CYAN_CRYSTAL, WALL_MINT_GLACIER, WALL_AURORA_GLASS, WALL_DEEP_SEA,
@@ -234,6 +235,7 @@ public class Setting {
         if (wall == WALL_MIDNIGHT_MOON) return 0xFF4935B4;
         if (wall == WALL_CYAN_CRYSTAL) return 0xFF168BA6;
         if (wall == WALL_LAVENDER_CRYSTAL) return 0xFF8875D0;
+        if (wall == WALL_PURE_WHITE) return 0xFFFFFFFF;
         return 0xFF2B8ECB;
     }
 
@@ -265,6 +267,7 @@ public class Setting {
         if (wall == WALL_MIDNIGHT_MOON) return "午夜月影";
         if (wall == WALL_CYAN_CRYSTAL) return "水晶青蓝";
         if (wall == WALL_LAVENDER_CRYSTAL) return "薰衣水晶";
+        if (wall == WALL_PURE_WHITE) return "纯白";
         return "梦幻紫霞";
     }
 

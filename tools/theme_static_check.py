@@ -418,6 +418,16 @@ for _df, _da in (('shape_shell_proxy_dialog.xml', 'webhtvRadiusDialog'),
        'G %s 圆角已走 ?attr/%s（实际 %s）' % (_df, _da, _radii))
 ck(os.path.exists(os.path.join(root, 'tools/tweakcn_to_theme.py')), 'G tweakcn 转换脚本存在')
 
+print('\n== 内置纯白壁纸 ==')
+_st = rd('app/src/main/java/com/fongmi/android/tv/setting/Setting.java')
+_cw = rd('app/src/main/java/com/fongmi/android/tv/ui/custom/CustomWallView.java')
+ck('WALL_PURE_WHITE = 37' in _st and '"纯白"' in _st and '0xFFFFFFFF' in _st,
+   '纯白壁纸已登记（id=37 / 名字 / 兜底色）')
+ck('wallpaper_design_37_pure_white' in _cw, '纯白壁纸已映射设计图资源')
+ck(os.path.exists(os.path.join(root, 'app/src/mobile/res/drawable-nodpi/wallpaper_design_37_pure_white.webp'))
+   and os.path.exists(os.path.join(root, 'app/src/leanback/res/drawable-nodpi/wallpaper_design_37_pure_white.webp')),
+   '纯白壁纸双变体 webp 存在')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
