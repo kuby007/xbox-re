@@ -1,8 +1,20 @@
 <resources>
 
+    <!-- API 27+ 的 Theme.App 完整副本：Android 样式不跨 qualifier 合并，
+         本文件一旦定义 Theme.App 就会整体遮蔽默认 values 的同名样式，
+         因此 webhtv* 默认集必须与默认 Theme.App 逐项一致（门禁有断言），
+         只多出 v27 才有的 windowLayoutInDisplayCutoutMode。 -->
     <style name="Theme.App" parent="Theme.Base">
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <!-- 弹窗面板默认白色（弹窗浅色设计）；全局静态主题各自覆盖为其 surface -->
         <item name="webhtvDialogPanel">@color/white</item>
+        <item name="webhtvOnWallpaper">@color/white</item>
+        <item name="webhtvDetailTextShadow">@color/black_90</item>
+        <item name="webhtvOnWallpaperShadow">#80000000</item>
+        <item name="webhtvDetailScrim">@color/transparent</item>
+        <item name="webhtvRadiusCard">8dp</item>
+        <item name="webhtvRadiusDialog">8dp</item>
+        <item name="webhtvRadiusPopup">12dp</item>
     </style>
 
 </resources>

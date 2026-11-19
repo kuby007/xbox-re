@@ -536,6 +536,37 @@ ck('pairWallpaper' in _tr and 'WALL_PURE_WHITE' in _tr and 'WALL_MIDNIGHT_MOON' 
    and 'getWallType() != 0' in _tr,
    '切主题自动搭配壁纸（浅→纯白/深→午夜月影），且仅内置壁纸模式生效')
 
+print('\n== N 主题 attr 默认集全覆盖（values-v27 遮蔽防护） ==')
+# 教训（2026-11-19 真机崩溃）：values-v27 的 Theme.App 存根只有 2 项，Android
+# 样式不跨 qualifier 合并，API 27+ 上默认 Theme.App 的 webhtv* 默认值整体丢失；
+# 玻璃/Muse·深未自带 scrim 等定义，详情页硬解析 ?attr/webhtvDetailScrim 直接崩。
+# 断言一：双端 values 与 values-v27 的 Theme.App 中 webhtv* 默认集逐项一致。
+# 断言二：全库布局/样式引用的每个 webhtv* attr 在 Theme.App 有默认值（双端）。
+def _theme_app_webhtv(_p):
+    _m = re.search(r'<style name="Theme\.App"[^>]*>(.*?)</style>', rd(_p), re.S)
+    return dict(re.findall(r'<item name="(webhtv\w+)">([^<]+)</item>', _m.group(1))) if _m else {}
+for _flavor in ('mobile', 'leanback'):
+    _d = _theme_app_webhtv('app/src/%s/res/values/styles.xml' % _flavor)
+    _v = _theme_app_webhtv('app/src/%s/res/values-v27/styles.xml' % _flavor)
+    ck(bool(_d) and _d == _v,
+       'N %s values-v27 Theme.App 的 webhtv* 默认集与默认 values 逐项一致（默认 %d 项 / v27 %d 项）'
+       % (_flavor, len(_d), len(_v)))
+_refs = set()
+for _src in ('main', 'mobile', 'leanback'):
+    for _dp, _, _fns in os.walk(os.path.join(root, 'app/src/%s/res' % _src)):
+        for _fn in _fns:
+            if _fn.endswith('.xml'):
+                try:
+                    _refs |= set(re.findall(r'\?attr/(webhtv\w+)',
+                                            open(os.path.join(_dp, _fn), encoding='utf-8').read()))
+                except OSError:
+                    pass
+for _flavor in ('mobile', 'leanback'):
+    _d = _theme_app_webhtv('app/src/%s/res/values/styles.xml' % _flavor)
+    ck(_refs <= set(_d),
+       'N %s 全部被引用的 webhtv* attr（%d 个）在 Theme.App 有默认值，缺：%s'
+       % (_flavor, len(_refs), sorted(_refs - set(_d))))
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
