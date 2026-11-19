@@ -535,6 +535,14 @@ _tr = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeRuntime.java')
 ck('pairWallpaper' in _tr and 'WALL_PURE_WHITE' in _tr and 'WALL_MIDNIGHT_MOON' in _tr
    and 'getWallType() != 0' in _tr,
    '切主题自动搭配壁纸（浅→纯白/深→午夜月影），且仅内置壁纸模式生效')
+ck('pairedWallpaper' in _tr and 'restorePairedWallpaper' in _tr,
+   '搭配映射抽为共用 pairedWallpaper + restorePairedWallpaper（ThemeRuntime 单一出处）')
+for _sf in ('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingFragment.java',
+            'app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingActivity.java'):
+    _ss = rd(_sf)
+    _m = re.search(r'void setWallRefresh\(View view\) \{(.*?)\n    \}', _ss, re.S)
+    ck(_m is not None and 'restorePairedWallpaper' in _m.group(1) and 'putWall(0)' not in _m.group(1),
+       '壁纸行刷新按钮 = 恢复主题搭配壁纸（%s）' % _sf.split('/')[2])
 
 print('\n== N 主题 attr 默认集全覆盖（values-v27 遮蔽防护） ==')
 # 教训（2026-11-19 真机崩溃）：values-v27 的 Theme.App 存根只有 2 项，Android

@@ -27,6 +27,7 @@ import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
+import com.fongmi.android.tv.ui.theme.ThemeRuntime;
 import com.fongmi.android.tv.ui.dialog.AboutDialog;
 import com.fongmi.android.tv.ui.dialog.AppearanceDialog;
 import com.fongmi.android.tv.ui.dialog.ChoiceDialog;
@@ -263,8 +264,10 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
     }
 
     private void setWallRefresh(View view) {
-        Setting.putWall(0);
-        WallConfig.get().load(getCallback());
+        // 恢复当前主题的搭配壁纸（浅色→纯白 / 深色→午夜月影，映射在 ThemeRuntime）
+        ThemeRuntime.restorePairedWallpaper();
+        setWallText();
+        ConfigEvent.wall();
     }
 
     private boolean onWallHistory(View view) {

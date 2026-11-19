@@ -37,18 +37,39 @@ public final class ThemeRuntime {
     }
 
     /**
-     * 主题-壁纸搭配（用户 2026-11-19 定）：切到浅色静态主题自动配「纯白」壁纸，
-     * 深色静态主题自动配「午夜月影」。仅在内置壁纸模式（wall_type=0）下生效，
-     * 自定义图片/GIF/视频壁纸不覆盖；默认主题无固定明暗，不搭配。
-     * 一次性搭配：之后手动换的壁纸一直有效，直到下一次切主题才再搭配。
+     * 主题-壁纸搭配表（用户 2026-11-19 定）：浅色静态主题（霜白 1 / Muse 3）
+     * 配「纯白」，深色静态主题（玻璃 2 / Muse·深 4）配「午夜月影」；
+     * 无搭配的主题返回 -1。切主题搭配（pairWallpaper）与设置页「恢复主题
+     * 壁纸」（restorePairedWallpaper）共用这一份映射，不许另写硬编码。
+     */
+    public static int pairedWallpaper(int id) {
+        return switch (id) {
+            case 1, 3 -> Setting.WALL_PURE_WHITE;
+            case 2, 4 -> Setting.WALL_MIDNIGHT_MOON;
+            default -> -1;
+        };
+    }
+
+    /**
+     * 切主题时的一次性搭配：仅在内置壁纸模式（wall_type=0）下生效，
+     * 自定义图片/GIF/视频壁纸不覆盖。一次性：之后手动换的壁纸一直有效，
+     * 直到下一次切主题才再搭配。
      */
     private static void pairWallpaper(int id) {
         if (Setting.getWallType() != 0) return;
-        switch (id) {
-            case 1, 3 -> Setting.putWall(Setting.WALL_PURE_WHITE);
-            case 2, 4 -> Setting.putWall(Setting.WALL_MIDNIGHT_MOON);
-            default -> {
-            }
-        }
+        int wall = pairedWallpaper(id);
+        if (wall >= 0) Setting.putWall(wall);
+    }
+
+    /**
+     * 设置页壁纸行「恢复主题壁纸」按钮：强制回到当前主题的搭配壁纸
+     * （切回内置壁纸模式）。当前主题无搭配时返回 false，什么都不动。
+     */
+    public static boolean restorePairedWallpaper() {
+        int wall = pairedWallpaper(Setting.getAppTheme());
+        if (wall < 0) return false;
+        Setting.putWallType(0);
+        Setting.putWall(wall);
+        return true;
     }
 }
