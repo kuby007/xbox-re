@@ -24,6 +24,7 @@ import com.fongmi.android.tv.read.ReadingRouter;
 import com.fongmi.android.tv.read.ReadingSession;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.utils.FileChooser;
+import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.ScriptImport;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.ToastUtil;
@@ -744,14 +745,16 @@ public class ImportActivity extends AppCompatActivity {
     }
 
     private String resolveStablePath(Uri uri, String displayName) {
-        if ("file".equals(uri.getScheme())) return uri.getPath();
+        if ("file".equals(uri.getScheme())) return canonicalPath(uri.getPath());
         String path = FileChooser.getPathFromUri(uri);
-        if (path != null && new File(path).exists()) return path;
+        if (path != null && new File(path).exists()) return canonicalPath(path);
         try {
             byte[] bytes = readAll(uri, CONFIG_MAX_BYTES);
             if (bytes == null || bytes.length == 0) return null;
             String name = PluginFileJudge.sanitize(displayName);
             if (name == null) name = "imported.json";
+            // 副本落默认包根：名字撞脚本文件夹自己的扫描清单会把清单覆盖掉，避开
+            if (LocalScriptSource.STORE_FILE.equals(name)) name = "shared_" + name;
             File dest = ScriptImport.landBytes(ScriptImport.defaultRoot(), name, bytes);
             return dest == null ? null : dest.getAbsolutePath();
         } catch (Exception e) {
@@ -759,9 +762,20 @@ public class ImportActivity extends AppCompatActivity {
         }
     }
 
+    /** 路径归一：/sdcard 与 /storage/emulated/0 是同一文件，归一后历史去重才对得上 */
+    private static String canonicalPath(String path) {
+        if (path == null) return null;
+        try {
+            return new File(path).getCanonicalPath();
+        } catch (Exception e) {
+            return path;
+        }
+    }
+
     private static String configName(String displayName) {
         String name = PluginFileJudge.sanitize(displayName);
         if (name == null) return "导入的接口";
+        name = PluginFileJudge.canonicalName(name);
         int dot = name.lastIndexOf('.');
         return dot > 0 ? name.substring(0, dot) : name;
     }
