@@ -428,6 +428,12 @@ ck(os.path.exists(os.path.join(root, 'app/src/mobile/res/drawable-nodpi/wallpape
    and os.path.exists(os.path.join(root, 'app/src/leanback/res/drawable-nodpi/wallpaper_design_37_pure_white.webp')),
    '纯白壁纸双变体 webp 存在')
 
+print('\n== 主题-壁纸自动搭配 ==')
+_tr = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeRuntime.java')
+ck('pairWallpaper' in _tr and 'WALL_PURE_WHITE' in _tr and 'WALL_MIDNIGHT_MOON' in _tr
+   and 'getWallType() != 0' in _tr,
+   '切主题自动搭配壁纸（浅→纯白/深→午夜月影），且仅内置壁纸模式生效')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
