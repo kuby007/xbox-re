@@ -601,6 +601,7 @@
                             android:scaleType="center"
                             android:src="@drawable/ic_cache_control"
                             android:visibility="gone"
+                            app:tint="?attr/colorOnSurface"
                             tools:visibility="visible" />
 
                         <androidx.appcompat.widget.AppCompatImageView
@@ -612,7 +613,7 @@
                             android:contentDescription="@string/play_search"
                             android:padding="8dp"
                             android:scaleType="center"
-                            android:src="@drawable/ic_action_search_shadow"
+                            android:src="@drawable/ic_action_search"
                             tools:visibility="visible" />
 
                         <androidx.appcompat.widget.AppCompatImageView
@@ -624,7 +625,8 @@
                             android:contentDescription="@string/play_cast"
                             android:padding="8dp"
                             android:scaleType="center"
-                            android:src="@drawable/ic_control_cast_shadow"
+                            android:src="@drawable/ic_control_cast"
+                            app:tint="?attr/colorOnSurface"
                             tools:visibility="visible" />
 
                         <androidx.appcompat.widget.AppCompatImageView
@@ -637,6 +639,7 @@
                             android:padding="8dp"
                             android:scaleType="center"
                             android:src="@drawable/ic_control_keep_off"
+                            app:tint="?attr/colorOnSurface"
                             tools:visibility="visible" />
 
                         <androidx.appcompat.widget.AppCompatImageView
@@ -648,7 +651,8 @@
                             android:contentDescription="@string/nav_setting"
                             android:padding="8dp"
                             android:scaleType="center"
-                            android:src="@drawable/ic_control_setting_shadow"
+                            android:src="@drawable/ic_control_setting"
+                            app:tint="?attr/colorOnSurface"
                             tools:visibility="visible" />
 
                     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -737,6 +741,7 @@
                             android:scaleType="center"
                             android:src="@drawable/ic_action_reverse"
                             android:visibility="gone"
+                            app:tint="?attr/colorOnSurface"
                             tools:visibility="visible" />
 
                         <androidx.appcompat.widget.AppCompatImageView
@@ -750,6 +755,7 @@
                             android:scaleType="center"
                             android:src="@drawable/ic_detail_name_short"
                             android:visibility="gone"
+                            app:tint="?attr/colorOnSurface"
                             tools:visibility="visible" />
 
                         <androidx.appcompat.widget.AppCompatImageView
@@ -763,6 +769,7 @@
                             android:scaleType="center"
                             android:src="@drawable/ic_detail_view_list"
                             android:visibility="gone"
+                            app:tint="?attr/colorOnSurface"
                             tools:visibility="visible" />
 
                         <androidx.appcompat.widget.AppCompatImageView
@@ -774,6 +781,7 @@
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:src="@drawable/ic_action_more"
                             android:visibility="gone"
+                            app:tint="?attr/colorOnSurface"
                             tools:visibility="visible" />
 
                     </androidx.appcompat.widget.LinearLayoutCompat>

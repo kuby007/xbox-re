@@ -430,6 +430,19 @@ for _p in _g2.glob(os.path.join(root, 'app/src/**/res/drawable*/*.xml'), recursi
         _bad.append(os.path.relpath(_p, root))
 ck(not _bad, 'K 带本色填充的矢量不得带根 ?attr tint：%s' % (_bad or '全部合规'))
 
+print('\n== M-2 详情内容区图标随主题（媒体头图区保持白+影） ==')
+for _vv in ('layout', 'layout-land', 'layout-sw600dp', 'layout-sw600dp-land'):
+    _vx = rd('app/src/mobile/res/%s/activity_video.xml' % _vv)
+    _vseg = _vx[_vx.index('@+id/name'):]
+    ck('_shadow' not in _vseg, 'M-2 %s 详情段无压海报 _shadow 图标' % _vv)
+    ck(_vseg.count('app:tint="?attr/colorOnSurface"') >= 8, 'M-2 %s 详情段图标行已加主题 tint（%d 处）' % (_vv, _vseg.count('app:tint="?attr/colorOnSurface"')))
+    ck('_shadow' in _vx[:_vx.index('@+id/name')], 'M-2 %s 头图区 _shadow 图标保留（媒体面）' % _vv)
+_sel = rd('app/src/mobile/res/drawable/selector_detail_short_display.xml')
+ck('ic_episode_short_display' in _sel and 'ic_detail_short_display_on' in _sel,
+   'M-2 shortDisplay 默认项换主题矢量、选中态黄色保留')
+_esd = rd('app/src/mobile/res/drawable/ic_episode_short_display.xml')
+ck('android:tint="?attr/colorOnSurface"' in _esd and 'black_80' not in _esd, 'M-2 ic_episode_short_display 去影 + 根 tint 随主题')
+
 print('\n== M-1 详情文字投影随主题（浅色无影、深色保留） ==')
 _ms = rd('app/src/main/res/values/styles.xml')
 _ctx = _ms[_ms.index('name="Video.ContextText"'):]
