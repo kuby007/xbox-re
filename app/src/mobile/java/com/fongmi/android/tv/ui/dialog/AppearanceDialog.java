@@ -44,7 +44,7 @@ public final class AppearanceDialog extends DialogFragment {
     }
 
     private View createContent() {
-        LinearLayout content = new LinearLayout(requireContext());
+        LinearLayout content = new LinearLayout(dialogContext());
         content.setOrientation(LinearLayout.VERTICAL);
         appThemeValue = addRow(content, R.string.setting_app_theme, getAppThemeText(), this::chooseAppTheme);
         uiScaleValue = addRow(content, R.string.setting_ui_scale, uiScales[Setting.getUiScaleIndex()], this::chooseUiScale);
@@ -53,7 +53,7 @@ public final class AppearanceDialog extends DialogFragment {
     }
 
     private MaterialTextView addRow(LinearLayout content, int titleRes, String value, View.OnClickListener listener) {
-        LinearLayout row = new LinearLayout(requireContext());
+        LinearLayout row = new LinearLayout(dialogContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackgroundResource(R.drawable.selector_git_cloud_card);
@@ -62,16 +62,16 @@ public final class AppearanceDialog extends DialogFragment {
         row.setPadding(dp(16), 0, dp(16), 0);
         row.setOnClickListener(listener);
 
-        MaterialTextView title = new MaterialTextView(requireContext());
+        MaterialTextView title = new MaterialTextView(dialogContext());
         title.setText(titleRes);
-        title.setTextColor(lightDialogColor(com.google.android.material.R.attr.colorOnSurface));
+        title.setTextColor(dialogColor(com.google.android.material.R.attr.colorOnSurface));
         title.setTextSize(15);
         title.setSingleLine(true);
         row.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        MaterialTextView summary = new MaterialTextView(requireContext());
+        MaterialTextView summary = new MaterialTextView(dialogContext());
         summary.setText(value);
-        summary.setTextColor(lightDialogColor(com.google.android.material.R.attr.colorOnSurfaceVariant));
+        summary.setTextColor(dialogColor(com.google.android.material.R.attr.colorOnSurfaceVariant));
         summary.setTextSize(14);
         summary.setGravity(Gravity.END);
         summary.setSingleLine(true);
@@ -124,11 +124,18 @@ public final class AppearanceDialog extends DialogFragment {
         });
     }
 
-    /** 本弹窗是 LightDialog（浅色面）：文字色从 LightDialog 主题解析，不写死 hex，也不受全局主题污染。 */
-    private int lightDialogColor(int attr) {
-        android.content.Context themed = new android.view.ContextThemeWrapper(requireContext(), R.style.Theme_WebHTV_LightDialog);
+    private android.content.Context dialogCtx;
+
+    /** 内容行与面板同源：以当前全局主题对应的弹窗主题构建/取色（F-4，不再恒按浅色弹窗）。 */
+    private android.content.Context dialogContext() {
+        if (dialogCtx == null) dialogCtx = new android.view.ContextThemeWrapper(requireContext(),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.dialogThemeRes());
+        return dialogCtx;
+    }
+
+    private int dialogColor(int attr) {
         android.util.TypedValue value = new android.util.TypedValue();
-        if (themed.getTheme().resolveAttribute(attr, value, true)) return value.data;
+        if (dialogContext().getTheme().resolveAttribute(attr, value, true)) return value.data;
         return Color.BLACK;
     }
 

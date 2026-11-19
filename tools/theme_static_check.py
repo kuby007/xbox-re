@@ -356,6 +356,17 @@ _cd = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ChoiceDialog.java')
 ck('parseColor("#' not in _cd and 'dialogThemeRes' in _cd,
    'F-3 ChoiceDialog 标题/消息/选项全部按弹窗主题取色（无写死浅色）')
 
+print('\n== F-4 GitCloud 卡套件 attr 化 ==')
+for _kf in ('app/src/main/res/drawable/selector_git_cloud_card.xml',
+            'app/src/main/res/drawable/selector_git_cloud_tree_item.xml',
+            'app/src/main/res/color/sync_device_text.xml'):
+    _kt = rd(_kf)
+    ck(not any(h in _kt for h in ('#E8F0FE', '#F8F9FA', '#0B57D0', '#D2E3FC', '#F3F5F7', '#202124')),
+       'F-4 %s 已 attr 化（无写死浅色）' % _kf.split('/')[-1])
+_ad = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java')
+ck('Theme_WebHTV_LightDialog' not in _ad and 'dialogThemeRes' in _ad,
+   'F-4 AppearanceDialog 内容行改以弹窗主题构建/取色（与面板同源）')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
