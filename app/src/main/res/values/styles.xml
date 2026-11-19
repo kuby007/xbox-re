@@ -289,8 +289,8 @@
     </style>
     <style name="ToolbarTextAppearance" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">20sp</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="titleTextColor">@color/white</item>
+        <item name="android:textColor">?attr/webhtvOnWallpaper</item>
+        <item name="titleTextColor">?attr/webhtvOnWallpaper</item>
     </style>
 
 </resources>

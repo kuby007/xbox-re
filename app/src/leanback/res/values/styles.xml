@@ -16,6 +16,8 @@
     <style name="Theme.App" parent="Theme.Base">
         <!-- 弹窗面板默认白色（弹窗浅色设计）；全局静态主题各自覆盖为其 surface -->
         <item name="webhtvDialogPanel">@color/white</item>
+        <item name="webhtvOnWallpaper">@color/white</item>
+        <item name="webhtvOnWallpaperShadow">#80000000</item>
         <item name="webhtvRadiusCard">8dp</item>
         <item name="webhtvRadiusDialog">8dp</item>
         <item name="webhtvRadiusPopup">12dp</item>

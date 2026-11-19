@@ -13,6 +13,8 @@
     <style name="Theme.App" parent="Theme.Base">
         <!-- 弹窗面板默认白色（弹窗浅色设计）；全局静态主题各自覆盖为其 surface -->
         <item name="webhtvDialogPanel">@color/white</item>
+        <item name="webhtvOnWallpaper">@color/white</item>
+        <item name="webhtvOnWallpaperShadow">#80000000</item>
         <item name="webhtvRadiusCard">8dp</item>
         <item name="webhtvRadiusDialog">8dp</item>
         <item name="webhtvRadiusPopup">12dp</item>
@@ -104,8 +106,8 @@
 
     <style name="ToolbarTextAppearance" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">20sp</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="titleTextColor">@color/white</item>
+        <item name="android:textColor">?attr/webhtvOnWallpaper</item>
+        <item name="titleTextColor">?attr/webhtvOnWallpaper</item>
     </style>
 
     <style name="ToolbarPopupTheme" parent="ThemeOverlay.Material3.Light">

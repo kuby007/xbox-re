@@ -10,6 +10,8 @@
     <attr name="webhtvRadiusCard" format="dimension" />
     <attr name="webhtvRadiusDialog" format="dimension" />
     <attr name="webhtvRadiusPopup" format="dimension" />
+    <attr name="webhtvOnWallpaper" format="color" />
+    <attr name="webhtvOnWallpaperShadow" format="color" />
 
     <declare-styleable name="CustomRecyclerView">
         <attr name="android:minWidth" />

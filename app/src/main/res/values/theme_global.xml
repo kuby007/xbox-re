@@ -28,6 +28,8 @@
         <item name="colorSurface">@color/zk2_colorSurface</item>
         <item name="webhtvDialogPanel">@color/zk2_colorSurface</item>
         <item name="colorOnSurface">@color/zk2_colorOnSurface</item>
+        <item name="webhtvOnWallpaper">@color/zk2_colorOnSurface</item>
+        <item name="webhtvOnWallpaperShadow">@color/transparent</item>
         <item name="colorSurfaceVariant">@color/zk2_colorSurfaceVariant</item>
         <item name="colorOnSurfaceVariant">@color/zk2_colorOnSurfaceVariant</item>
         <item name="colorSurfaceContainer">@color/zk2_colorSurfaceVariant</item>
@@ -93,6 +95,8 @@
         <item name="colorSurface">@color/zkm_colorSurface</item>
         <item name="webhtvDialogPanel">@color/zkm_colorSurface</item>
         <item name="colorOnSurface">@color/zkm_colorOnSurface</item>
+        <item name="webhtvOnWallpaper">@color/zkm_colorOnSurface</item>
+        <item name="webhtvOnWallpaperShadow">@color/transparent</item>
         <item name="colorSurfaceVariant">@color/zkm_colorSurfaceVariant</item>
         <item name="colorOnSurfaceVariant">@color/zkm_colorOnSurfaceVariant</item>
         <item name="colorSurfaceContainer">@color/zkm_colorSurfaceVariant</item>

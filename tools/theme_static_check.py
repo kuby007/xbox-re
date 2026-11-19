@@ -199,14 +199,13 @@ ck('boxBackgroundColor="?attr/colorSurfaceContainer"' in _d3 and 'boxBackgroundC
 print('\n== 阶段D-4 长尾白字 A/B 分类 ==')
 # B 类 = 文字位于媒体/自带深色设计面上（播放器与控制层、弹幕、Lab 豁免页、
 # 海报与抓帧条目、玻璃面板弹窗、键盘/站点等自带选择器底的条目、XPopup 深色变体、
-# TV 首页与崩溃页、手机首页压壁纸片名 adapter_vod*——F-2 由 A 类回判 B 类）。这些文件保留 @color/white 系文字，属设计豁免；
+# TV 崩溃页）。这些文件保留 @color/white 系文字，属设计豁免；
+# （首页压壁纸元素已由 webhtvOnWallpaper attr 接管，不再入 B 类。）
 # 清单外任何布局再出现白色文字即判失败，防止长尾回潮。
 B_EXEMPT = {
     "leanback/res/layout/activity_crash.xml",
-    "leanback/res/layout/activity_home.xml",
     "leanback/res/layout/activity_video.xml",
     "leanback/res/layout/adapter_array.xml",
-    "leanback/res/layout/adapter_home_button.xml",
     "leanback/res/layout/adapter_keyboard_text.xml",
     "leanback/res/layout/adapter_part.xml",
     "leanback/res/layout/adapter_quick.xml",
@@ -249,9 +248,6 @@ B_EXEMPT = {
     "mobile/res/layout/activity_video.xml",
     "mobile/res/layout/adapter_quick.xml",
     "mobile/res/layout/adapter_search.xml",
-    "mobile/res/layout/adapter_vod.xml",
-    "mobile/res/layout/adapter_vod_list.xml",
-    "mobile/res/layout/adapter_vod_oval.xml",
     "mobile/res/layout/dialog_danmaku.xml",
     "mobile/res/layout/dialog_danmaku_search.xml",
     "mobile/res/layout/dialog_danmaku_setting.xml",
@@ -348,8 +344,8 @@ print('\n== F-2 首页片名压壁纸 + chip 色对 ==')
 for _vf in ('adapter_vod', 'adapter_vod_list', 'adapter_vod_oval'):
     _vx = rd('app/src/mobile/res/layout/%s.xml' % _vf)
     _seg = _vx[_vx.index('android:id="@+id/name"'):_vx.index('android:id="@+id/name"') + 600]
-    ck('?attr/colorOnSurface' not in _seg and '@color/white' in _seg,
-       'F-2 %s 片名保持白色（压壁纸面，不跟浅色主题变深）' % _vf)
+    ck('?attr/webhtvOnWallpaper' in _seg,
+       'F-2/H %s 片名走 webhtvOnWallpaper（浅色主题深字、其余白色）' % _vf)
 _st = rd('app/src/mobile/res/color/selector_text.xml')
 ck('<item android:color="?attr/colorOnSurface" />' in _st,
    'F-2 selector_text 未选中字色与 selector_item 的 surfaceContainer 底配对（不再写死白色）')
@@ -417,6 +413,25 @@ for _df, _da in (('shape_shell_proxy_dialog.xml', 'webhtvRadiusDialog'),
     ck(bool(_radii) and all(r == '?attr/' + _da for r in _radii),
        'G %s 圆角已走 ?attr/%s（实际 %s）' % (_df, _da, _radii))
 ck(os.path.exists(os.path.join(root, 'tools/tweakcn_to_theme.py')), 'G tweakcn 转换脚本存在')
+
+print('\n== H 压壁纸前景随主题（webhtvOnWallpaper） ==')
+_at = rd('app/src/main/res/values/attrs.xml')
+ck('webhtvOnWallpaper' in _at and 'webhtvOnWallpaperShadow' in _at, 'H attrs 已声明')
+for _vp in ('app/src/mobile/res/values/styles.xml', 'app/src/leanback/res/values/styles.xml'):
+    ck('<item name="webhtvOnWallpaper">@color/white</item>' in rd(_vp), 'H Theme.App 默认白色：%s' % _vp)
+_tg = rd('app/src/main/res/values/theme_global.xml')
+ck('<item name="webhtvOnWallpaper">@color/zk2_colorOnSurface</item>' in _tg
+   and '<item name="webhtvOnWallpaper">@color/zkm_colorOnSurface</item>' in _tg,
+   'H 霜白/Muse 覆盖为各自墨色')
+ck('?attr/webhtvOnWallpaper' in rd('app/src/mobile/res/color/selector_nav.xml'), 'H 底部导航未选态走 attr')
+ck(rd('app/src/mobile/res/menu/menu_vod.xml').count('?attr/webhtvOnWallpaper') >= 6, 'H 顶栏菜单图标走 attr')
+_vf2 = rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java')
+ck('R.attr.webhtvOnWallpaper' in _vf2, 'H 顶栏运行时图标 tint 走 attr')
+for _sp in ('app/src/main/res/values/styles.xml', 'app/src/mobile/res/values/styles.xml'):
+    ck('<item name="android:textColor">?attr/webhtvOnWallpaper</item>' in rd(_sp), 'H 顶栏标题走 attr：%s' % _sp)
+ck(rd('app/src/leanback/res/layout/activity_home.xml').count('?attr/webhtvOnWallpaper') == 2
+   and '?attr/webhtvOnWallpaper' in rd('app/src/leanback/res/layout/adapter_home_button.xml'),
+   'H TV 首页应用名/时钟/功能按钮走 attr')
 
 print('\n== 内置纯白壁纸 ==')
 _st = rd('app/src/main/java/com/fongmi/android/tv/setting/Setting.java')

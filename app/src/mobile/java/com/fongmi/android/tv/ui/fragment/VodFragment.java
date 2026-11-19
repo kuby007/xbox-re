@@ -32,6 +32,7 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
+import com.google.android.material.color.MaterialColors;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Class;
 import com.fongmi.android.tv.bean.Config;
@@ -466,18 +467,18 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     private void updateToolbarMenu() {
         Menu menu = mBinding.toolbar.getMenu();
         menu.clear();
-        ColorStateList white = ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.white));
+        ColorStateList onWallpaper = ColorStateList.valueOf(MaterialColors.getColor(requireContext(), R.attr.webhtvOnWallpaper, Color.WHITE));
         int order = 0;
-        MenuItemCompat.setIconTintList(addTopItem(menu, R.id.search, order++, R.drawable.ic_action_search_s, R.string.menu_search), white);
+        MenuItemCompat.setIconTintList(addTopItem(menu, R.id.search, order++, R.drawable.ic_action_search_s, R.string.menu_search), onWallpaper);
         for (String id : HomeButtonSetting.getVisibleList(HomeButtonSetting.AREA_TOP_SHOW)) {
             if (HomeButtonSetting.CACHE.equals(id) && !CacheConfig.get().isEnabled()) continue;
-            MenuItemCompat.setIconTintList(addTopItem(menu, topMenuId(id), order++, topIcon(id), topTitle(id)), white);
+            MenuItemCompat.setIconTintList(addTopItem(menu, topMenuId(id), order++, topIcon(id), topTitle(id)), onWallpaper);
         }
         MenuItem fullscreen = menu.add(0, R.id.web_home_fullscreen, order++, R.string.play_fullscreen);
         fullscreen.setIcon(R.drawable.ic_control_fullscreen_s);
         fullscreen.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         fullscreen.setVisible(Setting.isWebHomeFullscreen() && mWeb != null && mWeb.isVisible());
-        MenuItemCompat.setIconTintList(fullscreen, white);
+        MenuItemCompat.setIconTintList(fullscreen, onWallpaper);
         List<String> hidden = new ArrayList<>();
         for (String id : HomeButtonSetting.getVisibleList(HomeButtonSetting.AREA_TOP_HIDE)) {
             if (HomeButtonSetting.CACHE.equals(id) && !CacheConfig.get().isEnabled()) continue;
@@ -494,7 +495,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
             MenuItem more = sub.getItem();
             more.setIcon(R.drawable.ic_action_more_vert_s);
             more.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-            MenuItemCompat.setIconTintList(more, white);
+            MenuItemCompat.setIconTintList(more, onWallpaper);
         }
         MenuItem proxy = menu.findItem(R.id.proxy);
         if (proxy != null) {
