@@ -386,6 +386,38 @@ ck(not _hard, 'F-5 无弹窗再写死浅色 overlay：%s' % (_hard or '全部改
 _ba = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/BaseAlertDialog.java')
 ck('dialogOverlayRes' in _ba, 'F-5 BaseAlertDialog.builder() 已带弹窗 overlay')
 
+print('\n== G 圆角 token 层 ==')
+_attrs = rd('app/src/main/res/values/attrs.xml')
+ck(all(a in _attrs for a in ('webhtvRadiusCard', 'webhtvRadiusDialog', 'webhtvRadiusPopup')),
+   'G 三个圆角 attr 已声明')
+for _vf, _vn in (('app/src/mobile/res/values/styles.xml', 'mobile Theme.App'),
+                 ('app/src/leanback/res/values/styles.xml', 'leanback Theme.App')):
+    _vt = rd(_vf)
+    ck(all(a in _vt for a in ('webhtvRadiusCard', 'webhtvRadiusDialog', 'webhtvRadiusPopup')),
+       'G %s 已定义圆角默认值' % _vn)
+for _sn in ('Theme_Global_Frost', 'Theme_Global_GlassCompact', 'Theme_Global_Muse', 'Theme_Global_MuseDark'):
+    _seg = tg[tg.index('name="%s"' % _sn):]
+    _seg = _seg[:_seg.index('</style>')]
+    ck(all(a in _seg for a in ('webhtvRadiusCard', 'webhtvRadiusDialog', 'webhtvRadiusPopup')),
+       'G %s 已定义圆角三件套' % _sn)
+for _sn in ('Theme.WebHTV.LightDialog', 'Theme.WebHTV.Dialog.Frost', 'Theme.WebHTV.Dialog.Glass',
+            'Theme.WebHTV.Dialog.Muse', 'Theme.WebHTV.Dialog.MuseDark'):
+    _seg = main_styles[main_styles.index('name="%s"' % _sn):]
+    _seg = _seg[:_seg.index('</style>')]
+    ck(all(a in _seg for a in ('webhtvRadiusCard', 'webhtvRadiusDialog', 'webhtvRadiusPopup')),
+       'G 弹窗主题 %s 已定义圆角三件套' % _sn)
+for _df, _da in (('shape_shell_proxy_dialog.xml', 'webhtvRadiusDialog'),
+                 ('selector_git_cloud_card.xml', 'webhtvRadiusCard'),
+                 ('selector_git_cloud_tree_item.xml', 'webhtvRadiusCard'),
+                 ('bg_popup_theme1.xml', 'webhtvRadiusPopup'), ('bg_popup_theme2.xml', 'webhtvRadiusPopup'),
+                 ('bg_popup_theme3.xml', 'webhtvRadiusPopup'), ('bg_popup_theme4.xml', 'webhtvRadiusPopup'),
+                 ('bg_popup_theme5.xml', 'webhtvRadiusPopup')):
+    _dt = rd('app/src/main/res/drawable/' + _df)
+    _radii = re.findall(r'android:radius="([^"]+)"', _dt)
+    ck(bool(_radii) and all(r == '?attr/' + _da for r in _radii),
+       'G %s 圆角已走 ?attr/%s（实际 %s）' % (_df, _da, _radii))
+ck(os.path.exists(os.path.join(root, 'tools/tweakcn_to_theme.py')), 'G tweakcn 转换脚本存在')
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:

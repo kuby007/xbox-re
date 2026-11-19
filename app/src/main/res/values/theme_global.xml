@@ -12,6 +12,9 @@
 
     <!-- 1 · 霜白 · 浮雕（明色） -->
     <style name="Theme_Global_Frost" parent="Theme.App">
+        <item name="webhtvRadiusCard">10dp</item>
+        <item name="webhtvRadiusDialog">12dp</item>
+        <item name="webhtvRadiusPopup">12dp</item>
         <item name="isLightTheme">true</item>
         <item name="android:colorBackground">@color/zk2_a_colorBackground</item>
         <item name="android:windowBackground">@color/zk2_a_colorBackground</item>
@@ -42,6 +45,9 @@
 
     <!-- 2 · 玻璃 · 紧凑（暗色，原 UiSkin id=3 蓝本） -->
     <style name="Theme_Global_GlassCompact" parent="Theme.App">
+        <item name="webhtvRadiusCard">6dp</item>
+        <item name="webhtvRadiusDialog">8dp</item>
+        <item name="webhtvRadiusPopup">10dp</item>
         <item name="isLightTheme">false</item>
         <item name="android:colorBackground">@color/zkg_colorBackground</item>
         <item name="android:windowBackground">@color/zkg_colorBackground</item>
@@ -71,6 +77,9 @@
 
     <!-- 3 · Muse（暖纸明色，Muse App 观感：纸面底、暖墨字、陶土橙点缀；弹窗复用霜白的浅色菜单） -->
     <style name="Theme_Global_Muse" parent="Theme.App">
+        <item name="webhtvRadiusCard">8dp</item>
+        <item name="webhtvRadiusDialog">12dp</item>
+        <item name="webhtvRadiusPopup">12dp</item>
         <item name="isLightTheme">true</item>
         <item name="android:colorBackground">@color/zkm_colorBackground</item>
         <item name="android:windowBackground">@color/zkm_colorBackground</item>
@@ -101,6 +110,9 @@
 
     <!-- 4 · Muse · 深（暖炭深色，tweakcn Claude 深色变体：炭底、暖灰字、珊瑚橙点缀） -->
     <style name="Theme_Global_MuseDark" parent="Theme.App">
+        <item name="webhtvRadiusCard">8dp</item>
+        <item name="webhtvRadiusDialog">12dp</item>
+        <item name="webhtvRadiusPopup">12dp</item>
         <item name="isLightTheme">false</item>
         <item name="android:colorBackground">@color/zkmd_colorBackground</item>
         <item name="android:windowBackground">@color/zkmd_colorBackground</item>

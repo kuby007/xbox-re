@@ -5,6 +5,12 @@
          保证弹窗面板跟随主题而默认观感不变。 -->
     <attr name="webhtvDialogPanel" format="color" />
 
+    <!-- 圆角 token 层（G）：卡片/弹窗/弹出菜单的圆角由主题决定，不再写死在 shape 里。
+         默认主题取现行值（8/8/12），各静态主题按性格取值，见 theme_global.xml 与弹窗样式。 -->
+    <attr name="webhtvRadiusCard" format="dimension" />
+    <attr name="webhtvRadiusDialog" format="dimension" />
+    <attr name="webhtvRadiusPopup" format="dimension" />
+
     <declare-styleable name="CustomRecyclerView">
         <attr name="android:minWidth" />
         <attr name="android:minHeight" />

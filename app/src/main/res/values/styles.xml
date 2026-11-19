@@ -47,6 +47,9 @@
     </style>
 
     <style name="Theme.WebHTV.LightDialog" parent="Theme.Material3.Light.Dialog.Alert">
+        <item name="webhtvRadiusCard">8dp</item>
+        <item name="webhtvRadiusDialog">8dp</item>
+        <item name="webhtvRadiusPopup">12dp</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/transparent</item>
         <item name="android:colorBackground">@color/white</item>
@@ -146,6 +149,9 @@
          取值换成对应主题的令牌色。ThemeEngine.dialogThemeRes() 按当前主题选用。
          弹窗跟随主题（用户 2026-11-18 定）：深色主题下弹窗即深色面板。 -->
     <style name="Theme.WebHTV.Dialog.Frost" parent="Theme.Material3.Light.Dialog.Alert">
+        <item name="webhtvRadiusCard">10dp</item>
+        <item name="webhtvRadiusDialog">12dp</item>
+        <item name="webhtvRadiusPopup">12dp</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/transparent</item>
         <item name="android:colorBackground">@color/zk2_colorSurface</item>
@@ -169,6 +175,9 @@
     </style>
 
     <style name="Theme.WebHTV.Dialog.Glass" parent="Theme.Material3.Dark.Dialog.Alert">
+        <item name="webhtvRadiusCard">6dp</item>
+        <item name="webhtvRadiusDialog">8dp</item>
+        <item name="webhtvRadiusPopup">10dp</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/transparent</item>
         <item name="android:colorBackground">@color/zkg_colorSurface</item>
@@ -192,6 +201,9 @@
     </style>
 
     <style name="Theme.WebHTV.Dialog.Muse" parent="Theme.Material3.Light.Dialog.Alert">
+        <item name="webhtvRadiusCard">8dp</item>
+        <item name="webhtvRadiusDialog">12dp</item>
+        <item name="webhtvRadiusPopup">12dp</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/transparent</item>
         <item name="android:colorBackground">@color/zkm_colorSurface</item>
@@ -215,6 +227,9 @@
     </style>
 
     <style name="Theme.WebHTV.Dialog.MuseDark" parent="Theme.Material3.Dark.Dialog.Alert">
+        <item name="webhtvRadiusCard">8dp</item>
+        <item name="webhtvRadiusDialog">12dp</item>
+        <item name="webhtvRadiusPopup">12dp</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/transparent</item>
         <item name="android:colorBackground">@color/zkmd_colorSurface</item>
