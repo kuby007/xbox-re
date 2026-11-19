@@ -3,7 +3,6 @@ package com.fongmi.android.tv.ui.activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Parcelable;
 import android.text.TextUtils;
 import android.widget.Toast;
@@ -12,7 +11,6 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
-import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.db.AppDatabase;
@@ -26,8 +24,7 @@ import com.fongmi.android.tv.read.ReadingRouter;
 import com.fongmi.android.tv.read.ReadingSession;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.utils.FileChooser;
-import com.fongmi.android.tv.utils.LocalScriptSource;
-import com.fongmi.android.tv.utils.PyExtConfig;
+import com.fongmi.android.tv.utils.ScriptImport;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.ToastUtil;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -45,21 +42,24 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * .py/.js「打开方式」总门（清单三份申报的落点）：
- * 外部点开脚本文件 → 静默登记进插件管理 → 直接打开这个脚本的内容。
- * 成功全程零打扰（不弹页、不出提示），用户感知就是「点开文件→脚本开了」；
- * 只有真失败（读不到／定不了型／没存进去）才 Toast 一句原因。
- *
- * 登记口径与插件管理手工导入完全一致（同一套存储，不另起炉灶）：
- * 文件落 files/plugins/py|js，目录即注册表（PluginActivity 扫目录成列，
- * PyLoader/JsLoader 监听同目录），失效照 PluginActivity.invalidateFiles
- * （py 按文件单清、js 全清）。
- * 打开走现行选源路，不另写跳转：照 VodFragment.onScriptSelected 建动态源
- * （key py_/js_+基名、api 文件绝对路径、type 3、ext 走 PyExtConfig），
- * registerDynamicSite（CollectFragment 先例）＋ setHome ＋ RefreshEvent.home，
- * 再把 HomeActivity 拉到前台，分类/列表随首页自家逻辑出来。
- * 非点播形态的 .js 没有点播「源首页」概念：文件照样登记进插件管理，
- * 打开走现行点播选源路。
+ * 文件分享/打开方式总门（清单三份申报的落点，全 app 唯一文件入口）：
+ * 外部点开/分享进来的文件先在本类判型再分发，成功大多静默完成或直接
+ * 打开内容；只有真失败（读不到／定不了型／没存进去）才 Toast 一句原因。
+ * <p>
+ * 脚本（py/js/html 单文件与 zip 脚本集合）：落 LocalScriptSource 脚本
+ * 文件夹（分享重规划 S-2 口径，落盘核心在 utils/ScriptImport）：已登记
+ * 文件夹 1 个直用、0 个建默认包根（Download/oktvpro/本地包，含 py/js/html
+ * 子夹）并登记、多个弹窗选；落盘后切接口到该包的脚本扫描.json 配置并
+ * 切站点到新脚本（集合多脚本只切接口）。内部 files/plugins 体系只剩
+ * 插件管理页的手工导入在用，与本门两套并存（D1）。
+ * <p>
+ * json：先经 ShareJudge 判型——点播接口登记进点播历史并切换（只登记
+ * 地址不下载内容）、海阔规则转交 HkPageActivity 现行导入链、书源走
+ * importBookSource，嗅不出弹窗让用户选。zip：判型分脚本集合／海阔／
+ * 猫源（落稳本地路径后按接口登记，NodeBundle 接 zip）／漫画包（转交
+ * LocalBookOpenActivity）。hk 归档（hkzip/hkpkg/hiker/rar/7z）直接转交
+ * 海阔链；epub 转交 LocalBookOpenActivity；SEND 纯文本（海阔口令等）
+ * 显式转交 HkPageActivity——海阔页的清单申报已摘除，能力靠转交保留。
  * <p>
  * txt 一类（扩展名 .txt，或无/杂扩展名且脚本嗅探不中）走阅读分发
  * （TxtFileJudge 三分）：书源 JSON → LegadoStore.importText 现行链登记
@@ -68,16 +68,8 @@ import java.util.zip.ZipInputStream;
  * 上限与索引口径全随现行导入），直接打开阅读器（LocalBookSession＋
  * ReadingRouter，与 LocalBookOpenActivity 同路）。取舍钉死：扩展名是 .txt
  * 就只走阅读分发，不许 py/js 内容嗅探翻案抢走（py 被误命名 .txt 极少，
- * 真发生了它会按正文落成本地书，详见 txt 导入账）。
- * <p>
- * 分享重规划（S-1）起本类同时是全 app 唯一的文件分享总门：json 先经
- * ShareJudge 判型——点播接口登记进点播历史并切换（只登记地址不下载
- * 内容）、海阔规则转交 HkPageActivity 现行导入链、书源走 importBookSource，
- * 嗅不出弹窗让用户选；zip 同理分脚本集合／海阔／猫源（猫源落稳本地路径
- * 后按接口登记，NodeBundle 接 zip）；html 进脚本路落 plugins/html 以
- * Csp_Nostr 动态源打开；hk 归档（hkzip/hkpkg/hiker/rar/7z）与 epub
- * 分别转交海阔链与 LocalBookOpenActivity。SEND 纯文本（海阔口令等）
- * 显式转交 HkPageActivity，海阔页的清单申报已摘除、能力靠转交保留。
+ * 真发生了它会按正文落成本地书，详见 txt 导入账）；但带海阔口令标记的
+ * txt 先转交海阔链（ShareJudge.looksLikeHkRuleText 预检）。
  */
 public class ImportActivity extends AppCompatActivity {
 
@@ -186,71 +178,103 @@ public class ImportActivity extends AppCompatActivity {
             fail("文件是空的");
             return;
         }
-        LandResult r = landScript(bytes, displayName);
-        if (r == null || r.dest == null) {
-            fail(r != null && r.error != null ? r.error : "导入失败");
-            return;
-        }
-        RefreshEvent.home();
-        File dest = r.dest;
-        boolean py = r.py;
-        runOnUiThread(() -> openImported(dest, py, bytes));
-    }
-
-    /** 脚本落盘结果：dest 为空时 error 是给用户的一句原因 */
-    private static class LandResult {
-        File dest;
-        boolean py;
-        boolean html;
-        String error;
-    }
-
-    /**
-     * 脚本落盘核心（单文件导入与 zip 集合导入共用）：定型 → 落盘 → 失效旧蜘蛛
-     * → 清缀号变体。只落盘不开页，打开由调用方决定（集合导入只开第一个）。
-     */
-    private LandResult landScript(byte[] bytes, String displayName) {
-        LandResult r = new LandResult();
         PluginFileJudge.Verdict verdict = PluginFileJudge.judge(displayName, bytes);
         if (verdict.kind == PluginFileJudge.Kind.UNKNOWN) {
-            r.error = "认不出这是哪种脚本";
-            return r;
+            fail("认不出这是哪种脚本");
+            return;
         }
         boolean py = verdict.kind == PluginFileJudge.Kind.PY;
         String targetName = verdict.targetName != null ? verdict.targetName
                 : fallbackScriptName(bytes, py);
-        File dir = new File(getFilesDir(), py ? "plugins/py" : "plugins/js");
-        File dest = new File(dir, targetName);
-        try {
-            landFile(dir, dest, bytes);
-        } catch (Exception e) {
-            r.error = "没存进去，导入失败";
-            return r;
+        // 脚本文件夹只扫 .py/.js/.html：.wv 落夹前归一成 .js（内部插件目录的 wv 口径不带过来）
+        if (targetName.toLowerCase(Locale.ROOT).endsWith(".wv")) {
+            targetName = targetName.substring(0, targetName.length() - 3) + ".js";
         }
-        // 登记即落盘（目录即注册表）；同名覆盖后照插件管理口径失效旧蜘蛛
-        try {
-            if (py) BaseLoader.get().invalidatePyScript(dest.getAbsolutePath());
-            else BaseLoader.get().clearJs();
-        } catch (Throwable ignored) {
-            // 文件已落盘，但旧蜘蛛缓存没清掉：不许装作新脚本已生效，明示用户。
-            ToastUtil.show(this, "新脚本已导入，但旧缓存清除失败，可能仍是旧版本", Toast.LENGTH_LONG);
-        }
-        // 同一脚本的缀号变体清掉（此前按「名(1)」落过盘的存量双份）：只留正名
-        // 这一份，列表/条目不许再双份（fix168-pyimport2）；py 变体一并失效
-        try {
-            for (String variant : PluginFileJudge.purgeAvoidVariants(dir, dest.getName())) {
-                if (py) BaseLoader.get().invalidatePyScript(variant);
+        String kind = py ? "py" : "js";
+        String rel = kind + "/" + targetName;
+        pickScriptRoot(root -> {
+            File dest = ScriptImport.landBytes(root, rel, bytes);
+            if (dest == null) {
+                fail("没存进去，导入失败");
+                return;
             }
-        } catch (Throwable ignored) {
+            switchToPackage(root, dest, true, null);
+        });
+    }
+
+    /** 文件夹三档的回调（可能在后台线程触发，落盘动作直接在回调里做） */
+    private interface RootPick {
+        void onPick(File root);
+    }
+
+    /**
+     * 脚本文件夹三档：已登记 1 个直用、0 个建默认包根并登记、多个弹窗选。
+     * 0/1 档在当前（后台）线程直接回调；多档选完回后台线程回调。
+     */
+    private void pickScriptRoot(RootPick pick) {
+        List<String> dirs = ScriptImport.roots();
+        if (dirs.size() == 1) {
+            pick.onPick(new File(dirs.get(0)));
+            return;
         }
-        r.dest = dest;
-        r.py = py;
-        return r;
+        if (dirs.isEmpty()) {
+            Task.execute(() -> {
+                File root = ScriptImport.ensureDefaultRoot();
+                if (root == null) fail("没法创建默认脚本文件夹");
+                else pick.onPick(root);
+            });
+            return;
+        }
+        CharSequence[] labels = new CharSequence[dirs.size()];
+        for (int i = 0; i < dirs.size(); i++) labels[i] = new File(dirs.get(i)).getName();
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            new MaterialAlertDialogBuilder(this, ThemeEngine.dialogOverlayRes())
+                    .setTitle("选择脚本文件夹")
+                    .setItems(labels, (dialog, which) ->
+                            Task.execute(() -> pick.onPick(new File(dirs.get(which)))))
+                    .setNegativeButton(R.string.dialog_negative, (dialog, which) -> finish())
+                    .setOnCancelListener(dialog -> finish())
+                    .show();
+        });
+    }
+
+    /**
+     * 切到包接口并打开落盘脚本：登记/复用该包的点播配置 → VodConfig.load
+     * （load 自带 refresh 重扫，新文件自动进站点列表）→ 找到站点 setHome。
+     * openSite=false 时只切接口、留包的默认首页（集合多脚本口径，D7）。
+     */
+    private void switchToPackage(File root, File dest, boolean openSite, String doneToast) {
+        runOnUiThread(() -> {
+            try {
+                Config config = ScriptImport.configFor(root);
+                VodConfig.load(config, new Callback() {
+                    @Override
+                    public void success() {
+                        if (openSite && dest != null) {
+                            Site site = ScriptImport.findSite(dest);
+                            if (site != null) VodConfig.get().setHome(site);
+                        }
+                        if (doneToast != null) ToastUtil.show(ImportActivity.this, doneToast, Toast.LENGTH_LONG);
+                        RefreshEvent.home();
+                        startActivity(new Intent(ImportActivity.this, HomeActivity.class));
+                        finish();
+                    }
+
+                    @Override
+                    public void error(String msg) {
+                        fail("脚本已导入，但接口加载失败");
+                    }
+                });
+            } catch (Throwable t) {
+                fail("脚本已导入，但接口登记失败");
+            }
+        });
     }
 
     /**
      * 无名导入的落盘名：按内容定名（import_＋SHA-256 前 10 位 hex）——同一脚本
-     * 经无名通道反复导入必落同一文件、走 landFile 覆盖原地生效，列表仍是一条；
+     * 经无名通道反复导入必落同一文件、同名覆盖原地生效，列表仍是一条；
      * 不再按时间戳每次生新文件堆重复条目（他 2026-10-31 亲令「同名直接覆盖」）。
      * 定名失败兜底退回时间戳命名，保导入不死。
      */
@@ -263,21 +287,6 @@ public class ImportActivity extends AppCompatActivity {
             return sb.append(suffix).toString();
         } catch (Exception e) {
             return "import_" + System.currentTimeMillis() + suffix;
-        }
-    }
-
-    /** 先写临时文件再改名（同名覆盖原子换，不留半截文件）；改名不成退回直写 */
-    private void landFile(File dir, File dest, byte[] bytes) throws Exception {
-        if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("mkdirs");
-        File tmp = new File(dir, dest.getName() + ".tmp");
-        try (FileOutputStream out = new FileOutputStream(tmp)) {
-            out.write(bytes);
-        }
-        if (!tmp.renameTo(dest)) {
-            try (FileOutputStream out = new FileOutputStream(dest)) {
-                out.write(bytes);
-            }
-            tmp.delete();
         }
     }
 
@@ -456,37 +465,6 @@ public class ImportActivity extends AppCompatActivity {
         return -1;
     }
 
-    private void openImported(File dest, boolean py, byte[] bytes) {
-        String fileName = dest.getName();
-        String base = fileName.contains(".") ? fileName.substring(0, fileName.lastIndexOf('.')) : fileName;
-        String prefix = py ? "py_" : "js_";
-        try {
-            Site site = new Site();
-            site.setKey(prefix + base);
-            site.setName(base);
-            site.setApi(dest.getAbsolutePath());
-            site.setType(3);
-            String savedExt = PyExtConfig.load(this, prefix + base);
-            site.setExt(savedExt == null || savedExt.isEmpty() ? "{}" : savedExt);
-            site.setJar("");
-            VodConfig.get().registerDynamicSite(site);
-            VodConfig.get().setHome(site);
-            // 确定性打开凭据：setHome 真落到当前 home 才登记待开标记——首页
-            // Fragment 在 initView/onResume/切回可见任一时点消费它补开，不再只靠
-            // setHome 发的那发会丢的 RefreshEvent（fix168-pyimport2）
-            if (site.getKey().equals(VodConfig.get().getHome().getKey())) {
-                VodConfig.get().markImportedHome(site.getKey());
-            }
-        } catch (Throwable ignored) {
-            // 文件已进插件管理，但没能设为首页打开：给明确结果，不许照常跳首页装作导入成功。
-            fail("文件已导入，但没能直接打开，请到插件管理里手动打开");
-            return;
-        }
-        RefreshEvent.home();
-        startActivity(new Intent(this, HomeActivity.class));
-        finish();
-    }
-
     // ---------- 分享总门新分发（json／zip／html／转交） ----------
 
     /** json：先判型再分发；嗅不出让用户选，不猜 */
@@ -594,11 +572,20 @@ public class ImportActivity extends AppCompatActivity {
         }
     }
 
-    /** zip 脚本集合：只取 py/js/html 条目逐个落盘（口径同单文件），最后只开第一个 */
+    /** zip 里的一个脚本条目：落盘相对路径＋内容 */
+    private static class ZipScript {
+        final String rel;
+        final byte[] bytes;
+
+        ZipScript(String rel, byte[] bytes) {
+            this.rel = rel;
+            this.bytes = bytes;
+        }
+    }
+
+    /** zip 脚本集合：先收齐 py/js/html 条目，再按文件夹三档落盘；单个切站点、多个只切接口（D7） */
     private void importScriptZip(Uri uri) {
-        LandResult first = null;
-        byte[] firstBytes = null;
-        int count = 0;
+        List<ZipScript> scripts = new ArrayList<>();
         InputStream in;
         try {
             in = getContentResolver().openInputStream(uri);
@@ -618,34 +605,62 @@ public class ImportActivity extends AppCompatActivity {
                 String base = name.substring(name.lastIndexOf('/') + 1);
                 if (base.startsWith(".")) continue;
                 String ext = PluginFileJudge.extensionOf(base);
-                boolean html = "html".equals(ext);
-                if (!html && !"py".equals(ext) && !"js".equals(ext) && !"wv".equals(ext)) continue;
+                String kind;
+                if ("py".equals(ext)) kind = "py";
+                else if ("js".equals(ext) || "wv".equals(ext)) kind = "js";
+                else if ("html".equals(ext)) kind = "html";
+                else continue;
+                String rel = zipTargetRel(name, kind);
+                if (rel == null) continue;
                 byte[] bytes = readEntry(zip);
                 if (bytes == null || bytes.length == 0) continue;
-                LandResult r = html ? landHtml(bytes, base) : landScript(bytes, base);
-                if (r != null && r.dest != null) {
-                    count++;
-                    if (first == null) {
-                        first = r;
-                        firstBytes = bytes;
-                    }
-                }
+                scripts.add(new ZipScript(rel, bytes));
+                if (scripts.size() >= 200) break;
             }
         } catch (Exception ignored) {
         }
-        if (count == 0 || first == null) {
+        if (scripts.isEmpty()) {
             fail("压缩包里没有可导入的脚本");
             return;
         }
-        RefreshEvent.home();
-        LandResult f = first;
-        byte[] fb = firstBytes;
-        int n = count;
-        runOnUiThread(() -> {
-            if (n > 1) ToastUtil.show(this, "已导入 " + n + " 个脚本", Toast.LENGTH_LONG);
-            if (f.html) openImportedHtml(f.dest);
-            else openImported(f.dest, f.py, fb);
+        pickScriptRoot(root -> {
+            File first = null;
+            int landed = 0;
+            for (ZipScript s : scripts) {
+                File dest = ScriptImport.landBytes(root, s.rel, s.bytes);
+                if (dest != null) {
+                    landed++;
+                    if (first == null) first = dest;
+                }
+            }
+            if (landed == 0 || first == null) {
+                fail("没存进去，导入失败");
+                return;
+            }
+            boolean single = landed == 1;
+            switchToPackage(root, first, single, single ? null : "已导入 " + landed + " 个脚本");
         });
+    }
+
+    /**
+     * zip 条目落盘相对路径：已在 py/js/html 子夹里的保持内部结构，否则按类型
+     * 归入对应子夹；基名归一（剥避让缀号、.wv→.js）。含 .. 段的条目拒绝（防穿出包根）。
+     */
+    private static String zipTargetRel(String entryName, String kind) {
+        String name = entryName;
+        while (name.startsWith("/")) name = name.substring(1);
+        for (String seg : name.split("/")) if ("..".equals(seg)) return null;
+        String base = name.substring(name.lastIndexOf('/') + 1);
+        String canonical = PluginFileJudge.canonicalName(base);
+        if (canonical != null) {
+            if (canonical.toLowerCase(Locale.ROOT).endsWith(".wv")) {
+                canonical = canonical.substring(0, canonical.length() - 3) + ".js";
+            }
+            name = name.substring(0, name.length() - base.length()) + canonical;
+        }
+        String first = name.contains("/") ? name.substring(0, name.indexOf('/')) : "";
+        if ("py".equals(first) || "js".equals(first) || "html".equals(first)) return name;
+        return kind + "/" + name;
     }
 
     /** 读当前 zip 条目全文（脚本上限 10MB，超限返回 null 跳过该条目） */
@@ -660,7 +675,7 @@ public class ImportActivity extends AppCompatActivity {
         return buf.toByteArray();
     }
 
-    /** html 脚本：落 plugins/html（S-2 改走脚本文件夹），以 Csp_Nostr 动态源打开 */
+    /** html 脚本：按文件夹三档落进包内 html/ 子夹，切接口并打开 */
     private void doImportHtml(Uri uri, String displayName) {
         byte[] bytes;
         try {
@@ -676,34 +691,21 @@ public class ImportActivity extends AppCompatActivity {
             fail("文件是空的");
             return;
         }
-        LandResult r = landHtml(bytes, displayName);
-        if (r == null || r.dest == null) {
-            fail("没存进去，导入失败");
-            return;
-        }
-        RefreshEvent.home();
-        File dest = r.dest;
-        runOnUiThread(() -> openImportedHtml(dest));
-    }
-
-    private LandResult landHtml(byte[] bytes, String displayName) {
         String name = PluginFileJudge.sanitize(displayName);
         if (name == null || !name.toLowerCase(Locale.ROOT).endsWith(".html")) {
             name = fallbackName(bytes, ".html");
         } else {
             name = PluginFileJudge.normalizeExtCase(name);
         }
-        File dir = new File(getFilesDir(), "plugins/html");
-        File dest = new File(dir, name);
-        try {
-            landFile(dir, dest, bytes);
-        } catch (Exception e) {
-            return null;
-        }
-        LandResult r = new LandResult();
-        r.dest = dest;
-        r.html = true;
-        return r;
+        String rel = "html/" + name;
+        pickScriptRoot(root -> {
+            File dest = ScriptImport.landBytes(root, rel, bytes);
+            if (dest == null) {
+                fail("没存进去，导入失败");
+                return;
+            }
+            switchToPackage(root, dest, true, null);
+        });
     }
 
     /** 无名落盘名（html 用）：内容哈希定名，同脚本反复导入仍是一份 */
@@ -716,33 +718,6 @@ public class ImportActivity extends AppCompatActivity {
         } catch (Exception e) {
             return "import_" + System.currentTimeMillis() + suffix;
         }
-    }
-
-    private void openImportedHtml(File dest) {
-        String fileName = dest.getName();
-        String base = fileName.toLowerCase(Locale.ROOT).endsWith(".html")
-                ? fileName.substring(0, fileName.length() - 5) : fileName;
-        try {
-            Site site = new Site();
-            site.setKey("html_" + base);
-            site.setName(base);
-            site.setApi(LocalScriptSource.HTML_API);
-            site.setType(3);
-            site.setHomePage("file://" + dest.getAbsolutePath());
-            site.setExt("");
-            site.setJar("");
-            VodConfig.get().registerDynamicSite(site);
-            VodConfig.get().setHome(site);
-            if (site.getKey().equals(VodConfig.get().getHome().getKey())) {
-                VodConfig.get().markImportedHome(site.getKey());
-            }
-        } catch (Throwable ignored) {
-            fail("文件已导入，但没能直接打开，请到插件管理里手动打开");
-            return;
-        }
-        RefreshEvent.home();
-        startActivity(new Intent(this, HomeActivity.class));
-        finish();
     }
 
     /**
@@ -787,20 +762,13 @@ public class ImportActivity extends AppCompatActivity {
         try {
             byte[] bytes = readAll(uri, CONFIG_MAX_BYTES);
             if (bytes == null || bytes.length == 0) return null;
-            File dir = defaultPackageRoot();
             String name = PluginFileJudge.sanitize(displayName);
             if (name == null) name = "imported.json";
-            File dest = new File(dir, name);
-            landFile(dir, dest, bytes);
-            return dest.getAbsolutePath();
+            File dest = ScriptImport.landBytes(ScriptImport.defaultRoot(), name, bytes);
+            return dest == null ? null : dest.getAbsolutePath();
         } catch (Exception e) {
             return null;
         }
-    }
-
-    /** 默认包根：/storage/emulated/0/Download/oktvpro/本地包（S-2 的文件夹规则共用） */
-    static File defaultPackageRoot() {
-        return new File(Environment.getExternalStorageDirectory(), "Download/oktvpro/本地包");
     }
 
     private static String configName(String displayName) {
