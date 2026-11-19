@@ -4,12 +4,17 @@ import android.webkit.CookieManager;
 
 import com.fongmi.android.tv.Constant;
 import com.fongmi.quickjs.host.Host;
+import com.github.catvod.Runtime;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 // Host services for the new-generation (catvod class-style) JS engine.
 // Mirrors FongMi TV's JsHost where this fork has an equivalent surface:
-// the call timeout comes from Constant and cookies live in the WebView
-// CookieManager. openWeb/dialog keep the Host defaults (no compatible
-// App surface yet), as does getUserAgent.
+// the call timeout comes from Constant, cookies live in the WebView
+// CookieManager, and dialog routes to the App-registered SpiderDialog
+// host through Runtime. openWeb and getUserAgent keep the Host defaults
+// (no compatible App surface yet).
 final class JsHost implements Host {
 
     static final JsHost INSTANCE = new JsHost();
@@ -20,6 +25,16 @@ final class JsHost implements Host {
     @Override
     public long getCallTimeout() {
         return Constant.TIMEOUT_VOD;
+    }
+
+    @Override
+    public CompletableFuture<String> dialog(String options) {
+        return Runtime.dialog(options, null);
+    }
+
+    @Override
+    public CompletableFuture<String> dialog(String options, Function<String, CompletableFuture<String>> callback) {
+        return Runtime.dialog(options, callback);
     }
 
     @Override

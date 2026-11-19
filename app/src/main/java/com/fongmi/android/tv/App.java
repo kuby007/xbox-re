@@ -122,6 +122,9 @@ public class App extends Application implements Application.ActivityLifecycleCal
         SiteFeature.apply();
         DanmakuSearchListFocusFixer.start();
         registerActivityLifecycleCallbacks(this);
+        // 新代爬虫 dialog 宿主：登记当前 Activity 供给与 SpiderDialog（与 TV 同款接线）
+        com.github.catvod.Runtime.setActivity(App::activity);
+        com.github.catvod.Runtime.setDialog(com.fongmi.android.tv.ui.dialog.SpiderDialog::show);
         // 全局主题：旧四套 pref 先一次性迁移（三套语义），再装引擎；启动期切 theme 由 BaseActivity.setTheme 完成
         Setting.migrateAppThemeOnce();
         com.fongmi.android.tv.ui.theme.ThemeEngine.install(this);
