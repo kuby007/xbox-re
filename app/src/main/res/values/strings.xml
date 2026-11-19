@@ -1322,6 +1322,13 @@
     <string name="script_name_required">请输入名称</string>
     <string name="script_url_duplicate">名称或 url 已存在</string>
     <string name="script_import">导入脚本</string>
+    <string name="share_import_config">导入接口</string>
+    <string name="share_import_hk">导入小程序</string>
+    <string name="share_import_book">导入书源</string>
+    <string name="share_import_script">导入脚本</string>
+    <string name="share_import_cat">导入猫源</string>
+    <string name="share_ask_json">这个文件可能是接口、小程序或书源，要按哪种导入？</string>
+    <string name="share_ask_zip">这个压缩包可能是脚本、小程序或猫源，要按哪种导入？</string>
     <string name="script_edit">编辑脚本</string>
     <string name="menu_proxy">代理开关</string>
     <string name="menu_ext">扩展参数</string>

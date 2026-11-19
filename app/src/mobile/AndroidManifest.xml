@@ -196,131 +196,10 @@
             android:theme="@style/Theme.XingChen.HkPage"
             android:configChanges="screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="fullUser">
-            <intent-filter android:label="用OK影视打开">
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.DEFAULT" />
-            <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="file" />
-            <data android:scheme="content" />
-            <data android:host="*" />
-            <data android:mimeType="*/*" />
-            <data android:pathPattern=".*.json" />
-            <data android:pathPattern=".*..*.json" />
-            <data android:pathPattern=".*..*..*.json" />
-            <data android:pathPattern=".*..*..*..*.json" />
-            <data android:pathPattern=".*..*..*..*..*.json" />
-            <data android:pathPattern=".*..*..*..*..*..*.json" />
-            <data android:pathPattern=".*..*..*..*..*..*..*.json" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*.json" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*.json" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*.json" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*..*.json" />
-            <data android:pathPattern=".*.zip" />
-            <data android:pathPattern=".*..*.zip" />
-            <data android:pathPattern=".*..*..*.zip" />
-            <data android:pathPattern=".*..*..*..*.zip" />
-            <data android:pathPattern=".*..*..*..*..*.zip" />
-            <data android:pathPattern=".*..*..*..*..*..*.zip" />
-            <data android:pathPattern=".*..*..*..*..*..*..*.zip" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*.zip" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*.zip" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*.zip" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*..*.zip" />
-            <data android:pathPattern=".*.hkzip" />
-            <data android:pathPattern=".*..*.hkzip" />
-            <data android:pathPattern=".*..*..*.hkzip" />
-            <data android:pathPattern=".*..*..*..*.hkzip" />
-            <data android:pathPattern=".*..*..*..*..*.hkzip" />
-            <data android:pathPattern=".*..*..*..*..*..*.hkzip" />
-            <data android:pathPattern=".*..*..*..*..*..*..*.hkzip" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*.hkzip" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*.hkzip" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*.hkzip" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*..*.hkzip" />
-            <data android:pathPattern=".*.hkpkg" />
-            <data android:pathPattern=".*..*.hkpkg" />
-            <data android:pathPattern=".*..*..*.hkpkg" />
-            <data android:pathPattern=".*..*..*..*.hkpkg" />
-            <data android:pathPattern=".*..*..*..*..*.hkpkg" />
-            <data android:pathPattern=".*..*..*..*..*..*.hkpkg" />
-            <data android:pathPattern=".*..*..*..*..*..*..*.hkpkg" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*.hkpkg" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*.hkpkg" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*.hkpkg" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*..*.hkpkg" />
-            <data android:pathPattern=".*.txt" />
-            <data android:pathPattern=".*..*.txt" />
-            <data android:pathPattern=".*..*..*.txt" />
-            <data android:pathPattern=".*..*..*..*.txt" />
-            <data android:pathPattern=".*..*..*..*..*.txt" />
-            <data android:pathPattern=".*..*..*..*..*..*.txt" />
-            <data android:pathPattern=".*..*..*..*..*..*..*.txt" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*.txt" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*.txt" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*.txt" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*..*.txt" />
-            <data android:pathPattern=".*.js" />
-            <data android:pathPattern=".*..*.js" />
-            <data android:pathPattern=".*..*..*.js" />
-            <data android:pathPattern=".*..*..*..*.js" />
-            <data android:pathPattern=".*..*..*..*..*.js" />
-            <data android:pathPattern=".*..*..*..*..*..*.js" />
-            <data android:pathPattern=".*..*..*..*..*..*..*.js" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*.js" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*.js" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*.js" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*..*.js" />
-            <data android:pathPattern=".*.hiker" />
-            <data android:pathPattern=".*..*.hiker" />
-            <data android:pathPattern=".*..*..*.hiker" />
-            <data android:pathPattern=".*..*..*..*.hiker" />
-            <data android:pathPattern=".*..*..*..*..*.hiker" />
-            <data android:pathPattern=".*..*..*..*..*..*.hiker" />
-            <data android:pathPattern=".*..*..*..*..*..*..*.hiker" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*.hiker" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*.hiker" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*.hiker" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*..*.hiker" />
-            <data android:pathPattern=".*.hiker..bin" />
-            <data android:pathPattern=".*..*.hiker..bin" />
-            <data android:pathPattern=".*..*..*.hiker..bin" />
-            <data android:pathPattern=".*..*..*..*.hiker..bin" />
-            <data android:pathPattern=".*..*..*..*..*.hiker..bin" />
-            <data android:pathPattern=".*..*..*..*..*..*.hiker..bin" />
-            <data android:pathPattern=".*..*..*..*..*..*..*.hiker..bin" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*.hiker..bin" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*.hiker..bin" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*.hiker..bin" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*..*.hiker..bin" />
-            <data android:pathPattern=".*.rar" />
-            <data android:pathPattern=".*..*.rar" />
-            <data android:pathPattern=".*..*..*.rar" />
-            <data android:pathPattern=".*..*..*..*.rar" />
-            <data android:pathPattern=".*..*..*..*..*.rar" />
-            <data android:pathPattern=".*..*..*..*..*..*.rar" />
-            <data android:pathPattern=".*..*..*..*..*..*..*.rar" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*.rar" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*.rar" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*.rar" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*..*.rar" />
-            <data android:pathPattern=".*.7z" />
-            <data android:pathPattern=".*..*.7z" />
-            <data android:pathPattern=".*..*..*.7z" />
-            <data android:pathPattern=".*..*..*..*.7z" />
-            <data android:pathPattern=".*..*..*..*..*.7z" />
-            <data android:pathPattern=".*..*..*..*..*..*.7z" />
-            <data android:pathPattern=".*..*..*..*..*..*..*.7z" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*.7z" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*.7z" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*.7z" />
-            <data android:pathPattern=".*..*..*..*..*..*..*..*..*..*..*..*.7z" />
-        </intent-filter>
             <intent-filter>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.DEFAULT" />
             <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="file" />
-            <data android:scheme="content" />
             <data android:scheme="http" />
             <data android:scheme="https" />
             <data android:mimeType="application/json" />
@@ -328,19 +207,6 @@
             <data android:mimeType="application/x-zip-compressed" />
             <data android:mimeType="application/octet-stream" />
             <data android:mimeType="text/plain" />
-        </intent-filter>
-            <intent-filter>
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.DEFAULT" />
-            <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="file" />
-            <data android:scheme="content" />
-        </intent-filter>
-            <intent-filter android:label="用OK影视打开">
-            <action android:name="android.intent.action.SEND" />
-            <category android:name="android.intent.category.DEFAULT" />
-            <data android:mimeType="text/*" />
-            <data android:mimeType="video/*" />
         </intent-filter>
             <intent-filter>
             <action android:name="android.intent.action.VIEW" />
@@ -426,7 +292,8 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="fullUser" />
 
-        <!-- 本地书：文件管理器"用OK影视打开" epub/zip/cbz/pdf/mobi/cbr/cb7 的分发页（自星辰注册原样） -->
+        <!-- 本地书：文件管理器"用OK影视打开" epub/cbz/pdf/mobi/cbr/cb7 的分发页（自星辰注册原样）；
+             通用 zip 已收口到总门（判型后漫画包转交本页），故此处不再申报 application/zip -->
         <activity
             android:name=".localbook.LocalBookOpenActivity"
             android:documentLaunchMode="never"
@@ -442,23 +309,22 @@
                 <data android:mimeType="application/epub+zip" />
                 <data android:mimeType="application/pdf" />
                 <data android:mimeType="application/x-mobipocket-ebook" />
-                <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-cbz" />
                 <data android:mimeType="application/x-cbr" />
                 <data android:mimeType="application/x-cb7" />
-                <data android:mimeType="application/x-zip-compressed" />
             </intent-filter>
         </activity>
 
-        <!-- .py/.js「打开方式」总门（ImportActivity，自星辰注册原样）：外部点开脚本文件 → 静默登记进
-             插件管理并直接打开该源；txt 进门后走阅读分发（书源/正文），见 ImportActivity 类头注。
+        <!-- 文件分享/打开方式总门（ImportActivity）：全 app 唯一的文件类入口，标签中性（应用名）。
+             脚本静默登记并打开；json/zip 进门先嗅探判型再分发（接口/小程序/书源/脚本/猫源）；
+             txt 走阅读分发；hk 归档与 epub 转交现行链，见 ImportActivity 类头注。
              主题必须用 Theme.XingChen.ImportGate（AppCompat 血统的透明样式），不许改回平台主题。 -->
         <activity
             android:name=".ui.activity.ImportActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout"
             android:documentLaunchMode="never"
             android:exported="true"
-            android:label="导入插件"
+            android:label="@string/app_name"
             android:screenOrientation="fullUser"
             android:theme="@style/Theme.XingChen.ImportGate">
             <intent-filter>
@@ -474,6 +340,11 @@
                 <data android:mimeType="application/x-javascript" />
                 <data android:mimeType="text/x-javascript" />
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -489,6 +360,18 @@
                 <data android:pathPattern=".*\\.JS" />
                 <data android:pathPattern=".*\\.txt" />
                 <data android:pathPattern=".*\\.TXT" />
+                <data android:pathPattern=".*\\.html" />
+                <data android:pathPattern=".*\\.HTML" />
+                <data android:pathPattern=".*\\.json" />
+                <data android:pathPattern=".*\\.JSON" />
+                <data android:pathPattern=".*\\.zip" />
+                <data android:pathPattern=".*\\.ZIP" />
+                <data android:pathPattern=".*\\.hkzip" />
+                <data android:pathPattern=".*\\.hkpkg" />
+                <data android:pathPattern=".*\\.hiker" />
+                <data android:pathPattern=".*\\.rar" />
+                <data android:pathPattern=".*\\.7z" />
+                <data android:pathPattern=".*\\.epub" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -500,6 +383,11 @@
                 <data android:mimeType="application/x-javascript" />
                 <data android:mimeType="text/x-javascript" />
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
 

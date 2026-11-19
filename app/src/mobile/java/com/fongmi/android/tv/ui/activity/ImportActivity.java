@@ -3,24 +3,34 @@ package com.fongmi.android.tv.ui.activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Parcelable;
+import android.text.TextUtils;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.loader.BaseLoader;
+import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Site;
+import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.RefreshEvent;
+import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.legado.LegadoStore;
 import com.fongmi.android.tv.localbook.LocalBook;
 import com.fongmi.android.tv.localbook.LocalBookImporter;
 import com.fongmi.android.tv.localbook.LocalBookSession;
 import com.fongmi.android.tv.read.ReadingRouter;
 import com.fongmi.android.tv.read.ReadingSession;
+import com.fongmi.android.tv.ui.theme.ThemeEngine;
+import com.fongmi.android.tv.utils.FileChooser;
+import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.PyExtConfig;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.ToastUtil;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -28,7 +38,11 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
  * .py/.js「打开方式」总门（清单三份申报的落点）：
@@ -55,6 +69,15 @@ import java.util.Locale;
  * ReadingRouter，与 LocalBookOpenActivity 同路）。取舍钉死：扩展名是 .txt
  * 就只走阅读分发，不许 py/js 内容嗅探翻案抢走（py 被误命名 .txt 极少，
  * 真发生了它会按正文落成本地书，详见 txt 导入账）。
+ * <p>
+ * 分享重规划（S-1）起本类同时是全 app 唯一的文件分享总门：json 先经
+ * ShareJudge 判型——点播接口登记进点播历史并切换（只登记地址不下载
+ * 内容）、海阔规则转交 HkPageActivity 现行导入链、书源走 importBookSource，
+ * 嗅不出弹窗让用户选；zip 同理分脚本集合／海阔／猫源（猫源落稳本地路径
+ * 后按接口登记，NodeBundle 接 zip）；html 进脚本路落 plugins/html 以
+ * Csp_Nostr 动态源打开；hk 归档（hkzip/hkpkg/hiker/rar/7z）与 epub
+ * 分别转交海阔链与 LocalBookOpenActivity。SEND 纯文本（海阔口令等）
+ * 显式转交 HkPageActivity，海阔页的清单申报已摘除、能力靠转交保留。
  */
 public class ImportActivity extends AppCompatActivity {
 
@@ -67,10 +90,22 @@ public class ImportActivity extends AppCompatActivity {
     /** 书源文件上限：与书源现行文件导入同口径（LegadoActivity 选择器、LegadoStore.importFile 均 2MB） */
     private static final long SOURCE_MAX_BYTES = 2L * 1024 * 1024;
 
+    /** 接口/猫源文件复制兜底上限：分享拿不到真实路径时整文件复制进默认包根 */
+    private static final long CONFIG_MAX_BYTES = 50L * 1024 * 1024;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Uri uri = resolveUri(getIntent());
+        Intent intent = getIntent();
+        // SEND 纯文本（海阔口令、magnet 文本等）不是文件：显式转交海阔页现行文本路，
+        // 总门只接文件流。海阔页清单里的 SEND 申报已摘除，这条转交是它唯一的入口。
+        if (Intent.ACTION_SEND.equals(intent.getAction())
+                && intent.getParcelableExtra(Intent.EXTRA_STREAM) == null
+                && !TextUtils.isEmpty(intent.getStringExtra(Intent.EXTRA_TEXT))) {
+            forwardTextToHk(intent);
+            return;
+        }
+        Uri uri = resolveUri(intent);
         if (uri == null) {
             finish();
             return;
@@ -95,6 +130,24 @@ public class ImportActivity extends AppCompatActivity {
         if ("txt".equals(ext)) {
             // .txt 钉死走阅读分发，不许脚本嗅探翻案（取舍见类头注）
             doImportTxt(uri, displayName, null);
+            return;
+        }
+        if ("json".equals(ext)) {
+            doImportJson(uri, displayName);
+            return;
+        }
+        if ("html".equals(ext)) {
+            doImportHtml(uri, displayName);
+            return;
+        }
+        if ("zip".equals(ext) || "hkzip".equals(ext) || "hkpkg".equals(ext)
+                || "hiker".equals(ext) || "rar".equals(ext) || "7z".equals(ext)
+                || (displayName != null && displayName.toLowerCase(Locale.ROOT).endsWith(".hiker..bin"))) {
+            doImportArchive(uri, displayName, ext);
+            return;
+        }
+        if ("epub".equals(ext)) {
+            forwardToBook(uri);
             return;
         }
         if (ext == null || (!"py".equals(ext) && !"js".equals(ext) && !"wv".equals(ext))) {
@@ -133,10 +186,35 @@ public class ImportActivity extends AppCompatActivity {
             fail("文件是空的");
             return;
         }
+        LandResult r = landScript(bytes, displayName);
+        if (r == null || r.dest == null) {
+            fail(r != null && r.error != null ? r.error : "导入失败");
+            return;
+        }
+        RefreshEvent.home();
+        File dest = r.dest;
+        boolean py = r.py;
+        runOnUiThread(() -> openImported(dest, py, bytes));
+    }
+
+    /** 脚本落盘结果：dest 为空时 error 是给用户的一句原因 */
+    private static class LandResult {
+        File dest;
+        boolean py;
+        boolean html;
+        String error;
+    }
+
+    /**
+     * 脚本落盘核心（单文件导入与 zip 集合导入共用）：定型 → 落盘 → 失效旧蜘蛛
+     * → 清缀号变体。只落盘不开页，打开由调用方决定（集合导入只开第一个）。
+     */
+    private LandResult landScript(byte[] bytes, String displayName) {
+        LandResult r = new LandResult();
         PluginFileJudge.Verdict verdict = PluginFileJudge.judge(displayName, bytes);
         if (verdict.kind == PluginFileJudge.Kind.UNKNOWN) {
-            fail("认不出这是哪种脚本");
-            return;
+            r.error = "认不出这是哪种脚本";
+            return r;
         }
         boolean py = verdict.kind == PluginFileJudge.Kind.PY;
         String targetName = verdict.targetName != null ? verdict.targetName
@@ -146,8 +224,8 @@ public class ImportActivity extends AppCompatActivity {
         try {
             landFile(dir, dest, bytes);
         } catch (Exception e) {
-            fail("没存进去，导入失败");
-            return;
+            r.error = "没存进去，导入失败";
+            return r;
         }
         // 登记即落盘（目录即注册表）；同名覆盖后照插件管理口径失效旧蜘蛛
         try {
@@ -165,8 +243,9 @@ public class ImportActivity extends AppCompatActivity {
             }
         } catch (Throwable ignored) {
         }
-        RefreshEvent.home();
-        runOnUiThread(() -> openImported(dest, py, bytes));
+        r.dest = dest;
+        r.py = py;
+        return r;
     }
 
     /**
@@ -223,6 +302,11 @@ public class ImportActivity extends AppCompatActivity {
         }
         if (head.bytes.length == 0) {
             fail("文件是空的");
+            return;
+        }
+        // 海阔口令/规则文本混进 .txt 分享时转交海阔链，不许被正文判定吞掉
+        if (ShareJudge.looksLikeHkRuleText(head.bytes)) {
+            forwardToHk(uri);
             return;
         }
         TxtFileJudge.Kind kind = TxtFileJudge.judge(head.bytes, head.wholeFile, querySize(uri));
@@ -401,6 +485,387 @@ public class ImportActivity extends AppCompatActivity {
         RefreshEvent.home();
         startActivity(new Intent(this, HomeActivity.class));
         finish();
+    }
+
+    // ---------- 分享总门新分发（json／zip／html／转交） ----------
+
+    /** json：先判型再分发；嗅不出让用户选，不猜 */
+    private void doImportJson(Uri uri, String displayName) {
+        HeadSample head = readHead(uri);
+        if (head == null) {
+            fail("读不到这个文件");
+            return;
+        }
+        if (head.bytes.length == 0) {
+            fail("文件是空的");
+            return;
+        }
+        switch (ShareJudge.judgeJson(head.bytes)) {
+            case VOD_CONFIG:
+                registerConfig(uri, displayName);
+                break;
+            case HK_RULE:
+                forwardToHk(uri);
+                break;
+            case BOOK_SOURCE:
+                importBookSource(uri);
+                break;
+            default:
+                askRoute(R.string.share_ask_json,
+                        new int[]{R.string.share_import_config, R.string.share_import_hk, R.string.share_import_book},
+                        new Runnable[]{
+                                () -> registerConfig(uri, displayName),
+                                () -> forwardToHk(uri),
+                                () -> importBookSource(uri)});
+                break;
+        }
+    }
+
+    /** 归档：hk 专用格式直接转交；zip 先列条目判型，嗅不出让用户选 */
+    private void doImportArchive(Uri uri, String displayName, String ext) {
+        if (!"zip".equals(ext)) {
+            forwardToHk(uri);
+            return;
+        }
+        ZipScan scan = scanZip(uri);
+        if (scan == null) {
+            fail("读不到这个文件");
+            return;
+        }
+        switch (ShareJudge.judgeZip(scan.names, scan.jsonHeads)) {
+            case CAT:
+                registerConfig(uri, displayName);
+                break;
+            case HK:
+                forwardToHk(uri);
+                break;
+            case SCRIPTS:
+                importScriptZip(uri);
+                break;
+            case BOOK:
+                forwardToBook(uri);
+                break;
+            default:
+                askRoute(R.string.share_ask_zip,
+                        new int[]{R.string.share_import_script, R.string.share_import_hk, R.string.share_import_cat},
+                        new Runnable[]{
+                                () -> importScriptZip(uri),
+                                () -> forwardToHk(uri),
+                                () -> registerConfig(uri, displayName)});
+                break;
+        }
+    }
+
+    /** zip 扫描结果：全部条目名＋根部 json 条目的头部样本（判内嵌海阔规则用） */
+    private static class ZipScan {
+        final List<String> names = new ArrayList<>();
+        final List<byte[]> jsonHeads = new ArrayList<>();
+    }
+
+    private ZipScan scanZip(Uri uri) {
+        InputStream in;
+        try {
+            in = getContentResolver().openInputStream(uri);
+        } catch (Exception e) {
+            return null;
+        }
+        if (in == null) return null;
+        ZipScan scan = new ZipScan();
+        try (ZipInputStream zip = new ZipInputStream(in)) {
+            ZipEntry entry;
+            byte[] buf = new byte[8192];
+            while ((entry = zip.getNextEntry()) != null) {
+                String name = entry.getName();
+                scan.names.add(name);
+                if (scan.jsonHeads.size() < 3 && !name.contains("/")
+                        && name.toLowerCase(Locale.ROOT).endsWith(".json")) {
+                    ByteArrayOutputStream head = new ByteArrayOutputStream();
+                    int len;
+                    while (head.size() < 64 * 1024 && (len = zip.read(buf, 0,
+                            Math.min(buf.length, 64 * 1024 - head.size()))) > 0) {
+                        head.write(buf, 0, len);
+                    }
+                    scan.jsonHeads.add(head.toByteArray());
+                }
+            }
+            return scan;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** zip 脚本集合：只取 py/js/html 条目逐个落盘（口径同单文件），最后只开第一个 */
+    private void importScriptZip(Uri uri) {
+        LandResult first = null;
+        byte[] firstBytes = null;
+        int count = 0;
+        InputStream in;
+        try {
+            in = getContentResolver().openInputStream(uri);
+        } catch (Exception e) {
+            in = null;
+        }
+        if (in == null) {
+            fail("读不到这个文件");
+            return;
+        }
+        try (ZipInputStream zip = new ZipInputStream(in)) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                if (entry.isDirectory()) continue;
+                String name = entry.getName().replace('\\', '/');
+                if (name.contains("__MACOSX")) continue;
+                String base = name.substring(name.lastIndexOf('/') + 1);
+                if (base.startsWith(".")) continue;
+                String ext = PluginFileJudge.extensionOf(base);
+                boolean html = "html".equals(ext);
+                if (!html && !"py".equals(ext) && !"js".equals(ext) && !"wv".equals(ext)) continue;
+                byte[] bytes = readEntry(zip);
+                if (bytes == null || bytes.length == 0) continue;
+                LandResult r = html ? landHtml(bytes, base) : landScript(bytes, base);
+                if (r != null && r.dest != null) {
+                    count++;
+                    if (first == null) {
+                        first = r;
+                        firstBytes = bytes;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        if (count == 0 || first == null) {
+            fail("压缩包里没有可导入的脚本");
+            return;
+        }
+        RefreshEvent.home();
+        LandResult f = first;
+        byte[] fb = firstBytes;
+        int n = count;
+        runOnUiThread(() -> {
+            if (n > 1) ToastUtil.show(this, "已导入 " + n + " 个脚本", Toast.LENGTH_LONG);
+            if (f.html) openImportedHtml(f.dest);
+            else openImported(f.dest, f.py, fb);
+        });
+    }
+
+    /** 读当前 zip 条目全文（脚本上限 10MB，超限返回 null 跳过该条目） */
+    private byte[] readEntry(ZipInputStream zip) throws Exception {
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        byte[] chunk = new byte[8192];
+        int len;
+        while ((len = zip.read(chunk)) > 0) {
+            if (buf.size() + len > MAX_BYTES) return null;
+            buf.write(chunk, 0, len);
+        }
+        return buf.toByteArray();
+    }
+
+    /** html 脚本：落 plugins/html（S-2 改走脚本文件夹），以 Csp_Nostr 动态源打开 */
+    private void doImportHtml(Uri uri, String displayName) {
+        byte[] bytes;
+        try {
+            bytes = readAll(uri, MAX_BYTES);
+        } catch (TooLargeException e) {
+            fail("文件太大了，超过 10MB 没法导入");
+            return;
+        } catch (Exception e) {
+            fail("读不到这个文件");
+            return;
+        }
+        if (bytes == null || bytes.length == 0) {
+            fail("文件是空的");
+            return;
+        }
+        LandResult r = landHtml(bytes, displayName);
+        if (r == null || r.dest == null) {
+            fail("没存进去，导入失败");
+            return;
+        }
+        RefreshEvent.home();
+        File dest = r.dest;
+        runOnUiThread(() -> openImportedHtml(dest));
+    }
+
+    private LandResult landHtml(byte[] bytes, String displayName) {
+        String name = PluginFileJudge.sanitize(displayName);
+        if (name == null || !name.toLowerCase(Locale.ROOT).endsWith(".html")) {
+            name = fallbackName(bytes, ".html");
+        } else {
+            name = PluginFileJudge.normalizeExtCase(name);
+        }
+        File dir = new File(getFilesDir(), "plugins/html");
+        File dest = new File(dir, name);
+        try {
+            landFile(dir, dest, bytes);
+        } catch (Exception e) {
+            return null;
+        }
+        LandResult r = new LandResult();
+        r.dest = dest;
+        r.html = true;
+        return r;
+    }
+
+    /** 无名落盘名（html 用）：内容哈希定名，同脚本反复导入仍是一份 */
+    private static String fallbackName(byte[] bytes, String suffix) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
+            StringBuilder sb = new StringBuilder("import_");
+            for (int i = 0; i < 5; i++) sb.append(String.format("%02x", digest[i] & 0xff));
+            return sb.append(suffix).toString();
+        } catch (Exception e) {
+            return "import_" + System.currentTimeMillis() + suffix;
+        }
+    }
+
+    private void openImportedHtml(File dest) {
+        String fileName = dest.getName();
+        String base = fileName.toLowerCase(Locale.ROOT).endsWith(".html")
+                ? fileName.substring(0, fileName.length() - 5) : fileName;
+        try {
+            Site site = new Site();
+            site.setKey("html_" + base);
+            site.setName(base);
+            site.setApi(LocalScriptSource.HTML_API);
+            site.setType(3);
+            site.setHomePage("file://" + dest.getAbsolutePath());
+            site.setExt("");
+            site.setJar("");
+            VodConfig.get().registerDynamicSite(site);
+            VodConfig.get().setHome(site);
+            if (site.getKey().equals(VodConfig.get().getHome().getKey())) {
+                VodConfig.get().markImportedHome(site.getKey());
+            }
+        } catch (Throwable ignored) {
+            fail("文件已导入，但没能直接打开，请到插件管理里手动打开");
+            return;
+        }
+        RefreshEvent.home();
+        startActivity(new Intent(this, HomeActivity.class));
+        finish();
+    }
+
+    /**
+     * 接口登记（点播 json 与猫源 zip 共用）：只登记地址、绝不下载内容——
+     * 能拿到真实本地路径就登记路径；拿不到（仅 content:// 临时授权）才把
+     * 文件复制进默认包根、登记副本地址（D2）。登记后 VodConfig.load 切换。
+     */
+    private void registerConfig(Uri uri, String displayName) {
+        String path = resolveStablePath(uri, displayName);
+        if (path == null) {
+            fail("读不到这个文件");
+            return;
+        }
+        String name = configName(displayName);
+        runOnUiThread(() -> {
+            try {
+                Config exists = AppDatabase.get().getConfigDao().find(path, 0);
+                Config config = exists != null ? exists
+                        : Config.create(0).url(path).name(name).update();
+                VodConfig.load(config, new Callback() {
+                    @Override
+                    public void success() {
+                        startActivity(new Intent(ImportActivity.this, HomeActivity.class));
+                        finish();
+                    }
+
+                    @Override
+                    public void error(String msg) {
+                        fail("接口加载失败，请检查文件是否正确");
+                    }
+                });
+            } catch (Throwable t) {
+                fail("接口登记失败");
+            }
+        });
+    }
+
+    private String resolveStablePath(Uri uri, String displayName) {
+        if ("file".equals(uri.getScheme())) return uri.getPath();
+        String path = FileChooser.getPathFromUri(uri);
+        if (path != null && new File(path).exists()) return path;
+        try {
+            byte[] bytes = readAll(uri, CONFIG_MAX_BYTES);
+            if (bytes == null || bytes.length == 0) return null;
+            File dir = defaultPackageRoot();
+            String name = PluginFileJudge.sanitize(displayName);
+            if (name == null) name = "imported.json";
+            File dest = new File(dir, name);
+            landFile(dir, dest, bytes);
+            return dest.getAbsolutePath();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 默认包根：/storage/emulated/0/Download/oktvpro/本地包（S-2 的文件夹规则共用） */
+    static File defaultPackageRoot() {
+        return new File(Environment.getExternalStorageDirectory(), "Download/oktvpro/本地包");
+    }
+
+    private static String configName(String displayName) {
+        String name = PluginFileJudge.sanitize(displayName);
+        if (name == null) return "导入的接口";
+        int dot = name.lastIndexOf('.');
+        return dot > 0 ? name.substring(0, dot) : name;
+    }
+
+    /** 嗅不出时的选择弹窗：现有 Material 弹窗元素＋跟随主题的 dialog overlay */
+    private void askRoute(int titleRes, int[] labelRes, Runnable[] actions) {
+        CharSequence[] labels = new CharSequence[labelRes.length];
+        for (int i = 0; i < labelRes.length; i++) labels[i] = getString(labelRes[i]);
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            new MaterialAlertDialogBuilder(this, ThemeEngine.dialogOverlayRes())
+                    .setTitle(titleRes)
+                    .setItems(labels, (dialog, which) -> Task.execute(actions[which]))
+                    .setNegativeButton(R.string.dialog_negative, (dialog, which) -> finish())
+                    .setOnCancelListener(dialog -> finish())
+                    .show();
+        });
+    }
+
+    /** 转交海阔页：显式 VIEW＋原 Uri，海阔页 onCreate 的现行分发全量承接 */
+    private void forwardToHk(Uri uri) {
+        runOnUiThread(() -> {
+            try {
+                Intent it = new Intent(Intent.ACTION_VIEW, uri);
+                it.setClass(this, HkPageActivity.class);
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(it);
+                finish();
+            } catch (Exception e) {
+                fail("无法打开此文件");
+            }
+        });
+    }
+
+    /** SEND 纯文本转交海阔页（口令/magnet 文本路与海阔页现行处理一致） */
+    private void forwardTextToHk(Intent src) {
+        try {
+            Intent it = new Intent(this, HkPageActivity.class);
+            it.setAction(Intent.ACTION_SEND);
+            it.setType("text/plain");
+            it.putExtra(Intent.EXTRA_TEXT, src.getStringExtra(Intent.EXTRA_TEXT));
+            startActivity(it);
+        } catch (Exception ignored) {
+        }
+        finish();
+    }
+
+    /** epub／漫画包 zip 转交本地书打开页（与海阔页现行 epub 支同路） */
+    private void forwardToBook(Uri uri) {
+        runOnUiThread(() -> {
+            try {
+                Intent it = new Intent(Intent.ACTION_VIEW, uri);
+                it.setClass(this, com.fongmi.android.tv.localbook.LocalBookOpenActivity.class);
+                it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(it);
+                finish();
+            } catch (Exception e) {
+                fail("无法打开此文件");
+            }
+        });
     }
 
     /** 失败才出声：一句原因＋收尾。成功路径永不走这里 */
