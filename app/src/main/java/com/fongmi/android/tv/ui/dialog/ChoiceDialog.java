@@ -317,6 +317,8 @@ public final class ChoiceDialog extends DialogFragment {
         button.setFocusableInTouchMode(enabled && Util.isLeanback());
     }
 
+    // 注意：colorPrimary 在 Material 1.14 的 R 中已被裁掉（attr 本体仍在，AAPT 与 appcompat 同名合并），
+    // 必须经 androidx.appcompat.R.attr.colorPrimary 引用；其余 M3 色位仍在 material R 中。
     private void styleItem(MaterialButton button, int position) {
         if (!itemEnabled(position)) {
             button.setTextColor(ColorStateList.valueOf(themeColor(com.google.android.material.R.attr.colorOnSurfaceVariant)));
@@ -329,10 +331,10 @@ public final class ChoiceDialog extends DialogFragment {
         int text = focused ? themeColor(com.google.android.material.R.attr.colorOnPrimary)
                 : on ? themeColor(com.google.android.material.R.attr.colorOnPrimaryContainer)
                 : themeColor(com.google.android.material.R.attr.colorOnSurface);
-        int bg = focused ? themeColor(com.google.android.material.R.attr.colorPrimary)
+        int bg = focused ? themeColor(androidx.appcompat.R.attr.colorPrimary)
                 : on ? themeColor(com.google.android.material.R.attr.colorPrimaryContainer)
                 : themeColor(com.google.android.material.R.attr.colorSurface);
-        int stroke = focused || on ? themeColor(com.google.android.material.R.attr.colorPrimary)
+        int stroke = focused || on ? themeColor(androidx.appcompat.R.attr.colorPrimary)
                 : themeColor(com.google.android.material.R.attr.colorOutlineVariant);
         button.setTextColor(ColorStateList.valueOf(text));
         button.setBackgroundTintList(ColorStateList.valueOf(bg));
