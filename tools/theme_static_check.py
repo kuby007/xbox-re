@@ -404,6 +404,15 @@ ck('androidx.appcompat.app.AlertDialog.Builder' not in _dbg2 and 'new android.wi
    'U DebugLogDialog 子弹窗与按钮已主题化构建')
 ck('LightDialog.apply(menu)' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java'),
    'U 脚本导入菜单 show 后 apply 主题面板')
+# U-4: 单面写死面板/借壁纸页面（RC-2 布局版 + RC-7）
+ck('?attr/webhtvDialogPanel' in rd('app/src/main/res/drawable/shape_one_key_sync_dialog.xml'),
+   'U 一键同步 sheet 面板走主题')
+ck('Color.WHITE' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/BackupProgressDialog.java').split('render()')[0],
+   'U BackupProgressDialog 面板走主题色')
+for _f in ('app/src/mobile/res/layout/adapter_restore.xml', 'app/src/leanback/res/layout/adapter_restore.xml'):
+    ck('selector_git_cloud_card' in rd(_f), 'U 备份条目卡主题化: %s' % _f.split('/')[2])
+ck('?attr/colorSurface' in rd('app/src/main/res/layout/activity_app_branding.xml'),
+   'U APP 图标页有自有表面、不再借壁纸当底')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

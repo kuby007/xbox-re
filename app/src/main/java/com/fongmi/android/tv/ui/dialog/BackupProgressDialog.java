@@ -54,11 +54,11 @@ public final class BackupProgressDialog extends DialogFragment {
         root.setOrientation(LinearLayoutCompat.VERTICAL);
         root.setPadding(dp(20), dp(18), dp(20), dp(18));
         GradientDrawable background = new GradientDrawable();
-        background.setColor(Color.WHITE);
+        background.setColor(com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurface, Color.WHITE));
         background.setCornerRadius(dp(14));
         root.setBackground(background);
 
-        MaterialTextView heading = text(title, 18, Color.parseColor("#202124"));
+        MaterialTextView heading = text(title, 18, com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurface, Color.BLACK));
         heading.setGravity(Gravity.START);
         root.addView(heading, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -68,7 +68,7 @@ public final class BackupProgressDialog extends DialogFragment {
         progressParams.topMargin = dp(16);
         root.addView(progress, progressParams);
 
-        detail = text("", 13, Color.parseColor("#5F6368"));
+        detail = text("", 13, com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY));
         LinearLayoutCompat.LayoutParams detailParams = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         detailParams.topMargin = dp(10);
         root.addView(detail, detailParams);

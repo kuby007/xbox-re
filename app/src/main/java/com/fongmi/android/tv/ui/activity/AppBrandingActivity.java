@@ -54,7 +54,7 @@ public class AppBrandingActivity extends BaseActivity {
 
     private void setSelected(LinearLayoutCompat container, TextView label, boolean selected) {
         container.setSelected(selected);
-        label.setTextColor(selected ? getColor(R.color.display_option_bg_selected) : getColor(R.color.white));
+        label.setTextColor(selected ? com.google.android.material.color.MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary, getColor(R.color.display_option_bg_selected)) : com.google.android.material.color.MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, getColor(R.color.white)));
     }
 
     private void save() {
