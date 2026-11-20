@@ -130,11 +130,16 @@
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
+            android:gravity="center"
             android:minWidth="0dp"
             android:minHeight="36dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
             android:text="@string/iface_localize"
             android:textColor="@color/dialog_outlined_button_text"
             app:backgroundTint="@color/dialog_outlined_button_bg"
+            app:insetBottom="0dp"
+            app:insetTop="0dp"
             app:strokeColor="@color/dialog_outlined_button_stroke" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -183,39 +188,42 @@
             android:gravity="start|center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/allWork"
-                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:minWidth="0dp"
-                android:minHeight="36dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
+                android:layout_height="24dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:minWidth="28dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
                 android:text="@string/iface_all"
-                android:textColor="@color/dialog_text_button" />
+                android:textColor="@color/dialog_text_button"
+                android:textSize="14sp" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/zoneWork"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="24dp"
+                android:layout_marginStart="2dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
+                android:gravity="center"
                 android:text="@string/iface_work"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
 
-            <com.google.android.material.button.MaterialButton
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/invWork"
-                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:minWidth="0dp"
-                android:minHeight="36dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="2dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:minWidth="28dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
                 android:text="@string/iface_invert"
-                android:textColor="@color/dialog_text_button" />
+                android:textColor="@color/dialog_text_button"
+                android:textSize="14sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -227,31 +235,33 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/moveUp"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/iface_work"
-                android:padding="4dp"
+                android:padding="3dp"
                 android:src="@drawable/ic_player_button_up"
                 app:tint="@color/dialog_text_button" />
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/swap"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="6dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/iface_recycle"
-                android:padding="4dp"
+                android:padding="3dp"
                 android:src="@drawable/ic_script_swap"
                 app:tint="@color/dialog_text_button" />
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/moveDown"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="6dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/iface_work"
-                android:padding="4dp"
+                android:padding="3dp"
                 android:src="@drawable/ic_player_button_down"
                 app:tint="@color/dialog_text_button" />
 
@@ -264,39 +274,42 @@
             android:gravity="end|center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/allRec"
-                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:minWidth="0dp"
-                android:minHeight="36dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
+                android:layout_height="24dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:minWidth="28dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
                 android:text="@string/iface_all"
-                android:textColor="@color/dialog_text_button" />
+                android:textColor="@color/dialog_text_button"
+                android:textSize="14sp" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/zoneRec"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="24dp"
+                android:layout_marginStart="2dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
+                android:gravity="center"
                 android:text="@string/iface_recycle"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
 
-            <com.google.android.material.button.MaterialButton
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/invRec"
-                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:minWidth="0dp"
-                android:minHeight="36dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="2dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:minWidth="28dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
                 android:text="@string/iface_invert"
-                android:textColor="@color/dialog_text_button" />
+                android:textColor="@color/dialog_text_button"
+                android:textSize="14sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -345,8 +358,13 @@
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1"
+            android:minWidth="0dp"
             android:minHeight="40dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:text="@string/iface_batch"
+            app:insetBottom="0dp"
+            app:insetTop="0dp"
             android:textColor="@color/dialog_outlined_button_text"
             app:backgroundTint="@color/dialog_outlined_button_bg"
             app:strokeColor="@color/dialog_outlined_button_stroke" />
@@ -361,8 +379,13 @@
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1"
+            android:minWidth="0dp"
             android:minHeight="40dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:text="@string/dialog_negative"
+            app:insetBottom="0dp"
+            app:insetTop="0dp"
             android:textColor="@color/dialog_outlined_button_text"
             app:backgroundTint="@color/dialog_outlined_button_bg"
             app:strokeColor="@color/dialog_outlined_button_stroke" />
@@ -377,8 +400,13 @@
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1"
+            android:minWidth="0dp"
             android:minHeight="40dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:text="@string/dialog_positive"
+            app:insetBottom="0dp"
+            app:insetTop="0dp"
             android:textColor="@color/dialog_primary_button_text"
             app:backgroundTint="@color/dialog_primary_button_bg" />
 

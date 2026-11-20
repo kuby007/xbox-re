@@ -126,7 +126,7 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
         for (InterfaceRegistry.Entry entry : InterfaceRegistry.load()) {
             Row row = new Row();
             row.entry = entry;
-            boolean localized = packages.containsKey(entry.url);
+            boolean localized = packages.containsKey(entry.url) || LocalizeEngine.isLocalUrl(entry.url);
             row.status = localized ? LOCALIZED : WAIT;
             row.checked = entry.reg && !localized;
             rows.add(row);
@@ -156,6 +156,10 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
     }
 
     private void start() {
+        for (Row row : rows) if (LocalizeEngine.isLocalUrl(row.entry.url)) {
+            row.checked = false;
+            row.status = LOCALIZED;
+        }
         totalCount = 0;
         for (Row row : rows) if (row.checked) totalCount++;
         if (totalCount == 0) return;

@@ -4,6 +4,7 @@ import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -138,6 +139,17 @@ public final class InterfaceManageDialog extends BaseAlertDialog {
     protected void initView() {
         adapter = new ItemAdapter();
         binding.grid.setAdapter(adapter);
+        // 间距照脚本管理口径走 Decoration（格子本身不带 margin）：列间 8dp、行间 8dp、外侧齐平
+        binding.grid.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                int gap = ResUtil.dp2px(4);
+                int span = parent.getChildAdapterPosition(view) % 2;
+                outRect.left = span == 0 ? 0 : gap;
+                outRect.right = span == 0 ? gap : 0;
+                outRect.bottom = ResUtil.dp2px(8);
+            }
+        });
         entries.addAll(InterfaceRegistry.load());
         packages = LocalizeEngine.scanPackages();
         if (!entries.isEmpty()) setFocus(entries.get(0));
@@ -290,7 +302,8 @@ public final class InterfaceManageDialog extends BaseAlertDialog {
             return;
         }
         LocalizeEngine.PackageInfo info = packages.get(focus.url);
-        binding.detailBtn.setText(info != null ? R.string.iface_localized_path : R.string.iface_localize);
+        boolean local = LocalizeEngine.isLocalUrl(focus.url);
+        binding.detailBtn.setText(info != null || local ? R.string.iface_localized_path : R.string.iface_localize);
         binding.urlText.setText(focus.url);
     }
 
@@ -298,6 +311,7 @@ public final class InterfaceManageDialog extends BaseAlertDialog {
         if (focus == null) return;
         LocalizeEngine.PackageInfo info = packages.get(focus.url);
         if (info != null && info.jsonFile != null) copy(info.jsonFile.getAbsolutePath(), R.string.iface_copy_path);
+        else if (LocalizeEngine.isLocalUrl(focus.url)) copy(focus.url, R.string.iface_copy_path);
         else runLocalize();
     }
 
@@ -619,7 +633,8 @@ public final class InterfaceManageDialog extends BaseAlertDialog {
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
             InterfaceParser.Frag frag = items.get(position);
-            holder.binding.name.setText(frag.label + " [" + tagOf(frag) + "]");
+            String suffix = "[" + tagOf(frag) + "]";
+            holder.binding.name.setText(frag.label.endsWith(suffix) ? frag.label : frag.label + " " + suffix);
             Set<String> sel = zoneWork ? selWork : selRec;
             holder.binding.getRoot().setSelected(sel.contains(frag.id));
             holder.binding.getRoot().setOnClickListener(v -> {

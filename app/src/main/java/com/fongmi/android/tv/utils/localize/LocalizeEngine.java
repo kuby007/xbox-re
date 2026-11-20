@@ -171,6 +171,11 @@ public final class LocalizeEngine {
 
     // ---------------------------------------------------------------- 入口
 
+    /** 本地地址（file: 或绝对路径）的接口本身就在本地，不参与本地化。 */
+    public static boolean isLocalUrl(String url) {
+        return !TextUtils.isEmpty(url) && (url.startsWith("file:") || url.startsWith("/"));
+    }
+
     public static Result run(InterfaceRegistry.Entry entry, Control control, Listener listener) {
         return new LocalizeEngine(control, listener).localize(entry);
     }
@@ -189,6 +194,7 @@ public final class LocalizeEngine {
     private Result localize(InterfaceRegistry.Entry entry) {
         try {
             if (entry == null || TextUtils.isEmpty(entry.url)) return fail("接口地址为空");
+            if (isLocalUrl(entry.url)) return fail("本地接口无需本地化");
             event("拉取接口：" + entry.name);
             baseUrl = entry.url;
             InterfaceParser.Parsed parsed = InterfaceParser.parse(InterfaceParser.fetchText(entry.url));
