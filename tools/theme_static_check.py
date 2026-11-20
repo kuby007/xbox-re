@@ -419,6 +419,11 @@ ck('popupTextColorRes()' in _vf and '#2D4C55' not in _vf, 'U VodFragment 菜单 
 ck('ToolbarPopupTheme' not in rd('app/src/mobile/res/values/styles.xml')
    and 'ToolbarPopupTheme' not in rd('app/src/mobile/res/layout/fragment_vod.xml'),
    'U 旧浅色 ToolbarPopupTheme 已退役')
+# U-6: 手搭 UI 的颜色漏斗必须走主题（RC-2）——RemoteTrust 的 text/background 两处漏斗
+_rt = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/RemoteTrustDialog.java')
+ck(_rt.count('MaterialColors.getColor') >= 6 and 'setBoxBackgroundColor(Color.WHITE)' not in _rt
+   and 'input.setTextColor(Color.BLACK)' not in _rt,
+   'U RemoteTrustDialog 中性色漏斗已主题化（状态语义色保留）')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

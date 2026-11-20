@@ -3044,7 +3044,10 @@ public final class RemoteTrustDialog {
         MaterialTextView view = new MaterialTextView(context);
         view.setText(value);
         view.setTextSize(sp);
-        view.setTextColor(Color.parseColor(color));
+        // 中性文字色走全局主题（#202124=主文字、#5F6368=次级文字）；状态语义色（绿/红/蓝）保持原样
+        if ("#202124".equals(color)) view.setTextColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK));
+        else if ("#5F6368".equals(color)) view.setTextColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY));
+        else view.setTextColor(Color.parseColor(color));
         if (bold) view.setTypeface(view.getTypeface(), Typeface.BOLD);
         return view;
     }
@@ -3057,8 +3060,8 @@ public final class RemoteTrustDialog {
         input.setMinHeight(dp(context, 46));
         input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         input.setSelectAllOnFocus(false);
-        input.setTextColor(Color.BLACK);
-        input.setHintTextColor(Color.parseColor("#666666"));
+        input.setTextColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK));
+        input.setHintTextColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY));
         return input;
     }
 
@@ -3066,9 +3069,9 @@ public final class RemoteTrustDialog {
         TextInputLayout layout = new TextInputLayout(context);
         layout.setHint(context.getString(hint));
         layout.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_OUTLINE);
-        layout.setBoxBackgroundColor(Color.WHITE);
+        layout.setBoxBackgroundColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainer, Color.WHITE));
         layout.setBoxStrokeColor(ContextCompat.getColor(context, R.color.dialog_outlined_button_stroke));
-        layout.setHintTextColor(ColorStateList.valueOf(Color.parseColor("#5F6368")));
+        layout.setHintTextColor(ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY)));
         layout.setBoxCornerRadii(dp(context, 8), dp(context, 8), dp(context, 8), dp(context, 8));
         layout.addView(input, matchWrap());
         return layout;
@@ -3250,8 +3253,14 @@ public final class RemoteTrustDialog {
 
     private static GradientDrawable background(Context context, String color, int stroke, int radius) {
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(Color.parseColor(color));
+        // 中性面板/卡片色走全局主题；状态浅彩卡映射到主题容器色（与主题文字色成对）
+        if ("#FFFFFF".equals(color)) drawable.setColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, Color.WHITE));
+        else if ("#F8F9FA".equals(color)) drawable.setColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF8F9FA));
+        else if ("#E6F4EA".equals(color)) drawable.setColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorPrimaryContainer, 0xFFE6F4EA));
+        else if ("#E8F0FE".equals(color)) drawable.setColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorSecondaryContainer, 0xFFE8F0FE));
+        else drawable.setColor(Color.parseColor(color));
         drawable.setCornerRadius(dp(context, radius));
+        if (stroke == Color.parseColor("#DADCE0")) stroke = com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorOutlineVariant, stroke);
         if (stroke != Color.TRANSPARENT) drawable.setStroke(dp(context, 1), stroke);
         return drawable;
     }
