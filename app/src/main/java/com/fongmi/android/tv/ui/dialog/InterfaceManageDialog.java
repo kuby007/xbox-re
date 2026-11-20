@@ -430,7 +430,7 @@ public final class InterfaceManageDialog extends BaseAlertDialog {
         if (focus == null) return;
         persist();
         LocalizeEngine.Control control = new LocalizeEngine.Control();
-        android.app.AlertDialog progress = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+        androidx.appcompat.app.AlertDialog progress = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.iface_localize)
                 .setMessage(R.string.iface_loading)
                 .setNegativeButton(R.string.iface_stop, (d, w) -> control.stopped = true)
@@ -482,7 +482,7 @@ public final class InterfaceManageDialog extends BaseAlertDialog {
             }
         }
         code.code.setText(initial);
-        android.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
                 .setView(code.getRoot())
                 .create();
         code.negative.setOnClickListener(v -> dialog.dismiss());
@@ -533,7 +533,7 @@ public final class InterfaceManageDialog extends BaseAlertDialog {
             }
         };
         renderMode[0].run();
-        android.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
                 .setView(path.getRoot())
                 .create();
         path.negative.setOnClickListener(v -> dialog.dismiss());
