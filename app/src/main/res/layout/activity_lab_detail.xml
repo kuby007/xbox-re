@@ -16,7 +16,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:navigationIconTint="@android:color/white"
+            app:navigationIconTint="?attr/colorOnSurface"
             app:title="@string/app_lab"/>
         <androidx.core.widget.NestedScrollView
             android:id="@+id/scrollView"

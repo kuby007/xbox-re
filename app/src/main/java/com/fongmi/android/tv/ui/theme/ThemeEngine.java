@@ -60,7 +60,8 @@ public final class ThemeEngine {
     /**
      * 主题豁免名单，一律不套全局主题：
      * 播放页 / 投屏页 / 海阔插件页（播放器内核、字幕、弹幕保持原样）；
-     * Lab 系列（自有 Theme.App.Lab 配色是功能性的，套全局主题会洗掉标题对比度）；
+     * Lab 系列已按用户 2026-11-20 决定收编全局主题（其弹窗/视图的 attr 都要在宿主
+     * Activity 的主题上解析，页面不跟主题就会出现浅底白字），不在豁免内；
      * CrashActivity（崩溃页不能依赖主题代码）。
      * 播放设置页（SettingPlayerActivity）属于设置，不在豁免内，照常跟主题走。
      */
@@ -69,7 +70,7 @@ public final class ThemeEngine {
         String name = activity.getClass().getName().toLowerCase();
         return name.contains("playback") || name.endsWith("castactivity")
                 || name.contains(".hk.") || name.contains("hklist")
-                || name.contains(".lab.") || name.endsWith("crashactivity");
+                || name.endsWith("crashactivity");
     }
 
     // ------------------------------------------------------------------ 已套用标记

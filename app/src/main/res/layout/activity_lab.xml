@@ -16,7 +16,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:menu="@menu/menu_lab"
-            app:navigationIconTint="@android:color/white"
+            app:navigationIconTint="?attr/colorOnSurface"
             app:title="@string/app_lab"/>
         <androidx.recyclerview.widget.RecyclerView
             android:orientation="horizontal"

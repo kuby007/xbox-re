@@ -49,7 +49,7 @@ for pat in ['android:textColorPrimary', 'android:textColorSecondary', 'android:t
     ck(pat not in tg, '静态主题不写 framework %s' % pat)
 
 print('\n== 豁免名单 ==')
-ck('".lab."' in engine and 'crashactivity' in engine, 'Lab 系列与 CrashActivity 在豁免名单内')
+ck('".lab."' not in engine and 'crashactivity' in engine, 'Lab 已收编全局主题（用户 2026-11-20 定），CrashActivity 仍在豁免名单内')
 
 print('\n== 入口 ==')
 ad = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java')
@@ -521,6 +521,9 @@ ck('@color/white' not in rd('app/src/mobile/res/layout/dialog_apk_push_method.xm
 ck('recyclerParams.height' in rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java'), 'X 站点弹窗列表固定高度')
 ck('setTint(Color.WHITE)' not in rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/CollectFragment.java'), 'X 搜集页列切换图标 tint 走主题色')
 ck('liveSetting.setColorFilter' in rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java'), 'X 直播经典样式齿轮随主题取色')
+_te = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
+ck('name.contains(".lab.")' not in _te, 'X Lab 页面跟随全局主题（豁免已解除）')
+ck('navigationIconTint="@android:color/white"' not in rd('app/src/main/res/layout/activity_lab.xml') and 'navigationIconTint="@android:color/white"' not in rd('app/src/main/res/layout/activity_lab_detail.xml'), 'X Lab 工具栏返回箭头走主题色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
