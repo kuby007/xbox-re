@@ -247,7 +247,7 @@ public final class LoginStateLearnDialog extends BaseAlertDialog {
     private static void addEmpty(FragmentActivity activity, LinearLayoutCompat parent) {
         TextView empty = new TextView(activity);
         empty.setText(R.string.login_state_empty);
-        empty.setTextColor(com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
+        empty.setTextColor(com.google.android.material.color.MaterialColors.getColor(activity, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
         empty.setTextSize(13);
         empty.setGravity(android.view.Gravity.CENTER);
         empty.setPadding(0, ResUtil.dp2px(28), 0, ResUtil.dp2px(28));
