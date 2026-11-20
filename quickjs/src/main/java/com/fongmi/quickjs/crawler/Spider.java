@@ -30,8 +30,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 import dalvik.system.DexClassLoader;
 
@@ -41,17 +39,16 @@ public class Spider extends com.github.catvod.crawler.Spider {
     private final DexClassLoader dex;
     private final String api;
 
-    // 单次调用的超时上限（同步执行段与 Promise 等待段各一份）。wrapper 没有
-    // 中断处理器，卡在原生 JS 里的执行线程无法从 Java 侧强杀，能做的是：
-    // 同步段超时即判定执行线程已死、标记 unresponsive，后续调用快速失败、
-    // 不再排进死线程后面；Promise 永不 settle 时执行线程还活着，只失败本次。
-    private static final long TIMEOUT_SECONDS = 60;
+    // 本 fork 定案：存量通道执行语义与升级前一致——调用不设 Java 侧时限。
+    // 星辰代的 60 秒超时 + unresponsive 闩锁会把慢源（规则内多次网络往返、
+    // 慢站点）从「等久一点能出数据」变成「直接失败」，且闩锁一旦触发整个
+    // 蜘蛛在重载前全灭，属对原支持的回退，故 submitAndGet/call/destroy
+    // 三处均按旧代写法还原（其余星辰代改进如 asString、releaseArg 保留）。
 
     private QuickJSContext ctx;
     private JSObject jsObject;
     private Global global;
     private boolean cat;
-    private volatile boolean unresponsive;
 
     public Spider(String api, DexClassLoader dex) {
         this.executor = Executors.newSingleThreadExecutor();
@@ -60,14 +57,9 @@ public class Spider extends com.github.catvod.crawler.Spider {
     }
 
     private <T> T submitAndGet(Callable<T> callable) throws Exception {
-        if (unresponsive) throw new IllegalStateException("quickjs spider unresponsive");
         Future<T> future = executor.submit(callable);
         try {
-            return future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        } catch (TimeoutException e) {
-            unresponsive = true;
-            future.cancel(true);
-            throw e;
+            return future.get();
         } catch (InterruptedException e) {
             // 等待被自家取消机制打断＝本次调用被取消，不是执行失败：
             // 恢复中断旗后原样抛，分类归上层（与 chaquo 侧同口径）。
@@ -79,11 +71,7 @@ public class Spider extends com.github.catvod.crawler.Spider {
     private Object call(String func, Object... args) throws Exception {
         CompletableFuture<Object> future = submitAndGet(() -> Async.run(jsObject, func, args));
         try {
-            return future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        } catch (TimeoutException e) {
-            // JS 已同步返回、只是 Promise 永不 settle：执行线程还活着，
-            // 只让本次调用按超时报错返回，不连坐整个蜘蛛。
-            throw e;
+            return future.get();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw e;
@@ -209,22 +197,18 @@ public class Spider extends com.github.catvod.crawler.Spider {
 
     @Override
     public void destroy() {
-        // 执行线程已卡死时不再碰 ctx：排队进去的 destroy 永远轮不到执行，
-        // 从别的线程 destroy 正在跑原生代码的上下文有崩溃风险，直接关执行器。
-        // 代价是这一个 ctx 的原生内存留到进程结束，换的是不崩、不挂死。
-        if (!unresponsive) {
-            try {
-                call("destroy");
-            } catch (Throwable e) {
-                e.printStackTrace();
-            }
-            try {
-                releaseJS();
-            } catch (Throwable e) {
-                e.printStackTrace();
-            }
+        try {
+            call("destroy");
+        } catch (Throwable e) {
+            e.printStackTrace();
         }
-        executor.shutdownNow();
+        try {
+            releaseJS();
+        } catch (Throwable e) {
+            e.printStackTrace();
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     private void releaseJS() throws Exception {
