@@ -585,6 +585,22 @@ for _sl in ['activity_setting.xml', 'activity_setting_enhance.xml', 'activity_se
     ck('@drawable/selector_item"' not in _sx and '@drawable/selector_setting_item"' in _sx, 'Z-4 TV 设置页行背景走主题选择器（黑透药丸+白描边焦点退役）: ' + _sl)
 _sf = rd('app/src/leanback/res/drawable/shape_setting_item_focused.xml')
 ck('?attr/colorPrimary' in _sf and '?attr/colorSurfaceContainerHigh' in _sf, 'Z-4 设置行焦点态为主题高容器面+主色描边')
+print('\n== 阶段IM: 接口管理与本地化 ==')
+for _imf in ['LocalizeFiles', 'InterfaceRegistry', 'InterfaceWorkState', 'LocalizeSetting', 'InterfaceParser', 'LocalizeEngine']:
+    ck(os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/utils/localize/' + _imf + '.java')), 'IM-1 本地化数据层齐全: ' + _imf)
+_le = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeEngine.java')
+ck('.staging-' in _le and 'manifest.json' in _le and 'scanPackages' in _le, 'IM-2 引擎走暂存组装+清单发布+清单识别')
+ck('snapshotAllSources' in _le, 'IM-2 引擎收割走双引擎 JS 快照')
+ck('java.nio.file.Files' not in _le, 'IM-3 引擎不用 java.nio.file.Files（minSdk 24）')
+_ls = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeSetting.java')
+ck('本地包' in _ls and 'MODE_OVERWRITE' in _ls, 'IM-2 保存路径默认值与覆盖刷新模式在位')
+ck('snapshotAllSources' in rd('quickjs/src/main/java/com/fongmi/quickjs/utils/Module.java'), 'IM-3 legacy quickjs Module 有源码快照接口')
+ck('snapshotAllSources' in rd('quickjsng/src/main/java/com/fongmi/quickjs/ng/utils/Module.java'), 'IM-3 quickjsng Module 有源码快照接口')
+ck(os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageDialog.java')), 'IM-4 接口管理界面在位')
+for _ef in ['app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingEnhanceFragment.java', 'app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingEnhanceActivity.java']:
+    ck('InterfaceManageDialog.show' in rd(_ef), 'IM-5 增强页已接接口管理入口: ' + _ef)
+for _el in ['app/src/mobile/res/layout/fragment_setting_enhance.xml', 'app/src/leanback/res/layout/activity_setting_enhance.xml']:
+    ck('@+id/interfaceManage' in rd(_el), 'IM-5 增强页有接口管理行: ' + _el)
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
