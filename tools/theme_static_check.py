@@ -208,8 +208,6 @@ B_EXEMPT = {
     "leanback/res/layout/activity_video.xml",
     "leanback/res/layout/adapter_keyboard_text.xml",
     "leanback/res/layout/adapter_search.xml",
-    "leanback/res/layout/adapter_search_record.xml",
-    "leanback/res/layout/adapter_search_word.xml",
     "leanback/res/layout/adapter_site.xml",
     "leanback/res/layout/adapter_site_switch.xml",
     "leanback/res/layout/dialog_content.xml",
@@ -244,7 +242,6 @@ B_EXEMPT = {
     "main/res/layout/view_player_osd.xml",
     "mobile/res/layout/activity_live.xml",
     "mobile/res/layout/activity_video.xml",
-    "mobile/res/layout/adapter_search.xml",
     "mobile/res/layout/dialog_danmaku.xml",
     "mobile/res/layout/dialog_danmaku_search.xml",
     "mobile/res/layout/dialog_danmaku_setting.xml",
@@ -281,6 +278,24 @@ if _white_now != B_EXEMPT:
     print('  D-4 diff: extra=%s missing=%s' % (sorted(_white_now - B_EXEMPT), sorted(B_EXEMPT - _white_now)))
 ck(_white_now == B_EXEMPT,
    'D-4 白字布局集合与 B 类豁免登记完全一致（A 类已清零，新增白字必须先分类）')
+
+print('\n== 阶段Q 搜索结果白字漏网（2026-11-20 真机反馈） ==')
+# D-4 把搜索结果条目整文件归入 B 类（海报条目）过宽：mobile 条目的名称/备注
+# 位于 shape_vod_list（black_20）卡面上、leanback 条目的名称位于海报下方
+# shape_vod_name（black_20）条上，浅色主题下白字落在浅灰卡面上看不清；
+# leanback 搜索记录/推荐词 chip 与 mobile 同名文件不一致地漏改。
+# 海报之上的站点 chip 与备注（leanback）仍为媒体面白字，保留 B 类登记。
+_sa_m = rd('app/src/mobile/res/layout/adapter_search.xml')
+ck('textColor="@color/white' not in _sa_m and _sa_m.count('?attr/colorOnSurface') >= 2,
+   'Q mobile 搜索结果条目名称/备注已 attr 化（卡面文字随主题）')
+_sa_l = rd('app/src/leanback/res/layout/adapter_search.xml')
+_ni = _sa_l.find('android:id="@+id/name"')
+ck(_ni > 0 and '?attr/colorOnSurface' in _sa_l[_ni:_ni + 600],
+   'Q leanback 搜索结果条目名称（海报下方条）已 attr 化')
+for _f in ('adapter_search_record.xml', 'adapter_search_word.xml'):
+    _t = rd('app/src/leanback/res/layout/' + _f)
+    ck('textColor="@color/white' not in _t and '?attr/colorOnSurface' in _t,
+       'Q leanback ' + _f + ' 已与 mobile 同名文件一致 attr 化')
 
 print('\n== 阶段D-5 运行时重绘退役 ==')
 _theme_dir = os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/theme')
