@@ -364,6 +364,20 @@ _dm = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.j
 ck('kindOfContent' in _dm and 'Content-Disposition' in _dm and 'downloadRemote' in _dm,
    'T 远程导入用嗅探兜底 + Content-Disposition 文件名')
 ck(_dm.count('FileChooser.getPathFromUri') == 1, 'T displayName 不再整文件复制取名字（仅余文件夹选择一处）')
+# ===== V 区：深色弹窗重修（2026-11-20 回退后按新边界：只改颜色值/来源，不换组件不删样式）=====
+print('\n== 阶段V 深色弹窗重修（颜色限定） ==')
+for _f in ('app/src/mobile/res/layout/adapter_home_button_config.xml',
+           'app/src/main/res/layout/adapter_player_button_config.xml',
+           'app/src/mobile/res/layout/adapter_player_osd.xml',
+           'app/src/leanback/res/layout/adapter_player_osd.xml',
+           'app/src/mobile/res/layout/dialog_player_osd.xml',
+           'app/src/main/res/layout/adapter_shell_proxy_rule.xml',
+           'app/src/mobile/res/layout/adapter_restore.xml'):
+    _s = rd(_f)
+    ck('#202124' not in _s and '#5F6368' not in _s, 'V 写死深字清零: ' + _f.split('/')[-1])
+ck('@drawable/selector_git_cloud_card' in rd('app/src/mobile/res/layout/adapter_restore.xml'), 'V 备份条目卡走 attr 卡')
+ck('#174EA6' not in rd('app/src/main/res/layout/adapter_login_state_tree.xml'), 'V 登录态文件树链接蓝清零')
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
