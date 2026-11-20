@@ -2141,13 +2141,13 @@ public class GitCloudDialog extends BaseAlertDialog {
         TextInputLayout layout = new TextInputLayout(requireContext());
         layout.setHint(hint);
         layout.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_OUTLINE);
-        layout.setBoxBackgroundColor(Color.WHITE);
+        layout.setBoxBackgroundColor(mc(com.google.android.material.R.attr.colorSurfaceContainer, Color.WHITE));
         layout.setBoxStrokeColorStateList(ContextCompat.getColorStateList(requireContext(), R.color.dialog_outlined_button_stroke));
         layout.setBoxStrokeWidth(dp(1));
         layout.setBoxStrokeWidthFocused(dp(2));
         layout.setHintTextColor(new ColorStateList(
                 new int[][]{new int[]{android.R.attr.state_focused}, new int[]{}},
-                new int[]{Color.parseColor("#0B57D0"), Color.parseColor("#5F6368")}
+                new int[]{mc(com.google.android.material.R.attr.colorPrimary, Color.parseColor("#0B57D0")), mc(com.google.android.material.R.attr.colorOnSurfaceVariant, Color.parseColor("#5F6368"))}
         ));
         layout.setBoxCornerRadii(dp(8), dp(8), dp(8), dp(8));
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -2156,8 +2156,8 @@ public class GitCloudDialog extends BaseAlertDialog {
         TextInputEditText edit = "内容".contentEquals(hint) ? new SafeScrollEditText(layout.getContext()) : new TextInputEditText(layout.getContext());
         edit.setSingleLine(!"内容".contentEquals(hint));
         edit.setTextSize(14);
-        edit.setTextColor(Color.parseColor("#202124"));
-        edit.setHintTextColor(Color.parseColor("#5F6368"));
+        edit.setTextColor(mc(com.google.android.material.R.attr.colorOnSurface, Color.parseColor("#202124")));
+        edit.setHintTextColor(mc(com.google.android.material.R.attr.colorOnSurfaceVariant, Color.parseColor("#5F6368")));
         edit.setSelectAllOnFocus(false);
         edit.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         if (password) edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -2213,10 +2213,18 @@ public class GitCloudDialog extends BaseAlertDialog {
         return view;
     }
 
+    private int mc(int attr, int fallback) {
+        return com.google.android.material.color.MaterialColors.getColor(requireContext(), attr, fallback);
+    }
+
     private MaterialTextView text(String value, int sp, int color, boolean bold) {
         MaterialTextView view = new MaterialTextView(requireContext());
         view.setText(value);
         view.setTextSize(sp);
+        // 中性文字色走全局主题（黑/#202124=主文字、#5F6368=次级、#0B57D0=主色）；文件类型等语义色保持原样
+        if (color == Color.BLACK || color == Color.parseColor("#202124")) color = mc(com.google.android.material.R.attr.colorOnSurface, color);
+        else if (color == Color.parseColor("#5F6368")) color = mc(com.google.android.material.R.attr.colorOnSurfaceVariant, color);
+        else if (color == Color.parseColor("#0B57D0")) color = mc(com.google.android.material.R.attr.colorPrimary, color);
         view.setTextColor(color);
         view.setSingleLine(false);
         if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -2447,11 +2455,11 @@ public class GitCloudDialog extends BaseAlertDialog {
                 new int[]{android.R.attr.state_pressed},
                 new int[]{}
         }, new int[]{
-                Color.parseColor("#0B57D0"),
-                Color.parseColor("#F1F3F4"),
-                Color.parseColor("#E8F0FE"),
-                Color.parseColor("#E8F0FE"),
-                Color.WHITE
+                mc(com.google.android.material.R.attr.colorPrimary, Color.parseColor("#0B57D0")),
+                mc(com.google.android.material.R.attr.colorSurfaceContainer, Color.parseColor("#F1F3F4")),
+                mc(com.google.android.material.R.attr.colorSecondaryContainer, Color.parseColor("#E8F0FE")),
+                mc(com.google.android.material.R.attr.colorSecondaryContainer, Color.parseColor("#E8F0FE")),
+                mc(com.google.android.material.R.attr.colorSurfaceContainer, Color.WHITE)
         });
     }
 
@@ -2461,9 +2469,9 @@ public class GitCloudDialog extends BaseAlertDialog {
                 new int[]{-android.R.attr.state_enabled},
                 new int[]{}
         }, new int[]{
-                Color.WHITE,
-                Color.parseColor("#9AA0A6"),
-                Color.parseColor("#202124")
+                mc(com.google.android.material.R.attr.colorOnPrimary, Color.WHITE),
+                mc(com.google.android.material.R.attr.colorOnSurfaceVariant, Color.parseColor("#9AA0A6")),
+                mc(com.google.android.material.R.attr.colorOnSurface, Color.parseColor("#202124"))
         });
     }
 
@@ -2474,10 +2482,10 @@ public class GitCloudDialog extends BaseAlertDialog {
                 new int[]{android.R.attr.state_pressed},
                 new int[]{}
         }, new int[]{
-                Color.parseColor("#0B57D0"),
-                Color.parseColor("#0B57D0"),
-                Color.parseColor("#0B57D0"),
-                Color.parseColor("#C8CDD2")
+                mc(com.google.android.material.R.attr.colorPrimary, Color.parseColor("#0B57D0")),
+                mc(com.google.android.material.R.attr.colorPrimary, Color.parseColor("#0B57D0")),
+                mc(com.google.android.material.R.attr.colorPrimary, Color.parseColor("#0B57D0")),
+                mc(com.google.android.material.R.attr.colorOutlineVariant, Color.parseColor("#C8CDD2"))
         });
     }
 
@@ -2486,7 +2494,7 @@ public class GitCloudDialog extends BaseAlertDialog {
         button.setTextSize(20);
         button.setMinWidth(0);
         button.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.dialog_outlined_button_bg));
-        button.setTextColor(Color.parseColor("#5F6368"));
+        button.setTextColor(mc(com.google.android.material.R.attr.colorOnSurfaceVariant, Color.parseColor("#5F6368")));
         return button;
     }
 
@@ -2552,6 +2560,11 @@ public class GitCloudDialog extends BaseAlertDialog {
 
     private GradientDrawable round(int color, int radius, int stroke) {
         GradientDrawable drawable = new GradientDrawable();
+        // 中性面板/卡片色走全局主题
+        if (color == Color.WHITE) color = mc(com.google.android.material.R.attr.colorSurface, color);
+        else if (color == Color.parseColor("#F8F9FA")) color = mc(com.google.android.material.R.attr.colorSurfaceContainer, color);
+        else if (color == Color.parseColor("#E8F0FE")) color = mc(com.google.android.material.R.attr.colorSecondaryContainer, color);
+        if (stroke == Color.parseColor("#DADCE0")) stroke = mc(com.google.android.material.R.attr.colorOutlineVariant, stroke);
         drawable.setColor(color);
         drawable.setCornerRadius(dp(radius));
         if (stroke != Color.TRANSPARENT) drawable.setStroke(dp(1), stroke);
