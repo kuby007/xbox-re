@@ -256,8 +256,8 @@ public class LabActivity extends AppCompatActivity implements LabPackageAdapter.
         edit.setMinLines(4);
         edit.setMaxLines(8);
         edit.setTypeface(android.graphics.Typeface.MONOSPACE);
-        edit.setTextColor(getColor(R.color.lab_text_primary));
-        edit.setHintTextColor(getColor(R.color.lab_text_secondary));
+        edit.setTextColor(com.google.android.material.color.MaterialColors.getColor(edit.getContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF1C1B1F));
+        edit.setHintTextColor(com.google.android.material.color.MaterialColors.getColor(edit.getContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5C5C66));
         container.addView(edit);
         TextView select = new TextView(this);
         select.setText(R.string.lab_import_select_file);
