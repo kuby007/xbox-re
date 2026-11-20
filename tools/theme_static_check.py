@@ -553,6 +553,9 @@ for _d in _Y_DIRS:
         if _base not in _Y_EXEMPT_INPUT:
             _bad2 = [str(_src[:_m.start()].count('\n') + 1) for _m in _Y_INPUT.finditer(_src)]
             ck(not _bad2, 'Y-2 %s 无裸上下文输入框（行 %s）' % (_base, ','.join(_bad2[:4])))
+ck('getDisplayName()' in rd('app/src/main/java/com/fongmi/android/tv/bean/Config.java'), 'Y-3 配置显示名规则存在（名称>文件名>主机名）')
+for _fl in ('mobile', 'leanback'):
+    ck('item.getDisplayName()' in rd('app/src/%s/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java' % _fl), 'Y-3 %s 配置列表走显示名' % _fl)
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.bean;
 
+import android.net.Uri;
 import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
@@ -246,6 +247,30 @@ public class Config {
         if (!TextUtils.isEmpty(getName())) return getName();
         if (!TextUtils.isEmpty(getUrl())) return getUrl();
         return "";
+    }
+
+    /**
+     * 列表显示名（仅显示层，#14/#15）：有名称用名称；无名称且为网址时取文件名（去扩展名），
+     * 再退主机名，最后原样。getDesc() 有同步标识等功能性用途，不在此改。
+     */
+    public String getDisplayName() {
+        if (!TextUtils.isEmpty(getName())) return getName();
+        String url = getUrl();
+        if (TextUtils.isEmpty(url)) return "";
+        if (!url.startsWith("http://") && !url.startsWith("https://")) return url;
+        try {
+            Uri uri = Uri.parse(url);
+            String segment = uri.getLastPathSegment();
+            if (!TextUtils.isEmpty(segment)) {
+                int dot = segment.lastIndexOf('.');
+                String stem = dot > 0 ? segment.substring(0, dot) : segment;
+                if (!TextUtils.isEmpty(stem)) return stem;
+            }
+            String host = uri.getHost();
+            if (!TextUtils.isEmpty(host)) return host;
+        } catch (Exception ignored) {
+        }
+        return url;
     }
 
     public Config insert() {
