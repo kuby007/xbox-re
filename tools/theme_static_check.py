@@ -364,6 +364,15 @@ _dm = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.j
 ck('kindOfContent' in _dm and 'Content-Disposition' in _dm and 'downloadRemote' in _dm,
    'T 远程导入用嗅探兜底 + Content-Disposition 文件名')
 ck(_dm.count('FileChooser.getPathFromUri') == 1, 'T displayName 不再整文件复制取名字（仅余文件夹选择一处）')
+print('\n== 阶段U 深色弹窗家族（审计 dark-dialog-audit） ==')
+# U-1: 四套主题的应用主题/弹窗 overlay/完整弹窗主题都必须定义 colorSurfaceContainerHigh，
+# 否则 Material 默认面板沿父链回落系统 DayNight 白板（RC-1：导入菜单/缓存视频白板根因）
+_sty = rd('app/src/main/res/values/styles.xml')
+_tgl = rd('app/src/main/res/values/theme_global.xml')
+for _p in ('zk2', 'zkg', 'zkm', 'zkmd'):
+    _needle = 'colorSurfaceContainerHigh">@color/%s_colorSurfaceVariant' % _p
+    ck(_sty.count(_needle) >= 2 and _tgl.count(_needle) >= 1,
+       'U 主题 %s 的 overlay/弹窗主题/应用主题均定义面板色 High' % _p)
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
