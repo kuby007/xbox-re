@@ -602,10 +602,13 @@ public class HkRuleManager {
         if (zipFile == null || !zipFile.exists()) throw new IllegalArgumentException("zip 文件不存在");
         List<ParsedRule> parsed = new ArrayList<>();
         List<String> failed = new ArrayList<>();
+        long totalBytes = 0;
+        int scanned = 0;
         try (ZipFile zip = new ZipFile(zipFile)) {
             Enumeration<? extends ZipEntry> entries = zip.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
+                if (++scanned > HK_ZIP_MAX_ENTRIES) throw new IllegalArgumentException("压缩包条目过多");
                 if (entry.isDirectory()) continue;
                 String name = entry.getName();
                 // 跳过 macOS 垃圾与隐藏文件
@@ -614,7 +617,9 @@ public class HkRuleManager {
                 if (name.startsWith("__MACOSX/")) continue;
                 // 只认 .json
                 if (!base.toLowerCase(Locale.ROOT).endsWith(".json")) continue;
-                byte[] bytes = readStream(zip.getInputStream(entry));
+                byte[] bytes = readStreamCapped(zip.getInputStream(entry), HK_ZIP_ENTRY_CAP);
+                totalBytes += bytes.length;
+                if (totalBytes > HK_ZIP_TOTAL_CAP) throw new IllegalArgumentException("压缩包解压总量超出上限");
                 try {
                     // 条目可能是单个规则，也可能是规则数组
                     parsed.addAll(parseJsonList(new String(bytes, StandardCharsets.UTF_8)));
@@ -661,16 +666,21 @@ public class HkRuleManager {
         if (hkzipFile == null || !hkzipFile.exists()) throw new IllegalArgumentException("hkzip 文件不存在");
         HkZipData data = new HkZipData();
         List<String> failed = new ArrayList<>();
+        long totalBytes = 0;
+        int scanned = 0;
         try (ZipFile zip = new ZipFile(hkzipFile)) {
             Enumeration<? extends ZipEntry> entries = zip.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
+                if (++scanned > HK_ZIP_MAX_ENTRIES) throw new IllegalArgumentException("压缩包条目过多");
                 if (entry.isDirectory()) continue;
                 String name = entry.getName();
                 String base = name.substring(name.lastIndexOf('/') + 1);
                 if (base.startsWith(".") || name.startsWith("__MACOSX/")) continue;
                 String lower = base.toLowerCase(Locale.ROOT);
-                byte[] bytes = readStream(zip.getInputStream(entry));
+                byte[] bytes = readStreamCapped(zip.getInputStream(entry), HK_ZIP_ENTRY_CAP);
+                totalBytes += bytes.length;
+                if (totalBytes > HK_ZIP_TOTAL_CAP) throw new IllegalArgumentException("压缩包解压总量超出上限");
                 if (lower.equals("require.json")) {
                     data.requireJson = bytes;
                 } else if (lower.equals("libs.zip")) {
@@ -682,7 +692,8 @@ public class HkRuleManager {
                                 String en = e.getName();
                                 String eb = en.substring(en.lastIndexOf('/') + 1);
                                 if (!eb.startsWith(".") && eb.toLowerCase(Locale.ROOT).endsWith(".js")) {
-                                    data.libs.put(eb, readStream(zin));
+                                    if (data.libs.size() >= HK_ZIP_MAX_ENTRIES) throw new IllegalArgumentException("libs.zip 条目过多");
+                                    data.libs.put(eb, readStreamCapped(zin, HK_ZIP_ENTRY_CAP));
                                 }
                             }
                             zin.closeEntry();
@@ -703,7 +714,8 @@ public class HkRuleManager {
                                 String eb = en.substring(en.lastIndexOf('/') + 1);
                                 // 防路径穿越：跳过绝对路径、含 .. 与隐藏文件条目
                                 if (!en.startsWith("/") && !en.contains("..") && !eb.startsWith(".")) {
-                                    sink.put(en, readStream(zin));
+                                    if (sink.size() >= HK_ZIP_MAX_ENTRIES) throw new IllegalArgumentException(lower + " 条目过多");
+                                    sink.put(en, readStreamCapped(zin, HK_ZIP_ENTRY_CAP));
                                 }
                             }
                             zin.closeEntry();
@@ -842,8 +854,10 @@ public class HkRuleManager {
             saveRule(p.rule, p.json);
             imported.add(p.rule);
         }
-        // 落盘 require.json 与 libs，供 require() 本地加载
-        saveHkZipAssets(data, imported);
+        // 落盘 require.json 与 libs，供 require() 本地加载；落不全必须让调用方知道，不许无声成功
+        if (!saveHkZipAssets(data, imported)) {
+            throw new Exception("规则已导入，但资源文件落盘不完整（require/libs/data 可能缺失）");
+        }
         return imported;
     }
 
@@ -923,19 +937,27 @@ public class HkRuleManager {
             throw new IllegalArgumentException("创建目录" + target.getAbsolutePath() + "失败");
         }
         try (ZipFile zip = new ZipFile(zipFile)) {
+            String rootPath = target.getCanonicalPath() + File.separator;
+            long totalBytes = 0;
+            int scanned = 0;
             Enumeration<? extends ZipEntry> entries = zip.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
+                if (++scanned > HK_ZIP_MAX_ENTRIES) throw new IllegalArgumentException("合集包条目过多");
                 String name = entry.getName().replace('\\', '/');
                 if (name.startsWith("/") || name.contains("..")) continue;
                 File out = new File(target, name);
+                if (!out.getCanonicalPath().startsWith(rootPath)) continue;
                 if (entry.isDirectory()) {
                     out.mkdirs();
                     continue;
                 }
                 File parent = out.getParentFile();
                 if (parent != null) parent.mkdirs();
-                Files.write(out.toPath(), readStream(zip.getInputStream(entry)));
+                byte[] bytes = readStreamCapped(zip.getInputStream(entry), HK_ZIP_ENTRY_CAP);
+                totalBytes += bytes.length;
+                if (totalBytes > HK_ZIP_TOTAL_CAP) throw new IllegalArgumentException("合集包解压总量超出上限");
+                Files.write(out.toPath(), bytes);
             }
         } catch (Exception e) {
             // 官 lambda$7 整体 catch Exception → toast「出错：<msg>」（半成品留目录不清理）
@@ -1026,6 +1048,26 @@ public class HkRuleManager {
         in.close();
         return out.toByteArray();
     }
+
+    /** 带上限的读流：单条超限即抛（zip 炸弹防护），口径与脚本侧总量闸一致。 */
+    private static byte[] readStreamCapped(InputStream in, long cap) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) {
+            out.write(buf, 0, n);
+            if (out.size() > cap) {
+                in.close();
+                throw new IllegalArgumentException("压缩包内文件超出大小上限");
+            }
+        }
+        in.close();
+        return out.toByteArray();
+    }
+
+    private static final long HK_ZIP_ENTRY_CAP = 64L * 1024 * 1024;
+    private static final long HK_ZIP_TOTAL_CAP = 256L * 1024 * 1024;
+    private static final int HK_ZIP_MAX_ENTRIES = 1000;
 
     /**
      * 解析 JSON 文本（不落盘）：兼容单个规则对象与规则数组（一个文件多个小程序）。

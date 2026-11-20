@@ -348,24 +348,36 @@ public class BackupUtil {
         if (!outRoot.exists()) {
             outRoot.mkdirs();
         }
+        String rootPath = outRoot.getCanonicalPath() + File.separator;
+        long totalBytes = 0;
+        int scanned = 0;
         try (ZipInputStream zin = new ZipInputStream(new FileInputStream(zipFilePath))) {
             ZipEntry entry;
             byte[] buffer = new byte[8192];
             while ((entry = zin.getNextEntry()) != null) {
+                if (++scanned > 1000) throw new IOException("备份包条目过多");
                 String name = entry.getName().replace('\\', '/');
-                if (!name.startsWith("/") && !name.contains("..")) {
+                if (!name.startsWith("/")) {
                     File out = new File(outRoot, name);
-                    if (entry.isDirectory()) {
-                        out.mkdirs();
-                    } else {
-                        File parent = out.getParentFile();
-                        if (parent != null) {
-                            parent.mkdirs();
-                        }
-                        try (FileOutputStream fos = new FileOutputStream(out)) {
-                            int len;
-                            while ((len = zin.read(buffer)) > 0) {
-                                fos.write(buffer, 0, len);
+                    // canonical containment：越界条目跳过（与旧形宽容恢复口径一致），合法的含 .. 段名不再误杀
+                    if (out.getCanonicalPath().startsWith(rootPath)) {
+                        if (entry.isDirectory()) {
+                            out.mkdirs();
+                        } else {
+                            File parent = out.getParentFile();
+                            if (parent != null) {
+                                parent.mkdirs();
+                            }
+                            long entryBytes = 0;
+                            try (FileOutputStream fos = new FileOutputStream(out)) {
+                                int len;
+                                while ((len = zin.read(buffer)) > 0) {
+                                    entryBytes += len;
+                                    totalBytes += len;
+                                    if (entryBytes > 64L * 1024 * 1024) throw new IOException("备份包内文件超出大小上限");
+                                    if (totalBytes > 256L * 1024 * 1024) throw new IOException("备份包解压总量超出上限");
+                                    fos.write(buffer, 0, len);
+                                }
                             }
                         }
                     }

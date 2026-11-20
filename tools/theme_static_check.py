@@ -364,6 +364,13 @@ _dm = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.j
 ck('kindOfContent' in _dm and 'Content-Disposition' in _dm and 'downloadRemote' in _dm,
    'T 远程导入用嗅探兜底 + Content-Disposition 文件名')
 ck(_dm.count('FileChooser.getPathFromUri') == 1, 'T displayName 不再整文件复制取名字（仅余文件夹选择一处）')
+# 收-2: 海阔 zip 读取有单条/总量/条目上限；合集包与备份恢复有 canonical containment；资产落盘失败上抛
+_hk = rd('app/src/main/java/com/fongmi/android/tv/api/hk/HkRuleManager.java')
+ck('readStreamCapped' in _hk and 'HK_ZIP_TOTAL_CAP' in _hk, 'T 海阔 zip 读取有上限')
+ck('if (!saveHkZipAssets(data, imported))' in _hk, 'T importHkZip 检查资产落盘结果')
+ck('getCanonicalPath().startsWith(rootPath)' in _hk, 'T 合集包解压有 containment')
+_bu = rd('app/src/mobile/java/com/example/hikerview/utils/BackupUtil.java')
+ck('getCanonicalPath().startsWith(rootPath)' in _bu, 'T 备份恢复解压有 containment')
 # 收-1: 分享总闸 scanZip 有扫描预算；脚本包改走 staging 落地不再全驻留内存
 _ia = rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/ImportActivity.java')
 ck('scan.names.size() >= 2000' in _ia, 'T scanZip 条目名有上限')
