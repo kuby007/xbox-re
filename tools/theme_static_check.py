@@ -559,6 +559,12 @@ for _d in ('app/src/main/res/layout', 'app/src/mobile/res/layout', 'app/src/lean
         if os.path.basename(_p) == 'dialog_quick_search.xml':
             continue
         ck('textSize="17sp"' not in open(_p, encoding='utf-8').read(), 'Y-4 %s 无梯外字号 17sp' % os.path.basename(_p))
+# Y-5 括号平衡（P2-2 教训：ThemeEngine.color 替换漏括号靠 CI 才发现）：含共享取色的单行语句括号必须平衡
+for _d in _Y_DIRS:
+    for _p in sorted(_glob.glob(os.path.join(root, _d, '*.java'))):
+        for _ln, _line in enumerate(open(_p, encoding='utf-8'), 1):
+            if 'ThemeEngine.color(' in _line and not _line.rstrip().endswith(('(', ',')):
+                ck(_line.count('(') == _line.count(')'), 'Y-5 %s:%d 括号平衡' % (os.path.basename(_p), _ln))
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

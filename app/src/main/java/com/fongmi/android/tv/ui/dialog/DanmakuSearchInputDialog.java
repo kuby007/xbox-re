@@ -261,7 +261,7 @@ public final class DanmakuSearchInputDialog extends DialogFragment implements Ca
         search.setIconResource(R.drawable.ic_action_search);
         search.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
         search.setIconPadding(dp(4));
-        search.setIconTint(ColorStateList.valueOf(com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnPrimary, Color.WHITE));
+        search.setIconTint(ColorStateList.valueOf(com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnPrimary, Color.WHITE)));
         search.setMinHeight(dp(56));
         search.setMinimumHeight(dp(56));
         search.setCornerRadius(dp(12));
