@@ -378,6 +378,10 @@ for _f in ('app/src/mobile/res/layout/adapter_home_button_config.xml',
 ck('@drawable/selector_git_cloud_card' in rd('app/src/mobile/res/layout/adapter_restore.xml'), 'V 备份条目卡走 attr 卡')
 ck('#174EA6' not in rd('app/src/main/res/layout/adapter_login_state_tree.xml'), 'V 登录态文件树链接蓝清零')
 
+_dbg = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/DebugLogDialog.java')
+ck('content.setTextColor(Color.parseColor("#5F6368"))' not in _dbg and 'toggle.setTextColor(Color.parseColor("#202124"))' not in _dbg, 'V 调试日志正文/开关标签走主题色')
+ck('empty.setTextColor(0x99000000)' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/LoginStateLearnDialog.java'), 'V 登录态空态文字走主题色')
+ck('setting_custom_csp_recognize_title), 18, Color.BLACK' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/CustomCspDialog.java'), 'V 站点注入识别标题走主题色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
