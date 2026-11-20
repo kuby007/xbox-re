@@ -165,7 +165,7 @@ public class SettingClipboardOverlay {
         panel = new LinearLayoutCompat(root.getContext());
         panel.setOrientation(LinearLayoutCompat.VERTICAL);
         panel.setPadding(dp(10), dp(8), dp(10), dp(10));
-        panel.setBackground(round(Color.WHITE, 10, Color.parseColor("#DADCE0")));
+        panel.setBackground(round(tc(com.google.android.material.R.attr.colorSurface, Color.WHITE), 10, tc(com.google.android.material.R.attr.colorOutlineVariant, 0xFFDADCE0)));
         panel.setClickable(true);
         panel.setFocusable(false);
 
@@ -207,7 +207,7 @@ public class SettingClipboardOverlay {
         list.removeAllViews();
         List<String> items = snapshot();
         if (items.isEmpty()) {
-            MaterialTextView empty = text("暂无剪贴内容", 13, Color.parseColor("#5F6368"), false);
+            MaterialTextView empty = text("暂无剪贴内容", 13, tc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368), false);
             empty.setGravity(Gravity.CENTER);
             empty.setPadding(0, dp(20), 0, dp(20));
             list.addView(empty);
@@ -221,7 +221,7 @@ public class SettingClipboardOverlay {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayoutCompat.HORIZONTAL);
         row.setPadding(dp(2), dp(5), dp(4), dp(5));
-        row.setBackground(round(selected.contains(value) ? Color.parseColor("#E8F0FE") : Color.parseColor("#F8F9FA"), 7, selected.contains(value) ? Color.parseColor("#D2E3FC") : Color.parseColor("#E0E3E7")));
+        row.setBackground(round(selected.contains(value) ? tc(com.google.android.material.R.attr.colorSecondaryContainer, 0xFFE8F0FE) : tc(com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF8F9FA), 7, selected.contains(value) ? tc(androidx.appcompat.R.attr.colorPrimary, 0xFFD2E3FC) : tc(com.google.android.material.R.attr.colorOutlineVariant, 0xFFE0E3E7)));
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.bottomMargin = dp(5);
         row.setLayoutParams(params);
@@ -232,7 +232,7 @@ public class SettingClipboardOverlay {
         check.setOnClickListener(view -> toggle(value));
         row.addView(check, new LinearLayoutCompat.LayoutParams(dp(38), dp(38)));
 
-        MaterialTextView content = text(display(value), 13, Color.parseColor("#202124"), false);
+        MaterialTextView content = text(display(value), 13, tc(com.google.android.material.R.attr.colorOnSurface, 0xFF202124), false);
         content.setMaxLines(3);
         content.setEllipsize(TextUtils.TruncateAt.END);
         row.addView(content, new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -557,6 +557,10 @@ public class SettingClipboardOverlay {
         view.setSingleLine(false);
         if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         return view;
+    }
+
+    private int tc(int attr, int fallback) {
+        return com.fongmi.android.tv.ui.theme.ThemeEngine.color(root.getContext(), attr, fallback);
     }
 
     private GradientDrawable round(int color, int radius, int stroke) {
