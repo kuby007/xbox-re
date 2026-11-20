@@ -373,6 +373,19 @@ for _p in ('zk2', 'zkg', 'zkm', 'zkmd'):
     _needle = 'colorSurfaceContainerHigh">@color/%s_colorSurfaceVariant' % _p
     ck(_sty.count(_needle) >= 2 and _tgl.count(_needle) >= 1,
        'U 主题 %s 的 overlay/弹窗主题/应用主题均定义面板色 High' % _p)
+# U-2: 弹窗/设置行文字禁止写死深色（RC-3）——面板已主题化时黑字在深色下不可见
+for _f in ('app/src/mobile/res/layout/adapter_home_button_config.xml',
+           'app/src/main/res/layout/adapter_player_button_config.xml',
+           'app/src/mobile/res/layout/adapter_player_osd.xml',
+           'app/src/mobile/res/layout/dialog_player_osd.xml',
+           'app/src/mobile/res/layout/adapter_restore.xml',
+           'app/src/main/res/layout/adapter_shell_proxy_rule.xml'):
+    _x = rd(_f)
+    ck('textColor="#202124"' not in _x and 'textColor="#5F6368"' not in _x and '"#5F6368"' not in _x,
+       'U 布局 %s 无写死深色文字/图标' % _f.split('/')[-1])
+_dbg = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/DebugLogDialog.java')
+ck('setTextColor(Color.parseColor("#5F6368"))' not in _dbg and 'setTextColor(Color.parseColor("#202124"))' not in _dbg,
+   'U DebugLogDialog 正文/标签走主题色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
