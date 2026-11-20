@@ -62,7 +62,7 @@ public class CacheSettingDialog extends BaseAlertDialog {
 
     @Override
     protected MaterialAlertDialogBuilder getBuilder() {
-        return new MaterialAlertDialogBuilder(requireActivity())
+        return new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.cache_title)
                 .setView(getBinding().getRoot())
                 .setPositiveButton(R.string.dialog_positive, null);
@@ -134,7 +134,7 @@ public class CacheSettingDialog extends BaseAlertDialog {
     }
 
     private void onCacheClear(View view) {
-        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.cache_clear_all).setMessage(R.string.cache_clear_msg).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
+        new MaterialAlertDialogBuilder(requireContext(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes()).setTitle(R.string.cache_clear_all).setMessage(R.string.cache_clear_msg).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
             // 下载中任务先取消再删（clearAll 内先 stopAndClean 全部任务），删完刷新占用
             Task.submit(() -> {
                 CacheEngine.get().clearAll();

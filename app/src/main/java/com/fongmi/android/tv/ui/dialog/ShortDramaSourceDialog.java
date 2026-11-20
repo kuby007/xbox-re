@@ -77,7 +77,7 @@ public class ShortDramaSourceDialog {
         manageBtn.setOnClickListener(v -> showSiteManage());
         resetBtn.setOnClickListener(v -> resetToDefault());
 
-        dialog = new MaterialAlertDialogBuilder(activity)
+        dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.setting_short_drama_source)
                 .setView(view)
                 .setPositiveButton(R.string.dialog_positive, (d, w) -> onSave())
@@ -112,7 +112,7 @@ public class ShortDramaSourceDialog {
             checked[i] = matchedByRule && !inBlacklist;
         }
 
-        new MaterialAlertDialogBuilder(activity)
+        new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.dialog_short_drama_site_manage)
                 .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> checked[which] = isChecked)
                 .setPositiveButton(R.string.dialog_positive, (d, w) -> applySiteManage(sites, enabledRules, disabledSites, checked))

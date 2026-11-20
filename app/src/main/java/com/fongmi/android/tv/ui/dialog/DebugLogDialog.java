@@ -53,20 +53,20 @@ public final class DebugLogDialog {
         MaterialTextView captureNote = new MaterialTextView(activity);
         captureNote.setText("标准日志按容量轮转；深度统计只保留数值，不保存画面或声音。");
         captureNote.setTextSize(14); panel.addView(captureNote);
-        android.widget.Button mark = new android.widget.Button(activity); mark.setText("标记此刻故障"); mark.setFocusable(true); panel.addView(mark);
-        mark.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(activity).setTitle("选择当前现象")
+        com.google.android.material.button.MaterialButton mark = new com.google.android.material.button.MaterialButton(activity); mark.setText("标记此刻故障"); mark.setFocusable(true); panel.addView(mark);
+        mark.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes()).setTitle("选择当前现象")
                 .setItems(com.fongmi.android.tv.player.DiagnosticControls.SYMPTOMS, (d, which) -> {
                     try { com.fongmi.android.tv.player.DiagnosticControls.mark(com.fongmi.android.tv.player.DiagnosticControls.SYMPTOMS[which]); Notify.show("已标记，继续记录后 15 秒"); }
                     catch (RuntimeException error) { Notify.show(error.getMessage()); }
                 }).show());
-        android.widget.Button depth = new android.widget.Button(activity); depth.setText("深度统计 60 秒"); depth.setFocusable(true); panel.addView(depth);
-        depth.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(activity).setTitle("限时深度统计")
+        com.google.android.material.button.MaterialButton depth = new com.google.android.material.button.MaterialButton(activity); depth.setText("深度统计 60 秒"); depth.setFocusable(true); panel.addView(depth);
+        depth.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes()).setTitle("限时深度统计")
                 .setMessage("对当前播放做少量低分辨率画面和 PCM 数值统计，不保存图像或声音。到期、切换播放或关闭诊断自动停止。")
                 .setNegativeButton("取消", null).setPositiveButton("开启 60 秒", (d, which) -> {
                     try { com.fongmi.android.tv.player.DiagnosticControls.startDepth(60); Notify.show("限时统计已开启"); }
                     catch (RuntimeException error) { Notify.show(error.getMessage()); }
                 }).show());
-        android.widget.Button stop = new android.widget.Button(activity); stop.setText("停止深度统计"); stop.setFocusable(true); panel.addView(stop);
+        com.google.android.material.button.MaterialButton stop = new com.google.android.material.button.MaterialButton(activity); stop.setText("停止深度统计"); stop.setFocusable(true); panel.addView(stop);
         stop.setOnClickListener(v -> { com.github.catvod.crawler.diagnostics.DiagnosticCapture.stop("user-stopped"); Notify.show("深度统计已停止"); });
         android.widget.ScrollView scroll = new android.widget.ScrollView(activity); scroll.addView(panel);
         android.app.Dialog dialog = LightDialog.create(activity, activity.getString(R.string.setting_debug_log), scroll, activity.getString(R.string.debug_log_open_browser), v -> open(activity, localUrl), activity.getString(R.string.dialog_negative), null, activity.getString(R.string.debug_log_copy_url), v -> copy(activity, lanUrl));

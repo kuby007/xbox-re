@@ -12,7 +12,7 @@ public class HomeMenuKeyDialog {
         String[] items = activity.getResources().getStringArray(R.array.select_home_menu_key);
         int current = Setting.getHomeMenuKey();
 
-        new AlertDialog.Builder(activity)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
             .setTitle(R.string.setting_home_menu_key)
             .setSingleChoiceItems(items, current, (dialog, which) -> {
                 Setting.putHomeMenuKey(which);

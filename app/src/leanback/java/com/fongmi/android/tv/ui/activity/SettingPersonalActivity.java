@@ -220,7 +220,7 @@ public class SettingPersonalActivity extends BaseActivity {
     }
 
     private void showResetAppDialog(View view) {
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.dialog_reset_app)
                 .setMessage(R.string.dialog_reset_app_data)
                 .setNegativeButton(R.string.dialog_negative, null)
@@ -237,7 +237,7 @@ public class SettingPersonalActivity extends BaseActivity {
             items[i] = all[i].label;
             if (all[i].id == Setting.getAppTheme()) checked = i;
         }
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.setting_app_theme)
                 .setSingleChoiceItems(items, checked, (dialog, which) -> {
                     if (all[which].id == Setting.getAppTheme()) {

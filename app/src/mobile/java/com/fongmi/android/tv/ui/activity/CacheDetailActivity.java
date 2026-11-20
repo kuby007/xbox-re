@@ -214,7 +214,7 @@ public class CacheDetailActivity extends BaseActivity implements CacheEpisodeAda
 
     @Override
     public void onItemDelete(CacheEpisodeAdapter.Row row) {
-        new MaterialAlertDialogBuilder(this).setTitle(R.string.dialog_delete_record).setMessage(R.string.cache_delete_episode).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
+        new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes()).setTitle(R.string.dialog_delete_record).setMessage(R.string.cache_delete_episode).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
             if (row.state != null) CacheEngine.get().stopAndClean(row.state.id());
             Task.submit(() -> {
                 CacheStore.deleteEpisode(mDramaDir, row.file, row.state);

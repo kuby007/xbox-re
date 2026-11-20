@@ -627,7 +627,7 @@ public final class ScriptManageDialog extends BaseAlertDialog {
                 getString(R.string.script_import_local_script),
                 getString(R.string.script_import_local_zip),
                 getString(R.string.script_import_remote_zip)};
-        new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+        androidx.appcompat.app.AlertDialog menu = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setItems(items, (d, which) -> {
                     switch (which) {
                         case 0 -> showRemoteImportDialog(false);
@@ -635,7 +635,9 @@ public final class ScriptManageDialog extends BaseAlertDialog {
                         case 2 -> FileChooser.from(zipFileLauncher).show();
                         case 3 -> showRemoteImportDialog(true);
                     }
-                }).show();
+                }).create();
+        menu.show();
+        LightDialog.apply(menu);
     }
 
     /** 远程导入输入面：与 +url 共用 dialog_script_url，只用地址一栏（名称从地址取，代理不适用） */

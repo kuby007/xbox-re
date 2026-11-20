@@ -386,6 +386,24 @@ for _f in ('app/src/mobile/res/layout/adapter_home_button_config.xml',
 _dbg = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/DebugLogDialog.java')
 ck('setTextColor(Color.parseColor("#5F6368"))' not in _dbg and 'setTextColor(Color.parseColor("#202124"))' not in _dbg,
    'U DebugLogDialog 正文/标签走主题色')
+# U-3: 指定文件内的弹窗构建必须带 dialogOverlayRes（RC-4 裸构建清零，豁免：Crash/播放器/海阔/Lab 旧系）
+for _f in ('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/CacheSettingDialog.java',
+           'app/src/main/java/com/fongmi/android/tv/ui/dialog/ShortDramaSourceDialog.java',
+           'app/src/mobile/java/com/fongmi/android/tv/ui/activity/CacheActivity.java',
+           'app/src/mobile/java/com/fongmi/android/tv/ui/activity/CacheDetailActivity.java',
+           'app/src/mobile/java/com/fongmi/android/tv/ui/activity/HistoryActivity.java',
+           'app/src/mobile/java/com/fongmi/android/tv/ui/activity/KeepActivity.java',
+           'app/src/mobile/java/com/fongmi/android/tv/ui/dialog/WebDialog.java',
+           'app/src/leanback/java/com/fongmi/android/tv/ui/dialog/WebDialog.java',
+           'app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingPersonalFragment.java',
+           'app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingPersonalActivity.java',
+           'app/src/leanback/java/com/fongmi/android/tv/ui/dialog/HomeMenuKeyDialog.java'):
+    ck('dialogOverlayRes()' in rd(_f), 'U 弹窗构建带主题 overlay: %s' % _f.split('/')[-1])
+_dbg2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/DebugLogDialog.java')
+ck('androidx.appcompat.app.AlertDialog.Builder' not in _dbg2 and 'new android.widget.Button' not in _dbg2,
+   'U DebugLogDialog 子弹窗与按钮已主题化构建')
+ck('LightDialog.apply(menu)' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java'),
+   'U 脚本导入菜单 show 后 apply 主题面板')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
