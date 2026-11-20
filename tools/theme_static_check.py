@@ -382,6 +382,9 @@ _dbg = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/DebugLogDialog.java
 ck('content.setTextColor(Color.parseColor("#5F6368"))' not in _dbg and 'toggle.setTextColor(Color.parseColor("#202124"))' not in _dbg, 'V 调试日志正文/开关标签走主题色')
 ck('empty.setTextColor(0x99000000)' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/LoginStateLearnDialog.java'), 'V 登录态空态文字走主题色')
 ck('setting_custom_csp_recognize_title), 18, Color.BLACK' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/CustomCspDialog.java'), 'V 站点注入识别标题走主题色')
+_csd = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/CacheSettingDialog.java')
+ck('new MaterialAlertDialogBuilder(requireActivity())' not in _csd and 'new MaterialAlertDialogBuilder(requireContext())' not in _csd, 'V 缓存弹窗构建走基类主题 builder()')
+ck('LightDialog.apply(importMenu)' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java'), 'V 导入菜单补 LightDialog.apply 主题面板')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
