@@ -15,6 +15,9 @@ import com.github.catvod.utils.Path;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -66,17 +69,45 @@ public class FileUtil {
         }
     }
 
-    public static void zipDecompress(File target, File path) {
+    private static final int ZIP_MAX_ENTRIES = 1000;
+    private static final long ZIP_MAX_ENTRY_BYTES = 64L * 1024 * 1024;
+    private static final long ZIP_MAX_TOTAL_BYTES = 256L * 1024 * 1024;
+
+    /** 解压到目标目录：条目必须落在目录内（防 Zip Slip），超限/越界/损坏整包失败并返回 false。 */
+    public static boolean zipDecompress(File target, File path) {
         try (ZipFile zip = new ZipFile(target)) {
+            String root = path.getCanonicalPath() + File.separator;
             Enumeration<?> entries = zip.entries();
+            long total = 0;
+            int count = 0;
+            byte[] buffer = new byte[8192];
             while (entries.hasMoreElements()) {
                 ZipEntry entry = (ZipEntry) entries.nextElement();
+                if (++count > ZIP_MAX_ENTRIES) return false;
                 File out = new File(path, entry.getName());
-                if (entry.isDirectory()) out.mkdirs();
-                else Path.copy(zip.getInputStream(entry), out);
+                if (!out.getCanonicalPath().startsWith(root)) return false;
+                if (entry.isDirectory()) {
+                    out.mkdirs();
+                    continue;
+                }
+                File parent = out.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+                long written = 0;
+                try (InputStream in = new BufferedInputStream(zip.getInputStream(entry));
+                     OutputStream os = new BufferedOutputStream(new FileOutputStream(out))) {
+                    int n;
+                    while ((n = in.read(buffer)) != -1) {
+                        written += n;
+                        total += n;
+                        if (written > ZIP_MAX_ENTRY_BYTES || total > ZIP_MAX_TOTAL_BYTES) return false;
+                        os.write(buffer, 0, n);
+                    }
+                }
             }
+            return true;
         } catch (Exception e) {
             e.printStackTrace();
+            return false;
         }
     }
 

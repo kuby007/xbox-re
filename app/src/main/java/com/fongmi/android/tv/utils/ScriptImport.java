@@ -62,21 +62,23 @@ public final class ScriptImport {
         File dest = new File(root, relPath);
         File dir = dest.getParentFile();
         if (dir == null) return null;
+        File tmp = null;
         try {
+            String rootPath = root.getCanonicalPath() + File.separator;
+            if (!dest.getCanonicalPath().startsWith(rootPath)) return null;
             if (!dir.exists() && !dir.mkdirs()) return null;
-            File tmp = new File(dir, dest.getName() + ".tmp");
+            tmp = File.createTempFile(dest.getName() + ".imp.", ".tmp", dir);
             try (FileOutputStream out = new FileOutputStream(tmp)) {
                 out.write(bytes);
             }
-            if (!tmp.renameTo(dest)) {
-                try (FileOutputStream out = new FileOutputStream(dest)) {
-                    out.write(bytes);
-                }
-                tmp.delete();
-            }
-            return dest;
+            if (tmp.renameTo(dest)) return dest;
+            // 改名失败多为目标被普通文件占用：删掉旧文件再改名一次；仍失败则报错保旧文件，不直写目标
+            if (dest.isFile() && dest.delete() && tmp.renameTo(dest)) return dest;
+            return null;
         } catch (Exception e) {
             return null;
+        } finally {
+            if (tmp != null && tmp.exists()) tmp.delete();
         }
     }
 
