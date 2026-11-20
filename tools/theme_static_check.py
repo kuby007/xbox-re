@@ -567,6 +567,10 @@ for _d in _Y_DIRS:
                 ck(_line.count('(') == _line.count(')'), 'Y-5 %s:%d 括号平衡' % (os.path.basename(_p), _ln))
 _hk = rd('app/src/mobile/res/layout/activity_hk.xml')
 ck('android:tint="#101216"' in _hk and _hk.count('android:tint="#101216"') >= 2, 'Y-6 海阔顶栏搜索/排序图标同为 HK 自有深色 tint（不随全局主题 onSurface 漂移）')
+_ml = rd('app/src/main/res/menu/menu_lab.xml') + rd('app/src/main/res/menu/menu_lab_detail.xml')
+ck('@android:color/white' not in _ml and '?attr/colorOnSurface' in _ml, 'Y-7 实验室工具栏菜单图标跟随主题（不再写死白色）')
+_lp = rd('app/src/main/res/layout/adapter_lab_package.xml')
+ck('android:textColor="?attr/colorOnSurface"' in _lp, 'Y-7 实验室包卡片标题跟随主题')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

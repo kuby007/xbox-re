@@ -4,12 +4,12 @@
         android:icon="@drawable/ic_action_lab"
         android:id="@+id/export"
         android:title="@string/lab_export_file"
-        app:iconTint="@android:color/white"
+        app:iconTint="?attr/colorOnSurface"
         app:showAsAction="always"/>
     <item
         android:icon="@drawable/ic_action_setting"
         android:id="@+id/settings"
         android:title="@string/nav_setting"
-        app:iconTint="@android:color/white"
+        app:iconTint="?attr/colorOnSurface"
         app:showAsAction="always"/>
 </menu>
