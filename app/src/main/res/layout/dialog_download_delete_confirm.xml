@@ -10,7 +10,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="删除任务"
-        android:textColor="#B3000000"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="16sp"
         android:textStyle="bold" />
 
@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="确定删除该任务及已下载文件吗？"
-        android:textColor="#B3000000"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="14sp" />
 
     <LinearLayout
@@ -39,7 +39,7 @@
             android:background="@drawable/shape_shield_btn_ghost"
             android:gravity="center"
             android:text="取消"
-            android:textColor="#B3000000"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -52,7 +52,7 @@
             android:background="@drawable/shape_shield_btn_yellow"
             android:gravity="center"
             android:text="删除"
-            android:textColor="#B3000000"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>

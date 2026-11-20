@@ -949,8 +949,8 @@ public class CustomCspDialog extends BaseAlertDialog {
         TextInputEditText input = new TextInputEditText(requireContext());
         input.setSelectAllOnFocus(false);
         input.setSingleLine(!multiline);
-        input.setTextColor(Color.BLACK);
-        input.setHintTextColor(Color.parseColor("#666666"));
+        input.setTextColor(com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurface, Color.BLACK));
+        input.setHintTextColor(com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY));
         input.setInputType(multiline ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setGravity(multiline ? Gravity.START | Gravity.TOP : Gravity.CENTER_VERTICAL);
         return input;
@@ -969,7 +969,7 @@ public class CustomCspDialog extends BaseAlertDialog {
         layout.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_OUTLINE);
         layout.setBoxBackgroundColor(Color.WHITE);
         layout.setBoxStrokeColor(ResUtil.getColor(R.color.dialog_outlined_button_stroke));
-        layout.setHintTextColor(ColorStateList.valueOf(Color.parseColor("#5F6368")));
+        layout.setHintTextColor(ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY)));
         layout.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         container.addView(layout, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return container;
@@ -979,7 +979,7 @@ public class CustomCspDialog extends BaseAlertDialog {
         LinearLayoutCompat container = new LinearLayoutCompat(requireContext());
         container.setOrientation(LinearLayoutCompat.VERTICAL);
         container.setPadding(ResUtil.dp2px(20), ResUtil.dp2px(8), ResUtil.dp2px(20), 0);
-        MaterialTextView label = text(getString(R.string.setting_custom_csp_other_fields), 12, Color.parseColor("#5F6368"), true);
+        MaterialTextView label = text(getString(R.string.setting_custom_csp_other_fields), 12, com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY), true);
         container.addView(label, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayoutCompat.LayoutParams buttonParams = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40));
         buttonParams.topMargin = dp(4);
@@ -1006,7 +1006,7 @@ public class CustomCspDialog extends BaseAlertDialog {
         layout.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_OUTLINE);
         layout.setBoxBackgroundColor(Color.WHITE);
         layout.setBoxStrokeColor(ResUtil.getColor(R.color.dialog_outlined_button_stroke));
-        layout.setHintTextColor(ColorStateList.valueOf(Color.parseColor("#5F6368")));
+        layout.setHintTextColor(ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY)));
         layout.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return layout;
     }
@@ -1220,10 +1220,25 @@ public class CustomCspDialog extends BaseAlertDialog {
         return drawable;
     }
 
+    private int themedHex(String hex, int fallback) {
+        // 行卡中性色走全局主题；失效态走 error 容器色
+        switch (hex) {
+            case "#E8F0FE": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSecondaryContainer, fallback);
+            case "#F5F6F7": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurfaceContainer, fallback);
+            case "#FFF7F7": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorErrorContainer, fallback);
+            case "#ECEFF1": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurfaceVariant, fallback);
+            case "#1A73E8": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorPrimary, fallback);
+            case "#DADCE0":
+            case "#D5D9DE": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOutlineVariant, fallback);
+            case "#F1C9C6": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorError, fallback);
+            default: return fallback;
+        }
+    }
+
     private GradientDrawable rowShape(String color, String stroke, int strokeDp, int radiusDp) {
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(Color.parseColor(color));
-        drawable.setStroke(dp(strokeDp), Color.parseColor(stroke));
+        drawable.setColor(themedHex(color, Color.parseColor(color)));
+        drawable.setStroke(dp(strokeDp), themedHex(stroke, Color.parseColor(stroke)));
         drawable.setCornerRadius(dp(radiusDp));
         return drawable;
     }
@@ -1256,11 +1271,11 @@ public class CustomCspDialog extends BaseAlertDialog {
     }
 
     private int titleColor(boolean enabled) {
-        return Color.parseColor(enabled ? "#202124" : "#8A8D91");
+        return enabled ? com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurface, Color.parseColor("#202124")) : com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.parseColor("#8A8D91"));
     }
 
     private int detailColor(boolean disabled) {
-        return Color.parseColor(disabled ? "#9AA0A6" : "#5F6368");
+        return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, Color.parseColor("#5F6368"));
     }
 
     private void addDetail(LinearLayoutCompat root, String value) {

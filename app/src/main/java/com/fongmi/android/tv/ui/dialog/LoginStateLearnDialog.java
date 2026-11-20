@@ -204,7 +204,8 @@ public final class LoginStateLearnDialog extends BaseAlertDialog {
         card.setOrientation(LinearLayoutCompat.VERTICAL);
         card.setPadding(ResUtil.dp2px(12), ResUtil.dp2px(9), ResUtil.dp2px(12), ResUtil.dp2px(10));
         GradientDrawable background = new GradientDrawable();
-        background.setColor(bgColor);
+        // 卡底走全局主题容器色，语义只保留在标题与描边上
+        background.setColor(com.google.android.material.color.MaterialColors.getColor(activity, com.google.android.material.R.attr.colorSurfaceContainer, bgColor));
         background.setCornerRadius(ResUtil.dp2px(8));
         background.setStroke(1, Color.argb(42, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor)));
         card.setBackground(background);
@@ -227,7 +228,7 @@ public final class LoginStateLearnDialog extends BaseAlertDialog {
         TextView row = new TextView(activity);
         String meta = TextUtils.isEmpty(reason) ? "" : reason + "\n";
         row.setText(meta + (TextUtils.isEmpty(displayPath) ? LoginStateSync.displayPath(path) : displayPath));
-        row.setTextColor(0xCC000000);
+        row.setTextColor(com.google.android.material.color.MaterialColors.getColor(activity, com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
         row.setTextSize(12);
         row.setLineSpacing(0, 1.12f);
         row.setTextIsSelectable(true);
@@ -238,7 +239,7 @@ public final class LoginStateLearnDialog extends BaseAlertDialog {
     private static void addMore(FragmentActivity activity, LinearLayoutCompat parent, int count) {
         TextView more = new TextView(activity);
         more.setText(activity.getString(R.string.login_state_more_count, count));
-        more.setTextColor(0x99000000);
+        more.setTextColor(com.google.android.material.color.MaterialColors.getColor(activity, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
         more.setTextSize(12);
         more.setPadding(0, ResUtil.dp2px(7), 0, 0);
         parent.addView(more, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

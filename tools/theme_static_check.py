@@ -429,6 +429,20 @@ _gc = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/GitCloudDialog.java'
 ck('setBoxBackgroundColor(Color.WHITE)' not in _gc and _gc.count('mc(com.google.android.material.R.attr') >= 10
    and 'private int mc(int attr, int fallback)' in _gc,
    'U GitCloudDialog 中性色漏斗已主题化')
+# U-8: CSP 行卡/登录态分区卡/下载玻璃面板/AI 预览窗（RC-2 残余面）
+ck('?attr/colorSurfaceContainer' in rd('app/src/main/res/drawable/selector_custom_csp_item.xml'),
+   'U CSP 行卡走主题容器色')
+ck('themedHex' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/CustomCspDialog.java'),
+   'U CustomCspDialog 行卡颜色漏斗已主题化')
+_ls = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/LoginStateLearnDialog.java')
+ck('0xCC000000' not in _ls and _ls.count('0x99000000') == 0, 'U 登录态分区卡文字走主题色')
+for _f in ('app/src/main/res/drawable/shape_dialog_glass_white_panel.xml',
+           'app/src/main/res/drawable/shape_dialog_glass_white_sheet.xml'):
+    ck('?attr/webhtvDialogPanel' in rd(_f), 'U 下载玻璃面板走主题: %s' % _f.split('/')[-1])
+ck('#B3000000' not in rd('app/src/main/res/layout/dialog_download_delete_confirm.xml'),
+   'U 下载删除确认文字走主题色')
+ck('#F6F8FC' not in rd('app/src/main/res/layout/dialog_ai_group_rule_preview.xml'),
+   'U AI 规则预览窗走主题色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
