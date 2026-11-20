@@ -11,13 +11,13 @@
         android:layout_width="0dp"
         android:layout_height="40dp"
         android:layout_weight="1"
-        android:background="@drawable/selector_light_dialog_item"
+        android:background="@drawable/selector_git_cloud_card"
         android:ellipsize="middle"
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:gravity="center"
         android:singleLine="true"
-        android:textColor="@color/dialog_outlined_button_text"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="18sp"
         tools:text="tv-2024-12-26.bk.gz" />
 
@@ -26,11 +26,11 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_marginStart="12dp"
-        android:background="@drawable/selector_light_dialog_item"
+        android:background="@drawable/selector_git_cloud_card"
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:padding="8dp"
         android:src="@drawable/ic_setting_delete"
-        app:tint="@color/dialog_outlined_button_text" />
+        app:tint="?attr/colorOnSurfaceVariant" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

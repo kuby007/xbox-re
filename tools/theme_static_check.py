@@ -385,6 +385,10 @@ ck('setting_custom_csp_recognize_title), 18, Color.BLACK' not in rd('app/src/mai
 _csd = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/CacheSettingDialog.java')
 ck('new MaterialAlertDialogBuilder(requireActivity())' not in _csd and 'new MaterialAlertDialogBuilder(requireContext())' not in _csd, 'V 缓存弹窗构建走基类主题 builder()')
 ck('LightDialog.apply(importMenu)' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java'), 'V 导入菜单补 LightDialog.apply 主题面板')
+ck('?attr/webhtvDialogPanel' in rd('app/src/main/res/drawable/shape_one_key_sync_dialog.xml'), 'V 一键同步面板走主题面板色')
+_lr = rd('app/src/leanback/res/layout/adapter_restore.xml')
+ck('selector_light_dialog_item' not in _lr and 'selector_git_cloud_card' in _lr, 'V TV 备份条目卡走 attr 卡')
+ck('background.setColor(Color.WHITE)' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/BackupProgressDialog.java'), 'V 备份进度卡走主题表面色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
