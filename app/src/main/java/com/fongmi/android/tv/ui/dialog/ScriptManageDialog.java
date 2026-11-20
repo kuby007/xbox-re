@@ -679,7 +679,9 @@ public final class ScriptManageDialog extends BaseAlertDialog {
                 if (in == null) throw new IOException("open failed");
                 byte[] bytes = readAll(in, zip ? ZIP_CAP : SCRIPT_CAP);
                 if (bytes == null) throw new IOException("too large");
-                afterImport(zip ? landZipBytes(bytes) : landScriptBytes(name, bytes));
+                int landed = zip ? landZipBytes(bytes) : landScriptBytes(name, bytes);
+                if (zip && landed < 0) App.post(() -> Notify.show(R.string.script_import_rejected));
+                else afterImport(landed);
             } catch (Exception e) {
                 App.post(() -> Notify.show(R.string.script_import_failed));
             }
@@ -714,25 +716,9 @@ public final class ScriptManageDialog extends BaseAlertDialog {
         return dest == null ? 0 : 1;
     }
 
-    /** 压缩包落盘：只取脚本条目，相对路径口径与分享总门共用 ScriptImport.zipScriptRel */
+    /** 压缩包落盘：staging 全量校验后整体发布（ScriptImport.landScriptZip），整包拒绝返回 -1 */
     private int landZipBytes(byte[] zipBytes) {
-        int count = 0;
-        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
-            ZipEntry entry;
-            while ((entry = zip.getNextEntry()) != null) {
-                if (entry.isDirectory()) continue;
-                String kind = ScriptImport.kindOfName(entry.getName());
-                if (kind == null) continue;
-                String rel = ScriptImport.zipScriptRel(entry.getName(), kind);
-                if (rel == null) continue;
-                byte[] bytes = readAll(zip, SCRIPT_CAP);
-                if (bytes == null || bytes.length == 0) continue;
-                if (ScriptImport.landBytes(new File(currentDir), rel, bytes) != null) count++;
-                if (count >= 200) break;
-            }
-        } catch (Exception ignored) {
-        }
-        return count;
+        return ScriptImport.landScriptZip(new File(currentDir), zipBytes, SCRIPT_CAP);
     }
 
     /** 落盘后统一收尾：重扫当前包让列表立刻更新（dirty 让关窗时重载接口） */

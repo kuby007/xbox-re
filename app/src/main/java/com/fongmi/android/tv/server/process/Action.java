@@ -354,36 +354,8 @@ public class Action implements Process {
     private Response tvLandScriptZip(byte[] bytes) {
         File root = tvScriptRoot();
         if (root == null) return Nano.error(ResUtil.getString(R.string.server_script_failed));
-        int landed = 0;
-        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
-            ZipEntry entry;
-            while ((entry = zip.getNextEntry()) != null) {
-                if (entry.isDirectory()) continue;
-                String entryName = entry.getName().replace('\\', '/');
-                if (entryName.contains("__MACOSX")) continue;
-                String base = entryName.substring(entryName.lastIndexOf('/') + 1);
-                if (base.startsWith(".")) continue;
-                String kind = ScriptImport.kindOfName(base);
-                if (kind == null) continue;
-                String rel = ScriptImport.zipScriptRel(entryName, kind);
-                if (rel == null) continue;
-                ByteArrayOutputStream buf = new ByteArrayOutputStream();
-                byte[] chunk = new byte[8192];
-                int len;
-                boolean tooLarge = false;
-                while ((len = zip.read(chunk)) > 0) {
-                    if (buf.size() + len > 10L * 1024 * 1024) {
-                        tooLarge = true;
-                        break;
-                    }
-                    buf.write(chunk, 0, len);
-                }
-                if (tooLarge || buf.size() == 0) continue;
-                if (ScriptImport.landBytes(root, rel, buf.toByteArray()) != null) landed++;
-                if (landed >= 200) break;
-            }
-        } catch (Exception ignored) {
-        }
+        int landed = ScriptImport.landScriptZip(root, bytes, 10 * 1024 * 1024);
+        if (landed < 0) return Nano.error(ResUtil.getString(R.string.server_script_rejected));
         if (landed == 0) return Nano.error(ResUtil.getString(R.string.server_script_unknown));
         tvLoadPackage(root);
         tvReceived();

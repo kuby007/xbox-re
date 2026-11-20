@@ -1343,6 +1343,7 @@
     <string name="script_import_local_zip">导入本地压缩包</string>
     <string name="script_import_remote_zip">导入远程压缩包</string>
     <string name="script_imported_count">已导入 %1$d 个脚本</string>
+    <string name="script_import_rejected">压缩包损坏或超出上限，已整包拒绝</string>
     <string name="script_import_none">没有可导入的脚本</string>
     <string name="script_import_failed">导入失败，请检查文件或地址</string>
     <string name="script_import_download_failed">下载失败，请检查地址</string>
@@ -1356,6 +1357,7 @@
     <string name="server_script_unsupported">TV 端暂不支持这类文件</string>
     <string name="server_script_unknown">TV 端无法识别这个文件</string>
     <string name="server_script_failed">TV 端导入失败</string>
+    <string name="server_script_rejected">压缩包损坏或超出上限，TV 端已整包拒绝</string>
     <string name="script_edit">编辑脚本</string>
     <string name="menu_proxy">代理开关</string>
     <string name="menu_ext">扩展参数</string>

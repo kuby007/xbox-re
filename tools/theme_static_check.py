@@ -347,6 +347,24 @@ _als = _la.find('void applyLiveListStyle')
 ck(_als > 0 and 'R.attr.colorOnSurface' in _la[_als:_als + 4000] and 'liveLogoFallback' in _la[_als:_als + 4000],
    'S LiveActivity 信息卡文字随列表样式切换')
 
+print('\n== 阶段T 导入加固（2026-11-20 审计后） ==')
+# I-1: LAN 上传解压防 Zip Slip + 如实报错；landBytes 唯一临时名 + finally 清理 + 不直写目标
+_fu = rd('app/src/main/java/com/fongmi/android/tv/utils/FileUtil.java')
+ck('getCanonicalPath().startsWith(root)' in _fu and 'ZIP_MAX_TOTAL_BYTES' in _fu,
+   'T zipDecompress 有 containment 与总量上限')
+ck('zipDecompress(temp, Path.root(path))) return Nano.error' in rd('app/src/main/java/com/fongmi/android/tv/server/process/Local.java'),
+   'T Local.upload 解压失败如实返回错误')
+_si = rd('app/src/main/java/com/fongmi/android/tv/utils/ScriptImport.java')
+ck('createTempFile' in _si and 'finally' in _si and '.import-staging-' in _si,
+   'T landBytes 唯一临时名 + staging 目录')
+# I-2: 脚本 ZIP staging 全量校验后整体发布，两处入口都走共用实现
+ck('landScriptZip' in _si and 'ZIP_MAX_TOTAL_BYTES' in _si and 'ZIP_MAX_LANDED' in _si,
+   'T ScriptImport.landScriptZip 有总量/数量闸')
+ck('ScriptImport.landScriptZip' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java'),
+   'T ScriptManageDialog 走共用 staging 落地')
+ck('ScriptImport.landScriptZip' in rd('app/src/main/java/com/fongmi/android/tv/server/process/Action.java'),
+   'T TV Action 走共用 staging 落地')
+
 print('\n== 阶段Q3 海阔表单输入框配对（2026-11-20 真机反馈） ==')
 # 编辑小程序表单的输入框是浅底（bg_input_light）+ 白卡，曾误配深色弹窗字色
 # #F2F4F8 导致输入文字看不见；已按 HkLight 配对（字 #101216 / hint #3A3F45，

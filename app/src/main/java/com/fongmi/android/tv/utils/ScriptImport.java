@@ -7,9 +7,18 @@ import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.db.AppDatabase;
 
+import com.github.catvod.utils.Path;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
  * 脚本文件落进「脚本文件夹」（LocalScriptSource 本地包）的共用核心：
@@ -166,5 +175,79 @@ public final class ScriptImport {
     }
 
     private ScriptImport() {
+    }
+
+    /* ---------------- 脚本压缩包落地（staging 全量校验后整体发布） ---------------- */
+
+    public static final int ZIP_MAX_SCANNED = 1000;
+    public static final int ZIP_MAX_LANDED = 200;
+    public static final long ZIP_MAX_TOTAL_BYTES = 256L * 1024 * 1024;
+
+    /**
+     * 脚本 zip 落包：先全量解到包内唯一 staging 并校验（条目数/单条/总量/数量），
+     * 全部通过才逐个发布到正式目录；损坏或超限整包拒绝，staging 在 finally 清除。
+     *
+     * @return 落地数量；整包拒绝返回 -1；包内无脚本返回 0
+     */
+    public static int landScriptZip(File root, byte[] zipBytes, int entryCap) {
+        if (root == null || zipBytes == null || zipBytes.length == 0) return 0;
+        File staging = new File(root, ".import-staging-" + UUID.randomUUID());
+        try {
+            if (!staging.mkdirs()) return -1;
+            LinkedHashSet<String> rels = new LinkedHashSet<>();
+            long total = 0;
+            int scanned = 0;
+            try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
+                ZipEntry entry;
+                while ((entry = zip.getNextEntry()) != null) {
+                    if (++scanned > ZIP_MAX_SCANNED) return -1;
+                    if (entry.isDirectory()) continue;
+                    String entryName = entry.getName().replace('\\', '/');
+                    if (entryName.contains("__MACOSX")) continue;
+                    String base = entryName.substring(entryName.lastIndexOf('/') + 1);
+                    if (base.startsWith(".")) continue;
+                    String kind = kindOfName(base);
+                    if (kind == null) continue;
+                    String rel = zipScriptRel(entryName, kind);
+                    if (rel == null) continue;
+                    byte[] bytes = readEntryCapped(zip, entryCap);
+                    if (bytes == null) return -1;
+                    if (bytes.length == 0) continue;
+                    total += bytes.length;
+                    if (total > ZIP_MAX_TOTAL_BYTES) return -1;
+                    if (landBytes(staging, rel, bytes) == null) return -1;
+                    rels.add(rel);
+                    if (rels.size() > ZIP_MAX_LANDED) return -1;
+                }
+            } catch (Exception e) {
+                return -1;
+            }
+            int landed = 0;
+            for (String rel : rels) {
+                byte[] bytes;
+                try (java.io.InputStream in = new java.io.FileInputStream(new File(staging, rel))) {
+                    bytes = readEntryCapped(in, entryCap);
+                } catch (Exception e) {
+                    return -1;
+                }
+                if (bytes == null || landBytes(root, rel, bytes) == null) return -1;
+                landed++;
+            }
+            return landed;
+        } finally {
+            Path.clear(staging);
+            staging.delete();
+        }
+    }
+
+    private static byte[] readEntryCapped(java.io.InputStream in, int cap) throws java.io.IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) != -1) {
+            out.write(buf, 0, n);
+            if (out.size() > cap) return null;
+        }
+        return out.toByteArray();
     }
 }
