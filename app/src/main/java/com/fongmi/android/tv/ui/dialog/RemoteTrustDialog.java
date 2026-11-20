@@ -1200,7 +1200,7 @@ public final class RemoteTrustDialog {
         state.add.setTextSize(12);
         state.edit.setTextSize(12);
         state.delete.setTextSize(12);
-        state.delete.setTextColor(Color.parseColor("#B3261E"));
+        state.delete.setTextColor(activity.getColor(R.color.status_error));
         state.delete.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#F2B8B5")));
         state.actionsRow.addView(state.home, weight());
         state.actionsRow.addView(state.add, leftWeight(activity, 6));
@@ -3112,7 +3112,7 @@ public final class RemoteTrustDialog {
 
     private static MaterialButton dangerAction(Binding binding, Context context, int resId) {
         MaterialButton button = outlineAction(binding, context, resId);
-        button.setTextColor(Color.parseColor("#B3261E"));
+        button.setTextColor(context.getColor(R.color.status_error));
         button.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#F2B8B5")));
         return button;
     }
@@ -3166,9 +3166,9 @@ public final class RemoteTrustDialog {
 
     private static MaterialButton segment(Context context, String text) {
         MaterialButton button = outline(context, text);
-        button.setBackgroundTintList(segmentBackground());
-        button.setTextColor(segmentText());
-        button.setStrokeColor(segmentStroke());
+        button.setBackgroundTintList(segmentBackground(context));
+        button.setTextColor(segmentText(context));
+        button.setStrokeColor(segmentStroke(context));
         return button;
     }
 
@@ -3176,7 +3176,7 @@ public final class RemoteTrustDialog {
         MaterialButton button = button(context, "×");
         button.setTextSize(20);
         button.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.dialog_outlined_button_bg));
-        button.setTextColor(Color.parseColor("#5F6368"));
+        button.setTextColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
         return button;
     }
 
@@ -3202,7 +3202,7 @@ public final class RemoteTrustDialog {
 
     private static void applyDeviceStyle(Context context, MaterialButton button, boolean online) {
         button.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(online ? "#E6F4EA" : "#FCE8E6")));
-        button.setTextColor(Color.parseColor(online ? "#137333" : "#B3261E"));
+        button.setTextColor(context.getColor(online ? R.color.status_ok : R.color.status_error));
         button.setStrokeColor(ColorStateList.valueOf(Color.parseColor(online ? "#CEEAD6" : "#F2B8B5")));
     }
 
@@ -3222,7 +3222,7 @@ public final class RemoteTrustDialog {
     private static MaterialButton listButton(Context context, String text) {
         MaterialButton button = outline(context, text);
         button.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
-        button.setTextColor(Color.parseColor("#202124"));
+        button.setTextColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
         button.setMinHeight(dp(context, 56));
         button.setMaxLines(3);
         return button;
@@ -3246,7 +3246,7 @@ public final class RemoteTrustDialog {
 
     private static View divider(Context context) {
         View view = new View(context);
-        view.setBackgroundColor(Color.parseColor("#E8EAED"));
+        view.setBackgroundColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorSurfaceVariant, 0xFFE8EAED));
         view.setMinimumHeight(dp(context, 1));
         return view;
     }
@@ -3271,7 +3271,7 @@ public final class RemoteTrustDialog {
         return background(context, "#F8F9FA", Color.parseColor("#DADCE0"), 8);
     }
 
-    private static ColorStateList segmentBackground() {
+    private static ColorStateList segmentBackground(Context context) {
         return new ColorStateList(new int[][]{
                 new int[]{android.R.attr.state_checked},
                 new int[]{-android.R.attr.state_enabled},
@@ -3279,37 +3279,37 @@ public final class RemoteTrustDialog {
                 new int[]{android.R.attr.state_pressed},
                 new int[]{}
         }, new int[]{
-                Color.parseColor("#0B57D0"),
-                Color.parseColor("#F1F3F4"),
-                Color.parseColor("#E8F0FE"),
-                Color.parseColor("#E8F0FE"),
-                Color.WHITE
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, androidx.appcompat.R.attr.colorPrimary, 0xFF0B57D0),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorSurfaceVariant, 0xFFF1F3F4),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorSecondaryContainer, 0xFFE8F0FE),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorSecondaryContainer, 0xFFE8F0FE),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorSurface, Color.WHITE)
         });
     }
 
-    private static ColorStateList segmentText() {
+    private static ColorStateList segmentText(Context context) {
         return new ColorStateList(new int[][]{
                 new int[]{android.R.attr.state_checked},
                 new int[]{-android.R.attr.state_enabled},
                 new int[]{}
         }, new int[]{
-                Color.WHITE,
-                Color.parseColor("#9AA0A6"),
-                Color.parseColor("#202124")
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorOnPrimary, Color.WHITE),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF9AA0A6),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorOnSurface, 0xFF202124)
         });
     }
 
-    private static ColorStateList segmentStroke() {
+    private static ColorStateList segmentStroke(Context context) {
         return new ColorStateList(new int[][]{
                 new int[]{android.R.attr.state_checked},
                 new int[]{android.R.attr.state_focused},
                 new int[]{android.R.attr.state_pressed},
                 new int[]{}
         }, new int[]{
-                Color.parseColor("#0B57D0"),
-                Color.parseColor("#0B57D0"),
-                Color.parseColor("#0B57D0"),
-                Color.parseColor("#C8CDD2")
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, androidx.appcompat.R.attr.colorPrimary, 0xFF0B57D0),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, androidx.appcompat.R.attr.colorPrimary, 0xFF0B57D0),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, androidx.appcompat.R.attr.colorPrimary, 0xFF0B57D0),
+                com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorOutlineVariant, 0xFFC8CDD2)
         });
     }
 
