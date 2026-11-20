@@ -229,7 +229,6 @@ B_EXEMPT = {
     "leanback/res/layout/view_widget_vod.xml",
     "leanback/res/layout/view_progress.xml",
     "mobile/res/layout/view_progress.xml",
-    "main/res/layout/activity_app_branding.xml",
     "main/res/layout/activity_lab_detail.xml",
     "main/res/layout/activity_lab_output.xml",
     "main/res/layout/adapter_lab_command_compact.xml",
@@ -389,6 +388,11 @@ ck('?attr/webhtvDialogPanel' in rd('app/src/main/res/drawable/shape_one_key_sync
 _lr = rd('app/src/leanback/res/layout/adapter_restore.xml')
 ck('selector_light_dialog_item' not in _lr and 'selector_git_cloud_card' in _lr, 'V TV 备份条目卡走 attr 卡')
 ck('background.setColor(Color.WHITE)' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/BackupProgressDialog.java'), 'V 备份进度卡走主题表面色')
+ck('#2D4C55' not in rd('app/src/mobile/res/menu/menu_vod.xml'), 'V 菜单子项图标 tint 走主题色')
+_vf = rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java')
+ck('Color.parseColor("#2D4C55")' not in _vf and 'zk3_popup_text' in _vf and 'zkmd_popup_text' in _vf, 'V 运行时菜单 tint 按主题取 popup 文字色')
+_ab = rd('app/src/main/res/layout/activity_app_branding.xml')
+ck('@color/white' not in _ab, 'V 图标页文字走主题色（不加底面、底色仍为壁纸）')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

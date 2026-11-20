@@ -487,10 +487,15 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         }
         if (!hidden.isEmpty()) {
             SubMenu sub = menu.addSubMenu(0, R.id.more_actions, order++, R.string.control_other);
-            // ⋮ 弹窗是浅色主题（ToolbarPopupTheme=Material3.Light）：子菜单图标统一显式
-            // 设为现行 popup 图标的自带 tint 色 #2D4C55。ic_proxy 无自带 tint、
-            // ic_cache_control 自带白 tint（详情页控制栏要用），不设则二者在浅色弹窗里白底白图看不见。
-            ColorStateList popupTint = ColorStateList.valueOf(Color.parseColor("#2D4C55"));
+            // ⋮ 弹窗走当前主题的 popup 样式（深色面板）：子菜单图标 tint 取当前主题的
+            // popup 文字色令牌（浅色主题=深色令牌、深色主题=浅色令牌），不再写死深青。
+            // ic_proxy 无自带 tint、ic_cache_control 自带白 tint（详情页控制栏要用），必须显式设。
+            int popupTextRes = switch (com.fongmi.android.tv.setting.Setting.getAppTheme()) {
+                case 2 -> R.color.zk3_popup_text;
+                case 4 -> R.color.zkmd_popup_text;
+                default -> R.color.zk2_popup_text;
+            };
+            ColorStateList popupTint = ColorStateList.valueOf(requireContext().getColor(popupTextRes));
             int subOrder = 0;
             for (String id : hidden) MenuItemCompat.setIconTintList(sub.add(0, topMenuId(id), subOrder++, topTitle(id)).setIcon(subIcon(id)), popupTint);
             MenuItem more = sub.getItem();
