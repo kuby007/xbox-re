@@ -3971,9 +3971,11 @@ public class HkPageActivity extends BaseActivity {
         et.setBackgroundResource(R.drawable.bg_input_light);
         et.setPadding(dp(12), dp(10), dp(12), dp(10));
         et.setTextSize(14);
-        et.setTextColor(0xFFF2F4F8);
+        // 浅底输入框必须配深字（与 item_hk_input / XingChen.DialogEditText.HkLight
+        // 同一配对）：此前误用深色弹窗的字色 #F2F4F8，白卡浅底上文字看不见。
+        et.setTextColor(0xFF101216);
         et.setHint(hint);
-        et.setHintTextColor(0xFFB0B6BE);
+        et.setHintTextColor(0xFF3A3F45);
         et.setInputType(inputType);
         if (multiLine) {
             et.setSingleLine(false);

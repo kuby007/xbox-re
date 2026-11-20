@@ -311,6 +311,18 @@ for _f in ('app/src/mobile/res/layout/view_progress.xml',
     ck(_ti > 0 and '@color/white' in _t[_ti:_ti + 400],
        'Q2 ' + _f.split('/')[2] + ' 缓冲层网速文字保持白色（媒体面）')
 
+print('\n== 阶段Q3 海阔表单输入框配对（2026-11-20 真机反馈） ==')
+# 编辑小程序表单的输入框是浅底（bg_input_light）+ 白卡，曾误配深色弹窗字色
+# #F2F4F8 导致输入文字看不见；已按 HkLight 配对（字 #101216 / hint #3A3F45，
+# 与 item_hk_input 一致）。全仓同类配对已 sweep，仅此一处中招。
+_hkp = rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/HkPageActivity.java')
+_fi = _hkp.find('private EditText addFormField')
+_fj = _hkp.find('private void addFormPicker', _fi)
+_frag = _hkp[_fi:_fj] if _fi > 0 and _fj > _fi else ''
+ck('bg_input_light' in _frag and 'setTextColor(0xFF101216)' in _frag
+   and 'setTextColor(0xFFF2F4F8)' not in _frag,
+   'Q3 海阔表单输入框为浅底深字配对（HkLight）')
+
 print('\n== 阶段D-5 运行时重绘退役 ==')
 _theme_dir = os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/theme')
 ck(not os.path.exists(os.path.join(_theme_dir, 'ThemePaint.java')), 'D-5 ThemePaint 已删除')
