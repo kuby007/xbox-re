@@ -97,6 +97,12 @@
                 android:icon="@drawable/ic_popup_script"
                 android:title="@string/script_import"
                 app:iconTint="?attr/colorOnSurface" />
+
+            <item
+                android:id="@+id/menu_interface"
+                android:icon="@drawable/ic_popup_iface"
+                android:title="@string/iface_manage"
+                app:iconTint="?attr/colorOnSurface" />
         </menu>
     </item>
 

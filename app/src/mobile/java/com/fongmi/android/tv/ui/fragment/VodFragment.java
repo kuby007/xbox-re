@@ -74,6 +74,7 @@ import com.fongmi.android.tv.ui.dialog.OneKeySyncDialog;
 import com.fongmi.android.tv.ui.dialog.PushPlayDialog;
 import com.fongmi.android.tv.ui.dialog.PushPlayUrlDialog;
 import com.fongmi.android.tv.ui.dialog.ReceiveDialog;
+import com.fongmi.android.tv.ui.dialog.InterfaceManageDialog;
 import com.fongmi.android.tv.ui.dialog.ScriptManageDialog;
 import com.fongmi.android.tv.ui.dialog.SiteFeatureDialog;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
@@ -405,6 +406,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         else if (item.getItemId() == R.id.push_play) PushPlayDialog.create().listener(this::onPushPlayDeviceSelected).show(requireActivity());
         else if (item.getItemId() == R.id.enhance && homeActivity() != null) homeActivity().openEnhanceFromVod();
         else if (item.getItemId() == R.id.menu_import_script) ScriptManageDialog.show(this);
+        else if (item.getItemId() == R.id.menu_interface) InterfaceManageDialog.show(requireActivity(), this::homeContent);
         else if (item.getItemId() == R.id.proxy) onProxyToggle();
         else if (item.getItemId() == R.id.menu_ext) SiteFeatureDialog.ext(requireActivity(), VodConfig.get().getHome(), this::homeContent);
         else if (item.getItemId() == R.id.hiker) HkPageActivity.start(requireActivity());
@@ -460,7 +462,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
 
     /**
      * 工具栏按「首页按钮定制」配置全量重建：搜索固定首位（不可定制），其后是顶部
-     * 显示区的可见按钮（恒 always，至多 4 个含搜索 —— 显示区放得下，ActionMenuView
+     * 显示区的可见按钮（恒 always，至多 5 个含搜索 —— 显示区放得下，ActionMenuView
      * 不再生成系统溢出 ⋮，首页只剩 more_actions 这一个自定义 ⋮）；web_home_fullscreen
      * 沿用宿主既有行为补回；顶部隐藏区装进 more_actions 子菜单，为空则不生成 ⋮。
      * 缓存总开关关时缓存按钮在所有区域强制隐藏（渲染层门，不改定制配置本身）。
@@ -543,6 +545,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 return R.id.enhance;
             case HomeButtonSetting.SCRIPT:
                 return R.id.menu_import_script;
+            case HomeButtonSetting.IFACE:
+                return R.id.menu_interface;
             case HomeButtonSetting.HIKER:
                 return R.id.hiker;
             case HomeButtonSetting.LAB:
@@ -577,6 +581,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 return R.drawable.ic_popup_enhance_s;
             case HomeButtonSetting.SCRIPT:
                 return R.drawable.ic_popup_script_s;
+            case HomeButtonSetting.IFACE:
+                return R.drawable.ic_popup_iface_s;
             case HomeButtonSetting.HIKER:
                 return R.drawable.ic_popup_hiker_s;
             case HomeButtonSetting.LAB:
@@ -611,6 +617,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 return R.drawable.ic_popup_enhance;
             case HomeButtonSetting.SCRIPT:
                 return R.drawable.ic_popup_script;
+            case HomeButtonSetting.IFACE:
+                return R.drawable.ic_popup_iface;
             case HomeButtonSetting.HIKER:
                 return R.drawable.ic_popup_hiker;
             case HomeButtonSetting.LAB:
@@ -644,6 +652,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 return R.string.setting_enhance;
             case HomeButtonSetting.SCRIPT:
                 return R.string.script_import;
+            case HomeButtonSetting.IFACE:
+                return R.string.iface_manage;
             case HomeButtonSetting.HIKER:
                 return R.string.nav_hiker;
             case HomeButtonSetting.LAB:

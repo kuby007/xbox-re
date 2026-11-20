@@ -20,8 +20,8 @@ import java.util.Set;
  * 二轮改版模型：显隐不再是独立维度，**位置即显隐**——按钮在顶部显示区/底部导航
  * 即显示，在顶部隐藏区（⋮ 子菜单）即隐藏态。定制界面是一条连续列表，排序只靠
  * 上移/下移，移动贯穿三区：移出区域边界即变更区域归属（move() 在扁平列表上操作）。
- * 模型只保存 13 个可动按钮：history/keep/refresh/proxy/ext/cache/sync/push_apk/
- * push_play/enhance/script/hiker/lab。固定按钮不进模型：search 隐含顶部显示区首位，
+ * 模型只保存 14 个可动按钮：history/keep/refresh/proxy/ext/cache/sync/push_apk/
+ * push_play/enhance/script/hiker/lab/iface。固定按钮不进模型：search 隐含顶部显示区首位，
  * vod/live 隐含底部导航头部，setting 隐含底部导航尾部（渲染层拼装）。
  * <p>
  * 硬约束在 move() 边界拦截：顶部显示区可动数 ≤ MAX_TOP_SHOW（搜索恒在首位）；
@@ -54,13 +54,14 @@ public final class HomeButtonSetting {
     public static final String SCRIPT = "script";
     public static final String HIKER = "hiker";
     public static final String LAB = "lab";
+    public static final String IFACE = "iface";
 
     public static final int AREA_TOP_SHOW = 0;
     public static final int AREA_TOP_HIDE = 1;
     public static final int AREA_BOTTOM = 2;
 
-    /** 顶部显示区可动按钮上限（另加固定 search 共 4 个）。 */
-    public static final int MAX_TOP_SHOW = 3;
+    /** 顶部显示区可动按钮上限（另加固定 search 共 5 个）。 */
+    public static final int MAX_TOP_SHOW = 4;
 
     /** 底部导航拼装总数上限（BottomNavigationView 硬上限，超限抛异常崩溃）。 */
     public static final int MAX_BOTTOM_ITEMS = 6;
@@ -84,17 +85,19 @@ public final class HomeButtonSetting {
     private static final String KEY_BOTTOM = "bottom";
     private static final String KEY_HIDDEN = "hidden";
     private static final String KEY_LAB_LAST_AREA = "lab_last_area";
+    private static final String KEY_IFACE_PLACED = "iface_placed";
 
     /** 全部可动按钮（校验/计数用）。 */
     public static final List<String> ALL = Arrays.asList(
-            HISTORY, KEEP, REFRESH, PROXY, EXT, CACHE, SYNC, PUSH_APK, PUSH_PLAY, ENHANCE, SCRIPT, HIKER, LAB);
+            HISTORY, KEEP, REFRESH, PROXY, EXT, CACHE, SYNC, PUSH_APK, PUSH_PLAY, ENHANCE, SCRIPT, HIKER, LAB, IFACE);
 
     /** 允许进入底部导航的可动按钮；其余一律禁止移入。 */
     private static final Set<String> BOTTOM_ALLOWED = new HashSet<>(Arrays.asList(HISTORY, KEEP, CACHE, HIKER, LAB));
 
-    private static final List<String> DEFAULT_TOP_SHOW = Arrays.asList(HISTORY, KEEP, REFRESH);
-    private static final List<String> DEFAULT_TOP_HIDE = Arrays.asList(PROXY, EXT, CACHE, SYNC, PUSH_APK, PUSH_PLAY, ENHANCE, SCRIPT);
-    private static final List<String> DEFAULT_BOTTOM = Arrays.asList(HIKER, LAB);
+    /** 出厂默认布局（2026-11-21 用户定版）：顶显 代理/脚本/缓存/接口管理，底导 小程序/收藏/历史，余者进 ⋮ 区。 */
+    private static final List<String> DEFAULT_TOP_SHOW = Arrays.asList(PROXY, SCRIPT, CACHE, IFACE);
+    private static final List<String> DEFAULT_TOP_HIDE = Arrays.asList(REFRESH, EXT, SYNC, ENHANCE, PUSH_APK, PUSH_PLAY, LAB);
+    private static final List<String> DEFAULT_BOTTOM = Arrays.asList(HIKER, KEEP, HISTORY);
 
     private static List<String> sTopShow;
     private static List<String> sTopHide;
@@ -141,6 +144,19 @@ public final class HomeButtonSetting {
             sBottom = sanitize(parse(sp.getString(KEY_BOTTOM, "")), AREA_BOTTOM);
             // 兜底：任何可动按钮若不在任何区域（异常数据），补回顶部隐藏区末尾。
             for (String id : ALL) if (areaOfInternal(id) < 0) sTopHide.add(id);
+        }
+        // 新按钮「接口管理」一次性安置（仅首个带它的版本跑一次）：顶部显示区有缓存
+        // 且未满 → 插到缓存之后（用户定版位置）；否则落顶部隐藏区末尾。之后任由用户自定。
+        if (!sp.getBoolean(KEY_IFACE_PLACED, false)) {
+            int area = areaOfInternal(IFACE);
+            if (area == AREA_TOP_HIDE || area < 0) {
+                sTopHide.remove(IFACE);
+                int cacheIdx = sTopShow.indexOf(CACHE);
+                if (cacheIdx >= 0 && sTopShow.size() < MAX_TOP_SHOW) sTopShow.add(cacheIdx + 1, IFACE);
+                else sTopHide.add(IFACE);
+            }
+            sp().edit().putBoolean(KEY_IFACE_PLACED, true).apply();
+            persist();
         }
         // 存量自愈：旧版本（无底区容量约束）存下的超限配置会让首页拼装超 6 崩溃，加载时修复并回存。
         if (healBottomOverflow()) persist();
