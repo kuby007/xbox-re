@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 全仓唯一的语义状态色表（归集一期，2026-11-20）：状态色只许引这里，不再各文件写死。
+     这是色相语义而非主题角色：中饱和，深浅两套主题下都可读，不随主题变化。 -->
+<resources>
+    <color name="status_ok">#137333</color>
+    <color name="status_warn">#B06000</color>
+    <color name="status_warn_deep">#8A4B00</color>
+    <color name="status_error">#B3261E</color>
+</resources>

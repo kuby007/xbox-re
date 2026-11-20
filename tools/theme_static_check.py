@@ -531,6 +531,12 @@ for _fn, _styles in (('app/src/main/res/values/theme_global.xml', ('Theme_Global
     for _sn in _styles:
         _m = _re2.search(r'<style name="' + _sn + r'"[^>]*>(.*?)</style>', _src, _re2.S)
         ck(_m is not None and 'colorErrorContainer' in _m.group(1) and 'colorSecondaryContainer' in _m.group(1) and 'name="colorError">' in _m.group(1), 'X %s 定义 error/secondary 容器（不回落系统 DayNight）' % _sn)
+print('\n== 阶段Y: 归集一期（共享取色/状态色表） ==')
+ck('public static int color(Context context, int attr, int fallback)' in rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java'), 'Y 共享取色 ThemeEngine.color 存在')
+_st = rd('app/src/main/res/values/theme_status_colors.xml')
+ck(all(('name="%s"' % _n) in _st for _n in ('status_ok', 'status_warn', 'status_warn_deep', 'status_error')), 'Y 语义状态色表单一来源')
+for _f in ('ViewingRecordSyncDialog', 'PlaybackRemoteSyncDialog', 'PlaybackWebhookDialog', 'WebHomeExtensionDebugDialog', 'LoginStatePathDialog'):
+    ck('private int mc(' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java' % _f), 'Y %s 已收敛共享取色' % _f)
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

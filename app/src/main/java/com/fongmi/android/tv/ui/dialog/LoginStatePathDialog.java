@@ -447,7 +447,7 @@ public class LoginStatePathDialog extends BaseAlertDialog {
         container.setPadding(ResUtil.dp2px(20), ResUtil.dp2px(8), ResUtil.dp2px(20), 0);
         TextView label = new TextView(requireContext());
         label.setText(preview.getPath());
-        label.setTextColor(mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
+        label.setTextColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
         label.setTextSize(12);
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.MIDDLE);
@@ -455,7 +455,7 @@ public class LoginStatePathDialog extends BaseAlertDialog {
         if (preview.isTruncated() || !preview.isEditable()) {
             TextView meta = new TextView(requireContext());
             meta.setText(preview.isTruncated() ? R.string.login_state_preview_truncated : R.string.login_state_preview_readonly);
-            meta.setTextColor(Color.parseColor("#8A4B00"));
+            meta.setTextColor(requireContext().getColor(R.color.status_warn_deep));
             meta.setTextSize(12);
             meta.setPadding(0, ResUtil.dp2px(6), 0, 0);
             container.addView(meta, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -495,7 +495,7 @@ public class LoginStatePathDialog extends BaseAlertDialog {
         input.setPadding(ResUtil.dp2px(10), ResUtil.dp2px(10), ResUtil.dp2px(10), ResUtil.dp2px(10));
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setGravity(Gravity.START | Gravity.TOP);
-        input.setTextColor(mc(com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
+        input.setTextColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
         input.setBackground(editorBackground());
         input.setCursorVisible(preview.isEditable());
         if (!preview.isEditable()) input.setKeyListener(null);
@@ -509,15 +509,11 @@ public class LoginStatePathDialog extends BaseAlertDialog {
     }
 
 
-    private int mc(int attr, int fallback) {
-        return com.google.android.material.color.MaterialColors.getColor(requireContext(), attr, fallback);
-    }
-
     private GradientDrawable editorBackground() {
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(mc(com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF8FAFD));
+        drawable.setColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF8FAFD));
         drawable.setCornerRadius(ResUtil.dp2px(8));
-        drawable.setStroke(1, mc(com.google.android.material.R.attr.colorOutlineVariant, 0xFFDADCE0));
+        drawable.setStroke(1, com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOutlineVariant, 0xFFDADCE0));
         return drawable;
     }
 
@@ -582,15 +578,15 @@ public class LoginStatePathDialog extends BaseAlertDialog {
 
     private int stateColor(Row row) {
         String path = row.item.getPath();
-        if (isMissing(path)) return Color.parseColor("#B3261E");
-        if (isPending(path) || (row.item.isDir() && hasPendingChild(path))) return Color.parseColor("#B06000");
-        return mc(androidx.appcompat.R.attr.colorPrimary, 0xFF174EA6);
+        if (isMissing(path)) return requireContext().getColor(R.color.status_error);
+        if (isPending(path) || (row.item.isDir() && hasPendingChild(path))) return requireContext().getColor(R.color.status_warn);
+        return com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), androidx.appcompat.R.attr.colorPrimary, 0xFF174EA6);
     }
 
     private int nameColor(Row row) {
-        if (isPending(row.item.getPath()) || (row.item.isDir() && hasPendingChild(row.item.getPath()))) return Color.parseColor("#8A4B00");
-        if (isMissing(row.item.getPath())) return Color.parseColor("#B3261E");
-        return mc(com.google.android.material.R.attr.colorOnSurface, 0xFF202124);
+        if (isPending(row.item.getPath()) || (row.item.isDir() && hasPendingChild(row.item.getPath()))) return requireContext().getColor(R.color.status_warn_deep);
+        if (isMissing(row.item.getPath())) return requireContext().getColor(R.color.status_error);
+        return com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF202124);
     }
 
     private int iconFor(LoginStateSync.TreeItem item) {

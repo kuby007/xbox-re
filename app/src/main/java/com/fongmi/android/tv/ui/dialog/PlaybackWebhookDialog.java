@@ -214,14 +214,14 @@ public class PlaybackWebhookDialog extends BaseAlertDialog {
         header.setOrientation(LinearLayoutCompat.HORIZONTAL);
         root.addView(header, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        MaterialTextView title = text(config.displayName(), 15, mc(com.google.android.material.R.attr.colorOnSurface, 0xFF000000), true);
+        MaterialTextView title = text(config.displayName(), 15, com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF000000), true);
         header.addView(title, new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         MaterialTextView status = badge(status(config), statusColor(config));
         header.addView(status);
 
         addDetail(root, config.url);
         addDetail(root, meta(config));
-        if (config.suspended && !TextUtils.isEmpty(config.lastError)) addDetail(root, getString(R.string.playback_webhook_last_error, config.lastError), Color.parseColor("#B3261E"));
+        if (config.suspended && !TextUtils.isEmpty(config.lastError)) addDetail(root, getString(R.string.playback_webhook_last_error, config.lastError), requireContext().getColor(R.color.status_error));
 
         LinearLayoutCompat actions = new LinearLayoutCompat(requireContext());
         actions.setGravity(Gravity.CENTER_VERTICAL);
@@ -431,9 +431,9 @@ public class PlaybackWebhookDialog extends BaseAlertDialog {
     }
 
     private int statusColor(WebhookConfig config) {
-        if (config.suspended) return Color.parseColor("#B3261E");
-        if (config.enabled && config.isUsable()) return Color.parseColor("#137333");
-        return mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368);
+        if (config.suspended) return requireContext().getColor(R.color.status_error);
+        if (config.enabled && config.isUsable()) return requireContext().getColor(R.color.status_ok);
+        return com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368);
     }
 
     private WebhookConfig copy(WebhookConfig source) {
@@ -528,7 +528,7 @@ public class PlaybackWebhookDialog extends BaseAlertDialog {
         button.setMinimumHeight(dp(36));
         button.setPadding(dp(6), 0, dp(6), 0);
         ColorStateList bg = ContextCompat.getColorStateList(requireContext(), tonal ? R.color.dialog_tonal_button_bg : R.color.dialog_outlined_button_bg);
-        ColorStateList fg = danger ? ColorStateList.valueOf(Color.parseColor("#B3261E")) : ContextCompat.getColorStateList(requireContext(), tonal ? R.color.dialog_tonal_button_text : R.color.dialog_outlined_button_text);
+        ColorStateList fg = danger ? ColorStateList.valueOf(requireContext().getColor(R.color.status_error)) : ContextCompat.getColorStateList(requireContext(), tonal ? R.color.dialog_tonal_button_text : R.color.dialog_outlined_button_text);
         button.setBackgroundTintList(bg);
         button.setTextColor(fg);
         if (!tonal) {
@@ -539,7 +539,7 @@ public class PlaybackWebhookDialog extends BaseAlertDialog {
     }
 
     private void addDetail(LinearLayoutCompat root, String value) {
-        addDetail(root, value, mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
+        addDetail(root, value, com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
     }
 
     private void addDetail(LinearLayoutCompat root, String value, int color) {
@@ -566,7 +566,7 @@ public class PlaybackWebhookDialog extends BaseAlertDialog {
         view.setSingleLine(true);
         view.setPadding(dp(8), dp(3), dp(8), dp(3));
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(mc(com.google.android.material.R.attr.colorSurface, 0xFFFFFFFF));
+        drawable.setColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorSurface, 0xFFFFFFFF));
         drawable.setStroke(dp(1), color);
         drawable.setCornerRadius(dp(6));
         view.setBackground(drawable);
@@ -574,14 +574,10 @@ public class PlaybackWebhookDialog extends BaseAlertDialog {
     }
 
 
-    private int mc(int attr, int fallback) {
-        return com.google.android.material.color.MaterialColors.getColor(requireContext(), attr, fallback);
-    }
-
     private GradientDrawable rowBackground(WebhookConfig config) {
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(config.suspended ? mc(com.google.android.material.R.attr.colorErrorContainer, 0xFFFFF7F7) : mc(com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF5F6F7));
-        drawable.setStroke(dp(1), mc(com.google.android.material.R.attr.colorOutlineVariant, 0xFFDADCE0));
+        drawable.setColor(config.suspended ? com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorErrorContainer, 0xFFFFF7F7) : com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF5F6F7));
+        drawable.setStroke(dp(1), com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOutlineVariant, 0xFFDADCE0));
         drawable.setCornerRadius(dp(6));
         return drawable;
     }

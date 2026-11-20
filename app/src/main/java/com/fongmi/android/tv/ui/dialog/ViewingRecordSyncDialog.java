@@ -139,7 +139,7 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
     }
 
     private View sectionTitle(int text) {
-        MaterialTextView view = text(getString(text), 12, mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368), true);
+        MaterialTextView view = text(getString(text), 12, com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368), true);
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.topMargin = binding.content.getChildCount() == 0 ? 0 : dp(12);
         view.setLayoutParams(params);
@@ -149,7 +149,7 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
     private View switchRow(String title, String detail, boolean enabled, View.OnClickListener listener) {
         LinearLayoutCompat root = rowRoot();
         LinearLayoutCompat header = header(root);
-        header.addView(text(title, 15, mc(com.google.android.material.R.attr.colorOnSurface, 0xFF000000), true), new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        header.addView(text(title, 15, com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF000000), true), new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         MaterialButton toggle = actionButton(enabled ? R.string.setting_enable : R.string.setting_disable, enabled, false);
         toggle.setOnClickListener(listener);
         header.addView(toggle, new LinearLayoutCompat.LayoutParams(dp(92), dp(36)));
@@ -163,7 +163,7 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
         root.setClickable(true);
         root.setOnClickListener(listener);
         LinearLayoutCompat header = header(root);
-        header.addView(text(title, 15, mc(com.google.android.material.R.attr.colorOnSurface, 0xFF000000), true), new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        header.addView(text(title, 15, com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF000000), true), new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         MaterialButton action = actionButton(actionText, true, false);
         action.setOnClickListener(listener);
         header.addView(action, new LinearLayoutCompat.LayoutParams(dp(92), dp(36)));
@@ -206,7 +206,7 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
     }
 
     private void addDetail(LinearLayoutCompat root, String value) {
-        MaterialTextView view = text(value, 12, mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368), false);
+        MaterialTextView view = text(value, 12, com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368), false);
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.topMargin = dp(4);
         root.addView(view, params);
@@ -230,7 +230,7 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
         button.setMinimumHeight(dp(36));
         button.setPadding(dp(6), 0, dp(6), 0);
         ColorStateList bg = ContextCompat.getColorStateList(requireContext(), tonal ? R.color.dialog_tonal_button_bg : R.color.dialog_outlined_button_bg);
-        ColorStateList fg = danger ? ColorStateList.valueOf(Color.parseColor("#B3261E")) : ContextCompat.getColorStateList(requireContext(), tonal ? R.color.dialog_tonal_button_text : R.color.dialog_outlined_button_text);
+        ColorStateList fg = danger ? ColorStateList.valueOf(requireContext().getColor(R.color.status_error)) : ContextCompat.getColorStateList(requireContext(), tonal ? R.color.dialog_tonal_button_text : R.color.dialog_outlined_button_text);
         button.setBackgroundTintList(bg);
         button.setTextColor(fg);
         if (!tonal) {
@@ -241,14 +241,10 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
     }
 
 
-    private int mc(int attr, int fallback) {
-        return com.google.android.material.color.MaterialColors.getColor(requireContext(), attr, fallback);
-    }
-
     private GradientDrawable rowBackground() {
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(mc(com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF5F6F7));
-        drawable.setStroke(dp(1), mc(com.google.android.material.R.attr.colorOutlineVariant, 0xFFDADCE0));
+        drawable.setColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF5F6F7));
+        drawable.setStroke(dp(1), com.fongmi.android.tv.ui.theme.ThemeEngine.color(requireContext(), com.google.android.material.R.attr.colorOutlineVariant, 0xFFDADCE0));
         drawable.setCornerRadius(dp(6));
         return drawable;
     }

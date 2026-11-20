@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.ui.theme;
 
 import android.app.Activity;
+import android.content.Context;
 import android.app.Application;
 import android.os.Bundle;
 
@@ -170,6 +171,15 @@ public final class ThemeEngine {
             default:
                 return R.color.zk2_popup_text;
         }
+    }
+
+    /**
+     * 共享取色（归集一期）：按给定上下文的主题解析 M3 角色 attr。
+     * 手搭弹窗/代码建 UI 统一走这里，不再各文件自带一份 mc() 助手；
+     * 语义状态色不在此处，见 values/theme_status_colors.xml。
+     */
+    public static int color(Context context, int attr, int fallback) {
+        return com.google.android.material.color.MaterialColors.getColor(context, attr, fallback);
     }
 
     /** 换主题：把当前页重建，其它页回前台自己就换。 */
