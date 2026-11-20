@@ -58,6 +58,7 @@ public class JsLoader {
                 // 5) legacy channel
                 Spider spider = DrpySpider.isEngineApi(api) ? loader.drpySpider(api, BaseLoader.get().dex(jar))
                         : isNewGen(api) ? ngSpider(api, jar)
+                        : isLegacyModule(api) ? loader.spider(api, BaseLoader.get().dex(jar))
                         : isWv(api) ? loader.wvSpider(api)
                         : isDrpyContent(api) ? loader.drpySpider(api, BaseLoader.get().dex(jar))
                         : loader.spider(api, BaseLoader.get().dex(jar));
@@ -83,6 +84,21 @@ public class JsLoader {
         try {
             String content = Module.get().fetch(api);
             return content != null && NEW_GEN.matcher(content).find();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    // Legacy-format sources are ES modules whose default export (or
+    // __jsEvalReturn) carries the spider object; the template adds
+    // __JS_SPIDER__ itself, so the marker never appears in source text.
+    // Such a module must never be claimed by the wv/drpy content sniffs
+    // below (a stray `var rule =` or route-like pattern inside a legacy
+    // module would otherwise reroute a working legacy source).
+    private boolean isLegacyModule(String api) {
+        try {
+            String content = Module.get().fetch(api);
+            return content != null && (content.contains("export default") || content.contains("__jsEvalReturn"));
         } catch (Throwable e) {
             return false;
         }
