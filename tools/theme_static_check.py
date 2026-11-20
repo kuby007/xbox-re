@@ -227,6 +227,8 @@ B_EXEMPT = {
     "leanback/res/layout/view_widget_cast.xml",
     "leanback/res/layout/view_widget_live.xml",
     "leanback/res/layout/view_widget_vod.xml",
+    "leanback/res/layout/view_progress.xml",
+    "mobile/res/layout/view_progress.xml",
     "main/res/layout/activity_app_branding.xml",
     "main/res/layout/activity_lab_detail.xml",
     "main/res/layout/activity_lab_output.xml",
@@ -296,6 +298,18 @@ for _f in ('adapter_search_record.xml', 'adapter_search_word.xml'):
     _t = rd('app/src/leanback/res/layout/' + _f)
     ck('textColor="@color/white' not in _t and '?attr/colorOnSurface' in _t,
        'Q leanback ' + _f + ' 已与 mobile 同名文件一致 attr 化')
+
+print('\n== 阶段Q2 播放缓冲层网速文字还原（2026-11-20 真机反馈） ==')
+# view_progress 是播放器缓冲浮层（仅 activity_video/live/cast 引用），永远压在
+# 黑色视频面上；D-4 曾误判为 A 类把 traffic 文字改 ?attr/colorOnSurface，
+# 浅色主题下解析为深色字落在黑面上看不见。已还原白色并归入 B 类媒体面，
+# 此断言防止再被主题清理误扫（播放器内部按用户定案不主动改动，本次为还原误改）。
+for _f in ('app/src/mobile/res/layout/view_progress.xml',
+           'app/src/leanback/res/layout/view_progress.xml'):
+    _t = rd(_f)
+    _ti = _t.find('android:id="@+id/traffic"')
+    ck(_ti > 0 and '@color/white' in _t[_ti:_ti + 400],
+       'Q2 ' + _f.split('/')[2] + ' 缓冲层网速文字保持白色（媒体面）')
 
 print('\n== 阶段D-5 运行时重绘退役 ==')
 _theme_dir = os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/theme')
