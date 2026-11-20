@@ -77,7 +77,9 @@ public class AdBlockActivity extends BaseActivity {
     }
 
     private void showAddKeyword() {
-        EditText input = new EditText(this);
+        EditText input = new EditText(new android.view.ContextThemeWrapper(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes()));
+        input.setTextColor(com.google.android.material.color.MaterialColors.getColor(input.getContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
+        input.setHintTextColor(com.google.android.material.color.MaterialColors.getColor(input.getContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
         input.setSingleLine(true);
         input.setHint("输入广告关键词");
         int pad = (int) (16 * getResources().getDisplayMetrics().density);

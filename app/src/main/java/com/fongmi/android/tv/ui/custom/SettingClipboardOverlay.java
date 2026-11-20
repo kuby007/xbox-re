@@ -275,12 +275,13 @@ public class SettingClipboardOverlay {
             Notify.show("请选择一条内容");
             return;
         }
-        TextInputEditText input = new TextInputEditText(root.getContext());
+        android.content.Context themed = new android.view.ContextThemeWrapper(root.getContext(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogThemeRes());
+        TextInputEditText input = new TextInputEditText(themed);
         input.setSingleLine(false);
         input.setMinLines(4);
         input.setGravity(Gravity.TOP | Gravity.START);
         input.setText(item);
-        TextInputLayout layout = new TextInputLayout(root.getContext());
+        TextInputLayout layout = new TextInputLayout(themed);
         layout.setHint("剪贴内容");
         layout.setBoxBackgroundMode(TextInputLayout.BOX_BACKGROUND_OUTLINE);
         layout.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

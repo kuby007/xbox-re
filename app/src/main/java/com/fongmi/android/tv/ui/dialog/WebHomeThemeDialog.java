@@ -134,7 +134,9 @@ public final class WebHomeThemeDialog {
     }
 
     private static void showCustomUrl(Activity activity, Runnable onChanged) {
-        EditText input = new EditText(activity);
+        EditText input = new EditText(new android.view.ContextThemeWrapper(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes()));
+        input.setTextColor(com.google.android.material.color.MaterialColors.getColor(input.getContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
+        input.setHintTextColor(com.google.android.material.color.MaterialColors.getColor(input.getContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setHint(R.string.setting_web_home_theme_url_hint);

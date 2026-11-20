@@ -44,7 +44,9 @@ public final class SiteFeatureDialog {
     }
 
     private static EditText input(FragmentActivity activity, String value, int hint) {
-        EditText input = new EditText(activity);
+        EditText input = new EditText(new android.view.ContextThemeWrapper(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes()));
+        input.setTextColor(com.google.android.material.color.MaterialColors.getColor(input.getContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
+        input.setHintTextColor(com.google.android.material.color.MaterialColors.getColor(input.getContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
         input.setText(value);
         if (hint != 0) input.setHint(hint);
         input.setSingleLine(true);

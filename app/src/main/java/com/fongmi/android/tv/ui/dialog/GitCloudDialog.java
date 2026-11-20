@@ -1333,6 +1333,7 @@ public class GitCloudDialog extends BaseAlertDialog {
         if (downloadDirSelected == null) return;
         TextInputEditText input = new TextInputEditText(requireContext());
         input.setSingleLine(true);
+        input.setTextColor(mc(com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
         input.setText("新建文件夹");
         final android.app.Dialog[] holder = new android.app.Dialog[1];
         holder[0] = LightDialog.create(requireContext(), "新建文件夹", input, getString(R.string.dialog_positive), view -> {
