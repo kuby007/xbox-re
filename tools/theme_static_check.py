@@ -229,7 +229,6 @@ B_EXEMPT = {
     "leanback/res/layout/view_widget_vod.xml",
     "leanback/res/layout/view_progress.xml",
     "mobile/res/layout/view_progress.xml",
-    "main/res/layout/activity_app_branding.xml",
     "main/res/layout/activity_lab_detail.xml",
     "main/res/layout/activity_lab_output.xml",
     "main/res/layout/adapter_lab_command_compact.xml",
@@ -407,7 +406,7 @@ ck('LightDialog.apply(menu)' in rd('app/src/main/java/com/fongmi/android/tv/ui/d
 # U-4: 单面写死面板/借壁纸页面（RC-2 布局版 + RC-7）
 ck('?attr/webhtvDialogPanel' in rd('app/src/main/res/drawable/shape_one_key_sync_dialog.xml'),
    'U 一键同步 sheet 面板走主题')
-ck('Color.WHITE' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/BackupProgressDialog.java').split('render()')[0],
+ck('background.setColor(Color.WHITE)' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/BackupProgressDialog.java'),
    'U BackupProgressDialog 面板走主题色')
 for _f in ('app/src/mobile/res/layout/adapter_restore.xml', 'app/src/leanback/res/layout/adapter_restore.xml'):
     ck('selector_git_cloud_card' in rd(_f), 'U 备份条目卡主题化: %s' % _f.split('/')[2])
