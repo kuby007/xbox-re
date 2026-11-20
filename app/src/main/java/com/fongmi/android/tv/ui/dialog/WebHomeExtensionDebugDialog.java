@@ -349,7 +349,7 @@ public class WebHomeExtensionDebugDialog extends BaseAlertDialog implements Home
         binding.networkRows.removeAllViews();
         binding.networkRows.addView(networkRow(null, false));
         if (visible.isEmpty()) {
-            MaterialTextView empty = networkText(getString(R.string.web_home_extension_network_empty), 14, Color.parseColor("#5F6368"), false);
+            MaterialTextView empty = networkText(getString(R.string.web_home_extension_network_empty), 14, mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368), false);
             empty.setGravity(Gravity.CENTER);
             empty.setPadding(0, dp(22), 0, dp(22));
             binding.networkRows.addView(empty, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -749,12 +749,17 @@ public class WebHomeExtensionDebugDialog extends BaseAlertDialog implements Home
         return null;
     }
 
+
+    private int mc(int attr, int fallback) {
+        return com.google.android.material.color.MaterialColors.getColor(requireContext(), attr, fallback);
+    }
+
     private View networkRow(NetworkEntry entry, boolean selected) {
         LinearLayoutCompat row = new LinearLayoutCompat(requireContext());
         row.setOrientation(LinearLayoutCompat.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(8), dp(6), dp(8), dp(6));
-        row.setBackgroundColor(entry == null ? Color.parseColor("#F5F6F7") : selected ? Color.parseColor("#DCEBFF") : entry.isError() ? Color.parseColor("#FFF1F1") : Color.WHITE);
+        row.setBackgroundColor(entry == null ? mc(com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF5F6F7) : selected ? mc(com.google.android.material.R.attr.colorPrimaryContainer, 0xFFDCEBFF) : entry.isError() ? mc(com.google.android.material.R.attr.colorErrorContainer, 0xFFFFF1F1) : mc(com.google.android.material.R.attr.colorSurface, 0xFFFFFFFF));
         row.addView(networkCell(entry == null ? "#" : String.valueOf(entry.id), 46, color(entry), entry == null));
         row.addView(networkCell(entry == null ? "Time" : entry.time, 104, color(entry), entry == null));
         row.addView(networkCell(entry == null ? "Type" : entry.displayKind(), 82, color(entry), entry == null));
@@ -781,7 +786,7 @@ public class WebHomeExtensionDebugDialog extends BaseAlertDialog implements Home
     }
 
     private MaterialTextView networkUrlCell(String value, boolean header) {
-        MaterialTextView view = networkText(value, 12, header ? Color.BLACK : Color.parseColor("#174EA6"), header);
+        MaterialTextView view = networkText(value, 12, header ? mc(com.google.android.material.R.attr.colorOnSurface, 0xFF000000) : mc(androidx.appcompat.R.attr.colorPrimary, 0xFF174EA6), header);
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         view.setMinWidth(dp(620));
         view.setLayoutParams(params);
@@ -800,14 +805,14 @@ public class WebHomeExtensionDebugDialog extends BaseAlertDialog implements Home
     }
 
     private int color(NetworkEntry entry) {
-        if (entry == null) return Color.BLACK;
+        if (entry == null) return mc(com.google.android.material.R.attr.colorOnSurface, 0xFF000000);
         if (entry.isError()) return Color.parseColor("#B3261E");
-        if (entry.isPending()) return Color.parseColor("#5F6368");
-        return Color.parseColor("#202124");
+        if (entry.isPending()) return mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368);
+        return mc(com.google.android.material.R.attr.colorOnSurface, 0xFF202124);
     }
 
     private int statusColor(NetworkEntry entry) {
-        if (entry == null) return Color.BLACK;
+        if (entry == null) return mc(com.google.android.material.R.attr.colorOnSurface, 0xFF000000);
         if (entry.isError()) return Color.parseColor("#B3261E");
         if (entry.status >= 200 && entry.status < 400) return Color.parseColor("#137333");
         return color(entry);

@@ -495,6 +495,10 @@ print('\n== 阶段X: 用户逐条上报修复（同步家族） ==')
 for _f in ('ViewingRecordSyncDialog', 'PlaybackRemoteSyncDialog', 'PlaybackWebhookDialog'):
     _c = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java' % _f)
     ck('parseColor("#F5F6F7")' not in _c and 'parseColor("#FFFFFF")' not in _c and 'Color.BLACK, true' not in _c, 'X %s 卡片/徽章/标题走主题色' % _f)
+_whd = rd('app/src/main/res/layout/dialog_web_home_extension_debug.xml')
+ck('@color/white' not in _whd and '#FAFAFA' not in _whd, 'X WebHome 调试网络页底色走主题容器')
+_whdj = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/WebHomeExtensionDebugDialog.java')
+ck('#DCEBFF' not in _whdj and '#202124' not in _whdj and '#174EA6")' not in _whdj.replace('0xFF174EA6', ''), 'X WebHome 调试网络行色走主题角色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
