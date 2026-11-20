@@ -426,7 +426,7 @@ ck(_rt.count('MaterialColors.getColor') >= 6 and 'setBoxBackgroundColor(Color.WH
    'U RemoteTrustDialog 中性色漏斗已主题化（状态语义色保留）')
 # U-7: GitCloudDialog 手搭 UI 漏斗走主题（RC-2）
 _gc = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/GitCloudDialog.java')
-ck('setBoxBackgroundColor(Color.WHITE)' not in _gc and _gc.count('MaterialColors.getColor') >= 3
+ck('setBoxBackgroundColor(Color.WHITE)' not in _gc and _gc.count('mc(com.google.android.material.R.attr') >= 10
    and 'private int mc(int attr, int fallback)' in _gc,
    'U GitCloudDialog 中性色漏斗已主题化')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
