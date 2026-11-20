@@ -503,6 +503,10 @@ _lsp = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/LoginStatePathDialo
 ck('#F8FAFD' not in _lsp and 'return Color.parseColor("#202124")' not in _lsp, 'X 登录态路径编辑器/条目名走主题色')
 ck('#F3F5F7' not in rd('app/src/main/res/drawable/shape_sync_device_item_normal.xml'), 'X 登录态分区卡走主题容器')
 ck('#EEF3FE' not in rd('app/src/main/res/drawable/shape_login_state_badge.xml'), 'X 登录态徽章走主题容器')
+ck('@color/white' not in rd('app/src/main/res/layout/dialog_shell_proxy.xml'), 'X Proxy 模式面板走主题底')
+_rs = rd('app/src/mobile/res/layout/adapter_restore.xml')
+ck('android:textSize="16sp"' in _rs and 'android:textSize="12sp"' not in _rs, 'X 备份条目字号对齐设置行（16/14）')
+ck('shape_shell_proxy_dialog' in rd('app/src/mobile/res/layout/dialog_restore.xml'), 'X 选择备份面板与其他弹窗统一')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
