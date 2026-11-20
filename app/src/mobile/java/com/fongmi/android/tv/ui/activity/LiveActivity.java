@@ -1922,6 +1922,10 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
             if (mBinding.liveProgram != null) mBinding.liveProgram.setTextColor(program);
             if (mBinding.liveProgramNext != null) mBinding.liveProgramNext.setTextColor(next);
         }
+        if (mBinding.liveSetting != null) {
+            if (LiveSetting.isListStyleClassic()) mBinding.liveSetting.setColorFilter(MaterialColors.getColor(mBinding.liveSetting, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
+            else mBinding.liveSetting.clearColorFilter();
+        }
         if (mGroupAdapter != null) mGroupAdapter.notifyDataSetChanged();
         if (mChannelAdapter != null) mChannelAdapter.notifyDataSetChanged();
         if (mEpgDataAdapter != null) mEpgDataAdapter.notifyDataSetChanged();

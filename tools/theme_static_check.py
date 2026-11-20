@@ -519,6 +519,8 @@ ck('parseColor("#202124")' not in rd('app/src/main/java/com/fongmi/android/tv/ui
 ck('#FFFFFF' not in rd('app/src/main/res/drawable/selector_update_version_item.xml'), 'X 更新版本卡走主题容器')
 ck('@color/white' not in rd('app/src/mobile/res/layout/dialog_apk_push_method.xml'), 'X 推送方式按钮走主题底')
 ck('recyclerParams.height' in rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java'), 'X 站点弹窗列表固定高度')
+ck('setTint(Color.WHITE)' not in rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/CollectFragment.java'), 'X 搜集页列切换图标 tint 走主题色')
+ck('liveSetting.setColorFilter' in rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java'), 'X 直播经典样式齿轮随主题取色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
