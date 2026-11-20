@@ -12,32 +12,15 @@ import com.github.catvod.utils.Util;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 import okhttp3.Response;
 
 public class Loader {
 
-    // 蜘蛛创建（模块加载＋Spider 构造）同样没有原生超时：模块顶层代码卡死时
-    // 创建调用会无限期挂住加载线程。创建走共享小池＋60 秒有界等待，卡死时
-    // 调用方拿到超时错误而不是假死；池线程是守护线程，单只蜘蛛的创建卡死
-    // 不占住后续创建（GIL 被 C 层攥死的情况除外，那种只有重启进程能救）。
-    private static final ExecutorService CREATE_EXECUTOR = createExecutor();
-
-    private static ExecutorService createExecutor() {
-        ThreadPoolExecutor pool = new ThreadPoolExecutor(0, 4, 60, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), r -> {
-            Thread t = new Thread(r, "chaquo-loader");
-            t.setDaemon(true);
-            return t;
-        });
-        pool.allowCoreThreadTimeOut(true);
-        return pool;
-    }
+    // 本 fork 定案：蜘蛛创建与升级前一致——调用线程内同步创建、不设时限。
+    // 星辰代的线程池＋60 秒有界等待会把慢创建（大脚本、慢设备首启）变成
+    // 创建失败，而 PyLoader 用 computeIfAbsent 把失败的 SpiderNull 缓存
+    // 住，等于站点在重载前永久死亡，属对原支持的回退，故还原同步写法。
 
     private final PyObject app;
 
@@ -97,28 +80,7 @@ public class Loader {
     public Spider spider(String api, String siteKey) {
         String name = scriptName(api);
         String source = source(api, name);
-        PyObject obj;
-        java.util.concurrent.Future<PyObject> create = CREATE_EXECUTOR.submit(() -> app.callAttr("spider", Path.py().getAbsolutePath(), source, name, siteKey));
-        try {
-            obj = create.get(60, TimeUnit.SECONDS);
-        } catch (TimeoutException e) {
-            // 与下面 InterruptedException 分支同口径：等待方不等了，创建任务
-            // 一并掐掉——不 cancel 的话任务跑完产出的 PyObject 无人接收、
-            // 无人 close，只能靠 GC finalize 释放（1.4.1 同机理崩点）。
-            create.cancel(true);
-            throw new IllegalStateException("python spider create timeout: " + name, e);
-        } catch (ExecutionException e) {
-            Throwable cause = e.getCause();
-            if (cause instanceof RuntimeException) throw (RuntimeException) cause;
-            throw new RuntimeException(cause);
-        } catch (InterruptedException e) {
-            // 等待方被取消（顶替/销毁/外层超时）：创建任务一并掐掉，不留它跑完
-            // 产出一个无人接、无人关的 PyObject 孤儿；中断旗照旧恢复，语义是
-            // 「本次创建被取消」，由 PyLoader 按取消分类，不算加载失败。
-            create.cancel(true);
-            Thread.currentThread().interrupt();
-            throw new RuntimeException(e);
-        }
+        PyObject obj = app.callAttr("spider", Path.py().getAbsolutePath(), source, name, siteKey);
         return new Spider(app, obj, api);
     }
 
