@@ -60,6 +60,7 @@ public class LabDetailActivity extends AppCompatActivity implements LabCommandAd
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        com.fongmi.android.tv.ui.theme.ThemeEngine.applyTheme(this);
         super.onCreate(savedInstanceState);
         mBinding = ActivityLabDetailBinding.inflate(getLayoutInflater());
         setContentView(mBinding.getRoot());
@@ -68,7 +69,7 @@ public class LabDetailActivity extends AppCompatActivity implements LabCommandAd
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
         itemName = getIntent().getStringExtra(EXTRA_ITEM);
-        mBinding.toolbar.setTitleTextColor(Color.WHITE);
+        mBinding.toolbar.setTitleTextColor(com.google.android.material.color.MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
         mBinding.toolbar.setNavigationOnClickListener(v -> finish());
         mBinding.btnDownload.setOnClickListener(v -> onDownload());
         mBinding.btnUninstall.setOnClickListener(v -> onUninstall());
@@ -176,7 +177,7 @@ public class LabDetailActivity extends AppCompatActivity implements LabCommandAd
             return;
         }
         if (LabEnv.installed(this, item) && hasNewVersion()) {
-            new MaterialAlertDialogBuilder(this, R.style.Theme_App_Lab_Dialog)
+            new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                     .setTitle("确认更新")
                     .setMessage("发现新版本 " + displayVersion() + "，是否立即更新？")
                     .setNegativeButton(android.R.string.cancel, null)
@@ -188,7 +189,7 @@ public class LabDetailActivity extends AppCompatActivity implements LabCommandAd
     }
 
     private void onUninstall() {
-        new MaterialAlertDialogBuilder(this, R.style.Theme_App_Lab_Dialog)
+        new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle("确认卸载")
                 .setMessage("确定要卸载 " + item.name + " 吗？这将停止所有运行中的命令。")
                 .setNegativeButton(android.R.string.cancel, null)
@@ -199,7 +200,7 @@ public class LabDetailActivity extends AppCompatActivity implements LabCommandAd
     }
 
     private void onRefreshCommands() {
-        new MaterialAlertDialogBuilder(this, R.style.Theme_App_Lab_Dialog)
+        new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle("重置命令列表")
                 .setMessage("确定要从远程重新加载命令列表吗？这将覆盖本地修改的命令，并停止所有运行中的进程。")
                 .setNegativeButton(android.R.string.cancel, null)
@@ -285,10 +286,10 @@ public class LabDetailActivity extends AppCompatActivity implements LabCommandAd
             return;
         }
         TextView progress = new TextView(this);
-        progress.setTextColor(Color.WHITE);
+        progress.setTextColor(com.google.android.material.color.MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
         progress.setTextSize(14);
         progress.setPadding(48, 32, 48, 32);
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this, R.style.Theme_App_Lab_Dialog)
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle("打包导出")
                 .setView(progress)
                 .setCancelable(false)

@@ -131,7 +131,7 @@ public final class LabCommandSheet implements LabRunner.OutputListener {
             }
         });
 
-        dialog = new BottomSheetDialog(activity, R.style.Theme_App_Lab_Dialog);
+        dialog = new BottomSheetDialog(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogThemeRes());
         dialog.setContentView(root);
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -279,7 +279,7 @@ public final class LabCommandSheet implements LabRunner.OutputListener {
             button.setGravity(android.view.Gravity.CENTER);
             button.setPadding((int) (20 * density), 0, (int) (20 * density), 0);
             button.setText(click.title == null ? click.action : click.title);
-            button.setTextColor(Color.WHITE);
+            button.setTextColor(com.google.android.material.color.MaterialColors.getColor(activity, com.google.android.material.R.attr.colorOnPrimary, Color.WHITE));
             button.setTextSize(13);
             button.setBackgroundResource(R.drawable.shape_lab_click_btn);
             button.setOnClickListener(v -> LabActions.performClick(activity, command, click, vars));
@@ -359,7 +359,7 @@ public final class LabCommandSheet implements LabRunner.OutputListener {
 
     private void downloadDependency(Runnable next) {
         TextView progress = new TextView(activity);
-        progress.setTextColor(Color.WHITE);
+        progress.setTextColor(com.google.android.material.color.MaterialColors.getColor(activity, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
         progress.setTextSize(14);
         progress.setPadding(48, 32, 48, 32);
         AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.Theme_App_Lab_Dialog)

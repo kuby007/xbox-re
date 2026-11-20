@@ -445,6 +445,17 @@ ck('#F6F8FC' not in rd('app/src/main/res/layout/dialog_ai_group_rule_preview.xml
    'U AI 规则预览窗走主题色')
 ck('#5F6368' not in rd('app/src/main/res/layout/adapter_custom_csp.xml'),
    'U CSP 条目布局文字/图标走主题色')
+# U-9: Lab 收编（用户 2026-11-20 定）——弹窗走全局主题、页面 applyTheme
+for _f in ('app/src/main/java/com/fongmi/android/tv/lab/LabActivity.java',
+           'app/src/main/java/com/fongmi/android/tv/lab/LabDetailActivity.java',
+           'app/src/main/java/com/fongmi/android/tv/lab/LabActions.java',
+           'app/src/main/java/com/fongmi/android/tv/lab/LabCommandSheet.java'):
+    _x = rd(_f)
+    ck('Theme_App_Lab_Dialog' not in _x and 'Theme_App_Lab_DayNight_Dialog' not in _x,
+       'U Lab 弹窗已脱离 Lab 自有主题: %s' % _f.split('/')[-1])
+ck('ThemeEngine.applyTheme(this)' in rd('app/src/main/java/com/fongmi/android/tv/lab/LabActivity.java')
+   and 'ThemeEngine.applyTheme(this)' in rd('app/src/main/java/com/fongmi/android/tv/lab/LabDetailActivity.java'),
+   'U Lab 列表/详情页接入全局静态主题')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

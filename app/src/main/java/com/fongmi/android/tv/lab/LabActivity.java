@@ -68,10 +68,11 @@ public class LabActivity extends AppCompatActivity implements LabPackageAdapter.
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        com.fongmi.android.tv.ui.theme.ThemeEngine.applyTheme(this);
         super.onCreate(savedInstanceState);
         mBinding = ActivityLabBinding.inflate(getLayoutInflater());
         setContentView(mBinding.getRoot());
-        mBinding.toolbar.setTitleTextColor(Color.WHITE);
+        mBinding.toolbar.setTitleTextColor(com.google.android.material.color.MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
         mBinding.toolbar.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.help) {
@@ -225,7 +226,7 @@ public class LabActivity extends AppCompatActivity implements LabPackageAdapter.
     }
 
     private void showAbout() {
-        new MaterialAlertDialogBuilder(this, R.style.Theme_App_Lab_DayNight_Dialog)
+        new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.lab_about_title)
                 .setMessage(R.string.lab_about_message)
                 .setPositiveButton(android.R.string.ok, null)
@@ -250,7 +251,7 @@ public class LabActivity extends AppCompatActivity implements LabPackageAdapter.
         container.setOrientation(LinearLayout.VERTICAL);
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         container.setPadding(pad, pad, pad, 0);
-        EditText edit = new EditText(new ContextThemeWrapper(this, R.style.Theme_App_Lab_DayNight_Dialog));
+        EditText edit = new EditText(new ContextThemeWrapper(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes()));
         edit.setHint(R.string.lab_import_placeholder);
         edit.setMinLines(4);
         edit.setMaxLines(8);
@@ -264,7 +265,7 @@ public class LabActivity extends AppCompatActivity implements LabPackageAdapter.
         select.setPadding(0, pad, 0, 0);
         select.setClickable(true);
         container.addView(select);
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this, R.style.Theme_App_Lab_DayNight_Dialog)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.lab_import_title)
                 .setView(container)
                 .setNegativeButton(android.R.string.cancel, null)
@@ -384,7 +385,7 @@ public class LabActivity extends AppCompatActivity implements LabPackageAdapter.
         proxyPort.setText(String.valueOf(LabConfig.get().getGlobalProxyPort()));
         proxyNoProxy.setText(LabConfig.get().getGlobalProxyNoProxy());
         envSource.setText(LabConfig.get().getEnvSource());
-        settingsDialog = new MaterialAlertDialogBuilder(this, R.style.Theme_App_Lab_DayNight_Dialog)
+        settingsDialog = new MaterialAlertDialogBuilder(this, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.lab_source_title)
                 .setView(root)
                 .setNegativeButton(android.R.string.cancel, null)
