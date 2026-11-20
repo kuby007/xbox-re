@@ -82,6 +82,6 @@
         android:focusable="true"
         android:padding="8dp"
         android:src="@drawable/ic_action_drag"
-        app:tint="#5F6368" />
+        app:tint="?attr/colorOnSurfaceVariant" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>
