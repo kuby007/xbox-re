@@ -537,6 +537,22 @@ _st = rd('app/src/main/res/values/theme_status_colors.xml')
 ck(all(('name="%s"' % _n) in _st for _n in ('status_ok', 'status_warn', 'status_warn_deep', 'status_error')), 'Y 语义状态色表单一来源')
 for _f in ('ViewingRecordSyncDialog', 'PlaybackRemoteSyncDialog', 'PlaybackWebhookDialog', 'WebHomeExtensionDebugDialog', 'LoginStatePathDialog'):
     ck('private int mc(' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java' % _f), 'Y %s 已收敛共享取色' % _f)
+# Y-1/Y-2 硬规则（归集一期）：防中性色写死与裸输入框回潮。豁免登记（理由见 docs/dialog-token-registry.md）：
+_Y_EXEMPT_NEUTRAL = {'GitCloudDialog.java', 'CustomCspDialog.java', 'RemoteTrustDialog.java', 'CodecCapabilityDialog.java', 'DanmakuSearchInputDialog.java', 'WebHomeExtensionDialog.java', 'PanNetworkDiagnosticDialog.java', 'SettingClipboardOverlay.java', 'DanmakuSearchDialog.java', 'LyricsOverlayView.java', 'MiniProgressView.java'}
+_Y_EXEMPT_INPUT = {'GitCloudDialog.java', 'CustomCspDialog.java', 'CodecCapabilityDialog.java', 'DanmakuSearchDialog.java', 'DanmakuSearchInputDialog.java', 'WebHomeExtensionDialog.java', 'PanNetworkDiagnosticDialog.java'}
+_Y_DIRS = ('app/src/main/java/com/fongmi/android/tv/ui/dialog', 'app/src/main/java/com/fongmi/android/tv/ui/custom', 'app/src/main/java/com/fongmi/android/tv/lab', 'app/src/mobile/java/com/fongmi/android/tv/ui/dialog', 'app/src/leanback/java/com/fongmi/android/tv/ui/dialog')
+_Y_NEUTRAL = _re2.compile(r'(setTextColor|setHintTextColor|setColor|setBackgroundColor)\(\s*Color\.parseColor\("#(?:202124|5F6368|3C4043|F5F6F7|FFFFFF|FAFAFA|F8F9FA|F1F3F4|ECEFF1|F8FAFD)"\)\)|(setTextColor|setColor)\(\s*Color\.(?:BLACK|WHITE)\s*\)')
+_Y_INPUT = _re2.compile(r'new (?:EditText|TextInputEditText)\((?:activity|this|requireContext\(\))\)')
+for _d in _Y_DIRS:
+    for _p in sorted(_glob.glob(os.path.join(root, _d, '*.java'))):
+        _base = os.path.basename(_p)
+        _src = open(_p, encoding='utf-8').read()
+        if _base not in _Y_EXEMPT_NEUTRAL:
+            _bad = [str(_src[:_m.start()].count('\n') + 1) for _m in _Y_NEUTRAL.finditer(_src)]
+            ck(not _bad, 'Y-1 %s 无中性色写死直设（行 %s）' % (_base, ','.join(_bad[:4])))
+        if _base not in _Y_EXEMPT_INPUT:
+            _bad2 = [str(_src[:_m.start()].count('\n') + 1) for _m in _Y_INPUT.finditer(_src)]
+            ck(not _bad2, 'Y-2 %s 无裸上下文输入框（行 %s）' % (_base, ','.join(_bad2[:4])))
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

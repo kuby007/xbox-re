@@ -216,7 +216,7 @@ public final class LabActions {
 
     private static void startInstall(FragmentActivity activity, LabModels.Item item, DoneCallback done) {
         TextView progress = new TextView(activity);
-        progress.setTextColor(Color.WHITE);
+        progress.setTextColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(activity, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
         progress.setTextSize(14);
         progress.setPadding(48, 32, 48, 32);
         AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
@@ -365,7 +365,7 @@ public final class LabActions {
     private static void startCommand(Activity activity, LabModels.Item item, LabModels.Command command, Map<String, String> vars, DoneCallback done) {
         if (command.download != null && LabEnv.dependencyNeeded(command.download)) {
             TextView progress = new TextView(activity);
-            progress.setTextColor(Color.WHITE);
+            progress.setTextColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(activity, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
             progress.setTextSize(14);
             progress.setPadding(48, 32, 48, 32);
             AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())

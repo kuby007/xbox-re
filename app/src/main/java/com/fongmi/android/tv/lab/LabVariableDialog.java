@@ -45,7 +45,7 @@ public final class LabVariableDialog {
         for (LabModels.Variable variable : variables) {
             TextView label = new TextView(context);
             label.setText(variable.name + (variable.required ? " *" : ""));
-            label.setTextColor(Color.WHITE);
+            label.setTextColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
             label.setTextSize(15);
             container.addView(label);
 
@@ -63,8 +63,8 @@ public final class LabVariableDialog {
             boolean select = "select".equals(type);
             EditText edit = select ? new MaterialAutoCompleteTextView(context) : new EditText(context);
             edit.setSingleLine(!"text_multiline".equals(type));
-            edit.setTextColor(Color.WHITE);
-            edit.setHintTextColor(Color.parseColor("#66FFFFFF"));
+            edit.setTextColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
+            edit.setHintTextColor(com.fongmi.android.tv.ui.theme.ThemeEngine.color(context, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY));
             edit.setTextSize(15);
             if (variable.defaultValue != null) edit.setText(variable.defaultValue);
             if (variable.hint != null) edit.setHint(variable.hint);
