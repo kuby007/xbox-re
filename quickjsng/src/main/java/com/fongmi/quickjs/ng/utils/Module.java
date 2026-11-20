@@ -14,8 +14,12 @@ import com.github.catvod.utils.RuntimeModule;
 import com.github.catvod.utils.UriUtil;
 
 import java.io.File;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 
@@ -31,8 +35,28 @@ public class Module implements QuickJS.ModuleLoader {
     private Net net = new Net();
     private ModuleBytecodeCache bytecode;
 
+    /** 本引擎的 Module 是每 Spider 一个实例：活实例弱注册，供接口本地化按需合并快照。 */
+    private static final Set<Module> INSTANCES = Collections.newSetFromMap(new WeakHashMap<>());
+
     public Module() {
         cache = new LruCache<>(MAX_SIZE);
+        synchronized (INSTANCES) {
+            INSTANCES.add(this);
+        }
+    }
+
+    /** 接口本地化收割用：本实例内存缓存的只读快照（key=fetch 名，value=脚本源码），不触发任何请求。 */
+    public Map<String, String> snapshotSources() {
+        return cache.snapshot();
+    }
+
+    /** 合并全部活实例的快照；同名以后遍历到的为准（同地址内容一致，无实际差异）。 */
+    public static Map<String, String> snapshotAllSources() {
+        Map<String, String> out = new LinkedHashMap<>();
+        synchronized (INSTANCES) {
+            for (Module module : INSTANCES) out.putAll(module.cache.snapshot());
+        }
+        return out;
     }
 
     private synchronized ModuleBytecodeCache bytecode() {

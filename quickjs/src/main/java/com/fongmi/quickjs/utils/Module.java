@@ -7,6 +7,8 @@ import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Asset;
 import com.github.catvod.utils.Util;
 
+import java.util.Map;
+
 public class Module {
 
     private static final int MAX_SIZE = 50;
@@ -18,6 +20,15 @@ public class Module {
 
     public static Module get() {
         return Loader.INSTANCE;
+    }
+
+    /** 接口本地化收割用：当前内存缓存的只读快照（key=fetch 名，value=脚本源码），不触发任何请求。 */
+    public Map<String, String> snapshotSources() {
+        return cache.snapshot();
+    }
+
+    public static Map<String, String> snapshotAllSources() {
+        return get().snapshotSources();
     }
 
     public String fetch(String name) {
