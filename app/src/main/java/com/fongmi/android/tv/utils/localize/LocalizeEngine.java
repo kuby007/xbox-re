@@ -198,10 +198,13 @@ public final class LocalizeEngine {
             if (!staging.mkdirs()) return fail("暂存目录创建失败");
             warmPool = Executors.newCachedThreadPool();
 
-            String productSpider = parsed.spiderRaw;
+            String spiderBase = parsed.spiderRaw;
+            String spiderEdit = state.edits.get(InterfaceWorkState.spiderId());
+            if (spiderEdit != null && !TextUtils.isEmpty(spiderEdit.trim())) spiderBase = spiderEdit.trim();
+            String productSpider = spiderBase;
             InterfaceParser.Frag spiderFrag = parsed.frag(InterfaceWorkState.spiderId());
             if (spiderFrag != null && work.contains(spiderFrag)) {
-                productSpider = processSpider(parsed.spiderRaw);
+                productSpider = processSpider(spiderBase);
             }
 
             JSONArray productSites = new JSONArray();
@@ -210,10 +213,10 @@ public final class LocalizeEngine {
                 if (!control.await()) return fail("已终止");
                 if (InterfaceParser.KIND_SITE.equals(frag.kind)) {
                     event("处理站点：" + frag.label);
-                    productSites.put(processSite(frag, effective(frag, state), parsed.spiderRaw));
+                    productSites.put(processSite(frag, effective(frag, state), spiderBase));
                 } else if (InterfaceParser.KIND_LIVE.equals(frag.kind)) {
                     event("处理直播：" + frag.label);
-                    productLives.put(processLive(frag, effective(frag, state), parsed.spiderRaw));
+                    productLives.put(processLive(frag, effective(frag, state), spiderBase));
                 }
             }
 
