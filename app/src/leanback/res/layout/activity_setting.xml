@@ -227,7 +227,7 @@
                 android:focusable="true"
                 android:focusableInTouchMode="true"
                 android:nextFocusLeft="@id/appearance"
-                android:nextFocusRight="@id/personal"
+                android:nextFocusRight="@id/enhance"
                 android:nextFocusDown="@id/doh"
                 android:orientation="horizontal">
 

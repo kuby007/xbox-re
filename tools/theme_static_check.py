@@ -576,6 +576,10 @@ for _ca in ['app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.
 for _ha in ['app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java', 'app/src/mobile/java/com/fongmi/android/tv/ui/activity/HomeActivity.java']:
     _ht = rd(_ha)
     ck('Util.moveToBackground(this)' not in _ht and 'stopService(new Intent(this, PlaybackService.class))' in _ht, 'Z-1 确认退出应用必须停播真退出（后台播放只管 Home 键路径）: ' + _ha)
+_st = rd('app/src/leanback/res/layout/activity_setting.xml')
+ck('android:nextFocusRight="@id/enhance"' in _st and 'nextFocusRight="@id/personal"' not in _st, 'Z-2 设置页个性卡向右落到增强（不再自指）')
+_en = rd('app/src/leanback/res/layout/activity_setting_enhance.xml')
+ck('app:tint="@color/white"' not in _en, 'Z-3 增强页顶栏仓库图标不写死白色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
