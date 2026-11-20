@@ -39,6 +39,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import okhttp3.Response;
+
 /**
  * 本地化引擎：把一个在线接口按其编辑结果（工作区次序 / 回收站 / 代码编辑）转成本地包。
  *
@@ -117,7 +119,9 @@ public final class LocalizeEngine {
     private final Map<String, String> poolByMd5 = new HashMap<>();
     private final Map<String, String> poolByName = new HashMap<>();
     private final Set<String> remoteRefs = new LinkedHashSet<>();
+    private final Map<String, FileRec> recByRef = new HashMap<>();
     private File staging;
+    private String baseUrl = "";
     private ExecutorService warmPool;
 
     private LocalizeEngine(Control control, Listener listener) {
@@ -186,6 +190,7 @@ public final class LocalizeEngine {
         try {
             if (entry == null || TextUtils.isEmpty(entry.url)) return fail("接口地址为空");
             event("拉取接口：" + entry.name);
+            baseUrl = entry.url;
             InterfaceParser.Parsed parsed = InterfaceParser.parse(InterfaceParser.fetchText(entry.url));
             InterfaceWorkState state = InterfaceWorkState.load(entry.url);
             List<InterfaceParser.Frag> work = workFrags(parsed, state);
@@ -201,7 +206,8 @@ public final class LocalizeEngine {
             String spiderBase = parsed.spiderRaw;
             String spiderEdit = state.edits.get(InterfaceWorkState.spiderId());
             if (spiderEdit != null && !TextUtils.isEmpty(spiderEdit.trim())) spiderBase = spiderEdit.trim();
-            String productSpider = spiderBase;
+            String spiderResolved = resolveRef(spiderBase);
+            String productSpider = spiderResolved;
             InterfaceParser.Frag spiderFrag = parsed.frag(InterfaceWorkState.spiderId());
             if (spiderFrag != null && work.contains(spiderFrag)) {
                 productSpider = processSpider(spiderBase);
@@ -213,15 +219,17 @@ public final class LocalizeEngine {
                 if (!control.await()) return fail("已终止");
                 if (InterfaceParser.KIND_SITE.equals(frag.kind)) {
                     event("处理站点：" + frag.label);
-                    productSites.put(processSite(frag, effective(frag, state), spiderBase));
+                    productSites.put(processSite(frag, effective(frag, state), spiderResolved));
                 } else if (InterfaceParser.KIND_LIVE.equals(frag.kind)) {
                     event("处理直播：" + frag.label);
-                    productLives.put(processLive(frag, effective(frag, state), spiderBase));
+                    productLives.put(processLive(frag, effective(frag, state), spiderResolved));
                 }
             }
 
             JSONObject product = new JSONObject(parsed.text);
             if (!TextUtils.isEmpty(parsed.spiderRaw)) product.put("spider", productSpider);
+            String logoLocal = processLogo(parsed.root.optString("logo", ""));
+            if (logoLocal != null) product.put("logo", logoLocal);
             product.put("sites", productSites);
             if (parsed.root.has("lives") || productLives.length() > 0) product.put("lives", productLives);
 
@@ -274,13 +282,74 @@ public final class LocalizeEngine {
 
     // ---------------------------------------------------------------- spider / jar
 
-    private String processSpider(String spiderRaw) {
+    /**
+     * 与 App 的 Decoder.fix 同口径：./ ../ 相对引用按配置自身地址展开成远程全路径。
+     * App 运行时用的、缓存里对号的都是展开后的地址；产物里也不留会指向空气的 ./ 引用。
+     */
+    private String resolveRef(String ref) {
+        if (TextUtils.isEmpty(ref) || !baseUrl.startsWith("http")) return ref == null ? "" : ref;
+        String[] parts = InterfaceParser.splitMd5(ref);
+        String url = parts[0];
+        if (!url.startsWith("./") && !url.startsWith("../")) return ref;
+        String resolved = UrlUtil.resolve(baseUrl, url);
+        if (TextUtils.isEmpty(resolved) || resolved.equals(url)) return ref;
+        return parts[1] == null ? resolved : resolved + ";md5;" + parts[1];
+    }
+
+    private static final String[] FILE_EXTS = {".js", ".py", ".jar", ".json", ".txt", ".html", ".css", ".gif", ".png", ".jpg", ".jpeg", ".webp"};
+
+    /** 是否像一个静态文件引用（带已知文件扩展名）；API 基址、内联对象、多值串不算。 */
+    private boolean isFileRef(String url) {
+        if (TextUtils.isEmpty(url) || !url.startsWith("http")) return false;
+        String clean = url;
+        int q = clean.indexOf('?');
+        if (q > 0) clean = clean.substring(0, q);
+        int f = clean.indexOf('#');
+        if (f > 0) clean = clean.substring(0, f);
+        String lower = clean.toLowerCase();
+        for (String ext : FILE_EXTS) if (lower.endsWith(ext)) return true;
+        return false;
+    }
+
+    /** 直下静态文件（ext 文件 / logo 用，不走脚本缓存）；超限或失败返回 null。 */
+    private byte[] downloadBytes(String url, int cap) {
+        try (Response res = OkHttp.newCall(OkHttp.client(), url).execute()) {
+            if (!res.isSuccessful() || res.body() == null) return null;
+            if (res.body().contentLength() > cap) return null;
+            byte[] data = res.body().bytes();
+            return data.length <= cap ? data : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 顶层 logo 是文件引用时一并提取到包根；失败时相对引用写展开全路径，不留悬空 ./ 。 */
+    private String processLogo(String ref) {
+        if (TextUtils.isEmpty(ref)) return null;
+        String resolved = resolveRef(ref);
+        String url = InterfaceParser.splitMd5(resolved)[0];
+        String name = InterfaceParser.fileName(url);
+        if (!isFileRef(url) || TextUtils.isEmpty(name)) return resolved.equals(ref) ? null : resolved;
+        FileRec rec = rec(ref);
+        byte[] data = downloadBytes(url, 8 * 1024 * 1024);
+        if (data == null) return resolved.equals(ref) ? null : resolved;
         try {
-            BaseLoader.get().parseJar(spiderRaw, false);
+            String rel = putBytes("", name, data);
+            markOk(rec, rel, md5Hex(data));
+            return rel;
+        } catch (Exception e) {
+            return resolved.equals(ref) ? null : resolved;
+        }
+    }
+
+    private String processSpider(String spiderRaw) {
+        String resolved = resolveRef(spiderRaw);
+        try {
+            BaseLoader.get().parseJar(resolved, false);
         } catch (Throwable ignored) {
         }
         String local = harvestJar(spiderRaw, "spider");
-        return local == null ? spiderRaw : local;
+        return local == null ? resolved : local;
     }
 
     /**
@@ -288,12 +357,16 @@ public final class LocalizeEngine {
      * 返回改写后的引用（相对路径 + 原后缀），取不到返回 null（保留远程）。
      */
     private String harvestJar(String ref, String fallbackName) {
-        String[] parts = InterfaceParser.splitMd5(ref);
+        String[] parts = InterfaceParser.splitMd5(resolveRef(ref));
         String url = parts[0];
         String expect = parts[1];
         FileRec rec = rec(ref);
         if (!url.startsWith("http")) return null;
         File cache = Path.jar(url);
+        if (!cache.exists()) {
+            String rawUrl = InterfaceParser.splitMd5(ref)[0];
+            if (!rawUrl.equals(url)) cache = Path.jar(rawUrl);
+        }
         if (!cache.exists()) return null;
         byte[] data = readBytes(cache);
         if (data == null) return null;
@@ -312,27 +385,38 @@ public final class LocalizeEngine {
 
     // ---------------------------------------------------------------- 站点
 
-    private JSONObject processSite(InterfaceParser.Frag frag, JSONObject effSite, String spiderRaw) {
+    private JSONObject processSite(InterfaceParser.Frag frag, JSONObject effSite, String spiderResolved) {
         JSONObject out = copy(effSite);
         if (out == null) return effSite;
-        String api = effSite.optString("api", "");
-        String jar = effSite.optString("jar", "");
-        if (!TextUtils.isEmpty(jar) && !jar.equals(spiderRaw)) {
-            String local = harvestJar(jar, "site");
+        String rawApi = effSite.optString("api", "");
+        String rawJar = effSite.optString("jar", "");
+        String api = resolveRef(rawApi);
+        String jar = resolveRef(rawJar);
+        if (!api.equals(rawApi)) put(out, "api", api);
+        if (!jar.equals(rawJar)) put(out, "jar", jar);
+        if (!TextUtils.isEmpty(jar) && !jar.equals(spiderResolved)) {
+            String local = harvestJar(rawJar, "site");
             if (local != null) put(out, "jar", local);
         }
         boolean js = api.contains(".js");
         boolean py = api.contains(".py");
-        if (!js && !py && !api.startsWith("csp_")) return out;
-        boolean warm = LocalizeSetting.isWarmAll() || effSite.optInt("searchable", 1) != 0;
-        Map<String, String> jsBefore = js && warm ? jsSnapshot() : null;
-        Set<String> pyBefore = py && warm ? pyDirNames() : null;
-        if (warm) {
-            Site bean = toSite(effSite, spiderRaw);
-            if (bean != null) warmSpider(bean);
+        if (js || py || api.startsWith("csp_")) {
+            boolean warm = LocalizeSetting.isWarmAll() || effSite.optInt("searchable", 1) != 0;
+            Map<String, String> jsBefore = js && warm ? jsSnapshot() : null;
+            Set<String> pyBefore = py && warm ? pyDirNames() : null;
+            if (warm) {
+                JSONObject warmJson = copy(effSite);
+                if (warmJson != null) {
+                    put(warmJson, "api", api);
+                    put(warmJson, "jar", jar);
+                    Site bean = toSite(warmJson, spiderResolved);
+                    if (bean != null) warmSpider(bean);
+                }
+            }
+            if (js) harvestJs(api, rawApi, jsBefore, out, "api");
+            if (py) harvestPy(api, rawApi, pyBefore, out, "api");
         }
-        if (js) harvestJs(api, jsBefore, out, "api");
-        if (py) harvestPy(api, pyBefore, out, "api");
+        harvestExt(effSite, out);
         return out;
     }
 
@@ -355,10 +439,11 @@ public final class LocalizeEngine {
     }
 
     /** JS 收割：主文件按 fetch 名精确对号（全量快照），同目录新模块按预热差分归属本机。 */
-    private void harvestJs(String api, Map<String, String> jsBefore, JSONObject out, String field) {
-        FileRec rec = rec(api);
+    private void harvestJs(String api, String rawApi, Map<String, String> jsBefore, JSONObject out, String field) {
+        FileRec rec = rec(rawApi);
         Map<String, String> after = jsSnapshot();
         String content = after.get(api);
+        if (content == null && !rawApi.equals(api)) content = after.get(rawApi);
         if (content == null) return;
         String name = InterfaceParser.fileName(api);
         if (TextUtils.isEmpty(name)) return;
@@ -373,7 +458,7 @@ public final class LocalizeEngine {
         if (jsBefore == null) return;
         for (Map.Entry<String, String> e : after.entrySet()) {
             String key = e.getKey();
-            if (key.equals(api) || key.startsWith("assets")) continue;
+            if (key.equals(api) || key.equals(rawApi) || key.startsWith("assets")) continue;
             String old = jsBefore.get(key);
             if (old != null && old.equals(e.getValue())) continue;
             String sibling = InterfaceParser.fileName(key);
@@ -389,10 +474,15 @@ public final class LocalizeEngine {
     }
 
     /** PY 收割：主脚本按 md5(api) 对号 cache/py，依赖按预热前后目录差分同目录平铺。 */
-    private void harvestPy(String api, Set<String> pyBefore, JSONObject out, String field) {
-        FileRec rec = rec(api);
+    private void harvestPy(String api, String rawApi, Set<String> pyBefore, JSONObject out, String field) {
+        FileRec rec = rec(rawApi);
         String scriptName = Util.md5(api) + (api.toLowerCase().contains(".py") ? ".py" : ".script");
+        String rawScriptName = Util.md5(rawApi) + (rawApi.toLowerCase().contains(".py") ? ".py" : ".script");
         File main = Path.py(scriptName);
+        if (!main.exists() && !rawScriptName.equals(scriptName) && Path.py(rawScriptName).exists()) {
+            main = Path.py(rawScriptName);
+            scriptName = rawScriptName;
+        }
         if (!main.exists()) return;
         byte[] data = readBytes(main);
         if (data == null) return;
@@ -408,7 +498,7 @@ public final class LocalizeEngine {
         }
         if (pyBefore == null) return;
         for (String dep : pyDirNames()) {
-            if (pyBefore.contains(dep) || dep.equals(scriptName)) continue;
+            if (pyBefore.contains(dep) || dep.equals(scriptName) || dep.equals(rawScriptName)) continue;
             byte[] depData = readBytes(Path.py(dep));
             if (depData == null) continue;
             try {
@@ -420,18 +510,66 @@ public final class LocalizeEngine {
         }
     }
 
+    /**
+     * ext 若是单个静态文件引用（脚本 / 数据文件），与 api 同等提取改写；
+     * 内联对象、多值域名串、API 基址等非文件 ext 原样透传，相对引用至少展开为全路径。
+     */
+    private void harvestExt(JSONObject eff, JSONObject out) {
+        String rawExt = eff.optString("ext", "");
+        String ext = rawExt.trim();
+        if (TextUtils.isEmpty(ext) || ext.contains(",") || ext.contains(" ") || ext.startsWith("{") || ext.startsWith("[")) return;
+        String resolved = resolveRef(ext);
+        String url = InterfaceParser.splitMd5(resolved)[0];
+        if (!isFileRef(url)) {
+            if (!resolved.equals(ext)) put(out, "ext", resolved);
+            return;
+        }
+        FileRec rec = rec(rawExt);
+        byte[] data = downloadBytes(url, 4 * 1024 * 1024);
+        if (data == null) {
+            if (!resolved.equals(ext)) put(out, "ext", resolved);
+            return;
+        }
+        String name = InterfaceParser.fileName(url);
+        if (TextUtils.isEmpty(name)) return;
+        try {
+            String rel = putBytes(extSub(url), name, data);
+            markOk(rec, rel, md5Hex(data));
+            put(out, "ext", rel);
+            if (url.contains(".js") || url.contains(".py")) scanRemoteRefs(new String(data, StandardCharsets.UTF_8));
+        } catch (Exception ignored) {
+        }
+    }
+
+    private String extSub(String url) {
+        String lower = url.toLowerCase();
+        if (lower.contains(".js")) return "js";
+        if (lower.contains(".py")) return "py";
+        if (lower.contains(".jar")) return "jar";
+        return "ext";
+    }
+
     // ---------------------------------------------------------------- 直播
 
-    private JSONObject processLive(InterfaceParser.Frag frag, JSONObject effLive, String spiderRaw) {
+    private JSONObject processLive(InterfaceParser.Frag frag, JSONObject effLive, String spiderResolved) {
         JSONObject out = copy(effLive);
         if (out == null) return effLive;
-        String api = effLive.optString("api", "");
-        String jar = effLive.optString("jar", "");
-        if (!TextUtils.isEmpty(jar) && !jar.equals(spiderRaw)) {
-            String local = harvestJar(jar, "live");
+        String rawApi = effLive.optString("api", "");
+        String rawJar = effLive.optString("jar", "");
+        String api = resolveRef(rawApi);
+        String jar = resolveRef(rawJar);
+        if (!api.equals(rawApi)) put(out, "api", api);
+        if (!jar.equals(rawJar)) put(out, "jar", jar);
+        if (!TextUtils.isEmpty(jar) && !jar.equals(spiderResolved)) {
+            String local = harvestJar(rawJar, "live");
             if (local != null) put(out, "jar", local);
         }
-        Live bean = toLive(effLive, spiderRaw);
+        JSONObject warmJson = copy(effLive);
+        if (warmJson != null) {
+            put(warmJson, "api", api);
+            put(warmJson, "jar", jar);
+        }
+        Live bean = warmJson == null ? null : toLive(warmJson, spiderResolved);
         if (!TextUtils.isEmpty(api) && bean != null) {
             Map<String, String> jsBefore = api.contains(".js") ? jsSnapshot() : null;
             Set<String> pyBefore = api.contains(".py") ? pyDirNames() : null;
@@ -446,18 +584,19 @@ public final class LocalizeEngine {
             } catch (Exception e) {
                 future.cancel(true);
             }
-            if (api.contains(".js")) harvestJs(api, jsBefore, out, "api");
-            if (api.contains(".py")) harvestPy(api, pyBefore, out, "api");
+            if (api.contains(".js")) harvestJs(api, rawApi, jsBefore, out, "api");
+            if (api.contains(".py")) harvestPy(api, rawApi, pyBefore, out, "api");
         }
-        if (LocalizeSetting.isLiveSnapshot() && bean != null) {
-            String url = effLive.optString("url", "");
-            FileRec rec = rec(url);
+        harvestExt(effLive, out);
+        String rawUrl = effLive.optString("url", "");
+        String url = resolveRef(rawUrl);
+        if (!url.equals(rawUrl)) put(out, "url", url);
+        if (LocalizeSetting.isLiveSnapshot() && bean != null && !TextUtils.isEmpty(url)) {
+            FileRec rec = rec(rawUrl);
             String text = fetchLiveText(bean, url);
-            if (text != null && validateLive(effLive, spiderRaw, text)) {
-                String name = InterfaceParser.fileName(url);
-                if (TextUtils.isEmpty(name)) name = sanitize(frag.label) + ".txt";
+            if (text != null && validateLive(warmJson == null ? effLive : warmJson, spiderResolved, text)) {
                 try {
-                    String rel = putText("live", name, text);
+                    String rel = putText("live", snapshotName(url, frag.label, text), text);
                     markOk(rec, rel, md5Hex(text.getBytes(StandardCharsets.UTF_8)));
                     put(out, "url", rel);
                 } catch (Exception ignored) {
@@ -465,6 +604,19 @@ public final class LocalizeEngine {
             }
         }
         return out;
+    }
+
+    /** 快照文件名：原名带列表扩展名则保留，否则用直播名 + 按内容判定的扩展名（不再出现裸域名/.php 名）。 */
+    private String snapshotName(String url, String label, String text) {
+        String name = InterfaceParser.fileName(url);
+        String lower = name.toLowerCase();
+        if (lower.endsWith(".txt") || lower.endsWith(".m3u") || lower.endsWith(".m3u8") || lower.endsWith(".json")) return name;
+        String base = sanitize(label);
+        if (TextUtils.isEmpty(base)) base = "live";
+        String head = text.trim();
+        if (head.startsWith("#EXTM3U")) return base + ".m3u";
+        if (head.startsWith("[") || head.startsWith("{")) return base + ".json";
+        return base + ".txt";
     }
 
     /** 与 LiveParser.getText 同口径取列表原文。 */
@@ -505,16 +657,20 @@ public final class LocalizeEngine {
         if (TextUtils.isEmpty(clean)) clean = "file-" + md5.substring(0, 8);
         String candidate = clean;
         int n = 2;
-        while (poolByName.containsKey(sub + "/" + candidate)) candidate = suffix(clean, n++);
-        File dir = new File(staging, sub);
+        while (poolByName.containsKey(poolKey(sub, candidate))) candidate = suffix(clean, n++);
+        File dir = TextUtils.isEmpty(sub) ? staging : new File(staging, sub);
         if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("mkdir failed: " + sub);
         try (FileOutputStream out = new FileOutputStream(new File(dir, candidate))) {
             out.write(data);
         }
-        String rel = "./" + sub + "/" + candidate;
+        String rel = TextUtils.isEmpty(sub) ? "./" + candidate : "./" + sub + "/" + candidate;
         poolByMd5.put(md5, rel);
-        poolByName.put(sub + "/" + candidate, md5);
+        poolByName.put(poolKey(sub, candidate), md5);
         return rel;
+    }
+
+    private String poolKey(String sub, String name) {
+        return TextUtils.isEmpty(sub) ? name : sub + "/" + name;
     }
 
     /** 只校验本引擎实际写入并改写的相对引用（透传参数里的 ./ 文本不归我们管）。 */
@@ -618,19 +774,25 @@ public final class LocalizeEngine {
     }
 
     private FileRec rec(String ref) {
+        String key = ref == null ? "" : ref;
+        FileRec exist = recByRef.get(key);
+        if (exist != null) return exist;
         FileRec rec = new FileRec();
-        rec.ref = ref == null ? "" : ref;
+        rec.ref = key;
+        recByRef.put(key, rec);
         result.files.add(rec);
         result.remoteCount++;
         return rec;
     }
 
     private void markOk(FileRec rec, String local, String md5) {
+        if (!"ok".equals(rec.status)) {
+            result.okCount++;
+            result.remoteCount--;
+        }
         rec.local = local;
         rec.md5 = md5;
         rec.status = "ok";
-        result.okCount++;
-        result.remoteCount--;
     }
 
     private JSONObject copy(JSONObject json) {
