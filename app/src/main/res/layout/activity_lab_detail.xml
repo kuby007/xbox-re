@@ -66,7 +66,7 @@
                             <TextView
                                 android:textSize="15sp"
                                 android:textStyle="bold"
-                                android:textColor="@color/white"
+                                android:textColor="?attr/colorOnSurface"
                                 android:id="@+id/version"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"/>
@@ -81,7 +81,7 @@
                         </LinearLayout>
                         <TextView
                             android:textSize="13sp"
-                            android:textColor="@color/white_70"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             android:id="@+id/info"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -91,18 +91,18 @@
                 </LinearLayout>
                 <com.google.android.material.button.MaterialButton
                     android:textSize="15sp"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnSurface"
                     android:id="@+id/btnDownload"
                     android:visibility="visible"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="16dp"
                     android:text="下载安装"
-                    app:backgroundTint="@color/accent"
+                    app:backgroundTint="?attr/colorPrimary"
                     app:cornerRadius="8dp"/>
                 <com.google.android.material.button.MaterialButton
                     android:textSize="15sp"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnPrimary"
                     android:id="@+id/btnUninstall"
                     android:visibility="gone"
                     android:layout_width="match_parent"
@@ -125,7 +125,7 @@
                         <TextView
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            android:textColor="@color/white"
+                            android:textColor="?attr/colorOnSurface"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:text="命令列表"
@@ -137,7 +137,7 @@
                             android:layout_width="28dp"
                             android:layout_height="28dp"
                             android:src="@drawable/ic_action_terminal"
-                            app:tint="@color/white_50"/>
+                            app:tint="?attr/colorOnSurfaceVariant"/>
                         <ImageView
                             android:id="@+id/btnAddCommand"
                             android:background="?attr/selectableItemBackgroundBorderless"
@@ -145,7 +145,7 @@
                             android:layout_width="28dp"
                             android:layout_height="28dp"
                             android:src="@drawable/ic_action_plus"
-                            app:tint="@color/white_50"/>
+                            app:tint="?attr/colorOnSurfaceVariant"/>
                         <ImageView
                             android:id="@+id/btnRefreshCommand"
                             android:background="?attr/selectableItemBackgroundBorderless"
@@ -154,10 +154,10 @@
                             android:layout_height="28dp"
                             android:src="@drawable/ic_action_refresh"
                             android:layout_marginStart="4dp"
-                            app:tint="@color/white_50"/>
+                            app:tint="?attr/colorOnSurfaceVariant"/>
                     </LinearLayout>
                     <TextView
-                        android:textColor="@color/white_50"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:gravity="center"
                         android:id="@+id/emptyCommand"
                         android:padding="32dp"

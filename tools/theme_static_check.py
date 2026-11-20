@@ -232,14 +232,12 @@ B_EXEMPT = {
     "main/res/layout/activity_lab_detail.xml",
     "main/res/layout/activity_lab_output.xml",
     "main/res/layout/adapter_lab_command_compact.xml",
-    "main/res/layout/adapter_lab_group_tab.xml",
     "main/res/layout/adapter_lab_package.xml",
     "main/res/layout/dialog_lab_command_sheet.xml",
     "main/res/layout/item_rect_radius2_dark.xml",
     "main/res/layout/item_rect_radius_dark.xml",
     "main/res/layout/pop_custom_center_recycler_view_dark.xml",
     "main/res/layout/pop_open_message.xml",
-    "main/res/layout/view_lab_empty.xml",
     "main/res/layout/view_player_osd.xml",
     "mobile/res/layout/activity_live.xml",
     "mobile/res/layout/activity_video.xml",
@@ -461,6 +459,13 @@ for _f in ('app/src/main/java/com/fongmi/android/tv/lab/LabActivity.java',
 ck('ThemeEngine.applyTheme(this)' in rd('app/src/main/java/com/fongmi/android/tv/lab/LabActivity.java')
    and 'ThemeEngine.applyTheme(this)' in rd('app/src/main/java/com/fongmi/android/tv/lab/LabDetailActivity.java'),
    'U Lab 列表/详情页接入全局静态主题')
+# U-10: Lab 页面/卡片/按钮资源主题化（收编第二部分；状态 chip 的饱和色+白字保留）
+ck('?attr/colorSurfaceContainer' in rd('app/src/main/res/drawable/shape_lab_card.xml')
+   and '?attr/webhtvDialogPanel' in rd('app/src/main/res/drawable/shape_lab_sheet_bg.xml')
+   and '?attr/colorPrimary' in rd('app/src/main/res/drawable/shape_lab_run_btn.xml'),
+   'U Lab 卡片/sheet/运行按钮走主题色')
+ck('lab_text_primary' not in rd('app/src/main/res/layout/dialog_lab_settings.xml'),
+   'U Lab 设置弹窗文字走主题色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

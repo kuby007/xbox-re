@@ -13,6 +13,6 @@
         android:paddingStart="32dp"
         android:paddingEnd="32dp"
         android:text="@string/lab_empty_no_source"
-        android:textColor="@color/white_50"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="15sp" />
 </androidx.appcompat.widget.LinearLayoutCompat>
