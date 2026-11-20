@@ -573,6 +573,9 @@ _lp = rd('app/src/main/res/layout/adapter_lab_package.xml')
 ck('android:textColor="?attr/colorOnSurface"' in _lp, 'Y-7 实验室包卡片标题跟随主题')
 for _ca in ['app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java', 'app/src/leanback/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java']:
     ck('View.VISIBLE : View.INVISIBLE' in rd(_ca), 'Y-8 配置行编辑位恒占位（药丸宽度不随可编辑性变化）: ' + _ca)
+for _ha in ['app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java', 'app/src/mobile/java/com/fongmi/android/tv/ui/activity/HomeActivity.java']:
+    _ht = rd(_ha)
+    ck('Util.moveToBackground(this)' not in _ht and 'stopService(new Intent(this, PlaybackService.class))' in _ht, 'Z-1 确认退出应用必须停播真退出（后台播放只管 Home 键路径）: ' + _ha)
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

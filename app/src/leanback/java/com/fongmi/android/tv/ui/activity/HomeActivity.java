@@ -780,8 +780,8 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     }
 
     private void confirmExitHome() {
-        if (PlaybackService.isRunning()) Util.moveToBackground(this);
-        else super.onBackInvoked();
+        if (PlaybackService.isRunning()) stopService(new Intent(this, PlaybackService.class));
+        super.onBackInvoked();
     }
 
     @Override
