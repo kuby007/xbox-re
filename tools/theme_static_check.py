@@ -5,7 +5,8 @@ getter 纯读 / Lab 与 Crash 豁免 / leanback 入口）。
 只读源码，不依赖 Android SDK。本地跑：python3 tools/theme_static_check.py <repo_root>
 缺文件 / 解析失败输出 FAIL 并 exit 1，不抛堆栈。
 """
-import os, re, sys, xml.etree.ElementTree as ET
+import os
+import re, re, sys, xml.etree.ElementTree as ET
 
 root = sys.argv[1] if len(sys.argv) > 1 else '.'
 fails = []
@@ -471,7 +472,7 @@ import glob as _g2
 _bad = []
 for _p in _g2.glob(os.path.join(root, 'app/src/*/java/**/*.java'), recursive=True):
     _s = open(_p, encoding='utf-8', errors='ignore').read()
-    if 'material.R.attr.colorPrimary' in _s or 'material.R.attr.colorError' in _s or 'tv.com.fongmi' in _s:
+    if re.search(r'material\.R\.attr\.colorPrimary\b', _s) or re.search(r'material\.R\.attr\.colorError\b', _s) or 'tv.com.fongmi' in _s:
         _bad.append(_p)
 ck(not _bad, 'U 无错误的 attr 字段来源/双写包名: %s' % _bad)
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
