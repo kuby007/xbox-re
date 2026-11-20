@@ -32,7 +32,7 @@
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
             android:text="@string/dialog_reset"
-            android:textColor="@color/dialog_tonal_button_text" />
+            android:textColor="@color/dialog_text_button" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 

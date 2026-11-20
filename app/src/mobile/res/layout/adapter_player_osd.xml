@@ -36,6 +36,6 @@
         android:padding="8dp"
         android:scaleType="center"
         android:src="@drawable/ic_player_button_visible"
-        app:tint="@color/dialog_tonal_button_text" />
+        app:tint="?attr/colorOnSurface" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

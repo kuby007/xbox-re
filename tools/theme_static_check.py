@@ -214,7 +214,6 @@ B_EXEMPT = {
     "leanback/res/layout/dialog_content.xml",
     "leanback/res/layout/dialog_danmaku.xml",
     "leanback/res/layout/dialog_episode_list.xml",
-    "leanback/res/layout/dialog_home_button.xml",
     "leanback/res/layout/dialog_offset.xml",
     "leanback/res/layout/dialog_pass.xml",
     "leanback/res/layout/dialog_quick_search.xml",
@@ -510,6 +509,10 @@ ck('shape_shell_proxy_dialog' in rd('app/src/mobile/res/layout/dialog_restore.xm
 for _f, _pat in (('SiteFeatureDialog.java', 'new EditText(activity)'), ('WebHomeThemeDialog.java', 'new EditText(activity)')):
     ck(_pat not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/' + _f), 'X %s 输入框套弹窗主题' % _f)
 ck('new EditText(this)' not in rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/AdBlockActivity.java'), 'X AdBlock 输入框套弹窗主题')
+ck('app:tint="@color/dialog_tonal_button_text"' not in rd('app/src/main/res/layout/adapter_player_button_config.xml'), 'X 播放器按钮眼睛 tint 走主题色')
+ck('app:tint="@color/dialog_tonal_button_text"' not in rd('app/src/mobile/res/layout/adapter_player_osd.xml') and 'app:tint="@color/dialog_tonal_button_text"' not in rd('app/src/leanback/res/layout/adapter_player_osd.xml'), 'X 屏显眼睛 tint 走主题色（双 flavor）')
+ck('#202124' not in rd('app/src/leanback/res/layout/adapter_player_osd.xml') and '#202124' not in rd('app/src/leanback/res/layout/dialog_player_osd.xml'), 'X leanback 屏显标题/行名走主题色')
+ck('@color/white"' not in rd('app/src/leanback/res/layout/dialog_home_button.xml'), 'X leanback 首页按钮标题走主题色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
