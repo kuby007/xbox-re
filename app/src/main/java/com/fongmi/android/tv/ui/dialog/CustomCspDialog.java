@@ -1225,7 +1225,7 @@ public class CustomCspDialog extends BaseAlertDialog {
         switch (hex) {
             case "#E8F0FE": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSecondaryContainer, fallback);
             case "#F5F6F7": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurfaceContainer, fallback);
-            case "#FFF7F7": return com.google.android.material.color.MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorErrorContainer, fallback);
+            case "#FFF7F7": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorErrorContainer, fallback);
             case "#ECEFF1": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurfaceVariant, fallback);
             case "#1A73E8": return com.google.android.material.color.MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, fallback);
             case "#DADCE0":
