@@ -157,6 +157,20 @@ public final class ThemeEngine {
         }
     }
 
+    /** 工具栏溢出弹窗的文字色令牌（与 theme_global 各主题的 ZakaPopupText 口径一致），供菜单图标 tint 使用。 */
+    public static int popupTextColorRes() {
+        switch (ThemeRuntime.id()) {
+            case 2:
+                return R.color.zk3_popup_text;
+            case 4:
+                return R.color.zkmd_popup_text;
+            case 1:
+            case 3:
+            default:
+                return R.color.zk2_popup_text;
+        }
+    }
+
     /** 换主题：把当前页重建，其它页回前台自己就换。 */
     public static void applyNow(Activity activity) {
         if (activity == null) return;

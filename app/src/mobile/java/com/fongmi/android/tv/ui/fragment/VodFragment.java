@@ -487,10 +487,10 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         }
         if (!hidden.isEmpty()) {
             SubMenu sub = menu.addSubMenu(0, R.id.more_actions, order++, R.string.control_other);
-            // ⋮ 弹窗是浅色主题（ToolbarPopupTheme=Material3.Light）：子菜单图标统一显式
-            // 设为现行 popup 图标的自带 tint 色 #2D4C55。ic_proxy 无自带 tint、
-            // ic_cache_control 自带白 tint（详情页控制栏要用），不设则二者在浅色弹窗里白底白图看不见。
-            ColorStateList popupTint = ColorStateList.valueOf(Color.parseColor("#2D4C55"));
+            // ⋮ 弹窗跟随全局主题（theme_global 的 ZakaPopupMenu/Text 口径）：子菜单图标 tint
+            // 取当前主题的弹窗文字色。ic_proxy 无自带 tint、ic_cache_control 自带白 tint
+            // （详情页控制栏要用），不显式设 tint 则图标与弹窗底色对比不足。
+            ColorStateList popupTint = ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(requireContext(), com.fongmi.android.tv.ui.theme.ThemeEngine.popupTextColorRes()));
             int subOrder = 0;
             for (String id : hidden) MenuItemCompat.setIconTintList(sub.add(0, topMenuId(id), subOrder++, topTitle(id)).setIcon(subIcon(id)), popupTint);
             MenuItem more = sub.getItem();

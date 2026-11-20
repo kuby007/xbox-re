@@ -412,6 +412,13 @@ for _f in ('app/src/mobile/res/layout/adapter_restore.xml', 'app/src/leanback/re
     ck('selector_git_cloud_card' in rd(_f), 'U 备份条目卡主题化: %s' % _f.split('/')[2])
 ck('?attr/colorSurface' in rd('app/src/main/res/layout/activity_app_branding.xml'),
    'U APP 图标页有自有表面、不再借壁纸当底')
+# U-5: 工具栏溢出菜单图标 tint 跟主题弹窗文字色（RC-5），旧浅色 ToolbarPopupTheme 退役
+ck('#2D4C55' not in rd('app/src/mobile/res/menu/menu_vod.xml'), 'U menu_vod 无写死深青 tint')
+_vf = rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java')
+ck('popupTextColorRes()' in _vf and '#2D4C55' not in _vf, 'U VodFragment 菜单 tint 走 ThemeEngine.popupTextColorRes')
+ck('ToolbarPopupTheme' not in rd('app/src/mobile/res/values/styles.xml')
+   and 'ToolbarPopupTheme' not in rd('app/src/mobile/res/layout/fragment_vod.xml'),
+   'U 旧浅色 ToolbarPopupTheme 已退役')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
