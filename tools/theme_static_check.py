@@ -475,6 +475,20 @@ for _p in _g2.glob(os.path.join(root, 'app/src/*/java/**/*.java'), recursive=Tru
     if re.search(r'material\.R\.attr\.colorPrimary\b', _s) or re.search(r'material\.R\.attr\.colorError\b', _s) or 'appcompat.R.attr.colorErrorContainer' in _s or 'appcompat.R.attr.colorPrimaryContainer' in _s or 'tv.com.fongmi' in _s:
         _bad.append(_p)
 ck(not _bad, 'U 无错误的 attr 字段来源/双写包名: %s' % _bad)
+# ===== W 区：工具栏标题色走主题（2026-11-20 设置页标题看不清的根因）=====
+# 根因：ToolbarTextAppearance 的父级 TitleLarge 不带文字色，标题回落 framework
+# android:textColorPrimary——它来自 DayNight 基底（跟系统深浅），不跟 app 静态主题；
+# 系统浅色 + app 深色主题时标题呈深色压深底。修法：外观内显式钉 ?attr/colorOnSurface
+# （静态主题本身仍不写 framework 文字色，维持既有门禁规则）。
+print('\n== 阶段W 工具栏标题色 ==')
+for _f in ('app/src/main/res/values/styles.xml', 'app/src/mobile/res/values/styles.xml'):
+    _s = rd(_f)
+    _m = _re.search(r'<style name="ToolbarTextAppearance".*?</style>', _s, _re.S) if '_re' in dir() else None
+    import re as _re_w2
+    _m = _re_w2.search(r'<style name="ToolbarTextAppearance".*?</style>', _s, _re_w2.S)
+    _blk = _m.group(0) if _m else ''
+    ck('android:textColor">?attr/colorOnSurface' in _blk, 'W ToolbarTextAppearance 标题色跟主题: ' + _f.split('/')[-2])
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

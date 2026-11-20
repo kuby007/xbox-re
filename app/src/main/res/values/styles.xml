@@ -321,6 +321,7 @@
     </style>
     <style name="ToolbarTextAppearance" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textSize">20sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
 </resources>
