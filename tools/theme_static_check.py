@@ -333,6 +333,20 @@ for _lp, _want in (('app/src/mobile/res/layout/fragment_setting.xml', 6),
                    ('app/src/leanback/res/layout/activity_setting.xml', 6)):
     ck(rd(_lp).count('app:tint="?attr/colorOnSurface"') >= _want, 'R 设置页图标已 tint：%s' % _lp)
 
+print('\n== 阶段S 直播经典列表样式跟随主题（2026-11-20 真机反馈） ==')
+# 直播「经典」列表样式原设计是白色 14% 透底 + 白字，预设深色背板；浅色主题下
+# 背板变白，白底白字整片消失（玻璃样式是深底白字，不受影响）。已改走
+# colorOnSurface（深色主题下即近白色，观感不变），信息卡文字由
+# LiveActivity.applyLiveListStyle 按样式在运行时切换（经典=主题色/玻璃=白色系）。
+for _cf in ('selector_live_classic.xml', 'selector_live_text_classic.xml'):
+    _ct = rd('app/src/mobile/res/color/' + _cf)
+    ck('@color/white' not in _ct and '?attr/colorOnSurface' in _ct,
+       'S 直播经典样式走 colorOnSurface：%s' % _cf)
+_la = rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java')
+_als = _la.find('void applyLiveListStyle')
+ck(_als > 0 and 'R.attr.colorOnSurface' in _la[_als:_als + 4000] and 'liveLogoFallback' in _la[_als:_als + 4000],
+   'S LiveActivity 信息卡文字随列表样式切换')
+
 print('\n== 阶段Q3 海阔表单输入框配对（2026-11-20 真机反馈） ==')
 # 编辑小程序表单的输入框是浅底（bg_input_light）+ 白卡，曾误配深色弹窗字色
 # #F2F4F8 导致输入文字看不见；已按 HkLight 配对（字 #101216 / hint #3A3F45，

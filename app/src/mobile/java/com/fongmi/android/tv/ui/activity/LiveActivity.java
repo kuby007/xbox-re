@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
+
+import com.google.android.material.color.MaterialColors;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -1910,7 +1912,15 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
             mBinding.recycler.setBackgroundResource(LiveSetting.isListStyleClassic() ? R.color.transparent : R.drawable.shape_live_embedded_list);
         }
         if (mBinding.liveCurrent != null) {
-            mBinding.liveCurrent.setBackgroundResource(LiveSetting.isListStyleClassic() ? R.drawable.shape_live_classic : R.drawable.shape_live);
+            boolean classic = LiveSetting.isListStyleClassic();
+            mBinding.liveCurrent.setBackgroundResource(classic ? R.drawable.shape_live_classic : R.drawable.shape_live);
+            int title = classic ? MaterialColors.getColor(mBinding.liveCurrent, R.attr.colorOnSurface, Color.WHITE) : Color.WHITE;
+            int program = classic ? MaterialColors.getColor(mBinding.liveCurrent, R.attr.colorOnSurfaceVariant, 0xCCFFFFFF) : 0xCCFFFFFF;
+            int next = classic ? MaterialColors.getColor(mBinding.liveCurrent, R.attr.colorOnSurfaceVariant, 0xB3FFFFFF) : 0xB3FFFFFF;
+            if (mBinding.liveTitle != null) mBinding.liveTitle.setTextColor(title);
+            if (mBinding.liveLogoFallback != null) mBinding.liveLogoFallback.setTextColor(classic ? title : 0xE6FFFFFF);
+            if (mBinding.liveProgram != null) mBinding.liveProgram.setTextColor(program);
+            if (mBinding.liveProgramNext != null) mBinding.liveProgramNext.setTextColor(next);
         }
         if (mGroupAdapter != null) mGroupAdapter.notifyDataSetChanged();
         if (mChannelAdapter != null) mChannelAdapter.notifyDataSetChanged();
