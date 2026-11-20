@@ -67,7 +67,7 @@
             android:focusable="true"
             android:padding="8dp"
             android:src="@drawable/ic_subtitle_up"
-            app:tint="#5F6368" />
+            app:tint="?attr/colorOnSurfaceVariant" />
 
         <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/down"
@@ -79,7 +79,7 @@
             android:focusable="true"
             android:padding="8dp"
             android:src="@drawable/ic_subtitle_down"
-            app:tint="#5F6368" />
+            app:tint="?attr/colorOnSurfaceVariant" />
 
         <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/delete"
@@ -91,7 +91,7 @@
             android:focusable="true"
             android:padding="8dp"
             android:src="@drawable/ic_setting_delete"
-            app:tint="#5F6368" />
+            app:tint="?attr/colorOnSurfaceVariant" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -356,7 +356,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/setting_custom_csp_type"
-            android:textColor="#5F6368"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -414,7 +414,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/setting_custom_csp_player_type"
-            android:textColor="#5F6368"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -616,7 +616,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/setting_custom_csp_other_fields"
-            android:textColor="#5F6368"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="12sp"
             android:textStyle="bold" />
 

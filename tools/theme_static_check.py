@@ -443,6 +443,8 @@ ck('#B3000000' not in rd('app/src/main/res/layout/dialog_download_delete_confirm
    'U 下载删除确认文字走主题色')
 ck('#F6F8FC' not in rd('app/src/main/res/layout/dialog_ai_group_rule_preview.xml'),
    'U AI 规则预览窗走主题色')
+ck('#5F6368' not in rd('app/src/main/res/layout/adapter_custom_csp.xml'),
+   'U CSP 条目布局文字/图标走主题色')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
