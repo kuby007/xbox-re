@@ -466,6 +466,14 @@ ck('?attr/colorSurfaceContainer' in rd('app/src/main/res/drawable/shape_lab_card
    'U Lab 卡片/sheet/运行按钮走主题色')
 ck('lab_text_primary' not in rd('app/src/main/res/layout/dialog_lab_settings.xml'),
    'U Lab 设置弹窗文字走主题色')
+# U-11: Java 侧 attr 字段来源纪律——colorPrimary/colorError 在 appcompat R，Material R 无此字段
+import glob as _g2
+_bad = []
+for _p in _g2.glob(os.path.join(root, 'app/src/*/java/**/*.java'), recursive=True):
+    _s = open(_p, encoding='utf-8', errors='ignore').read()
+    if 'material.R.attr.colorPrimary' in _s or 'material.R.attr.colorError' in _s or 'tv.com.fongmi' in _s:
+        _bad.append(_p)
+ck(not _bad, 'U 无错误的 attr 字段来源/双写包名: %s' % _bad)
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

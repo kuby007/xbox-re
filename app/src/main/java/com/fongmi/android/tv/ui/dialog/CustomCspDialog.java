@@ -1225,12 +1225,12 @@ public class CustomCspDialog extends BaseAlertDialog {
         switch (hex) {
             case "#E8F0FE": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSecondaryContainer, fallback);
             case "#F5F6F7": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurfaceContainer, fallback);
-            case "#FFF7F7": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorErrorContainer, fallback);
+            case "#FFF7F7": return com.google.android.material.color.MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorErrorContainer, fallback);
             case "#ECEFF1": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorSurfaceVariant, fallback);
-            case "#1A73E8": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorPrimary, fallback);
+            case "#1A73E8": return com.google.android.material.color.MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, fallback);
             case "#DADCE0":
             case "#D5D9DE": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorOutlineVariant, fallback);
-            case "#F1C9C6": return com.google.android.material.color.MaterialColors.getColor(requireContext(), com.google.android.material.R.attr.colorError, fallback);
+            case "#F1C9C6": return com.google.android.material.color.MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorError, fallback);
             default: return fallback;
         }
     }
