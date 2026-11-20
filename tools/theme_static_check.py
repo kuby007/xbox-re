@@ -524,6 +524,13 @@ ck('liveSetting.setColorFilter' in rd('app/src/mobile/java/com/fongmi/android/tv
 _te = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
 ck('name.contains(".lab.")' not in _te, 'X Lab 页面跟随全局主题（豁免已解除）')
 ck('navigationIconTint="@android:color/white"' not in rd('app/src/main/res/layout/activity_lab.xml') and 'navigationIconTint="@android:color/white"' not in rd('app/src/main/res/layout/activity_lab_detail.xml'), 'X Lab 工具栏返回箭头走主题色')
+import re as _re2
+for _fn, _styles in (('app/src/main/res/values/theme_global.xml', ('Theme_Global_Frost', 'Theme_Global_GlassCompact', 'Theme_Global_Muse', 'Theme_Global_MuseDark')),
+                     ('app/src/main/res/values/styles.xml', ('ThemeOverlay.WebHTV.Dialog.Frost', 'ThemeOverlay.WebHTV.Dialog.Glass', 'ThemeOverlay.WebHTV.Dialog.Muse', 'ThemeOverlay.WebHTV.Dialog.MuseDark', 'Theme.WebHTV.Dialog.Frost', 'Theme.WebHTV.Dialog.Glass', 'Theme.WebHTV.Dialog.Muse', 'Theme.WebHTV.Dialog.MuseDark'))):
+    _src = rd(_fn)
+    for _sn in _styles:
+        _m = _re2.search(r'<style name="' + _sn + r'"[^>]*>(.*?)</style>', _src, _re2.S)
+        ck(_m is not None and 'colorErrorContainer' in _m.group(1) and 'colorSecondaryContainer' in _m.group(1) and 'name="colorError">' in _m.group(1), 'X %s 定义 error/secondary 容器（不回落系统 DayNight）' % _sn)
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
