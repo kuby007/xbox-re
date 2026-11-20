@@ -657,6 +657,7 @@ public final class ScriptManageDialog extends BaseAlertDialog {
                 Notify.show(R.string.script_url_required);
                 return;
             }
+            Runnable start = () -> {
             dialog.dismiss();
             Task.execute(() -> {
                 RemoteFile file = downloadRemote(url, zip ? ZIP_CAP : SCRIPT_CAP);
@@ -668,6 +669,17 @@ public final class ScriptManageDialog extends BaseAlertDialog {
                 if (zip && count < 0) App.post(() -> Notify.show(R.string.script_import_rejected));
                 else afterImport(count);
             });
+            };
+            if (url.toLowerCase(java.util.Locale.ROOT).startsWith("http://")) {
+                // 明文下载可执行脚本：先明确警告，用户确认才继续
+                new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                        .setMessage(R.string.script_import_http_warn)
+                        .setPositiveButton(R.string.script_import_http_continue, (d, w) -> start.run())
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            } else {
+                start.run();
+            }
         });
         dialog.show();
     }
@@ -759,7 +771,7 @@ public final class ScriptManageDialog extends BaseAlertDialog {
 
     /** 远程导入下载：文件名优先 Content-Disposition，其次重定向后的最终 URL，最后原始 URL */
     private static RemoteFile downloadRemote(String url, int cap) {
-        try (Response res = OkHttp.newCall(url, "script-import").execute()) {
+        try (Response res = OkHttp.newCall(ScriptImport.secureDownloadClient(), url, "script-import").execute()) {
             if (!res.isSuccessful() || res.body() == null) return null;
             byte[] bytes = readAll(res.body().byteStream(), cap);
             if (bytes == null) return null;

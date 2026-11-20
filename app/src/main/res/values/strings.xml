@@ -1344,6 +1344,8 @@
     <string name="script_import_remote_zip">导入远程压缩包</string>
     <string name="script_imported_count">已导入 %1$d 个脚本</string>
     <string name="script_import_rejected">压缩包损坏或超出上限，已整包拒绝</string>
+    <string name="script_import_http_warn">该地址为明文 HTTP，下载的脚本可能被篡改。仍要导入吗？</string>
+    <string name="script_import_http_continue">继续导入</string>
     <string name="script_import_none">没有可导入的脚本</string>
     <string name="script_import_failed">导入失败，请检查文件或地址</string>
     <string name="script_import_download_failed">下载失败，请检查地址</string>

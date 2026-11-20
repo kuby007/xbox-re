@@ -299,4 +299,40 @@ public final class ScriptImport {
                 || head.contains("function homeContent") || head.contains("async homeContent")) return "js";
         return null;
     }
+
+    /* ---------------- 远程脚本下载专用客户端（平台证书校验） ---------------- */
+
+    private static volatile okhttp3.OkHttpClient secureClient;
+
+    /**
+     * 脚本/压缩包下载专用：克隆全仓共享客户端（保留代理总闸与拦截器），但把 TLS
+     * 换回平台默认证书与主机名校验——全仓 trust-all 不能保护可执行代码下载。
+     * 构建失败时退到裸 OkHttpClient（仍是平台校验），绝不退回 trust-all。
+     */
+    public static okhttp3.OkHttpClient secureDownloadClient() {
+        if (secureClient != null) return secureClient;
+        synchronized (ScriptImport.class) {
+            if (secureClient != null) return secureClient;
+            okhttp3.OkHttpClient built;
+            try {
+                javax.net.ssl.TrustManagerFactory tmf = javax.net.ssl.TrustManagerFactory
+                        .getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+                tmf.init((java.security.KeyStore) null);
+                javax.net.ssl.X509TrustManager platform = null;
+                for (javax.net.ssl.TrustManager tm : tmf.getTrustManagers()) {
+                    if (tm instanceof javax.net.ssl.X509TrustManager) platform = (javax.net.ssl.X509TrustManager) tm;
+                }
+                javax.net.ssl.SSLContext context = javax.net.ssl.SSLContext.getInstance("TLS");
+                context.init(null, new javax.net.ssl.TrustManager[]{platform}, null);
+                built = com.github.catvod.net.OkHttp.client().newBuilder()
+                        .sslSocketFactory(context.getSocketFactory(), platform)
+                        .hostnameVerifier(javax.net.ssl.HttpsURLConnection.getDefaultHostnameVerifier())
+                        .build();
+            } catch (Exception e) {
+                built = new okhttp3.OkHttpClient();
+            }
+            secureClient = built;
+            return secureClient;
+        }
+    }
 }
