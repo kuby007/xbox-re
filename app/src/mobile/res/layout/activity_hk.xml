@@ -75,7 +75,8 @@
                             android:layout_marginStart="4dp"
                             android:contentDescription="搜索小程序"
                             android:padding="4dp"
-                            android:src="@drawable/ic_action_search" />
+                            android:src="@drawable/ic_action_search"
+                            android:tint="#101216" />
 
                         <ImageView
                             android:id="@+id/btn_sort_rule"
