@@ -595,6 +595,8 @@ ck('java.nio.file.Files' not in _le, 'IM-3 引擎不用 java.nio.file.Files（mi
 ck('resolveRef' in _le and 'UrlUtil.resolve' in _le, 'IM-7 相对引用按配置地址展开（与 Decoder.fix 同口径）')
 ck('harvestExt' in _le and 'processLogo' in _le, 'IM-7 ext 文件引用与顶层 logo 一并提取')
 ck('snapshotName' in _le and 'recByRef' in _le, 'IM-7 直播快照命名与清单按引用去重')
+_rg = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/InterfaceRegistry.java')
+ck('it.remove()' in _rg and 'InterfaceWorkState.delete' in _rg, 'IM-8 点播列表真删除同步注销名册条目（下线条目不受影响）')
 _ls = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeSetting.java')
 ck('本地包' in _ls and 'MODE_OVERWRITE' in _ls, 'IM-2 保存路径默认值与覆盖刷新模式在位')
 ck('snapshotAllSources' in rd('quickjs/src/main/java/com/fongmi/quickjs/utils/Module.java'), 'IM-3 legacy quickjs Module 有源码快照接口')

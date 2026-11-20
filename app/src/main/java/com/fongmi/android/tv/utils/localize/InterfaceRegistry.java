@@ -11,14 +11,16 @@ import com.google.gson.reflect.TypeToken;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
 /**
  * 接口名册：接口管理界面的全部已知接口（名称 + 原始地址 + 上线状态）。
- * 上线 = 该接口在 App 的接口列表（Config 表 type=0）中存在；下线 = 移出列表，
- * 名册条目保留。名册每次读取时与 Config 表对账：列表里新增的接口自动入册
- * （上线），列表里消失的接口在名册里翻为下线，不删除。
+ * 上线 = 该接口在 App 的接口列表（Config 表 type=0）中存在；下线 = 接口管理
+ * 主动移出列表，名册条目保留。名册每次读取时与 Config 表对账：列表里新增的
+ * 接口自动入册（上线）；名册记为上线却已不在列表里的接口，视为在点播接口
+ * 切换里被真删除，名册同步注销并清其工作状态；记为下线的条目不受影响。
  */
 public final class InterfaceRegistry {
 
@@ -146,10 +148,19 @@ public final class InterfaceRegistry {
                 changed = true;
             }
         }
-        for (Entry e : cache) {
-            boolean should = urls.contains(e.url);
-            if (e.reg != should) {
-                e.reg = should;
+        Iterator<Entry> it = cache.iterator();
+        while (it.hasNext()) {
+            Entry e = it.next();
+            if (urls.contains(e.url)) {
+                if (!e.reg) {
+                    e.reg = true;
+                    changed = true;
+                }
+            } else if (e.reg) {
+                // 名册记为上线、点播列表里却已消失 = 在点播接口切换里被真删除：
+                // 名册同步注销并清工作状态（接口管理自己的下线走 setOnline，不经这里）
+                it.remove();
+                InterfaceWorkState.delete(e.url);
                 changed = true;
             }
         }
