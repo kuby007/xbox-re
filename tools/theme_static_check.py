@@ -311,6 +311,28 @@ for _f in ('app/src/mobile/res/layout/view_progress.xml',
     ck(_ti > 0 and '@color/white' in _t[_ti:_ti + 400],
        'Q2 ' + _f.split('/')[2] + ' 缓冲层网速文字保持白色（媒体面）')
 
+print('\n== 阶段R 工具栏 chrome 跟随主题（2026-11-20 真机反馈） ==')
+# 搜索页顶部在浅色主题下整条消失：标题色住在 ToolbarTextAppearance 样式里
+# （写死白色）、返回箭头被 navigationIconTint 写死白色、菜单图标是白色矢量，
+# D-4 当年只扫布局里的 textColor 白字，三处全漏。深色主题无此问题。
+# 已改：样式去掉白色覆盖（继承 M3 TitleLarge=colorOnSurface，H 区仍守
+# 「样式内禁用自定义 attr」防崩溃）、13 个 mobile 布局删白色返回 tint、
+# 搜索/结果页工具栏加 iconTint、设置页白色图标加 tint。
+import re as _re_r
+for _sp2 in ('app/src/main/res/values/styles.xml', 'app/src/mobile/res/values/styles.xml'):
+    _m = _re_r.search(r'<style name="ToolbarTextAppearance".*?</style>', rd(_sp2), _re_r.S)
+    ck(bool(_m) and '@color/white' not in _m.group(0), 'R 标题样式非写死白色：%s' % _sp2)
+_nav_white = [os.path.basename(_f) for _f in sorted(_glob.glob(os.path.join(root, 'app/src/mobile/res/layout/*.xml')))
+              if 'navigationIconTint="@android:color/white"' in rd(os.path.relpath(_f, root))]
+ck(not _nav_white, 'R mobile 布局无写死白色返回箭头 tint')
+ck('app:iconTint="?attr/colorOnSurface"' in rd('app/src/mobile/res/layout/fragment_search.xml'),
+   'R 搜索页工具栏菜单图标走 iconTint')
+ck('app:iconTint="?attr/colorOnSurface"' in rd('app/src/mobile/res/layout/fragment_collect.xml'),
+   'R 搜索结果页工具栏菜单图标走 iconTint')
+for _lp, _want in (('app/src/mobile/res/layout/fragment_setting.xml', 6),
+                   ('app/src/leanback/res/layout/activity_setting.xml', 6)):
+    ck(rd(_lp).count('app:tint="?attr/colorOnSurface"') >= _want, 'R 设置页图标已 tint：%s' % _lp)
+
 print('\n== 阶段Q3 海阔表单输入框配对（2026-11-20 真机反馈） ==')
 # 编辑小程序表单的输入框是浅底（bg_input_light）+ 白卡，曾误配深色弹窗字色
 # #F2F4F8 导致输入文字看不见；已按 HkLight 配对（字 #101216 / hint #3A3F45，
@@ -556,7 +578,7 @@ _vf2 = rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.jav
 ck('R.attr.webhtvOnWallpaper' in _vf2 and 'mBinding.title.setTextColor' in _vf2, 'H 顶栏图标 tint 与标题色运行时走 attr')
 for _sp in ('app/src/main/res/values/styles.xml', 'app/src/mobile/res/values/styles.xml'):
     _tb = rd(_sp).split('ToolbarTextAppearance')[1].split('</style>')[0]
-    ck('webhtvOnWallpaper' not in _tb and '@color/white' in _tb, 'H 防崩溃：ToolbarTextAppearance 保持白色（工具栏构造期解析不了自定义 attr）：%s' % _sp)
+    ck('webhtv' not in _tb, 'H 防崩溃：ToolbarTextAppearance 不用自定义 attr（工具栏构造期解析不了）：%s' % _sp)
 ck(rd('app/src/leanback/res/layout/activity_home.xml').count('?attr/webhtvOnWallpaper') == 2
    and '?attr/webhtvOnWallpaper' in rd('app/src/leanback/res/layout/adapter_home_button.xml'),
    'H TV 首页应用名/时钟/功能按钮走 attr')

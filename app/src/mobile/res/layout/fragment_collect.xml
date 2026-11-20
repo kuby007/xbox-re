@@ -10,7 +10,7 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:navigationIconTint="@android:color/white"
+        app:iconTint="?attr/colorOnSurface"
         app:titleTextAppearance="@style/ToolbarTextAppearance" />
 
     <androidx.appcompat.widget.LinearLayoutCompat

@@ -10,8 +10,9 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        app:iconTint="?attr/colorOnSurface"
         app:menu="@menu/menu_search"
-        app:navigationIconTint="@android:color/white">
+        >
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/keyword"
@@ -30,7 +31,6 @@
             android:textCursorDrawable="@drawable/shape_cursor" />
 
     </com.google.android.material.appbar.MaterialToolbar>
-
     <!-- 搜索范围三模式：顺序 all / 当前站点 / selected，静态成对选择器 selector_search_scope（S3），Styler 不接管 -->
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/modeBar"
