@@ -34,6 +34,7 @@ import com.fongmi.android.tv.ui.dialog.LoginStateLearnDialog;
 import com.fongmi.android.tv.ui.dialog.ManagePageDialog;
 import com.fongmi.android.tv.ui.dialog.OneKeySyncDialog;
 import com.fongmi.android.tv.ui.dialog.RemoteTrustDialog;
+import com.fongmi.android.tv.ui.dialog.InterfaceManageDialog;
 import com.fongmi.android.tv.ui.dialog.ScriptManageDialog;
 import com.fongmi.android.tv.ui.dialog.SiteFeatureDialog;
 import com.fongmi.android.tv.ui.dialog.ShellProxyDialog;
@@ -117,6 +118,7 @@ public class SettingEnhanceFragment extends BaseFragment {
         mBinding.loginState.setOnClickListener(view -> LoginStateLearnDialog.show(this, this::setText));
         mBinding.oneKeySync.setOnClickListener(v -> OneKeySyncDialog.create().show(requireActivity()));
         mBinding.scriptManage.setOnClickListener(view -> ScriptManageDialog.show(this));
+        mBinding.interfaceManage.setOnClickListener(view -> InterfaceManageDialog.show(requireActivity(), this::setText));
         mBinding.shortDramaSource.setOnClickListener(this::setShortDramaSource);
         mBinding.gitCloud.setOnClickListener(view -> GitCloudDialog.show(this, this::setText));
         mBinding.webHomeTheme.setOnClickListener(view -> WebHomeThemeDialog.show(requireActivity(), this::setText));
