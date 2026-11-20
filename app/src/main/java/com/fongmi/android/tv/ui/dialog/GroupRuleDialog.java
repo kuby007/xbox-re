@@ -428,7 +428,7 @@ public final class GroupRuleDialog {
             MaterialCheckBox check = new MaterialCheckBox(builder.getContext());
             check.setText(activity.getString(R.string.group_rule_ai_rule_summary,
                     displayName(candidate.getRule()), candidate.getRule().getRegex(), candidate.getMatchedSourceCount(), candidate.getGroupCount(), candidate.getIncrementalCoverage(), candidate.getRepeatedSourceCount()));
-            check.setTextColor(Color.rgb(32, 33, 36));
+            check.setTextColor(com.google.android.material.color.MaterialColors.getColor(builder.getContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
             check.setTextSize(14);
             check.setChecked(true);
             check.setFocusable(true);

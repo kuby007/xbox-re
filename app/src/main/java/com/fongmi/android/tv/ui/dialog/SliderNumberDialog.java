@@ -36,7 +36,7 @@ public final class SliderNumberDialog {
 
         MaterialTextView valueView = new MaterialTextView(activity);
         valueView.setText(formatValue(current, valueSuffix));
-        valueView.setTextColor(Color.parseColor("#202124"));
+        valueView.setTextColor(com.google.android.material.color.MaterialColors.getColor(activity, com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
         valueView.setTextSize(28);
         valueView.setGravity(Gravity.CENTER);
 
@@ -65,7 +65,7 @@ public final class SliderNumberDialog {
         if (hintRes != 0) {
             MaterialTextView hintView = new MaterialTextView(activity);
             hintView.setText(hintRes);
-            hintView.setTextColor(Color.parseColor("#5F6368"));
+            hintView.setTextColor(com.google.android.material.color.MaterialColors.getColor(activity, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
             hintView.setTextSize(14);
             hintView.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
