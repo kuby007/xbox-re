@@ -21,7 +21,7 @@ public final class LabRunningDialog {
         ListView list = new ListView(activity);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_list_item_1, new ArrayList<>());
         list.setAdapter(adapter);
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.Theme_App_Lab_Dialog)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle("运行中的命令")
                 .setView(list)
                 .setNegativeButton("关闭", null)
