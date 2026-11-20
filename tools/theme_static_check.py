@@ -580,6 +580,11 @@ _st = rd('app/src/leanback/res/layout/activity_setting.xml')
 ck('android:nextFocusRight="@id/enhance"' in _st and 'nextFocusRight="@id/personal"' not in _st, 'Z-2 设置页个性卡向右落到增强（不再自指）')
 _en = rd('app/src/leanback/res/layout/activity_setting_enhance.xml')
 ck('app:tint="@color/white"' not in _en, 'Z-3 增强页顶栏仓库图标不写死白色')
+for _sl in ['activity_setting.xml', 'activity_setting_enhance.xml', 'activity_setting_player.xml', 'activity_setting_danmaku.xml', 'activity_setting_personal.xml']:
+    _sx = rd('app/src/leanback/res/layout/' + _sl)
+    ck('@drawable/selector_item"' not in _sx and '@drawable/selector_setting_item"' in _sx, 'Z-4 TV 设置页行背景走主题选择器（黑透药丸+白描边焦点退役）: ' + _sl)
+_sf = rd('app/src/leanback/res/drawable/shape_setting_item_focused.xml')
+ck('?attr/colorPrimary' in _sf and '?attr/colorSurfaceContainerHigh' in _sf, 'Z-4 设置行焦点态为主题高容器面+主色描边')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
