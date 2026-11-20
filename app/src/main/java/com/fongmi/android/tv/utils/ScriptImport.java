@@ -189,18 +189,37 @@ public final class ScriptImport {
      *
      * @return 落地数量；整包拒绝返回 -1；包内无脚本返回 0
      */
+    /** landScriptZip 的结果：count<0 整包拒绝；first 为第一个落地文件（count>0 时非空） */
+    public static final class ZipOutcome {
+        public final int count;
+        public final File first;
+
+        ZipOutcome(int count, File first) {
+            this.count = count;
+            this.first = first;
+        }
+    }
+
     public static int landScriptZip(File root, byte[] zipBytes, int entryCap) {
-        if (root == null || zipBytes == null || zipBytes.length == 0) return 0;
+        return landScriptZipCore(root, zipBytes, entryCap).count;
+    }
+
+    public static ZipOutcome landScriptZipOutcome(File root, byte[] zipBytes, int entryCap) {
+        return landScriptZipCore(root, zipBytes, entryCap);
+    }
+
+    private static ZipOutcome landScriptZipCore(File root, byte[] zipBytes, int entryCap) {
+        if (root == null || zipBytes == null || zipBytes.length == 0) return new ZipOutcome(0, null);
         File staging = new File(root, ".import-staging-" + UUID.randomUUID());
         try {
-            if (!staging.mkdirs()) return -1;
+            if (!staging.mkdirs()) return new ZipOutcome(-1, null);
             LinkedHashSet<String> rels = new LinkedHashSet<>();
             long total = 0;
             int scanned = 0;
             try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes), zipCharset(zipBytes))) {
                 ZipEntry entry;
                 while ((entry = zip.getNextEntry()) != null) {
-                    if (++scanned > ZIP_MAX_SCANNED) return -1;
+                    if (++scanned > ZIP_MAX_SCANNED) return new ZipOutcome(-1, null);
                     if (entry.isDirectory()) continue;
                     String entryName = entry.getName().replace('\\', '/');
                     if (entryName.contains("__MACOSX")) continue;
@@ -211,29 +230,32 @@ public final class ScriptImport {
                     String rel = zipScriptRel(entryName, kind);
                     if (rel == null) continue;
                     byte[] bytes = readEntryCapped(zip, entryCap);
-                    if (bytes == null) return -1;
+                    if (bytes == null) return new ZipOutcome(-1, null);
                     if (bytes.length == 0) continue;
                     total += bytes.length;
-                    if (total > ZIP_MAX_TOTAL_BYTES) return -1;
-                    if (landBytes(staging, rel, bytes) == null) return -1;
+                    if (total > ZIP_MAX_TOTAL_BYTES) return new ZipOutcome(-1, null);
+                    if (landBytes(staging, rel, bytes) == null) return new ZipOutcome(-1, null);
                     rels.add(rel);
-                    if (rels.size() > ZIP_MAX_LANDED) return -1;
+                    if (rels.size() > ZIP_MAX_LANDED) return new ZipOutcome(-1, null);
                 }
             } catch (Exception e) {
-                return -1;
+                return new ZipOutcome(-1, null);
             }
             int landed = 0;
+            File first = null;
             for (String rel : rels) {
                 byte[] bytes;
                 try (java.io.InputStream in = new java.io.FileInputStream(new File(staging, rel))) {
                     bytes = readEntryCapped(in, entryCap);
                 } catch (Exception e) {
-                    return -1;
+                    return new ZipOutcome(-1, null);
                 }
-                if (bytes == null || landBytes(root, rel, bytes) == null) return -1;
+                File dest = bytes == null ? null : landBytes(root, rel, bytes);
+                if (dest == null) return new ZipOutcome(-1, null);
+                if (first == null) first = dest;
                 landed++;
             }
-            return landed;
+            return new ZipOutcome(landed, first);
         } finally {
             Path.clear(staging);
             staging.delete();

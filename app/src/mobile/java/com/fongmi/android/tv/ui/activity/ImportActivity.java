@@ -587,6 +587,7 @@ public class ImportActivity extends AppCompatActivity {
             ZipEntry entry;
             byte[] buf = new byte[8192];
             while ((entry = zip.getNextEntry()) != null) {
+                if (scan.names.size() >= 2000) break;
                 String name = entry.getName();
                 scan.names.add(name);
                 if (scan.jsonHeads.size() < 3 && !name.contains("/")
@@ -606,99 +607,32 @@ public class ImportActivity extends AppCompatActivity {
         }
     }
 
-    /** zip 里的一个脚本条目：落盘相对路径＋内容 */
-    private static class ZipScript {
-        final String rel;
-        final byte[] bytes;
-
-        ZipScript(String rel, byte[] bytes) {
-            this.rel = rel;
-            this.bytes = bytes;
-        }
-    }
-
-    /** zip 脚本集合：先收齐 py/js/html 条目，再按文件夹三档落盘；单个切站点、多个只切接口（D7） */
+    /** zip 脚本包：整包读入（64MiB 上限）后交 ScriptImport 的 staging 落地，不再把条目全驻留内存 */
     private void importScriptZip(Uri uri) {
         // 局域网推送送原 zip（TV 端自己解），选完设备后按 uri 懒读整包
         lanBytes = null;
         lanUri = uri;
         lanName = shareDisplayName;
-        List<ZipScript> scripts = new ArrayList<>();
-        InputStream in;
+        byte[] zipBytes;
         try {
-            in = getContentResolver().openInputStream(uri);
+            zipBytes = readAll(uri, 64L * 1024 * 1024);
         } catch (Exception e) {
-            in = null;
-        }
-        if (in == null) {
-            fail("读不到这个文件");
-            return;
-        }
-        try (ZipInputStream zip = new ZipInputStream(in)) {
-            ZipEntry entry;
-            while ((entry = zip.getNextEntry()) != null) {
-                if (entry.isDirectory()) continue;
-                String name = entry.getName().replace('\\', '/');
-                if (name.contains("__MACOSX")) continue;
-                String base = name.substring(name.lastIndexOf('/') + 1);
-                if (base.startsWith(".")) continue;
-                String ext = PluginFileJudge.extensionOf(base);
-                String kind;
-                if ("py".equals(ext)) kind = "py";
-                else if ("js".equals(ext) || "wv".equals(ext)) kind = "js";
-                else if ("html".equals(ext)) kind = "html";
-                else continue;
-                String rel = zipTargetRel(name, kind);
-                if (rel == null) continue;
-                byte[] bytes = readEntry(zip);
-                if (bytes == null || bytes.length == 0) continue;
-                scripts.add(new ZipScript(rel, bytes));
-                if (scripts.size() >= 200) break;
-            }
-        } catch (Exception ignored) {
-        }
-        if (scripts.isEmpty()) {
-            fail("压缩包里没有可导入的脚本");
+            fail(e instanceof TooLargeException ? "压缩包太大了" : "读不到这个文件");
             return;
         }
         pickScriptRoot(root -> {
-            File first = null;
-            int landed = 0;
-            for (ZipScript s : scripts) {
-                File dest = ScriptImport.landBytes(root, s.rel, s.bytes);
-                if (dest != null) {
-                    landed++;
-                    if (first == null) first = dest;
-                }
-            }
-            if (landed == 0 || first == null) {
-                fail("没存进去，导入失败");
+            ScriptImport.ZipOutcome outcome = ScriptImport.landScriptZipOutcome(root, zipBytes, (int) MAX_BYTES);
+            if (outcome.count < 0) {
+                fail("压缩包损坏或超出上限，已整包拒绝");
                 return;
             }
-            boolean single = landed == 1;
-            switchToPackage(root, first, single, single ? null : "已导入 " + landed + " 个脚本");
+            if (outcome.count == 0 || outcome.first == null) {
+                fail("压缩包里没有可导入的脚本");
+                return;
+            }
+            boolean single = outcome.count == 1;
+            switchToPackage(root, outcome.first, single, single ? null : "已导入 " + outcome.count + " 个脚本");
         });
-    }
-
-    /**
-     * zip 条目落盘相对路径：已在 py/js/html 子夹里的保持内部结构，否则按类型
-     * 归入对应子夹；基名归一（剥避让缀号、.wv→.js）。含 .. 段的条目拒绝（防穿出包根）。
-     */
-    private static String zipTargetRel(String entryName, String kind) {
-        // 落盘相对路径口径下沉到 ScriptImport（脚本管理共用同一份）
-        return ScriptImport.zipScriptRel(entryName, kind);
-    }
-
-    /** 读当前 zip 条目全文（脚本上限 10MB，超限返回 null 跳过该条目） */
-    private byte[] readEntry(ZipInputStream zip) throws Exception {
-        ByteArrayOutputStream buf = new ByteArrayOutputStream();
-        byte[] chunk = new byte[8192];
-        int len;
-        while ((len = zip.read(chunk)) > 0) {
-            if (buf.size() + len > MAX_BYTES) return null;
-            buf.write(chunk, 0, len);
-        }
-        return buf.toByteArray();
     }
 
     /** html 脚本：按文件夹三档落进包内 html/ 子夹，切接口并打开 */
