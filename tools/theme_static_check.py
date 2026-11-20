@@ -499,6 +499,10 @@ _whd = rd('app/src/main/res/layout/dialog_web_home_extension_debug.xml')
 ck('@color/white' not in _whd and '#FAFAFA' not in _whd, 'X WebHome 调试网络页底色走主题容器')
 _whdj = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/WebHomeExtensionDebugDialog.java')
 ck('#DCEBFF' not in _whdj and '#202124' not in _whdj and '#174EA6")' not in _whdj.replace('0xFF174EA6', ''), 'X WebHome 调试网络行色走主题角色')
+_lsp = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/LoginStatePathDialog.java')
+ck('#F8FAFD' not in _lsp and 'return Color.parseColor("#202124")' not in _lsp, 'X 登录态路径编辑器/条目名走主题色')
+ck('#F3F5F7' not in rd('app/src/main/res/drawable/shape_sync_device_item_normal.xml'), 'X 登录态分区卡走主题容器')
+ck('#EEF3FE' not in rd('app/src/main/res/drawable/shape_login_state_badge.xml'), 'X 登录态徽章走主题容器')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

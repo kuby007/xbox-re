@@ -447,7 +447,7 @@ public class LoginStatePathDialog extends BaseAlertDialog {
         container.setPadding(ResUtil.dp2px(20), ResUtil.dp2px(8), ResUtil.dp2px(20), 0);
         TextView label = new TextView(requireContext());
         label.setText(preview.getPath());
-        label.setTextColor(Color.parseColor("#5F6368"));
+        label.setTextColor(mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
         label.setTextSize(12);
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.MIDDLE);
@@ -495,6 +495,7 @@ public class LoginStatePathDialog extends BaseAlertDialog {
         input.setPadding(ResUtil.dp2px(10), ResUtil.dp2px(10), ResUtil.dp2px(10), ResUtil.dp2px(10));
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setGravity(Gravity.START | Gravity.TOP);
+        input.setTextColor(mc(com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
         input.setBackground(editorBackground());
         input.setCursorVisible(preview.isEditable());
         if (!preview.isEditable()) input.setKeyListener(null);
@@ -507,11 +508,16 @@ public class LoginStatePathDialog extends BaseAlertDialog {
         return input;
     }
 
+
+    private int mc(int attr, int fallback) {
+        return com.google.android.material.color.MaterialColors.getColor(requireContext(), attr, fallback);
+    }
+
     private GradientDrawable editorBackground() {
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(Color.parseColor("#F8FAFD"));
+        drawable.setColor(mc(com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF8FAFD));
         drawable.setCornerRadius(ResUtil.dp2px(8));
-        drawable.setStroke(1, Color.parseColor("#DADCE0"));
+        drawable.setStroke(1, mc(com.google.android.material.R.attr.colorOutlineVariant, 0xFFDADCE0));
         return drawable;
     }
 
@@ -578,13 +584,13 @@ public class LoginStatePathDialog extends BaseAlertDialog {
         String path = row.item.getPath();
         if (isMissing(path)) return Color.parseColor("#B3261E");
         if (isPending(path) || (row.item.isDir() && hasPendingChild(path))) return Color.parseColor("#B06000");
-        return Color.parseColor("#174EA6");
+        return mc(androidx.appcompat.R.attr.colorPrimary, 0xFF174EA6);
     }
 
     private int nameColor(Row row) {
         if (isPending(row.item.getPath()) || (row.item.isDir() && hasPendingChild(row.item.getPath()))) return Color.parseColor("#8A4B00");
         if (isMissing(row.item.getPath())) return Color.parseColor("#B3261E");
-        return Color.parseColor("#202124");
+        return mc(com.google.android.material.R.attr.colorOnSurface, 0xFF202124);
     }
 
     private int iconFor(LoginStateSync.TreeItem item) {
@@ -755,7 +761,7 @@ public class LoginStatePathDialog extends BaseAlertDialog {
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             TextView text = new TextView(parent.getContext());
-            text.setTextColor(Color.parseColor("#202124"));
+            text.setTextColor(com.google.android.material.color.MaterialColors.getColor(parent.getContext(), com.google.android.material.R.attr.colorOnSurface, 0xFF202124));
             text.setTextSize(12);
             text.setTypeface(Typeface.MONOSPACE);
             text.setLineSpacing(0, 1.08f);
