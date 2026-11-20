@@ -57,7 +57,7 @@ public final class LabCommandEditDialog {
             }
         }
 
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(activity, R.style.Theme_App_Lab_Dialog)
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(editing ? "编辑命令" : "新建命令")
                 .setView(root)
                 .setNegativeButton("取消", null)

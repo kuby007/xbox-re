@@ -34,7 +34,7 @@ public final class LabOutputDialog implements LabRunner.OutputListener {
     }
 
     public void show(String title) {
-        dialog = new MaterialAlertDialogBuilder(context, com.fongmi.android.tv.R.style.Theme_App_Lab_Dialog)
+        dialog = new MaterialAlertDialogBuilder(context, com.fongmi.android.tv.com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(title)
                 .setView(scroll)
                 .setNegativeButton("停止", (d, w) -> LabRunner.stop(key))

@@ -449,7 +449,12 @@ ck('#5F6368' not in rd('app/src/main/res/layout/adapter_custom_csp.xml'),
 for _f in ('app/src/main/java/com/fongmi/android/tv/lab/LabActivity.java',
            'app/src/main/java/com/fongmi/android/tv/lab/LabDetailActivity.java',
            'app/src/main/java/com/fongmi/android/tv/lab/LabActions.java',
-           'app/src/main/java/com/fongmi/android/tv/lab/LabCommandSheet.java'):
+           'app/src/main/java/com/fongmi/android/tv/lab/LabCommandSheet.java',
+           'app/src/main/java/com/fongmi/android/tv/lab/LabCommandEditDialog.java',
+           'app/src/main/java/com/fongmi/android/tv/lab/LabFileBrowserDialog.java',
+           'app/src/main/java/com/fongmi/android/tv/lab/LabOutputDialog.java',
+           'app/src/main/java/com/fongmi/android/tv/lab/LabRunningDialog.java',
+           'app/src/main/java/com/fongmi/android/tv/lab/LabVariableDialog.java'):
     _x = rd(_f)
     ck('Theme_App_Lab_Dialog' not in _x and 'Theme_App_Lab_DayNight_Dialog' not in _x,
        'U Lab 弹窗已脱离 Lab 自有主题: %s' % _f.split('/')[-1])

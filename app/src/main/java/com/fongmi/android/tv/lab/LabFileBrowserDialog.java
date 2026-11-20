@@ -37,7 +37,7 @@ public final class LabFileBrowserDialog {
         ListView list = new ListView(activity);
         adapter = new ArrayAdapter<>(activity, android.R.layout.simple_list_item_1, new ArrayList<>());
         list.setAdapter(adapter);
-        dialog = new MaterialAlertDialogBuilder(activity, R.style.Theme_App_Lab_Dialog)
+        dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(directory ? "选择目录" : "选择文件")
                 .setView(list)
                 .setNegativeButton("取消", null)

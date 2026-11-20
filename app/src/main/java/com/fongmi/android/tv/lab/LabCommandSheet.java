@@ -362,7 +362,7 @@ public final class LabCommandSheet implements LabRunner.OutputListener {
         progress.setTextColor(com.google.android.material.color.MaterialColors.getColor(activity, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
         progress.setTextSize(14);
         progress.setPadding(48, 32, 48, 32);
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.Theme_App_Lab_Dialog)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle("下载依赖" + (command.download.title == null ? "" : " · " + command.download.title))
                 .setView(progress)
                 .setCancelable(false)
