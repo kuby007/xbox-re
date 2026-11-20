@@ -139,7 +139,7 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
     }
 
     private View sectionTitle(int text) {
-        MaterialTextView view = text(getString(text), 12, Color.parseColor("#5F6368"), true);
+        MaterialTextView view = text(getString(text), 12, mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368), true);
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.topMargin = binding.content.getChildCount() == 0 ? 0 : dp(12);
         view.setLayoutParams(params);
@@ -149,7 +149,7 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
     private View switchRow(String title, String detail, boolean enabled, View.OnClickListener listener) {
         LinearLayoutCompat root = rowRoot();
         LinearLayoutCompat header = header(root);
-        header.addView(text(title, 15, Color.BLACK, true), new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        header.addView(text(title, 15, mc(com.google.android.material.R.attr.colorOnSurface, 0xFF000000), true), new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         MaterialButton toggle = actionButton(enabled ? R.string.setting_enable : R.string.setting_disable, enabled, false);
         toggle.setOnClickListener(listener);
         header.addView(toggle, new LinearLayoutCompat.LayoutParams(dp(92), dp(36)));
@@ -163,7 +163,7 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
         root.setClickable(true);
         root.setOnClickListener(listener);
         LinearLayoutCompat header = header(root);
-        header.addView(text(title, 15, Color.BLACK, true), new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        header.addView(text(title, 15, mc(com.google.android.material.R.attr.colorOnSurface, 0xFF000000), true), new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         MaterialButton action = actionButton(actionText, true, false);
         action.setOnClickListener(listener);
         header.addView(action, new LinearLayoutCompat.LayoutParams(dp(92), dp(36)));
@@ -206,7 +206,7 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
     }
 
     private void addDetail(LinearLayoutCompat root, String value) {
-        MaterialTextView view = text(value, 12, Color.parseColor("#5F6368"), false);
+        MaterialTextView view = text(value, 12, mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368), false);
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.topMargin = dp(4);
         root.addView(view, params);
@@ -240,10 +240,15 @@ public class ViewingRecordSyncDialog extends BaseAlertDialog {
         return button;
     }
 
+
+    private int mc(int attr, int fallback) {
+        return com.google.android.material.color.MaterialColors.getColor(requireContext(), attr, fallback);
+    }
+
     private GradientDrawable rowBackground() {
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(Color.parseColor("#F5F6F7"));
-        drawable.setStroke(dp(1), Color.parseColor("#DADCE0"));
+        drawable.setColor(mc(com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF5F6F7));
+        drawable.setStroke(dp(1), mc(com.google.android.material.R.attr.colorOutlineVariant, 0xFFDADCE0));
         drawable.setCornerRadius(dp(6));
         return drawable;
     }

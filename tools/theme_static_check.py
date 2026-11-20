@@ -491,6 +491,10 @@ for _f in ('app/src/main/res/values/styles.xml', 'app/src/mobile/res/values/styl
 
 _lab = rd('app/src/main/java/com/fongmi/android/tv/lab/LabActivity.java')
 ck('getColor(R.color.lab_text_primary)' not in _lab and 'getColor(R.color.lab_text_secondary)' not in _lab, 'W Lab 导入输入框文字走弹窗主题色（不跟系统深浅）')
+print('\n== 阶段X: 用户逐条上报修复（同步家族） ==')
+for _f in ('ViewingRecordSyncDialog', 'PlaybackRemoteSyncDialog', 'PlaybackWebhookDialog'):
+    _c = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java' % _f)
+    ck('parseColor("#F5F6F7")' not in _c and 'parseColor("#FFFFFF")' not in _c and 'Color.BLACK, true' not in _c, 'X %s 卡片/徽章/标题走主题色' % _f)
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

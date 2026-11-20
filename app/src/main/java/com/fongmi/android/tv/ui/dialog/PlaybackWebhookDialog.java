@@ -214,7 +214,7 @@ public class PlaybackWebhookDialog extends BaseAlertDialog {
         header.setOrientation(LinearLayoutCompat.HORIZONTAL);
         root.addView(header, new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        MaterialTextView title = text(config.displayName(), 15, Color.BLACK, true);
+        MaterialTextView title = text(config.displayName(), 15, mc(com.google.android.material.R.attr.colorOnSurface, 0xFF000000), true);
         header.addView(title, new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         MaterialTextView status = badge(status(config), statusColor(config));
         header.addView(status);
@@ -433,7 +433,7 @@ public class PlaybackWebhookDialog extends BaseAlertDialog {
     private int statusColor(WebhookConfig config) {
         if (config.suspended) return Color.parseColor("#B3261E");
         if (config.enabled && config.isUsable()) return Color.parseColor("#137333");
-        return Color.parseColor("#5F6368");
+        return mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368);
     }
 
     private WebhookConfig copy(WebhookConfig source) {
@@ -539,7 +539,7 @@ public class PlaybackWebhookDialog extends BaseAlertDialog {
     }
 
     private void addDetail(LinearLayoutCompat root, String value) {
-        addDetail(root, value, Color.parseColor("#5F6368"));
+        addDetail(root, value, mc(com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF5F6368));
     }
 
     private void addDetail(LinearLayoutCompat root, String value, int color) {
@@ -566,17 +566,22 @@ public class PlaybackWebhookDialog extends BaseAlertDialog {
         view.setSingleLine(true);
         view.setPadding(dp(8), dp(3), dp(8), dp(3));
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(Color.parseColor("#FFFFFF"));
+        drawable.setColor(mc(com.google.android.material.R.attr.colorSurface, 0xFFFFFFFF));
         drawable.setStroke(dp(1), color);
         drawable.setCornerRadius(dp(6));
         view.setBackground(drawable);
         return view;
     }
 
+
+    private int mc(int attr, int fallback) {
+        return com.google.android.material.color.MaterialColors.getColor(requireContext(), attr, fallback);
+    }
+
     private GradientDrawable rowBackground(WebhookConfig config) {
         GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(Color.parseColor(config.suspended ? "#FFF7F7" : "#F5F6F7"));
-        drawable.setStroke(dp(1), Color.parseColor(config.isUsable() ? "#DADCE0" : "#E2E5E8"));
+        drawable.setColor(config.suspended ? mc(com.google.android.material.R.attr.colorErrorContainer, 0xFFFFF7F7) : mc(com.google.android.material.R.attr.colorSurfaceContainer, 0xFFF5F6F7));
+        drawable.setStroke(dp(1), mc(com.google.android.material.R.attr.colorOutlineVariant, 0xFFDADCE0));
         drawable.setCornerRadius(dp(6));
         return drawable;
     }
