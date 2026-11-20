@@ -35,6 +35,7 @@ import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.databinding.AdapterScriptItemBinding;
 import com.fongmi.android.tv.databinding.DialogScriptManageBinding;
+import com.fongmi.android.tv.databinding.DialogImportProgressBinding;
 import com.fongmi.android.tv.databinding.DialogScriptUrlBinding;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.ui.custom.CustomRecyclerView;
@@ -659,13 +660,17 @@ public final class ScriptManageDialog extends BaseAlertDialog {
             }
             Runnable start = () -> {
             dialog.dismiss();
+            showImportProgress(R.string.script_import_stage_download);
             Task.execute(() -> {
                 RemoteFile file = downloadRemote(url, zip ? ZIP_CAP : SCRIPT_CAP);
                 if (file == null) {
+                    hideImportProgress();
                     App.post(() -> Notify.show(R.string.script_import_download_failed));
                     return;
                 }
+                if (zip) setImportStage(R.string.script_import_stage_verify);
                 int count = zip ? landZipBytes(file.bytes) : landScriptBytes(file.name, file.bytes);
+                hideImportProgress();
                 if (zip && count < 0) App.post(() -> Notify.show(R.string.script_import_rejected));
                 else afterImport(count);
             });
@@ -684,18 +689,67 @@ public final class ScriptManageDialog extends BaseAlertDialog {
         dialog.show();
     }
 
+    /* ---------------- 导入进度（与脚本弹窗同壳同主题：shape_shell_proxy_dialog + dialogOverlayRes，深浅主题自适应） ---------------- */
+
+    private Dialog importProgress;
+    private DialogImportProgressBinding importProgressBinding;
+
+    private void showImportProgress(int stageRes) {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            App.post(() -> showImportProgress(stageRes));
+            return;
+        }
+        if (!isAdded()) return;
+        dismissImportProgressNow();
+        importProgressBinding = DialogImportProgressBinding.inflate(getLayoutInflater());
+        importProgressBinding.stage.setText(stageRes);
+        importProgress = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                .setView(importProgressBinding.getRoot())
+                .setCancelable(false)
+                .create();
+        if (importProgress.getWindow() != null)
+            importProgress.getWindow().setBackgroundDrawable(new ColorDrawable(ContextCompat.getColor(requireContext(), R.color.transparent)));
+        importProgress.show();
+    }
+
+    private void setImportStage(int stageRes) {
+        App.post(() -> {
+            if (importProgressBinding != null) importProgressBinding.stage.setText(stageRes);
+        });
+    }
+
+    private void hideImportProgress() {
+        App.post(this::dismissImportProgressNow);
+    }
+
+    private void dismissImportProgressNow() {
+        if (importProgress != null && importProgress.isShowing()) importProgress.dismiss();
+        importProgress = null;
+        importProgressBinding = null;
+    }
+
+    @Override
+    public void onDestroyView() {
+        dismissImportProgressNow();
+        super.onDestroyView();
+    }
+
     private void importLocalFile(Uri uri, boolean zip) {
         if (TextUtils.isEmpty(currentDir)) return;
         String name = displayName(uri);
+        showImportProgress(zip ? R.string.script_import_stage_read : R.string.script_import_stage_import);
         Task.execute(() -> {
             try (InputStream in = requireContext().getContentResolver().openInputStream(uri)) {
                 if (in == null) throw new IOException("open failed");
                 byte[] bytes = readAll(in, zip ? ZIP_CAP : SCRIPT_CAP);
                 if (bytes == null) throw new IOException("too large");
+                if (zip) setImportStage(R.string.script_import_stage_verify);
                 int landed = zip ? landZipBytes(bytes) : landScriptBytes(name, bytes);
+                hideImportProgress();
                 if (zip && landed < 0) App.post(() -> Notify.show(R.string.script_import_rejected));
                 else afterImport(landed);
             } catch (Exception e) {
+                hideImportProgress();
                 App.post(() -> Notify.show(R.string.script_import_failed));
             }
         });

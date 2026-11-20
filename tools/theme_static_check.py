@@ -364,6 +364,12 @@ _dm = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.j
 ck('kindOfContent' in _dm and 'Content-Disposition' in _dm and 'downloadRemote' in _dm,
    'T 远程导入用嗅探兜底 + Content-Disposition 文件名')
 ck(_dm.count('FileChooser.getPathFromUri') == 1, 'T displayName 不再整文件复制取名字（仅余文件夹选择一处）')
+# 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
+_lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
+ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
+   'T 导入进度布局与 app 元素同壳且用主题 attr')
+ck('showImportProgress' in _dm and 'DialogImportProgressBinding' in _dm and 'hideImportProgress' in _dm,
+   'T ScriptManageDialog 导入全程有进度反馈')
 # 收-3: 脚本远程下载走平台证书校验的专用客户端（克隆共享客户端保留代理总闸）；明文 http 先警告
 ck('secureDownloadClient' in _si and 'getDefaultHostnameVerifier' in _si, 'T ScriptImport 有证书校验下载客户端')
 ck('secureDownloadClient' in _dm and 'script_import_http_warn' in _dm, 'T 远程导入用安全客户端 + http 警告')
