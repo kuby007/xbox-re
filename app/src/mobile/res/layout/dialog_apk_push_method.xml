@@ -41,12 +41,12 @@
         android:text="@string/apk_push_method_local"
         android:textAllCaps="false"
         android:textColor="?attr/colorOnSurface"
-        app:backgroundTint="@color/white"
+        app:backgroundTint="?attr/colorSurface"
         app:cornerRadius="8dp"
         app:icon="@drawable/ic_file"
         app:iconGravity="textStart"
         app:iconPadding="12dp"
-        app:iconTint="#1A73E8"
+        app:iconTint="?attr/colorPrimary"
         app:strokeColor="@color/dialog_outlined_button_stroke" />
 
     <com.google.android.material.button.MaterialButton

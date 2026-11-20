@@ -416,5 +416,10 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         window.getDecorView().setPadding(0, 0, 0, 0);
         window.setAttributes(params);
         window.setLayout(params.width, WindowManager.LayoutParams.WRAP_CONTENT);
+        // 列表高度固定（原 maxHeight 上限 376dp），筛选/搜索时弹窗不再忽大忽小；
+        // 横屏时按屏高比例收敛，避免弹窗超出屏幕。
+        ViewGroup.LayoutParams recyclerParams = binding.recycler.getLayoutParams();
+        recyclerParams.height = Math.min(ResUtil.dp2px(376), Math.round(ResUtil.getScreenHeight(requireContext()) * 0.6f));
+        binding.recycler.setLayoutParams(recyclerParams);
     }
 }
