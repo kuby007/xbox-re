@@ -553,6 +553,12 @@ for _d in _Y_DIRS:
 ck('getDisplayName()' in rd('app/src/main/java/com/fongmi/android/tv/bean/Config.java'), 'Y-3 配置显示名规则存在（名称>文件名>主机名）')
 for _fl in ('mobile', 'leanback'):
     ck('item.getDisplayName()' in rd('app/src/%s/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java' % _fl), 'Y-3 %s 配置列表走显示名' % _fl)
+# Y-4 节奏表（归集三期）：弹窗布局禁用梯外字号 17sp（登记例外：dialog_quick_search 为媒体面标题）
+for _d in ('app/src/main/res/layout', 'app/src/mobile/res/layout', 'app/src/leanback/res/layout'):
+    for _p in sorted(_glob.glob(os.path.join(root, _d, 'dialog_*.xml'))):
+        if os.path.basename(_p) == 'dialog_quick_search.xml':
+            continue
+        ck('textSize="17sp"' not in open(_p, encoding='utf-8').read(), 'Y-4 %s 无梯外字号 17sp' % os.path.basename(_p))
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

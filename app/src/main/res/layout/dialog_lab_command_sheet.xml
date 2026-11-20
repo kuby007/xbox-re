@@ -16,7 +16,7 @@
         android:paddingStart="20dp"
         android:paddingEnd="16dp">
         <TextView
-            android:textSize="17sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="?android:attr/textColorPrimary"
             android:ellipsize="end"
