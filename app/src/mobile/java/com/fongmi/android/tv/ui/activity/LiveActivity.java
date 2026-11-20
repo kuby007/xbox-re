@@ -1914,9 +1914,9 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         if (mBinding.liveCurrent != null) {
             boolean classic = LiveSetting.isListStyleClassic();
             mBinding.liveCurrent.setBackgroundResource(classic ? R.drawable.shape_live_classic : R.drawable.shape_live);
-            int title = classic ? MaterialColors.getColor(mBinding.liveCurrent, R.attr.colorOnSurface, Color.WHITE) : Color.WHITE;
-            int program = classic ? MaterialColors.getColor(mBinding.liveCurrent, R.attr.colorOnSurfaceVariant, 0xCCFFFFFF) : 0xCCFFFFFF;
-            int next = classic ? MaterialColors.getColor(mBinding.liveCurrent, R.attr.colorOnSurfaceVariant, 0xB3FFFFFF) : 0xB3FFFFFF;
+            int title = classic ? MaterialColors.getColor(mBinding.liveCurrent, com.google.android.material.R.attr.colorOnSurface, Color.WHITE) : Color.WHITE;
+            int program = classic ? MaterialColors.getColor(mBinding.liveCurrent, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xCCFFFFFF) : 0xCCFFFFFF;
+            int next = classic ? MaterialColors.getColor(mBinding.liveCurrent, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xB3FFFFFF) : 0xB3FFFFFF;
             if (mBinding.liveTitle != null) mBinding.liveTitle.setTextColor(title);
             if (mBinding.liveLogoFallback != null) mBinding.liveLogoFallback.setTextColor(classic ? title : 0xE6FFFFFF);
             if (mBinding.liveProgram != null) mBinding.liveProgram.setTextColor(program);
