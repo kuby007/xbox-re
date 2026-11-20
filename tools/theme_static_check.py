@@ -538,7 +538,7 @@ ck(all(('name="%s"' % _n) in _st for _n in ('status_ok', 'status_warn', 'status_
 for _f in ('ViewingRecordSyncDialog', 'PlaybackRemoteSyncDialog', 'PlaybackWebhookDialog', 'WebHomeExtensionDebugDialog', 'LoginStatePathDialog'):
     ck('private int mc(' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java' % _f), 'Y %s 已收敛共享取色' % _f)
 # Y-1/Y-2 硬规则（归集一期）：防中性色写死与裸输入框回潮。豁免登记（理由见 docs/dialog-token-registry.md）：
-_Y_EXEMPT_NEUTRAL = {'GitCloudDialog.java', 'CustomCspDialog.java', 'RemoteTrustDialog.java', 'CodecCapabilityDialog.java', 'DanmakuSearchInputDialog.java', 'PanNetworkDiagnosticDialog.java', 'SettingClipboardOverlay.java', 'DanmakuSearchDialog.java', 'LyricsOverlayView.java', 'MiniProgressView.java'}
+_Y_EXEMPT_NEUTRAL = {'GitCloudDialog.java', 'CustomCspDialog.java', 'RemoteTrustDialog.java', 'CodecCapabilityDialog.java', 'PanNetworkDiagnosticDialog.java', 'SettingClipboardOverlay.java', 'DanmakuSearchDialog.java', 'LyricsOverlayView.java', 'MiniProgressView.java'}
 _Y_EXEMPT_INPUT = {'GitCloudDialog.java', 'CustomCspDialog.java', 'CodecCapabilityDialog.java', 'DanmakuSearchDialog.java', 'DanmakuSearchInputDialog.java', 'WebHomeExtensionDialog.java', 'PanNetworkDiagnosticDialog.java'}
 _Y_DIRS = ('app/src/main/java/com/fongmi/android/tv/ui/dialog', 'app/src/main/java/com/fongmi/android/tv/ui/custom', 'app/src/main/java/com/fongmi/android/tv/lab', 'app/src/mobile/java/com/fongmi/android/tv/ui/dialog', 'app/src/leanback/java/com/fongmi/android/tv/ui/dialog')
 _Y_NEUTRAL = _re2.compile(r'(setTextColor|setHintTextColor|setColor|setBackgroundColor)\(\s*Color\.parseColor\("#(?:202124|5F6368|3C4043|F5F6F7|FFFFFF|FAFAFA|F8F9FA|F1F3F4|ECEFF1|F8FAFD)"\)\)|(setTextColor|setColor)\(\s*Color\.(?:BLACK|WHITE)\s*\)')
