@@ -659,13 +659,14 @@ public final class ScriptManageDialog extends BaseAlertDialog {
             }
             dialog.dismiss();
             Task.execute(() -> {
-                byte[] bytes = downloadBytes(url, zip ? ZIP_CAP : SCRIPT_CAP);
-                if (bytes == null) {
+                RemoteFile file = downloadRemote(url, zip ? ZIP_CAP : SCRIPT_CAP);
+                if (file == null) {
                     App.post(() -> Notify.show(R.string.script_import_download_failed));
                     return;
                 }
-                int count = zip ? landZipBytes(bytes) : landScriptBytes(fileNameFromUrl(url), bytes);
-                afterImport(count);
+                int count = zip ? landZipBytes(file.bytes) : landScriptBytes(file.name, file.bytes);
+                if (zip && count < 0) App.post(() -> Notify.show(R.string.script_import_rejected));
+                else afterImport(count);
             });
         });
         dialog.show();
@@ -698,8 +699,16 @@ public final class ScriptManageDialog extends BaseAlertDialog {
         } catch (Exception ignored) {
         }
         if (TextUtils.isEmpty(name)) {
-            String path = FileChooser.getPathFromUri(uri);
-            if (!TextUtils.isEmpty(path)) name = new File(path).getName();
+            // 只取 Uri 末段作兜底名，不再为了一个名字整文件复制到 cache（旧 getPathFromUri 行为）
+            String seg = uri.getLastPathSegment();
+            if (!TextUtils.isEmpty(seg)) {
+                int slash = Math.max(seg.lastIndexOf('/'), seg.lastIndexOf('\\'));
+                name = slash >= 0 ? seg.substring(slash + 1) : seg;
+                try {
+                    name = Uri.decode(name);
+                } catch (Exception ignored) {
+                }
+            }
         }
         return name;
     }
@@ -708,8 +717,14 @@ public final class ScriptManageDialog extends BaseAlertDialog {
     private int landScriptBytes(String displayName, byte[] bytes) {
         if (bytes == null || bytes.length == 0 || TextUtils.isEmpty(displayName)) return 0;
         String kind = ScriptImport.kindOfName(displayName);
-        if (kind == null) return 0;
         String base = displayName.substring(Math.max(displayName.lastIndexOf('/'), displayName.lastIndexOf('\\')) + 1);
+        if (kind == null) {
+            // 无扩展名/扩展名不可判：内容嗅探兜底，判出类型后补上扩展名再归一
+            kind = ScriptImport.kindOfContent(bytes);
+            if (kind == null) return 0;
+            int dot = base.lastIndexOf('.');
+            base = (dot > 0 ? base.substring(0, dot) : (base.isEmpty() ? "imported" : base)) + "." + kind;
+        }
         String canonical = ScriptImport.canonicalScriptName(base);
         if (canonical.isEmpty()) return 0;
         File dest = ScriptImport.landBytes(new File(currentDir), kind + "/" + canonical, bytes);
@@ -737,13 +752,54 @@ public final class ScriptManageDialog extends BaseAlertDialog {
         });
     }
 
-    private static byte[] downloadBytes(String url, int cap) {
+    private static class RemoteFile {
+        byte[] bytes;
+        String name;
+    }
+
+    /** 远程导入下载：文件名优先 Content-Disposition，其次重定向后的最终 URL，最后原始 URL */
+    private static RemoteFile downloadRemote(String url, int cap) {
         try (Response res = OkHttp.newCall(url, "script-import").execute()) {
             if (!res.isSuccessful() || res.body() == null) return null;
-            return readAll(res.body().byteStream(), cap);
+            byte[] bytes = readAll(res.body().byteStream(), cap);
+            if (bytes == null) return null;
+            RemoteFile file = new RemoteFile();
+            file.bytes = bytes;
+            file.name = fileNameFromDisposition(res.header("Content-Disposition"));
+            if (TextUtils.isEmpty(file.name)) file.name = fileNameFromUrl(res.request().url().toString());
+            if (TextUtils.isEmpty(file.name)) file.name = fileNameFromUrl(url);
+            return file;
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private static String fileNameFromDisposition(String disposition) {
+        if (TextUtils.isEmpty(disposition)) return null;
+        String name = null;
+        for (String part : disposition.split(";")) {
+            String p = part.trim();
+            if (p.toLowerCase(java.util.Locale.ROOT).startsWith("filename*=")) {
+                String v = p.substring("filename*=".length());
+                int tick = v.indexOf("''");
+                if (tick >= 0) v = v.substring(tick + 2);
+                name = v;
+                break;
+            }
+            if (p.toLowerCase(java.util.Locale.ROOT).startsWith("filename=")) {
+                name = p.substring("filename=".length());
+            }
+        }
+        if (name == null) return null;
+        name = name.trim();
+        if (name.length() >= 2 && name.startsWith("\"") && name.endsWith("\"")) name = name.substring(1, name.length() - 1);
+        try {
+            name = Uri.decode(name);
+        } catch (Exception ignored) {
+        }
+        int slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
+        if (slash >= 0) name = name.substring(slash + 1);
+        return name.isEmpty() ? null : name;
     }
 
     /** 读满输入流；超过 cap 返回 null（不落半截文件） */
@@ -766,6 +822,11 @@ public final class ScriptManageDialog extends BaseAlertDialog {
         if (cut >= 0) s = s.substring(0, cut);
         int slash = s.lastIndexOf('/');
         String name = slash >= 0 ? s.substring(slash + 1) : s;
+        if (name.isEmpty()) return null;
+        try {
+            name = Uri.decode(name);
+        } catch (Exception ignored) {
+        }
         return name.isEmpty() ? null : name;
     }
 

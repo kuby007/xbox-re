@@ -197,7 +197,7 @@ public final class ScriptImport {
             LinkedHashSet<String> rels = new LinkedHashSet<>();
             long total = 0;
             int scanned = 0;
-            try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
+            try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes), zipCharset(zipBytes))) {
                 ZipEntry entry;
                 while ((entry = zip.getNextEntry()) != null) {
                     if (++scanned > ZIP_MAX_SCANNED) return -1;
@@ -249,5 +249,32 @@ public final class ScriptImport {
             if (out.size() > cap) return null;
         }
         return out.toByteArray();
+    }
+
+    /** 条目名 charset 预检：UTF-8 解出替换字符说明是无 UTF-8 标志的旧式包，整包改用 GBK */
+    private static java.nio.charset.Charset zipCharset(byte[] zipBytes) {
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                if (entry.getName().indexOf('\uFFFD') >= 0) return java.nio.charset.Charset.forName("GBK");
+            }
+        } catch (Exception ignored) {
+        }
+        return java.nio.charset.StandardCharsets.UTF_8;
+    }
+
+    /** 无扩展名脚本的内容嗅探兜底（只认强特征，判不出返回 null 维持拒绝） */
+    public static String kindOfContent(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) return null;
+        int start = 0;
+        if (bytes.length >= 3 && (bytes[0] & 0xFF) == 0xEF && (bytes[1] & 0xFF) == 0xBB && (bytes[2] & 0xFF) == 0xBF) start = 3;
+        String head = new String(bytes, start, Math.min(bytes.length - start, 8192), java.nio.charset.StandardCharsets.UTF_8);
+        String trimmed = head.trim().toLowerCase(java.util.Locale.ROOT);
+        if (trimmed.startsWith("<!doctype html") || trimmed.startsWith("<html")) return "html";
+        if (head.contains("from base.spider import") || head.contains("class Spider(BaseSpider)")) return "py";
+        if (trimmed.startsWith("#!") && trimmed.contains("python")) return "py";
+        if (head.contains("__JS_SPIDER__") || head.contains("export default")
+                || head.contains("function homeContent") || head.contains("async homeContent")) return "js";
+        return null;
     }
 }

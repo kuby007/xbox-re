@@ -357,6 +357,13 @@ ck('zipDecompress(temp, Path.root(path))) return Nano.error' in rd('app/src/main
 _si = rd('app/src/main/java/com/fongmi/android/tv/utils/ScriptImport.java')
 ck('createTempFile' in _si and 'finally' in _si and '.import-staging-' in _si,
    'T landBytes 唯一临时名 + staging 目录')
+# I-3: GBK 条目名回退 + 内容嗅探 + 远程文件名 + 显示名不整文件复制
+ck('GBK' in _si and 'zipCharset' in _si, 'T landScriptZip 有 GBK 条目名回退')
+ck('kindOfContent' in _si, 'T ScriptImport 有内容嗅探兜底')
+_dm = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java')
+ck('kindOfContent' in _dm and 'Content-Disposition' in _dm and 'downloadRemote' in _dm,
+   'T 远程导入用嗅探兜底 + Content-Disposition 文件名')
+ck(_dm.count('FileChooser.getPathFromUri') == 1, 'T displayName 不再整文件复制取名字（仅余文件夹选择一处）')
 # I-2: 脚本 ZIP staging 全量校验后整体发布，两处入口都走共用实现
 ck('landScriptZip' in _si and 'ZIP_MAX_TOTAL_BYTES' in _si and 'ZIP_MAX_LANDED' in _si,
    'T ScriptImport.landScriptZip 有总量/数量闸')
