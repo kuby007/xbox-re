@@ -1030,6 +1030,11 @@ ck('android:id="@+id/columnBtn"' in _p25_lay, "P-25 批量标题行必须有列�
 _p25_cell = rd("app/src/main/res/layout/adapter_batch_cell.xml")
 ck('android:id="@+id/status"' in _p25_cell and 'android:id="@+id/capIcon"' in _p25_cell, "P-25 批量格子须含自有状态文字与勾选标记位")
 
+# P-26（用户 2026-11-22 截图）：编辑远程URL 弹窗四钮必须贴文字宽、任意屏宽放得下
+_p26 = rd("app/src/main/res/layout/dialog_script_url.xml")
+ck(_p26.count('android:minWidth="0dp"') >= 4, "P-26 四个按钮都必须 minWidth=0（默认 88dp 会把四钮撑出弹窗）")
+ck(_p26.count('android:paddingStart="14dp"') >= 4, "P-26 四个按钮横向内距统一 14dp 贴文字")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
