@@ -25,6 +25,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
@@ -34,9 +35,11 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
+import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.AdapterScriptItemBinding;
 import com.fongmi.android.tv.databinding.DialogScriptManageBinding;
 import com.fongmi.android.tv.databinding.DialogImportProgressBinding;
+import com.fongmi.android.tv.databinding.DialogInterfaceCodeBinding;
 import com.fongmi.android.tv.databinding.DialogScriptUrlBinding;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.ui.custom.CustomRecyclerView;
@@ -46,6 +49,7 @@ import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.ScriptImport;
 import com.fongmi.android.tv.utils.Task;
+import com.fongmi.android.tv.utils.localize.LocalizeFiles;
 import com.github.catvod.net.OkHttp;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -497,6 +501,247 @@ public final class ScriptManageCardFragment extends Fragment {
         bacAdapter.notifyDataSetChanged();
     }
 
+    /* ---------------- 单脚本长按菜单（返工 R-3b） ----------------
+     * 管理对象全是脚本，分两种形态、两套口径：
+     * - 本地文件脚本（py/js/html）：分享 = 文件分享；删除 = 删文件 + 删注册；
+     *   查看代码 = 文件本体可编辑保存。
+     * - URL 脚本：没有文件——分享 = 复制 URL；删除 = 只删注册；查看代码不支持（不出菜单项）。
+     * 两形态共有：编辑条目（store JSON 条目，key 不许改）、转回收站/转工作区、加载脚本。 */
+
+    private void showScriptMenu(JSONObject item, boolean inBac) {
+        if (TextUtils.isEmpty(currentDir)) return;
+        boolean urlItem = "url".equals(LocalScriptSource.kindOf(item));
+        File file = urlItem ? null : fileOf(item);
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        labels.add(getString(R.string.um_menu_share_script));
+        actions.add(() -> shareScript(item, file));
+        labels.add(getString(R.string.um_menu_edit_entry));
+        actions.add(() -> editEntryJson(item, inBac));
+        labels.add(getString(R.string.um_menu_delete));
+        actions.add(() -> confirmDeleteScript(item, file));
+        labels.add(getString(inBac ? R.string.um_menu_to_work : R.string.um_menu_to_rec));
+        actions.add(() -> moveScriptZone(item, inBac));
+        if (file != null) {
+            labels.add(getString(R.string.um_menu_code));
+            actions.add(() -> viewScriptCode(file));
+        }
+        labels.add(getString(R.string.um_menu_load_script));
+        actions.add(() -> loadScript(item, inBac));
+        new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                .setTitle(item.optString("name"))
+                .setItems(labels.toArray(new CharSequence[0]), (d, w) -> actions.get(w).run())
+                .show();
+    }
+
+    /** 条目对应的本地文件：py/js 看 api、html 看 homePage（都是 file:// 绝对路径）；解析不到返回 null。 */
+    private File fileOf(JSONObject item) {
+        String api = item.optString("api");
+        if (api.startsWith("file://")) {
+            File file = new File(api.substring(7));
+            if (file.exists()) return file;
+        }
+        String home = item.optString("homePage");
+        if (home.startsWith("file://")) {
+            File file = new File(home.substring(7));
+            if (file.exists()) return file;
+        }
+        return null;
+    }
+
+    private void shareScript(JSONObject item, File file) {
+        if (file != null) {
+            try {
+                Uri uri = FileProvider.getUriForFile(requireContext(),
+                        requireContext().getPackageName() + ".provider", file);
+                Intent intent = new Intent(Intent.ACTION_SEND);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_STREAM, uri);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(intent, getString(R.string.um_menu_share_script)));
+            } catch (Exception e) {
+                Notify.show(R.string.um_share_failed);
+            }
+            return;
+        }
+        String url = item.optString("homePage");
+        String suffix = "#" + LocalScriptSource.PROXY_KEY;
+        if (url.endsWith(suffix)) url = url.substring(0, url.length() - suffix.length());
+        if (TextUtils.isEmpty(url)) url = item.optString("api");
+        ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("url", url));
+        Notify.show(R.string.um_url_copied);
+    }
+
+    private void confirmDeleteScript(JSONObject item, File file) {
+        new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                .setTitle(R.string.um_menu_delete)
+                .setMessage(R.string.um_script_delete_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.um_menu_delete, (d, w) -> deleteScript(item, file))
+                .show();
+    }
+
+    /** 真删除：文件脚本删文件后 refresh 让存储扫描剪枝；URL 脚本只删注册。两边回收站都不留。 */
+    private void deleteScript(JSONObject item, File file) {
+        final String dir = currentDir;
+        final String key = item.optString("key");
+        final boolean urlItem = "url".equals(LocalScriptSource.kindOf(item));
+        Task.execute(() -> {
+            if (file != null && file.exists()) file.delete();
+            if (urlItem) LocalScriptSource.removeUrl(dir, key);
+            else LocalScriptSource.refresh(dir);
+            App.post(() -> {
+                dirty = true;
+                Notify.show(R.string.script_deleted);
+                bindState();
+            });
+        });
+    }
+
+    private void moveScriptZone(JSONObject item, boolean inBac) {
+        Set<String> one = new HashSet<>();
+        one.add(item.optString("key"));
+        Set<String> none = new HashSet<>();
+        runOp(() -> LocalScriptSource.swap(currentDir, inBac ? none : one, inBac ? one : none));
+    }
+
+    /** 查看代码：脚本文件本体，编辑保存直接写回文件（上限 2MB，超了不开）。 */
+    private void viewScriptCode(File file) {
+        if (file.length() > 2L * 1024 * 1024) {
+            Notify.show(R.string.um_file_too_large);
+            return;
+        }
+        Task.execute(() -> {
+            String text = LocalizeFiles.read(file);
+            App.post(() -> {
+                if (binding == null) return;
+                DialogInterfaceCodeBinding code = DialogInterfaceCodeBinding.inflate(getLayoutInflater());
+                code.title.setText(file.getName() + " · " + getString(R.string.iface_code));
+                code.code.setText(text == null ? "" : text);
+                androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                        .setView(code.getRoot())
+                        .create();
+                code.negative.setOnClickListener(v -> dialog.dismiss());
+                code.positive.setOnClickListener(v -> {
+                    String content = code.code.getText() == null ? "" : code.code.getText().toString();
+                    dialog.dismiss();
+                    Task.execute(() -> {
+                        boolean ok = LocalizeFiles.write(file, content);
+                        App.post(() -> {
+                            if (ok) {
+                                dirty = true;
+                                Notify.show(R.string.iface_saved);
+                            } else {
+                                Notify.show(R.string.um_save_failed);
+                            }
+                        });
+                    });
+                });
+                dialog.show();
+            });
+        });
+    }
+
+    /** 编辑条目：改 store JSON 里这个脚本的条目（key 是条目身份，不许改）；存回后关卡重载生效。 */
+    private void editEntryJson(JSONObject item, boolean inBac) {
+        DialogInterfaceCodeBinding code = DialogInterfaceCodeBinding.inflate(getLayoutInflater());
+        code.title.setText(item.optString("name") + " · " + getString(R.string.iface_code));
+        String initial;
+        try {
+            initial = item.toString(2);
+        } catch (Exception e) {
+            initial = item.toString();
+        }
+        code.code.setText(initial);
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                .setView(code.getRoot())
+                .create();
+        code.negative.setOnClickListener(v -> dialog.dismiss());
+        code.positive.setOnClickListener(v -> {
+            String text = code.code.getText() == null ? "" : code.code.getText().toString();
+            JSONObject next;
+            try {
+                next = new JSONObject(text);
+            } catch (Exception e) {
+                Notify.show(R.string.iface_code_invalid);
+                return;
+            }
+            String key = item.optString("key");
+            if (!key.equals(next.optString("key"))) {
+                Notify.show(R.string.iface_code_invalid);
+                return;
+            }
+            List<JSONObject> list = inBac ? bac : sites;
+            for (int i = 0; i < list.size(); i++) {
+                if (key.equals(list.get(i).optString("key"))) {
+                    list.set(i, next);
+                    break;
+                }
+            }
+            LocalScriptSource.save(currentDir, sites, bac);
+            dirty = true;
+            Notify.show(R.string.iface_saved);
+            dialog.dismiss();
+            bindState();
+        });
+        dialog.show();
+    }
+
+    /**
+     * 加载脚本：把这个脚本变成正在用的站点——在回收站先转回工作区 → 切当前
+     * 接口到该文件夹的 JSON 接口（未登记先登记）→ 在新接口里找到这个脚本站点
+     * setHome + 登记待开标记 → 关卡回首页，首页自查待开补开数据。
+     */
+    private void loadScript(JSONObject item, boolean inBac) {
+        if (TextUtils.isEmpty(currentDir)) return;
+        final String dir = currentDir;
+        final String key = item.optString("key");
+        final File file = fileOf(item);
+        Task.execute(() -> {
+            if (inBac) {
+                Set<String> one = new HashSet<>();
+                one.add(key);
+                LocalScriptSource.swap(dir, new HashSet<>(), one);
+            }
+            App.post(() -> switchToScriptSite(dir, key, file));
+        });
+    }
+
+    private void switchToScriptSite(String dir, String key, File file) {
+        Config config = ScriptImport.configFor(new File(dir));
+        if (LocalScriptSource.configUrl(dir).equals(VodConfig.getUrl())) {
+            finishLoadScript(key, file);
+            return;
+        }
+        VodConfig.load(config, new Callback() {
+            @Override
+            public void success() {
+                finishLoadScript(key, file);
+            }
+
+            @Override
+            public void error(String msg) {
+                Notify.show(R.string.um_script_load_failed);
+            }
+        });
+    }
+
+    private void finishLoadScript(String key, File file) {
+        Site site = VodConfig.get().getSite(key);
+        if ((site == null || TextUtils.isEmpty(site.getKey())) && file != null) site = ScriptImport.findSite(file);
+        if (site == null || TextUtils.isEmpty(site.getKey())) {
+            Notify.show(R.string.um_script_load_failed);
+            return;
+        }
+        VodConfig.get().setHome(site);
+        VodConfig.get().markImportedHome(site.getKey());
+        dirty = false;
+        Notify.show(getString(R.string.um_switched, site.getName()));
+        UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+        if (shell != null) shell.dismiss();
+    }
+
     /* ---------------- 远程 html URL ---------------- */
 
     private void showUrlDialog(@Nullable JSONObject editing) {
@@ -889,6 +1134,10 @@ public final class ScriptManageCardFragment extends Fragment {
             holder.binding.name.setText(item.optString("name"));
             holder.binding.edit.setVisibility(LocalScriptSource.isEditable(item) ? View.VISIBLE : View.GONE);
             holder.binding.getRoot().setOnClickListener(v -> toggle(inBac, key));
+            holder.binding.getRoot().setOnLongClickListener(v -> {
+                showScriptMenu(item, inBac);
+                return true;
+            });
             holder.binding.edit.setOnClickListener(v -> showUrlDialog(item));
         }
 

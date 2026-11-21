@@ -662,6 +662,10 @@ ck('runPristine' in _le2 and 'runPristine' in rd('app/src/main/java/com/fongmi/a
 ck('FileChooser' in _umr2 and 'InterfaceAddDialog.show' in _umr2 and 'setCurrent' in _umr2, 'R-2 卡1 来源动作（选本地包/加在线接口）与设为当前在位')
 ck('markImportedHome' in rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/ImportActivity.java'), 'R-3a 导入切包后登记待开标记（待开机制有生产者）')
 ck('openPendingImportIfAny' in rd('app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java') and 'pendingImportedHome' in rd('app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java'), 'R-3a TV 首页消费导入待开标记（与手机端同口径）')
+_smf = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java')
+ck('showScriptMenu' in _smf and 'setOnLongClickListener' in _smf, 'R-3b 脚本卡长按单脚本菜单在位')
+ck('loadScript' in _smf and 'markImportedHome' in _smf and 'ScriptImport.findSite' in _smf and 'ScriptImport.configFor' in _smf, 'R-3b 加载脚本走切接口+setHome+待开标记全链')
+ck('FileProvider.getUriForFile' in _smf and 'LocalScriptSource.removeUrl' in _smf and 'viewScriptCode' in _smf and 'editEntryJson' in _smf, 'R-3b 分享（文件）/删除/查看代码/编辑条目在位')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
