@@ -225,7 +225,9 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
     }
 
     private void onVodHome(View view) {
-        SiteDialog.create().search().change().show(this);
+        // 与首页站点切换完全一致（用户定版）：不再开 search 模式——那套逐站搜索范围图标
+        // 挤占格子、站名只剩两三个字，属白占资源；设置里切站就走首页同款。
+        SiteDialog.create().change().show(this);
     }
 
     private void onLiveHome(View view) {

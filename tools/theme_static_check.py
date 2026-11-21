@@ -1035,6 +1035,11 @@ _p26 = rd("app/src/main/res/layout/dialog_script_url.xml")
 ck(_p26.count('android:minWidth="0dp"') >= 4, "P-26 四个按钮都必须 minWidth=0（默认 88dp 会把四钮撑出弹窗）")
 ck(_p26.count('android:paddingStart="14dp"') >= 4, "P-26 四个按钮横向内距统一 14dp 贴文字")
 
+# P-27（用户 2026-11-22 令）：设置/点播的站点切换直接用首页同款（不开 search 模式）
+_p27 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingFragment.java")
+ck("SiteDialog.create().change().show(this)" in _p27, "P-27 设置页站点切换必须与首页同款调用（只 change）")
+ck("SiteDialog.create().search()" not in _p27, "P-27 设置页不得再开 search 模式的站点弹窗")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
