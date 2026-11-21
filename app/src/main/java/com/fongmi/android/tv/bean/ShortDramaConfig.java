@@ -12,7 +12,7 @@ import java.util.Locale;
 
 public class ShortDramaConfig {
 
-    private static final List<String> DEFAULT_ENABLED_RULES = List.of("[短]", "短剧");
+    private static final List<String> DEFAULT_ENABLED_RULES = List.of("红果", "短", "短剧", "hongguo");
 
     @SerializedName(value = "enabledSites", alternate = {"siteKeys", "sites", "matchSites"})
     private List<String> enabledSites;

@@ -766,6 +766,10 @@ _cwv = rd('app/src/main/java/com/fongmi/android/tv/ui/custom/CustomWallView.java
 ck('applyWindowBackdrop' in _cwv and 'setBackgroundDrawable' in _cwv, 'FIX-WALL 窗口底色按壁纸代表色兜底（手势区不再露主题白条）')
 ck('scheme="magnet"' not in _mani.split('HkPageActivity')[1].split('</activity>')[0], 'FIX-SHARE 海阔页摘除 magnet/ed2k 外部入口（与首页重复申报，只留首页推送播放一个门）')
 
+print('\n== 阶段P 本轮修改点（短剧规则/本地地址/壁纸条） ==')
+_sdc = rd('app/src/main/java/com/fongmi/android/tv/bean/ShortDramaConfig.java')
+ck('List.of("红果", "短", "短剧", "hongguo")' in _sdc, 'P-1 短剧源默认启用规则为 红果/短/短剧/hongguo（contains 匹配，未存自定义规则时生效）')
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
