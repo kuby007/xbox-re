@@ -699,7 +699,7 @@ ck('displayUrl' in _le and 'replaceFirst("^/+"' in _le and 'return file.getAbsol
 ck('localDisplayName' in _cfgj and '脚本扫描.json' in _cfgj, 'FIX-NAME Config 显示名本地口径：脚本订阅源=文件夹名、json 文件=文件名去扩展名')
 ck('nameForUrl' in _regj and 'isRawAddressName' in _regj, 'FIX-NAME2 名册对账时修复原始地址名条目')
 ck('LocalizeEngine.displayUrl(focus.url)' in _umf and 'LocalizeEngine.displayUrl(focus.url)' in _umr2, 'FIX-LOCAL4 卡1/卡3 地址行显示规范路径')
-ck('workRecycler' in _iml and 'recRecycler' in _iml and 'android:id="@+id/grid"' not in _iml, 'S-7 卡3 列表改左右双列（工作区/回收站）')
+ck('android:id="@+id/grid"' in _iml and 'workRecycler' not in _iml, 'S-7 卡3 列表改单区格子（BULLET 改版取代左右双列）')
 ck('showRegisteredPicker' in _umf and 'um_add_registered' in _umf, 'S-7 卡3 添加已注册接口弹窗选名册')
 ck('buildToolbar' in _umf and 'shape_shell_proxy_dialog' not in _iml, 'S-7 卡3 工具行代码构建同脚本管理 + 根不重复套壳')
 ck('if (currentCard == -1) switchTo(restoredCard >= 0 ? restoredCard : initialCard);' in _umdlg and 'adoptRestoredCards' in _umdlg and 'um_current_card' in _umdlg, 'FIX-ONSTART onStart 不再无条件切回初始卡（返回前台分卡不乱跳）+ 当前卡存续重建')
@@ -739,6 +739,7 @@ _umc2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCar
 _dic2 = rd('app/src/main/res/layout/dialog_interface_card.xml')
 ck('addZoneTab' in _umc2 and 'AdapterBulletCellBinding' in _umc2 and 'setActivated' in _umc2, 'BULLET-3 卡1 接口管理单区页签 + 子弹头格（焦点格 activated 高亮）')
 ck('@+id/grid' in _dic2 and 'keepRecycler' not in _dic2, 'BULLET-3 卡1 布局改单格区')
+ck('addZoneTab' in _umf and 'AdapterBulletCellBinding' in _umf and 'showRegisteredPicker' in _umf and 'GridLayoutManager(requireActivity(), 2)' in _umf, 'BULLET-4 卡3 站点管理单区页签 + 子弹头格 + 注册接口格子选择弹窗')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

@@ -6,12 +6,14 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.TextView;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -29,10 +31,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.AdapterInterfaceItemBinding;
+import com.fongmi.android.tv.databinding.AdapterBulletCellBinding;
 import com.fongmi.android.tv.databinding.DialogInterfaceCodeBinding;
 import com.fongmi.android.tv.databinding.DialogInterfaceManageBinding;
 import com.fongmi.android.tv.databinding.DialogInterfacePathBinding;
+import com.fongmi.android.tv.ui.custom.CustomRecyclerView;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.LocalScriptSource;
@@ -92,8 +95,12 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     private boolean loadingFocus;
     private boolean loadFailed;
     private Map<String, LocalizeEngine.PackageInfo> packages = new HashMap<>();
-    private ItemAdapter workAdapter;
-    private ItemAdapter recAdapter;
+    private ItemAdapter adapter;
+    private boolean zoneWork = true;
+    private TextView zoneTabWorkText;
+    private TextView zoneTabRecText;
+    private View zoneTabWorkLine;
+    private View zoneTabRecLine;
     private MaterialButton managedChip;
 
     private final ActivityResultLauncher<Intent> fileLauncher = registerForActivityResult(
@@ -139,10 +146,19 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     }
 
     private void initView() {
-        workAdapter = new ItemAdapter(true);
-        recAdapter = new ItemAdapter(false);
-        binding.workRecycler.setAdapter(workAdapter);
-        binding.recRecycler.setAdapter(recAdapter);
+        adapter = new ItemAdapter();
+        binding.grid.setItemAnimator(null);
+        binding.grid.setAdapter(adapter);
+        binding.grid.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                int pos = parent.getChildAdapterPosition(view);
+                if (pos < 0) return;
+                outRect.left = pos % 2 == 0 ? 0 : dp(4);
+                outRect.right = pos % 2 == 0 ? dp(4) : 0;
+                outRect.top = pos < 2 ? 0 : dp(8);
+            }
+        });
         buildToolbar();
         buildSourceRow();
         entries.addAll(InterfaceRegistry.load());
@@ -157,17 +173,70 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         else renderAll();
     }
 
-    /** 工具行照脚本管理代码构建：左 全/工作区/反 · 中 ↑⇄↓ · 右 全/回收站/反。 */
+    /** 工具行照脚本管理代码构建：单区操作——全/反与 ↑↓ 作用于当前显示区，工作区/回收站是页签，⇄ 跨区交换。 */
     private void buildToolbar() {
-        addText(binding.actionLeft, getString(R.string.iface_all), v -> selectVisible(true, true), 0);
-        addLabel(binding.actionLeft, R.string.script_work_label, 0);
-        addText(binding.actionLeft, getString(R.string.iface_invert), v -> selectVisible(true, false), 0);
+        addText(binding.actionLeft, getString(R.string.iface_all), v -> selectVisible(zoneWork, true), 0);
+        addZoneTab(binding.actionLeft, R.string.script_work_label, true, 4);
+        addZoneTab(binding.actionLeft, R.string.script_bin_label, false, 4);
+        addText(binding.actionLeft, getString(R.string.iface_invert), v -> selectVisible(zoneWork, false), 4);
         addIcon(binding.actionCenter, R.drawable.ic_player_button_up, v -> reorder(true), 0);
         addIcon(binding.actionCenter, R.drawable.ic_script_swap, v -> swap(), 6);
         addIcon(binding.actionCenter, R.drawable.ic_player_button_down, v -> reorder(false), 6);
-        addText(binding.actionRight, getString(R.string.iface_all), v -> selectVisible(false, true), 0);
-        addLabel(binding.actionRight, R.string.script_bin_label, 0);
-        addText(binding.actionRight, getString(R.string.iface_invert), v -> selectVisible(false, false), 0);
+    }
+
+    /** 区分页签：竖排（标签 + 2dp 下划线），点选切换当前显示区（口径同脚本管理卡）。 */
+    private void addZoneTab(LinearLayoutCompat row, int labelRes, boolean work, int gapDp) {
+        LinearLayoutCompat tab = new LinearLayoutCompat(requireContext());
+        tab.setOrientation(LinearLayoutCompat.VERTICAL);
+        tab.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (gapDp > 0) lp.setMarginStart(dp(gapDp));
+        tab.setLayoutParams(lp);
+        TextView text = new TextView(requireContext());
+        text.setText(labelRes);
+        text.setTextSize(13);
+        text.setSingleLine(true);
+        tab.addView(text);
+        View line = new View(requireContext());
+        LinearLayoutCompat.LayoutParams llp = new LinearLayoutCompat.LayoutParams(dp(26), dp(2));
+        llp.topMargin = dp(2);
+        line.setLayoutParams(llp);
+        tab.addView(line);
+        tab.setOnClickListener(v -> {
+            if (zoneWork != work) {
+                zoneWork = work;
+                renderGrid();
+            }
+        });
+        if (work) {
+            zoneTabWorkText = text;
+            zoneTabWorkLine = line;
+        } else {
+            zoneTabRecText = text;
+            zoneTabRecLine = line;
+        }
+        row.addView(tab);
+    }
+
+    private void renderZoneTabs() {
+        if (zoneTabWorkText == null) return;
+        styleZoneTab(zoneTabWorkText, zoneTabWorkLine, zoneWork);
+        styleZoneTab(zoneTabRecText, zoneTabRecLine, !zoneWork);
+    }
+
+    private void styleZoneTab(TextView text, View line, boolean active) {
+        text.setTextColor(ResUtil.getColor(active ? R.color.dialog_outlined_button_text : R.color.sync_device_subtext));
+        text.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        line.setBackgroundColor(active ? ThemeEngine.color(requireContext(), androidx.appcompat.R.attr.colorPrimary, 0xFF000000) : 0x00000000);
+    }
+
+    /** 空位格填充：按格区高度补足虚线子弹头占位，空白区域保留格子阵列。 */
+    private void applyPad() {
+        if (binding == null || adapter == null) return;
+        int h = binding.grid.getHeight();
+        if (h <= 0) return;
+        int rows = Math.max(1, (h + dp(8)) / dp(55));
+        adapter.setPad(Math.max(0, rows * 2 - adapter.itemCount()));
     }
 
     /** 图标按钮：固定 24dp，与文字按钮同尺寸；gapDp 由调用方给定（照脚本管理）。 */
@@ -237,17 +306,61 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     }
 
     /** 添加已注册接口：弹窗列出名册，选中即成为本卡的管理对象（显示在后面的当前接口 chip 上）。 */
+    /** 已注册接口选择：子弹头格子弹窗（纯名称单选，圆环标当前管理接口），点选即设为管理对象。 */
     private void showRegisteredPicker() {
         if (entries.isEmpty()) {
             Notify.show(R.string.um_add_please);
             return;
         }
-        List<String> names = new ArrayList<>();
-        for (InterfaceRegistry.Entry e : entries) names.add(e.name);
+        CustomRecyclerView list = new CustomRecyclerView(requireActivity());
+        list.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(requireActivity(), 2));
+        list.setPadding(dp(16), dp(4), dp(16), dp(8));
+        list.setClipToPadding(false);
+        list.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                int pos = parent.getChildAdapterPosition(view);
+                if (pos < 0) return;
+                outRect.left = pos % 2 == 0 ? 0 : dp(4);
+                outRect.right = pos % 2 == 0 ? dp(4) : 0;
+                outRect.top = pos < 2 ? 0 : dp(8);
+            }
+        });
         androidx.appcompat.app.AlertDialog picker = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.um_add_registered)
-                .setItems(names.toArray(new CharSequence[0]), (d, w) -> setFocus(entries.get(w)))
+                .setView(list)
                 .create();
+        RecyclerView.Adapter<RecyclerView.ViewHolder> pickerAdapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            @NonNull
+            @Override
+            public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+                AdapterBulletCellBinding cell = AdapterBulletCellBinding.inflate(getLayoutInflater(), parent, false);
+                return new RecyclerView.ViewHolder(cell.getRoot()) {
+                };
+            }
+
+            @Override
+            public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+                AdapterBulletCellBinding cell = AdapterBulletCellBinding.bind(holder.itemView);
+                InterfaceRegistry.Entry e = entries.get(position);
+                boolean right = position % 2 == 1;
+                cell.getRoot().setLayoutDirection(right ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+                cell.getRoot().setBackgroundResource(right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
+                cell.getRoot().setSelected(focus != null && e.url.equals(focus.url));
+                cell.name.setGravity(right ? Gravity.CENTER : Gravity.START);
+                cell.name.setText(e.name);
+                cell.getRoot().setOnClickListener(v -> {
+                    picker.dismiss();
+                    setFocus(e);
+                });
+            }
+
+            @Override
+            public int getItemCount() {
+                return entries.size();
+            }
+        };
+        list.setAdapter(pickerAdapter);
         picker.show();
         LightDialog.apply(picker);
     }
@@ -563,10 +676,11 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         }
     }
 
-    /** 左右双列同时渲染：左列工作区、右列回收站（同脚本管理），空区就是空列。 */
+    /** 单区渲染：只提交当前显示区（工作区/回收站页签切换），空位格补足阵列。 */
     private void renderGrid() {
-        workAdapter.submit(visibleFrags(true));
-        recAdapter.submit(visibleFrags(false));
+        adapter.submit(visibleFrags(zoneWork), zoneWork);
+        renderZoneTabs();
+        binding.grid.post(this::applyPad);
         if (loadingFocus) {
             binding.emptyText.setText(R.string.iface_loading);
             binding.emptyText.setVisibility(View.VISIBLE);
@@ -619,10 +733,10 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         renderGrid();
     }
 
-    /** 只在各自区、当前分类可见序列内挪一格；两区同时各挪各的。 */
+    /** 只在当前显示区、当前分类可见序列内挪一格（单区口径，⇄ 仍跨区交换）。 */
     private void reorder(boolean up) {
-        reorderZone(workIds, selWork, up);
-        reorderZone(recIds, selRec, up);
+        if (zoneWork) reorderZone(workIds, selWork, up);
+        else reorderZone(recIds, selRec, up);
         persist();
         renderGrid();
     }
@@ -974,37 +1088,66 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
     private final class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.Holder> {
 
-        private final boolean work;
+        private boolean work;
+        private int pad;
         private List<InterfaceParser.Frag> items = new ArrayList<>();
 
-        ItemAdapter(boolean work) {
-            this.work = work;
+        void submit(List<InterfaceParser.Frag> list, boolean workZone) {
+            items = list;
+            work = workZone;
+            notifyDataSetChanged();
         }
 
-        void submit(List<InterfaceParser.Frag> list) {
-            items = list;
+        void setPad(int pad) {
+            if (this.pad == pad) return;
+            this.pad = pad;
             notifyDataSetChanged();
+        }
+
+        int itemCount() {
+            return items.size();
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            return position < items.size() ? 0 : 1;
         }
 
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(AdapterInterfaceItemBinding.inflate(getLayoutInflater(), parent, false));
+            return new Holder(AdapterBulletCellBinding.inflate(getLayoutInflater(), parent, false));
         }
 
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
+            AdapterBulletCellBinding b = holder.binding;
+            boolean right = position % 2 == 1;
+            b.getRoot().setLayoutDirection(right ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+            if (getItemViewType(position) == 1) {
+                b.getRoot().setBackgroundResource(right ? R.drawable.shape_bullet_cell_empty_right : R.drawable.shape_bullet_cell_empty_left);
+                b.getRoot().setSelected(false);
+                b.getRoot().setOnClickListener(null);
+                b.getRoot().setOnLongClickListener(null);
+                b.cap.setVisibility(View.GONE);
+                b.name.setVisibility(View.GONE);
+                return;
+            }
             InterfaceParser.Frag frag = items.get(position);
             String suffix = "[" + tagOf(frag) + "]";
-            holder.binding.name.setText(frag.label.endsWith(suffix) ? frag.label : frag.label + " " + suffix);
+            b.getRoot().setBackgroundResource(right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
+            b.cap.setVisibility(View.VISIBLE);
+            b.name.setVisibility(View.VISIBLE);
+            b.name.setGravity(right ? Gravity.CENTER : Gravity.START);
+            b.name.setText(frag.label.endsWith(suffix) ? frag.label : frag.label + " " + suffix);
             Set<String> sel = work ? selWork : selRec;
-            holder.binding.getRoot().setSelected(sel.contains(frag.id));
-            holder.binding.getRoot().setOnClickListener(v -> {
+            b.getRoot().setSelected(sel.contains(frag.id));
+            b.getRoot().setOnClickListener(v -> {
                 if (sel.contains(frag.id)) sel.remove(frag.id);
                 else sel.add(frag.id);
                 notifyItemChanged(holder.getBindingAdapterPosition());
             });
-            holder.binding.getRoot().setOnLongClickListener(v -> {
+            b.getRoot().setOnLongClickListener(v -> {
                 showSiteMenu(frag);
                 return true;
             });
@@ -1012,13 +1155,13 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
         @Override
         public int getItemCount() {
-            return items.size();
+            return items.size() + pad;
         }
 
         final class Holder extends RecyclerView.ViewHolder {
-            final AdapterInterfaceItemBinding binding;
+            final AdapterBulletCellBinding binding;
 
-            Holder(AdapterInterfaceItemBinding binding) {
+            Holder(AdapterBulletCellBinding binding) {
                 super(binding.getRoot());
                 this.binding = binding;
             }
