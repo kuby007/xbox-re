@@ -740,6 +740,9 @@ _dic2 = rd('app/src/main/res/layout/dialog_interface_card.xml')
 ck('addZoneTab' in _umc2 and 'AdapterBulletCellBinding' in _umc2 and 'setActivated' in _umc2, 'BULLET-3 卡1 接口管理单区页签 + 子弹头格（焦点格 activated 高亮）')
 ck('@+id/grid' in _dic2 and 'keepRecycler' not in _dic2, 'BULLET-3 卡1 布局改单格区')
 ck('addZoneTab' in _umf and 'AdapterBulletCellBinding' in _umf and 'showRegisteredPicker' in _umf and 'GridLayoutManager(requireActivity(), 2)' in _umf, 'BULLET-4 卡3 站点管理单区页签 + 子弹头格 + 注册接口格子选择弹窗')
+_sa = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java')
+_sal = rd('app/src/mobile/res/layout/adapter_site.xml')
+ck('selector_bullet_cell_mid' in _sa and 'selector_bullet_ring' in _sal and '@+id/health' in _sal, 'BULLET-5 站点切换改子弹头格（圆环标当前站、健康点入圆弧、图标入竖边）')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

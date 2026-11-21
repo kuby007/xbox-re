@@ -3,6 +3,7 @@ package com.fongmi.android.tv.ui.adapter;
 import android.content.res.ColorStateList;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -175,22 +176,36 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         Site item = mItems.get(position);
         boolean blocked = SiteBlockSetting.isBlocked(item);
         boolean on = block || !search || change;
-        boolean singleColumn = column == 1;
+        // 子弹头格：按列位选背景（左列左圆右平 / 右列右圆左平 / 中列双平），右列整格镜像；
+        // 圆环（根 selected）标当前站点，activated 底标当前站点/屏蔽态，健康点在圆弧区内，
+        // 搜索/换源图标改在格内竖边端显示（不再限单列）。
+        int span = Math.max(1, column);
+        int col = position % span;
+        boolean right = span > 1 && col == span - 1;
+        boolean mid = span > 2 && col != 0 && !right;
+        View root = holder.binding.getRoot();
+        root.setBackgroundResource(mid ? R.drawable.selector_bullet_cell_mid : right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
+        root.setLayoutDirection(right ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        root.setSelected(!block && item.isSelected());
+        root.setActivated(block ? blocked : item.isSelected());
+        root.setEnabled(on);
+        holder.binding.text.setGravity(right || mid ? Gravity.CENTER : Gravity.START);
         holder.binding.text.setText(NameCleaner.clean(item.getName()));
         holder.binding.health.setBackgroundTintList(ColorStateList.valueOf(SiteHealthStore.getColor(item)));
         holder.binding.text.setEnabled(on);
         holder.binding.text.setFocusable(on);
-        holder.binding.text.setSelected(block ? blocked : on && item.isSelected());
         holder.binding.text.setAlpha(block && blocked ? 0.55f : 1.0f);
         holder.binding.health.setAlpha(block && blocked ? 0.55f : 1.0f);
         holder.binding.search.setImageResource(getSearchIcon(item));
         holder.binding.change.setImageResource(getChangeIcon(item));
-        holder.binding.search.setVisibility(!block && search && singleColumn ? View.VISIBLE : View.GONE);
-        holder.binding.change.setVisibility(!block && change && singleColumn ? View.VISIBLE : View.GONE);
+        holder.binding.search.setVisibility(!block && search ? View.VISIBLE : View.GONE);
+        holder.binding.change.setVisibility(!block && change ? View.VISIBLE : View.GONE);
         holder.binding.text.setOnClickListener(v -> listener.onTextClick(item));
+        root.setOnClickListener(v -> listener.onTextClick(item));
         holder.binding.search.setOnClickListener(v -> listener.onSearchClick(position, item));
         holder.binding.change.setOnClickListener(v -> listener.onChangeClick(position, item));
         holder.binding.text.setOnLongClickListener(v -> listener.onTextLongClick(holder));
+        root.setOnLongClickListener(v -> listener.onTextLongClick(holder));
         holder.binding.search.setOnLongClickListener(v -> listener.onSearchLongClick(item));
         holder.binding.change.setOnLongClickListener(v -> listener.onChangeLongClick(item));
     }

@@ -1,56 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 站点切换条目 = 子弹头格子：圆头 cap 区放当前站点圆环 + 健康点（圆弧内角标），
+     名称居中段，搜索/换源图标在竖边端格内。左右/中列背景与方向由 SiteAdapter 按列位设置。 -->
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="47dp"
+    android:background="@drawable/selector_bullet_cell_left"
     android:gravity="center_vertical"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    android:paddingStart="5dp"
+    android:paddingEnd="6dp">
 
-    <View
-        android:id="@+id/health"
-        android:layout_width="8dp"
-        android:layout_height="8dp"
-        android:layout_marginEnd="8dp"
-        android:background="@drawable/shape_site_health" />
+    <FrameLayout
+        android:layout_width="26dp"
+        android:layout_height="26dp">
 
-    <com.google.android.material.button.MaterialButton
+        <View
+            android:id="@+id/ring"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:background="@drawable/selector_bullet_ring"
+            android:duplicateParentState="true" />
+
+        <View
+            android:id="@+id/health"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/shape_site_health" />
+    </FrameLayout>
+
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/text"
-        style="?attr/materialButtonOutlinedStyle"
         android:layout_width="0dp"
-        android:layout_height="40dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="7dp"
         android:layout_weight="1"
         android:ellipsize="end"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
         android:singleLine="true"
         android:textColor="@color/dialog_outlined_button_text"
-        android:textSize="12sp"
-        app:backgroundTint="@color/dialog_outlined_button_bg"
-        app:cornerRadius="20dp"
-        app:strokeColor="@color/dialog_outlined_button_stroke"
+        android:textSize="13sp"
         tools:text="泥巴" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/search"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:src="@drawable/ic_site_search"
+        android:padding="5dp"
         app:tint="@color/dialog_outlined_button_text" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/change"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:src="@drawable/ic_site_change"
+        android:padding="5dp"
         app:tint="@color/dialog_outlined_button_text" />
-
 </androidx.appcompat.widget.LinearLayoutCompat>
