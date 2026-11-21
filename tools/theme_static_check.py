@@ -1040,6 +1040,16 @@ _p27 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingFragment
 ck("SiteDialog.create().change().show(this)" in _p27, "P-27 设置页站点切换必须与首页同款调用（只 change）")
 ck("SiteDialog.create().search()" not in _p27, "P-27 设置页不得再开 search 模式的站点弹窗")
 
+# P-28（用户 2026-11-22 令）：设置/直播小房子的直播源切换套用订阅切换弹窗形态（LiveSheetDialog）
+_p28 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/LiveSheetDialog.java")
+ck(os.path.exists(os.path.join(root, "app/src/mobile/java/com/fongmi/android/tv/ui/dialog/LiveSheetDialog.java")), "P-28 LiveSheetDialog 类必须存在")
+ck(os.path.exists(os.path.join(root, "app/src/mobile/res/layout/dialog_live_sheet.xml")), "P-28 dialog_live_sheet.xml 必须存在")
+ck("@string/live_source_select" in rd("app/src/mobile/res/layout/dialog_live_sheet.xml"), "P-28 标题必须是 选择直播源")
+ck("LiveSheetDialog.create().show(this)" in rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingFragment.java"), "P-28 设置页小房子必须改开 LiveSheetDialog")
+ck("getBootIcon" in _p28 and "getPassIcon" in _p28, "P-28 boot/pass 两钮必须保留在格子竖边端")
+ck("Setting.getSiteColumn" in _p28, "P-28 列数必须共用 site_column")
+ck("LiveDialog.show(this)" not in rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingFragment.java"), "P-28 设置页不得再开旧 LiveDialog")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

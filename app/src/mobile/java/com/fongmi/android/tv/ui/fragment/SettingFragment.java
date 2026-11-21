@@ -33,7 +33,7 @@ import com.fongmi.android.tv.ui.dialog.AppearanceDialog;
 import com.fongmi.android.tv.ui.dialog.ChoiceDialog;
 import com.fongmi.android.tv.ui.dialog.ConfigDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
-import com.fongmi.android.tv.ui.dialog.LiveDialog;
+import com.fongmi.android.tv.ui.dialog.LiveSheetDialog;
 import com.fongmi.android.tv.ui.dialog.RestoreDialog;
 import com.fongmi.android.tv.ui.dialog.BackupProgressDialog;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
@@ -231,7 +231,9 @@ public class SettingFragment extends BaseFragment implements ConfigListener, Sit
     }
 
     private void onLiveHome(View view) {
-        LiveDialog.show(this);
+        // 直播源切换套用订阅切换弹窗形态（用户定版）：LiveSheetDialog（标题/眼睛/列钮/子弹头格子）；
+        // 播放器内的 LiveDialog 玻璃版是播放器上层，保持不动。
+        LiveSheetDialog.create().show(this);
     }
 
     private void onVodHistory(View view) {
