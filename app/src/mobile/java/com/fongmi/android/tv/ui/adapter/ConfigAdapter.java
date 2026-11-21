@@ -19,6 +19,7 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
     private final OnClickListener listener;
     private List<Config> mItems;
     private boolean readOnly;
+    private int listType;
 
     public ConfigAdapter(OnClickListener listener) {
         this.listener = listener;
@@ -43,6 +44,7 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
     }
 
     public ConfigAdapter addAll(int type, Config current) {
+        listType = type;
         mItems = Config.getAll(type);
         String currentUrl = current == null ? null : current.getUrl();
         if (!readOnly && !TextUtils.isEmpty(currentUrl)) mItems.removeIf(item -> TextUtils.equals(item.getUrl(), currentUrl));
@@ -76,8 +78,9 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
         holder.binding.text.setOnClickListener(v -> listener.onTextClick(item));
         holder.binding.delete.setVisibility(readOnly ? View.GONE : View.VISIBLE);
         holder.binding.delete.setOnClickListener(v -> listener.onDeleteClick(item));
-        // 脚本文件夹接口才显示编辑入口（含只读的历史选择弹窗）
-        holder.binding.edit.setVisibility(LocalScriptSource.isStoreUrl(item.getUrl()) ? View.VISIBLE : View.INVISIBLE);
+        // 管理入口：点播列表全量显示（点击按接口种类落到对应管理卡并定位该接口）；
+        // 直播/壁纸列表沿用旧口径——只有脚本文件夹接口才显示
+        holder.binding.edit.setVisibility(listType == 0 || LocalScriptSource.isStoreUrl(item.getUrl()) ? View.VISIBLE : View.INVISIBLE);
         holder.binding.edit.setOnClickListener(v -> listener.onEditClick(item));
     }
 

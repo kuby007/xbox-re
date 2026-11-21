@@ -185,7 +185,26 @@ public final class ScriptManageCardFragment extends Fragment {
         binding.bacRecycler.setAdapter(bacAdapter);
         buildRows();
         applyColumnLayout();
+        adoptScriptFocus();
         bindState();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && binding != null) adoptScriptFocus();
+    }
+
+    /** 外部入口定位：宿主指定了脚本文件夹且已登记时，当前文件夹切到它。 */
+    private void adoptScriptFocus() {
+        UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+        if (shell == null || TextUtils.isEmpty(shell.scriptFocusDir())) return;
+        String dir = shell.scriptFocusDir();
+        if (dir.equals(currentDir) || !LocalScriptSource.dirs().contains(dir)) return;
+        currentDir = dir;
+        keepSel.clear();
+        bacSel.clear();
+        if (binding != null) bindState();
     }
 
     private void initEvent() {

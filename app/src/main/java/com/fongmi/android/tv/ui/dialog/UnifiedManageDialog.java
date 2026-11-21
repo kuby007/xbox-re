@@ -56,6 +56,8 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
     private final java.util.List<String> localizeQueue = new java.util.ArrayList<>();
     /** 焦点接口 url：切卡时带过去（卡1 焦点 / 卡3 管理对象经它同步）。 */
     private String focusUrl;
+    /** 脚本文件夹定位：外部入口（切换列表编辑键 / 点播导入脚本 / 切站编辑）指定卡2 打开时聚焦的文件夹。 */
+    private String scriptFocusDir;
 
     /** 接口管理卡「加入本地」：把接口 url 攒进本地化候选队列（不自动跳卡）。 */
     public void enqueueLocalize(java.util.List<String> urls) {
@@ -77,15 +79,38 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
         return focusUrl;
     }
 
+    /** 记录脚本文件夹定位（卡2 消费）。 */
+    public void setScriptFocusDir(String dir) {
+        scriptFocusDir = dir;
+    }
+
+    /** 当前脚本文件夹定位（可能为 null：未指定）。 */
+    public String scriptFocusDir() {
+        return scriptFocusDir;
+    }
+
     public static void show(FragmentActivity activity, int card, Runnable callback) {
+        show(activity, card, null, null, callback);
+    }
+
+    /**
+     * 带定位的打开：focusUrl 把卡1/卡3 精确落到该接口，scriptDir 把卡2 精确落到
+     * 该脚本文件夹（切换列表的行内管理键、点播导入脚本、切站编辑都走这里）。
+     * 定位必须在 show 之前写入字段——子卡在 show 期间就完成首帧初始化。
+     */
+    public static void show(FragmentActivity activity, int card, String focusUrl, String scriptDir, Runnable callback) {
         UnifiedManageDialog existing = find(activity);
         if (existing != null) {
+            if (focusUrl != null) existing.setFocusUrl(focusUrl);
+            if (scriptDir != null) existing.setScriptFocusDir(scriptDir);
             existing.switchTo(card);
             return;
         }
         UnifiedManageDialog dialog = new UnifiedManageDialog();
         dialog.initialCard = card;
         dialog.closeCallback = callback;
+        dialog.focusUrl = focusUrl;
+        dialog.scriptFocusDir = scriptDir;
         dialog.show(activity.getSupportFragmentManager(), "UnifiedManageDialog");
     }
 

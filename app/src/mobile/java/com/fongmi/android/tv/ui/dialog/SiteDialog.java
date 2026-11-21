@@ -173,11 +173,13 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         binding.edit.setOnClickListener(v -> onEditScript());
     }
 
-    /** 关闭切站弹窗并打开脚本管理弹窗。 */
+    /** 关闭切站弹窗并打开脚本管理卡：当前接口是脚本文件夹接口时，定位到它的文件夹。 */
     private void onEditScript() {
         final FragmentActivity activity = requireActivity();
+        String current = VodConfig.getUrl();
+        String dir = LocalScriptSource.isStoreUrl(current) ? LocalScriptSource.dirOfUrl(current) : null;
         dismiss();
-        App.post(() -> UnifiedManageDialog.show(activity, UnifiedManageDialog.CARD_SCRIPT, null), 100);
+        App.post(() -> UnifiedManageDialog.show(activity, UnifiedManageDialog.CARD_SCRIPT, null, dir, null), 100);
     }
 
     /** 通用「重新加载当前配置」：脚本文件夹 json 会先重扫再解析，普通 http 源也会重新拉一次 */

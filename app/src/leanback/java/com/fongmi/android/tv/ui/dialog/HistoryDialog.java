@@ -4,6 +4,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.api.CatSource;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.api.config.WallConfig;
@@ -92,12 +93,20 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
     }
 
 
-    /** 关闭历史列表并打开脚本管理弹窗。 */
+    /** 关闭历史列表并打开统一管理卡：按接口种类落卡并定位——脚本文件夹→脚本卡定文件夹、猫源→接口卡定接口、影视源→站点管理卡定接口。 */
     @Override
     public void onEditClick(Config item) {
         FragmentActivity activity = requireActivity();
+        String url = item.getUrl();
         dismiss();
-        App.post(() -> UnifiedManageDialog.show(activity, UnifiedManageDialog.CARD_SCRIPT, null), 100);
+        App.post(() -> {
+            if (LocalScriptSource.isStoreUrl(url))
+                UnifiedManageDialog.show(activity, UnifiedManageDialog.CARD_SCRIPT, null, LocalScriptSource.dirOfUrl(url), null);
+            else if (CatSource.isBundle(url))
+                UnifiedManageDialog.show(activity, UnifiedManageDialog.CARD_INTERFACE, url, null, null);
+            else
+                UnifiedManageDialog.show(activity, UnifiedManageDialog.CARD_LOCALIZE, url, null, null);
+        }, 100);
     }
 
     @Override

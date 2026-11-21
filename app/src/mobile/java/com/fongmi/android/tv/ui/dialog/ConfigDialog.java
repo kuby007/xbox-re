@@ -189,7 +189,7 @@ public class ConfigDialog extends BaseAlertDialog {
         binding.url.setSelection(binding.url.getText().length());
     }
 
-    /** 关闭新增点播弹窗并打开脚本管理弹窗。 */
+    /** 关闭新增点播弹窗并打开脚本管理卡：导入脚本与具体接口无关，焦点用卡2 默认（第一个脚本文件夹），不做定位。 */
     private void onImportScript() {
         FragmentActivity activity = requireActivity();
         dismiss();

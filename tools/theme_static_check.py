@@ -670,6 +670,15 @@ ck(_smf.count('LightDialog.apply') >= 3 and _umr2.count('LightDialog.apply') >= 
 ck('showSiteMenu' in _umf and 'loadSite' in _umf and 'switchToLocalized' in _umf and 'showSingle' in _umf, 'R-4 卡3 站点长按菜单/加载站点/切换本地化/单仓添加在位')
 ck('showLocalizeDialog' in _umf and 'um_execute_localize' in rd('app/src/main/res/layout/dialog_interface_path.xml'), 'R-4 本地化设置与执行同弹窗')
 ck(_umf.count('LightDialog.apply') >= 2, 'R-4 卡3 新菜单同格 LightDialog.apply 收尾')
+_umdlg = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/UnifiedManageDialog.java')
+ck('scriptFocusDir' in _umdlg and 'setScriptFocusDir' in _umdlg, 'R-6 宿主带脚本文件夹定位（show 前写入字段）')
+_hm6 = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/HistoryDialog.java')
+_hl6 = rd('app/src/leanback/java/com/fongmi/android/tv/ui/dialog/HistoryDialog.java')
+ck('CARD_LOCALIZE' in _hm6 and 'CARD_INTERFACE' in _hm6 and 'dirOfUrl' in _hm6 and 'CARD_LOCALIZE' in _hl6 and 'CARD_INTERFACE' in _hl6 and 'dirOfUrl' in _hl6, 'R-6 切换列表管理键按种类落卡定位（双 flavor）')
+_cam6 = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java')
+_cal6 = rd('app/src/leanback/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java')
+ck('listType == 0' in _cam6 and 'listType == 0' in _cal6, 'R-6 点播切换列表全量显示管理键（双 flavor）')
+ck('adoptScriptFocus' in _smf and _smf.count('public void onHiddenChanged') == 1, 'R-6 脚本卡消费文件夹定位')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
