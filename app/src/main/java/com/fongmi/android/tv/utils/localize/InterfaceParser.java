@@ -92,7 +92,7 @@ public final class InterfaceParser {
         if (sites == null) return;
         for (int i = 0; i < sites.length(); i++) {
             JSONObject site = sites.optJSONObject(i);
-            if (site == null) continue;
+            if (site == null || site.length() == 0) continue;
             Frag frag = new Frag();
             frag.kind = KIND_SITE;
             frag.json = site;
@@ -112,7 +112,7 @@ public final class InterfaceParser {
         if (lives == null) return;
         for (int i = 0; i < lives.length(); i++) {
             JSONObject live = lives.optJSONObject(i);
-            if (live == null) continue;
+            if (live == null || live.length() == 0) continue;
             Frag frag = new Frag();
             frag.kind = KIND_LIVE;
             frag.json = live;

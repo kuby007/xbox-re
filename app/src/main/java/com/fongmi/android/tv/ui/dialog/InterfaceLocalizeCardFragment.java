@@ -35,6 +35,7 @@ import com.fongmi.android.tv.databinding.DialogInterfaceManageBinding;
 import com.fongmi.android.tv.databinding.DialogInterfacePathBinding;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.utils.FileChooser;
+import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.localize.InterfaceParser;
@@ -378,7 +379,9 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         cat = "全部";
         selWork.clear();
         selRec.clear();
-        workState = InterfaceWorkState.load(entry.url);
+        // 脚本文件夹接口不吃工作状态覆盖层：分区以脚本扫描.json 本身为准（与脚本卡同源），
+        // 每次进入都按 store 现状对账，改动经 persist 直写回 store，不留影子状态
+        workState = LocalScriptSource.isStoreUrl(entry.url) ? new InterfaceWorkState() : InterfaceWorkState.load(entry.url);
         parsed = parsedCache.get(entry.url);
         loadFailed = false;
         reconcile();
@@ -434,12 +437,35 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
     private void persist() {
         if (focus == null || workState == null || parsed == null) return;
+        if (LocalScriptSource.isStoreUrl(focus.url)) {
+            persistToStore();
+            return;
+        }
         workState.work = new ArrayList<>(workIds);
         workState.rec = new ArrayList<>(recIds);
         workState.initialized = true;
         workState.save(focus.url);
         // 本地包同脚本口径：工作区/回收站划分与编辑即时写回包内 JSON（黑名单进 sites_bac/lives_bac）
         if (LocalizeEngine.isPackageFile(focus.url) && rewritePackageInPlace()) rewrittenPackageUrl = focus.url;
+    }
+
+    /** 脚本文件夹接口的分区与编辑直写回脚本扫描.json（LocalScriptSource.save，与脚本卡同一份数据）。 */
+    private void persistToStore() {
+        String dir = LocalScriptSource.dirOfUrl(focus.url);
+        if (dir.isEmpty()) return;
+        List<JSONObject> sites = new ArrayList<>();
+        List<JSONObject> bac = new ArrayList<>();
+        for (String id : workIds) {
+            InterfaceParser.Frag frag = parsed.frag(id);
+            if (frag != null && InterfaceParser.KIND_SITE.equals(frag.kind)) sites.add(effJson(frag));
+        }
+        for (String id : recIds) {
+            InterfaceParser.Frag frag = parsed.frag(id);
+            if (frag != null && InterfaceParser.KIND_SITE.equals(frag.kind)) bac.add(effJson(frag));
+        }
+        LocalScriptSource.save(dir, sites, bac);
+        // 正在用这个脚本包时，关卡按既有机制重载生效
+        if (focus.url.equals(VodConfig.getUrl())) rewrittenPackageUrl = focus.url;
     }
 
     private JSONObject effJson(InterfaceParser.Frag frag) {
