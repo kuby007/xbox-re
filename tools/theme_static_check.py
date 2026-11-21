@@ -762,6 +762,9 @@ _ia = rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/ImportActivity.j
 ck(_mani.count('android.intent.action.SEND') == 1, 'FIX-SHARE 手机清单 SEND 只剩总门一个组件（分享面板不再出现两个同名入口）')
 ck('UrlUtil.convert(raw)' in _si, 'FIX-SHARE findSite 同时比对 convert 改写后的站点地址（分享脚本能切到新站点）')
 ck('VideoActivity.push' in _ia and 'Sniffer.getUrl' in _ia, 'FIX-SHARE 总门接管文本分诊（网址推送播放/其余转交海阔）')
+_cwv = rd('app/src/main/java/com/fongmi/android/tv/ui/custom/CustomWallView.java')
+ck('applyWindowBackdrop' in _cwv and 'setBackgroundDrawable' in _cwv, 'FIX-WALL 窗口底色按壁纸代表色兜底（手势区不再露主题白条）')
+ck('scheme="magnet"' not in _mani.split('HkPageActivity')[1].split('</activity>')[0], 'FIX-SHARE 海阔页摘除 magnet/ed2k 外部入口（与首页重复申报，只留首页推送播放一个门）')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

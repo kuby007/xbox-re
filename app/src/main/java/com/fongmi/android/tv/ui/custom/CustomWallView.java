@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.custom;
 
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -10,6 +11,7 @@ import android.net.Uri;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
+import android.view.Window;
 import android.widget.FrameLayout;
 
 import androidx.activity.ComponentActivity;
@@ -96,7 +98,26 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
         long start = System.currentTimeMillis();
         stop();
         load();
+        applyWindowBackdrop();
         SpiderDebug.log("startup", "wall refresh cost=%sms", System.currentTimeMillis() - start);
+    }
+
+    /**
+     * 窗口底色兜底：图片壁纸下壁纸层没有盖满手势区时，露出的窗口底色是主题白，
+     * 屏幕底部会出现一条白条（雾蓝极简/纯白因底色与壁纸接近看不出来，其余壁纸都露）。
+     * 把窗口底色刷成当前壁纸的代表色，露出的区域与壁纸融为一体。
+     */
+    private void applyWindowBackdrop() {
+        if (!(getContext() instanceof Activity)) return;
+        Window window = ((Activity) getContext()).getWindow();
+        if (window == null) return;
+        int wall = Setting.getWall();
+        int type = Setting.getWallType();
+        int color;
+        if (isGreen(wall, type)) color = 0xFF45AF7E;
+        else if (type == TYPE_RES) color = Setting.getBuiltInWallColor(wall);
+        else color = DEFAULT_WALL_COLOR;
+        window.setBackgroundDrawable(new ColorDrawable(color));
     }
 
     private boolean isReady() {
@@ -164,6 +185,7 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
         else if (isGreen(wall, type)) binding.image.setImageResource(R.drawable.wallpaper_1);
         else if (cache != null) binding.image.setImageDrawable(cache);
         else binding.image.setImageDrawable(new ColorDrawable(DEFAULT_WALL_COLOR));
+        applyWindowBackdrop();
     }
 
     private int getDesignResId(int wall) {
