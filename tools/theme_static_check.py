@@ -1035,10 +1035,13 @@ _p26 = rd("app/src/main/res/layout/dialog_script_url.xml")
 ck(_p26.count('android:minWidth="0dp"') >= 4, "P-26 四个按钮都必须 minWidth=0（默认 88dp 会把四钮撑出弹窗）")
 ck(_p26.count('android:paddingStart="14dp"') >= 4, "P-26 四个按钮横向内距统一 14dp 贴文字")
 
-# P-27（用户 2026-11-22 令）：设置/点播的站点切换直接用首页同款（不开 search 模式）
+# P-27/P-30（用户 2026-11-22 令 + 03:37 修正）：两个站点切换弹窗统一为 search+change——
+# 统一的方向被用户修正：不是砍掉设置页的 search，而是两边都保留列表里的搜索/换源两个开关。
 _p27 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingFragment.java")
-ck("SiteDialog.create().change().show(this)" in _p27, "P-27 设置页站点切换必须与首页同款调用（只 change）")
-ck("SiteDialog.create().search()" not in _p27, "P-27 设置页不得再开 search 模式的站点弹窗")
+_p30 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
+ck("SiteDialog.create().search().change().show(this)" in _p27, "P-30 设置页站点切换必须 search+change（两开关都保留）")
+ck("SiteDialog.create().search().change().show(this)" in _p30, "P-30 首页站点切换必须 search+change（与设置页统一）")
+ck("SiteDialog.create().change().show(this)" not in _p30, "P-30 首页不得再用只 change 的阉割调用")
 
 # P-28（用户 2026-11-22 令）：设置/直播小房子的直播源切换套用订阅切换弹窗形态（LiveSheetDialog）
 _p28 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/LiveSheetDialog.java")

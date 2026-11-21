@@ -362,7 +362,9 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     }
 
     private void onSite(View view) {
-        SiteDialog.create().change().show(this);
+        // 两个站点切换弹窗统一（用户定版，修正 P-27）：首页与设置页同为 search+change，
+        // 列表里搜索开关与换源开关两个都保留，不许丢。
+        SiteDialog.create().search().change().show(this);
     }
 
     private boolean reloadConfig(View view) {
