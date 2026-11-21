@@ -1002,6 +1002,22 @@ for _frag in ("InterfaceManageCardFragment", "ScriptManageCardFragment", "Interf
     _u = _fj.index("ic_player_button_up"); _s = _fj.index("ic_script_swap"); _d = _fj.index("ic_player_button_down")
     ck(_u < _s < _d, f"P-23 {_frag} 图标顺序必须 上移｜交换｜下移")
 
+# P-24（用户 2026-11-22 令）：批量本地化与站点管理共用同一本地化设置弹窗、值互通；停止钮即时生效
+_p24_dlg = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/LocalizeSettingDialog.java")
+ck("LocalizeSetting.setPath" in _p24_dlg and "LocalizeSetting.setRefreshMode" in _p24_dlg
+   and "LocalizeSetting.setLiveSnapshot" in _p24_dlg and "LocalizeSetting.setWarmAll" in _p24_dlg,
+   "P-24 共用设置弹窗必须读写 LocalizeSetting 四项全局值")
+_p24_card3 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java")
+ck("LocalizeSettingDialog.show" in _p24_card3, "P-24 卡3 必须走共用设置弹窗")
+_p24_batch = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceBatchDialog.java")
+ck("LocalizeSettingDialog.show" in _p24_batch, "P-24 批量本地化必须有同一设置弹窗入口")
+_p24_blay = rd("app/src/main/res/layout/dialog_interface_batch.xml")
+ck('android:id="@+id/settingsBtn"' in _p24_blay, "P-24 批量弹窗标题行必须有设置钮")
+_p24_eng = rd("app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeEngine.java")
+ck("private void awaitWarm" in _p24_eng and "control.stopped" in _p24_eng[_p24_eng.index("private void awaitWarm"):],
+   "P-24 预热等待必须轮询终止信号（停止不等满预热超时）")
+ck(_p24_eng.count('return fail("已终止")') >= 3, "P-24 引擎终止检查点：spider 前/逐站/发布前至少三处")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

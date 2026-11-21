@@ -37,6 +37,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -251,6 +252,7 @@ public final class LocalizeEngine {
             if (!staging.mkdirs()) return fail("暂存目录创建失败");
             warmPool = Executors.newCachedThreadPool();
 
+            if (!control.await()) return fail("已终止");
             String spiderBase = parsed.spiderRaw;
             String spiderEdit = state.edits.get(InterfaceWorkState.spiderId());
             if (spiderEdit != null && !TextUtils.isEmpty(spiderEdit.trim())) spiderBase = spiderEdit.trim();
@@ -274,6 +276,8 @@ public final class LocalizeEngine {
                 }
             }
 
+            // 发布前最后一道终止检查：在最后一个站点处理中按的停止，不能把包照常发出去
+            if (!control.await()) return fail("已终止");
             JSONObject product = new JSONObject(parsed.text);
             if (!TextUtils.isEmpty(parsed.spiderRaw)) product.put("spider", productSpider);
             String logoLocal = processLogo(parsed.root.optString("logo", ""));
@@ -547,11 +551,28 @@ public final class LocalizeEngine {
             } catch (Throwable ignored) {
             }
         });
-        try {
-            future.get(WARM_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            future.cancel(true);
+        awaitWarm(future);
+    }
+
+    /** 等待预热完成：200ms 一片轮询，终止信号一到立刻取消预热任务返回——停止钮不等满 20 秒预热超时。 */
+    private void awaitWarm(Future<?> future) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WARM_TIMEOUT_SECONDS);
+        while (System.nanoTime() < deadline) {
+            if (control.stopped) {
+                future.cancel(true);
+                return;
+            }
+            try {
+                future.get(200, TimeUnit.MILLISECONDS);
+                return;
+            } catch (TimeoutException e) {
+                // 未完成：继续轮询下一片
+            } catch (Exception e) {
+                future.cancel(true);
+                return;
+            }
         }
+        future.cancel(true);
     }
 
     /** JS 收割：主文件按 fetch 名精确对号（全量快照），同目录新模块按预热差分归属本机。 */
@@ -695,11 +716,7 @@ public final class LocalizeEngine {
                 } catch (Throwable ignored) {
                 }
             });
-            try {
-                future.get(WARM_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            } catch (Exception e) {
-                future.cancel(true);
-            }
+            awaitWarm(future);
             if (api.contains(".js")) harvestJs(api, rawApi, jsBefore, out, "api");
             if (api.contains(".py")) harvestPy(api, rawApi, pyBefore, out, "api");
         }

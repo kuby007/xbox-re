@@ -915,42 +915,13 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     // ---------------------------------------------------------------- 本地化设置 + 执行（同一个弹窗）
 
     private void showLocalizeDialog() {
-        DialogInterfacePathBinding path = DialogInterfacePathBinding.inflate(getLayoutInflater());
-        path.path.setText(LocalizeSetting.getPath());
-        path.liveSnapshot.setChecked(LocalizeSetting.isLiveSnapshot());
-        path.warmAll.setChecked(LocalizeSetting.isWarmAll());
-        final int[] mode = {LocalizeSetting.getRefreshMode()};
-        final Runnable[] renderMode = new Runnable[1];
-        renderMode[0] = () -> {
-            path.modeRow.removeAllViews();
-            String[] labels = {getString(R.string.iface_mode_overwrite), getString(R.string.iface_mode_save_as)};
-            for (int i = 0; i < labels.length; i++) {
-                final int m = i;
-                MaterialButton chip = makeChip(labels[i], mode[0] == i, false);
-                chip.setOnClickListener(v -> {
-                    mode[0] = m;
-                    renderMode[0].run();
-                });
-                path.modeRow.addView(chip);
-            }
-        };
-        renderMode[0].run();
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
-                .setView(path.getRoot())
-                .create();
-        path.negative.setOnClickListener(v -> dialog.dismiss());
-        path.positive.setOnClickListener(v -> {
-            LocalizeSetting.setPath(path.path.getText() == null ? "" : path.path.getText().toString());
-            LocalizeSetting.setRefreshMode(mode[0]);
-            LocalizeSetting.setLiveSnapshot(path.liveSnapshot.isChecked());
-            LocalizeSetting.setWarmAll(path.warmAll.isChecked());
+        // 与批量本地化共用同一设置弹窗（LocalizeSettingDialog），值落在 LocalizeSetting 全局键、两边互通；
+        // 设置与执行放一起：保存后立即按当前工作区/回收站划分执行本地化
+        LocalizeSettingDialog.show(requireActivity(), R.string.um_execute_localize, () -> {
             packages = LocalizeEngine.scanPackages();
             renderDetail();
-            dialog.dismiss();
-            // 设置与执行放一起：保存设置后立即按当前工作区/回收站划分执行本地化
             runLocalize();
         });
-        dialog.show();
     }
 
     // ---------------------------------------------------------------- 通用

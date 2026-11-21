@@ -141,6 +141,10 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
 
     @Override
     protected void initEvent() {
+        // 设置与站点管理卡的本地化设置共用同一弹窗、同一份全局值（LocalizeSetting），改哪边都互通
+        binding.settingsBtn.setOnClickListener(v -> {
+            if (!running) LocalizeSettingDialog.show(requireActivity(), R.string.iface_save, null);
+        });
         binding.leftBtn.setOnClickListener(v -> {
             if (!running) {
                 dismiss();
