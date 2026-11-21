@@ -355,7 +355,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
                 cell.getRoot().setSelected(focus != null && e.url.equals(focus.url));
                 // 焦点处理与三卡格子一致：当前管理接口格 activated 高亮
                 cell.getRoot().setActivated(focus != null && e.url.equals(focus.url));
-                cell.name.setGravity(right ? Gravity.END : Gravity.START);
+                cell.name.setGravity(right ? Gravity.RIGHT : Gravity.LEFT);
                 cell.name.setText(e.name);
                 cell.getRoot().setOnClickListener(v -> {
                     picker.dismiss();
@@ -1174,7 +1174,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             b.getRoot().setBackgroundResource(right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
             b.cap.setVisibility(View.VISIBLE);
             b.name.setVisibility(View.VISIBLE);
-            b.name.setGravity(right ? Gravity.END : Gravity.START);
+            b.name.setGravity(right ? Gravity.RIGHT : Gravity.LEFT);
             b.name.setText(frag.label.endsWith(suffix) ? frag.label : frag.label + " " + suffix);
             Set<String> sel = work ? selWork : selRec;
             b.getRoot().setSelected(sel.contains(frag.id));

@@ -694,7 +694,7 @@ public final class InterfaceManageCardFragment extends Fragment {
             b.getRoot().setActivated(e.url.equals(focusUrl));
             b.cap.setVisibility(View.VISIBLE);
             b.name.setVisibility(View.VISIBLE);
-            b.name.setGravity(right ? Gravity.END : Gravity.START);
+            b.name.setGravity(right ? Gravity.RIGHT : Gravity.LEFT);
             b.name.setText(e.name);
             b.getRoot().setOnClickListener(v -> onItemClick(e));
             b.getRoot().setOnLongClickListener(v -> {

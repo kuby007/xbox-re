@@ -114,7 +114,8 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
         root.setSelected(isCurrent);
         root.setActivated(isCurrent);
         root.setOnClickListener(v -> listener.onTextClick(item));
-        holder.binding.text.setGravity(right ? Gravity.END : Gravity.START);
+        // 绝对 LEFT/RIGHT：纯数字名会继承 RTL 镜像方向翻转 END（见 SiteAdapter 注），对齐须与内容无关
+        holder.binding.text.setGravity(right ? Gravity.RIGHT : Gravity.LEFT);
         holder.binding.text.setText(item.getDisplayName());
         holder.binding.text.setOnClickListener(v -> listener.onTextClick(item));
         // 编辑/删除钮受弹窗眼睛钮总控（默认隐藏）；删除另受 readOnly 限制。

@@ -836,7 +836,7 @@ ck('android:layout_height="40dp"' in _sdl, "P-5 搜索行未降高（应 40dp �
 ck("dp2px(10), ResUtil.dp2px(4)" in _sd, "P-5 分类 chip 未收紧（内边距应 10/4）")
 _sa = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java")
 ck("ring.setVisibility" in _sa and "View.INVISIBLE" in _sa, "P-5 空心环未取消（圆环只应出现在当前站点行）")
-ck("Gravity.END : mid" in _sa, "P-5 站点文字右列未靠右")
+ck("Gravity.RIGHT : mid" in _sa, "P-5 站点文字右列未靠右（绝对 RIGHT，P-20 修订）")
 _asl = rd("app/src/mobile/res/layout/adapter_site.xml")
 ck('android:layout_gravity="end|center_vertical"' in _asl, "P-5 健康点未独立垂直居中于圆头区")
 _hdl = rd("app/src/mobile/res/layout/dialog_history.xml")
@@ -846,7 +846,7 @@ _acl = rd("app/src/mobile/res/layout/adapter_config.xml")
 ck('android:id="@+id/ring"' not in _acl, "P-6 订阅条目圆环未取消（当前项靠 activated 高亮底）")
 _ca = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java")
 ck("listType == 2" in _ca and "removeIf" in _ca, "P-8b 点播/直播当前订阅应入列（仅壁纸维持剔除当前项）")
-ck("Gravity.END : Gravity.START" in _ca, "P-6 订阅文字右列未靠右")
+ck("Gravity.RIGHT : Gravity.LEFT" in _ca, "P-6 订阅文字右列未靠右（绝对 RIGHT，P-20 修订）")
 
 # P-7/8a/9（修改点7/8a/9）：统一卡三卡工具行七钮 + 关闭钮统一 + 卡2/3单击焦点 + 卡3三钮改名
 for _cf, _nm in (("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java", "卡1"),
@@ -919,7 +919,7 @@ for _f17, _tag17 in (("app/src/main/java/com/fongmi/android/tv/ui/dialog/Interfa
                      ("app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java", "卡2"),
                      ("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java", "卡3")):
     _s17 = rd(_f17)
-    ck("right ? Gravity.END : Gravity.START" in _s17, f"P-17 {_tag17} 格子文字未统一左列靠左/右列靠右")
+    ck("right ? Gravity.RIGHT : Gravity.LEFT" in _s17, f"P-17 {_tag17} 格子文字未统一左列靠左/右列靠右（绝对对齐）")
     ck("right ? Gravity.CENTER : Gravity.START" not in _s17, f"P-17 {_tag17} 格子右列不得再居中")
 
 # P-18（构建修复 run 44932255242 教训）：主 strings.xml 不得有同名 <string> 重复定义（资源合并器直接失败）
@@ -952,6 +952,20 @@ for _dp, _dn, _fn in _os19.walk(_os19.path.join(root, "app/src/main/java")):
             if _m not in _main_dr and not (_m in _mob_dr and _m in _lean_dr):
                 _bad19.append(_f + ":" + _m)
 ck(not _bad19, "P-19 main 源集引用了变体不可见的 drawable: " + ",".join(sorted(set(_bad19))[:6]))
+
+# P-20（真机复验修复，用户 2026-11-22 截图）：格子文字禁用相对 START/END 对齐——纯数字名无强方向
+# 字符会继承格子 RTL 方向把 END 翻边（122/123 贴左、字母名贴右）；一律绝对 LEFT/RIGHT 与内容无关。
+for _f20 in ("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java",
+             "app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java",
+             "app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java",
+             "app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java",
+             "app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java"):
+    ck("right ? Gravity.END" not in rd(_f20) and "Gravity.END :" not in rd(_f20),
+       "P-20 格子文字不得用相对 END 对齐（数字名会翻边）: " + _f20.rsplit("/", 1)[-1])
+_hd20 = rd("app/src/mobile/res/layout/dialog_history.xml")
+ck('android:id="@+id/title"' in _hd20 and 'android:layout_weight="1"' in _hd20
+   and _hd20.index('android:id="@+id/title"') < _hd20.index('android:id="@+id/chrome"'),
+   "P-20 订阅弹窗两钮必须与标题同一行、标题占满左侧、钮在最右")
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
