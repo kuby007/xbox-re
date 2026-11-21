@@ -7,6 +7,7 @@ import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Depot;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.fongmi.android.tv.utils.localize.LocalizeEngine;
 import com.github.catvod.utils.Json;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -24,7 +25,9 @@ public final class RemoteConfigSiteParser {
 
     public static JsonObject parse(Config config, String selectedKey, String selectedName) throws Exception {
         if (config == null || config.isEmpty()) throw new IllegalArgumentException("Missing vod config url");
-        JsonObject object = Json.parse(Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG)).getAsJsonObject();
+        // 与 VodConfig/LiveConfig 同一收口（P-11 同族）：本地包登记形态（裸路径/file:/）先规范化再 convert，
+        // 否则远程控制/远程信任解析本地包配置时 OkHttp 拒收非 http 地址。
+        JsonObject object = Json.parse(Decoder.getJson(UrlUtil.convert(LocalizeEngine.loadableUrl(config.getUrl())), TAG)).getAsJsonObject();
         if (object.has("msg")) throw new IllegalStateException(object.get("msg").getAsString());
         if (object.has("urls")) return parseDepot(config, object, selectedKey, selectedName);
         return sitesData(config, object, selectedKey, selectedName);

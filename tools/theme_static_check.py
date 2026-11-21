@@ -871,6 +871,10 @@ for _lay in ("app/src/main/res/layout/dialog_interface_card.xml", "app/src/main/
     ck('ic_dialog_close' in _lx and 'app:tint="@color/dialog_text_button"' in _lx,
        "P-7 关闭钮未与卡2统一（dialog_text_button）: " + _lay)
 
+# P-11b（验收同族排查）：RemoteConfigSiteParser 也按 config 地址取 JSON，必须同走 loadableUrl 收口
+_rp = rd("app/src/main/java/com/fongmi/android/tv/remote/RemoteConfigSiteParser.java")
+ck("LocalizeEngine.loadableUrl(config.getUrl())" in _rp, "P-11b 远程配置解析未走 loadableUrl（本地包会重现订阅切换地址病）")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
