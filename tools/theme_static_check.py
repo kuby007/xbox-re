@@ -698,6 +698,7 @@ ck('isLocalUrl(url)' in _ip and '"file://" + file.getAbsolutePath()' in _ip, 'FI
 ck('workRecycler' in _iml and 'recRecycler' in _iml and 'android:id="@+id/grid"' not in _iml, 'S-7 卡3 列表改左右双列（工作区/回收站）')
 ck('showRegisteredPicker' in _umf and 'um_add_registered' in _umf, 'S-7 卡3 添加已注册接口弹窗选名册')
 ck('buildToolbar' in _umf and 'shape_shell_proxy_dialog' not in _iml, 'S-7 卡3 工具行代码构建同脚本管理 + 根不重复套壳')
+ck('if (currentCard == -1) switchTo(restoredCard >= 0 ? restoredCard : initialCard);' in _umdlg and 'adoptRestoredCards' in _umdlg and 'um_current_card' in _umdlg, 'FIX-ONSTART onStart 不再无条件切回初始卡（返回前台分卡不乱跳）+ 当前卡存续重建')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

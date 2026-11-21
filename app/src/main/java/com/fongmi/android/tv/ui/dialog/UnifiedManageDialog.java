@@ -50,6 +50,8 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
     private Runnable closeCallback;
     private int initialCard = CARD_LOCALIZE;
     private int currentCard = -1;
+    /** 实例重建（旋转/回收恢复）时从 savedState 读回的当前分卡，-1 = 无。 */
+    private int restoredCard = -1;
     private final Map<Integer, Fragment> fragments = new HashMap<>();
     private final Map<Integer, MaterialButton> tabButtons = new HashMap<>();
     /** 本地化候选队列（接口 url，去重保序；仅会话内，站点管理卡消费）。 */
@@ -136,8 +138,15 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         Dialog dialog = super.onCreateDialog(savedInstanceState);
+        if (savedInstanceState != null) restoredCard = savedInstanceState.getInt("um_current_card", -1);
         configureWindow(dialog);
         return dialog;
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt("um_current_card", currentCard);
     }
 
     private void configureWindow(Dialog dialog) {
@@ -166,7 +175,10 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
     public void onStart() {
         super.onStart();
         configureWindow(getDialog());
-        switchTo(initialCard);
+        // 只在首次启动（或重建恢复）时落卡：onStart 在每次回到前台都会重跑，
+        // 无条件切回初始卡会把用户已切走的分卡弹回去，看着像误触了底部按钮
+        // （复现：卡里切到别的界面/应用再返回，分卡自己跳了）。
+        if (currentCard == -1) switchTo(restoredCard >= 0 ? restoredCard : initialCard);
     }
 
     @Override
@@ -185,9 +197,19 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
         if (closeCallback != null) closeCallback.run();
     }
 
+    /** 实例重建后子 Fragment 由 FragmentManager 自行恢复，先按 tag 认领回登记表。 */
+    private void adoptRestoredCards() {
+        for (int c : TAB_CARDS) {
+            if (fragments.containsKey(c)) continue;
+            Fragment f = getChildFragmentManager().findFragmentByTag("card" + c);
+            if (f != null) fragments.put(c, f);
+        }
+    }
+
     /** 切换分卡：已建的卡 show/hide 保状态，未建的按需创建。 */
     public void switchTo(int card) {
         if (binding == null || card == currentCard) return;
+        adoptRestoredCards();
         Fragment target = fragments.get(card);
         FragmentTransaction tx = getChildFragmentManager().beginTransaction();
         if (target == null) {
