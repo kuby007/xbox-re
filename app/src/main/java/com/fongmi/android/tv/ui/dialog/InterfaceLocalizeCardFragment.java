@@ -551,6 +551,9 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         if (!cats.contains(cat)) cat = "全部";
         for (String c : cats) {
             MaterialButton chip = makeChip(c, c.equals(cat), false);
+            // 分类 chips 与脚本管理/卡1 的过滤 chips 同规格（11sp + 紧凑内距），不走默认大号
+            chip.setTextSize(11);
+            chip.setPadding(dp(3), dp(6), dp(3), dp(6));
             chip.setOnClickListener(v -> {
                 cat = c;
                 renderCats();

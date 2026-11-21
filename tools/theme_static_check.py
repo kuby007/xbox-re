@@ -688,7 +688,7 @@ ck('@+id/close' in _dsm and 'binding.close' in _smf, 'S-5 脚本卡标题行有�
 _bd = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceBatchDialog.java')
 ck('isLocalUrl(entry.url)) continue' in _bd, 'S-3 批量本地化排除非远程接口（远程已本地化保留可更新）')
 ck(_umr2.count('showEntryMenu') == 2 and 'setOnLongClickListener' in _umr2, 'S-2 卡1 长按弹菜单、单击只选择')
-ck('!isLocal(e) && !isScript(e) && !isCat(e)' in _umr2, 'S-2 影视源只收在线接口（本地接口只归本地源）')
+ck('!LocalizeEngine.isLocalUrl(e.url) && !isScript(e) && !isCat(e)' in _umr2 and '!LocalizeEngine.isLocalUrl(e.url) && isCat(e)' in _umr2, 'S-2 影视源/猫源按地址判本地：本地包/本地文件不进，远程已本地化仍是在线接口照常进')
 ck('switchTo(UnifiedManageDialog.CARD_LOCALIZE)' in _umr2, 'S-6 脚本类站点管理落卡3 且脚本卡同步定位')
 _ld = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java')
 ck('fitCodeArea' in _ld and 'fitCodeArea' in _umr2 and 'fitCodeArea' in _umf and _smf.count('fitCodeArea') >= 2, 'S-4 代码窗统一撑高（屏高约 55%）四处接入')
@@ -701,6 +701,7 @@ ck('buildToolbar' in _umf and 'shape_shell_proxy_dialog' not in _iml, 'S-7 卡3 
 ck('if (currentCard == -1) switchTo(restoredCard >= 0 ? restoredCard : initialCard);' in _umdlg and 'adoptRestoredCards' in _umdlg and 'um_current_card' in _umdlg, 'FIX-ONSTART onStart 不再无条件切回初始卡（返回前台分卡不乱跳）+ 当前卡存续重建')
 ck('persistToStore' in _umf and 'LocalScriptSource.save(dir, sites, bac)' in _umf, 'REV 卡3 管脚本接口时分区直写回脚本扫描.json（与卡2 同源，不走覆盖层）')
 ck('site.length() == 0' in _ip and 'live.length() == 0' in _ip, 'REV 解析跳过空占位条目（脚本 store 的 lives [{}] 不进站点管理）')
+ck('chip.setTextSize(11);' in _umf and 'chip.setPadding(dp(3), dp(6), dp(3), dp(6));' in _umf, 'REV2 卡3 分类 chips 与脚本管理过滤 chips 同规格（11sp 紧凑内距）')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

@@ -154,10 +154,12 @@ public final class InterfaceManageCardFragment extends Fragment {
             case "local":
                 return isLocal(e);
             case "vod":
-                // 影视源口径 = 在线影视接口：本地接口（本地包/本地文件）只归「本地源」，不进影视源
-                return !isLocal(e) && !isScript(e) && !isCat(e);
+                // 影视源口径 = 在线影视接口：按地址判本地——本地包/本地文件条目只归「本地源」；
+                // 远程接口本地化过仍是在线接口（同批量口径：远程已本地化仍是远程），照常进影视源，
+                // 同时被「本地源」按已本地化归纳（分类是过滤不是分区，两边都出现是对的）
+                return !LocalizeEngine.isLocalUrl(e.url) && !isScript(e) && !isCat(e);
             case "cat":
-                return !isLocal(e) && isCat(e);
+                return !LocalizeEngine.isLocalUrl(e.url) && isCat(e);
             default:
                 return true;
         }
