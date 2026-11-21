@@ -20,6 +20,7 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.databinding.DialogUnifiedManageBinding;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -48,6 +49,10 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
 
     private DialogUnifiedManageBinding binding;
     private Runnable closeCallback;
+    /** 打开时的当前接口 url 与「当前接口内容被改动」标记：关闭回调（首页重载）只在两者之一成立时才跑，
+     *  无改动关闭不刷新首页（用户反馈：从首页按钮开卡、没动任何东西、关掉却整页刷新）。 */
+    private String openedUrl;
+    private boolean homeChanged;
     private int initialCard = CARD_LOCALIZE;
     private int currentCard = -1;
     /** 实例重建（旋转/回收恢复）时从 savedState 读回的当前分卡，-1 = 无。 */
@@ -105,6 +110,8 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
         if (existing != null) {
             if (focusUrl != null) existing.setFocusUrl(focusUrl);
             if (scriptDir != null) existing.setScriptFocusDir(scriptDir);
+            existing.openedUrl = VodConfig.getUrl();
+            existing.homeChanged = false;
             existing.switchTo(card);
             return;
         }
@@ -113,6 +120,7 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
         dialog.closeCallback = callback;
         dialog.focusUrl = focusUrl;
         dialog.scriptFocusDir = scriptDir;
+        dialog.openedUrl = VodConfig.getUrl();
         dialog.show(activity.getSupportFragmentManager(), "UnifiedManageDialog");
     }
 
@@ -188,6 +196,11 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
         styleTabs();
     }
 
+    /** 分卡在关闭收尾里真重载了当前接口时调用：首页需要跟着刷新。 */
+    public void markHomeChanged() {
+        homeChanged = true;
+    }
+
     @Override
     public void onDismiss(@NonNull DialogInterface dialog) {
         super.onDismiss(dialog);
@@ -195,7 +208,10 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
         if (script instanceof ScriptManageCardFragment) ((ScriptManageCardFragment) script).commitOnClose();
         Fragment localize = fragments.get(CARD_LOCALIZE);
         if (localize instanceof InterfaceLocalizeCardFragment) ((InterfaceLocalizeCardFragment) localize).commitOnClose();
-        if (closeCallback != null) closeCallback.run();
+        // 关闭回调只在「当前接口被切换」或「当前接口内容被改动并重载」时执行，无改动关闭不刷新首页。
+        String now = VodConfig.getUrl();
+        boolean urlChanged = openedUrl == null ? now != null : !openedUrl.equals(now);
+        if (closeCallback != null && (homeChanged || urlChanged)) closeCallback.run();
     }
 
     /** 实例重建后子 Fragment 由 FragmentManager 自行恢复，先按 tag 认领回登记表。 */

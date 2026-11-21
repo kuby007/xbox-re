@@ -132,6 +132,8 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             File a = LocalizeEngine.localFile(current);
             File b = LocalizeEngine.localFile(rewrittenPackageUrl);
             if (a != null && b != null && a.getAbsolutePath().equals(b.getAbsolutePath())) {
+                UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+                if (shell != null) shell.markHomeChanged();
                 VodConfig.load(Config.find(current, 0), new Callback());
                 Notify.show(R.string.iface_reloaded);
             }

@@ -143,6 +143,8 @@ public final class ScriptManageCardFragment extends Fragment {
     /** 壳关闭时统一收尾（原「确定」语义）：改动过且当前接口是脚本文件夹接口时重载配置。 */
     public void commitOnClose() {
         if (dirty && LocalScriptSource.isStoreUrl(VodConfig.getUrl())) {
+            UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+            if (shell != null) shell.markHomeChanged();
             VodConfig.load(VodConfig.get().getConfig(), new Callback() {
                 @Override
                 public void success() {

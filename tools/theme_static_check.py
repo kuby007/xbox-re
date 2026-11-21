@@ -748,6 +748,8 @@ _cal = rd('app/src/mobile/res/layout/adapter_config.xml')
 _dh = rd('app/src/mobile/res/layout/dialog_history.xml')
 ck('selector_bullet_cell_right' in _ca and 'currentUrl' in _ca and 'selector_bullet_ring' in _cal, 'BULLET-6 接口切换改子弹头格（删除入圆弧、管理入竖边、圆环标当前）')
 ck('GridLayoutManager' in _dh and 'spanCount' in _dh, 'BULLET-6 接口切换列表改双列格')
+ck('markHomeChanged' in _umd and 'openedUrl' in _umd and 'urlChanged' in _umd, 'FIX-REFRESH 统一卡关闭回调按需触发（当前接口切换或内容重载才刷新首页）')
+ck(_smf2.count('markHomeChanged') >= 1 and _umf.count('markHomeChanged') >= 1 and _umc2.count('markHomeChanged') >= 1, 'FIX-REFRESH 三卡当前接口重载点都打了 homeChanged 标记')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

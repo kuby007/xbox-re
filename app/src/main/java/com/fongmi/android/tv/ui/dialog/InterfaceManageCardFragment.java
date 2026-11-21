@@ -627,6 +627,8 @@ public final class InterfaceManageCardFragment extends Fragment {
             LocalizeFiles.write(file, content);
             dialog.dismiss();
             if (e.url.equals(VodConfig.getUrl())) {
+                UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+                if (shell != null) shell.markHomeChanged();
                 VodConfig.load(Config.find(e.url, 0), new Callback());
                 Notify.show(R.string.iface_reloaded);
             } else {
