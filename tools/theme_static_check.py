@@ -693,6 +693,8 @@ ck('switchTo(UnifiedManageDialog.CARD_LOCALIZE)' in _umr2, 'S-6 脚本类站点�
 _ld = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java')
 ck('fitCodeArea' in _ld and 'fitCodeArea' in _umr2 and 'fitCodeArea' in _umf and _smf.count('fitCodeArea') >= 2, 'S-4 代码窗统一撑高（屏高约 55%）四处接入')
 ck('new JSONObject(text).toString(2)' in _umr2, 'S-4 卡1 整份配置显示前格式化')
+_ip = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/InterfaceParser.java')
+ck('isLocalUrl(url)' in _ip and '"file://" + file.getAbsolutePath()' in _ip, 'FIX-LOCAL 本地地址取数先转 file: 走本机服务器（注册/显示地址不变）')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

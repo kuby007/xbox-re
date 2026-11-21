@@ -9,6 +9,7 @@ import com.github.catvod.net.OkHttp;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,7 +53,15 @@ public final class InterfaceParser {
     }
 
     public static String fetchText(String url) throws Exception {
-        String text = OkHttp.string(UrlUtil.convert(url));
+        String target = url;
+        if (LocalizeEngine.isLocalUrl(url)) {
+            // 本地文件按 app 的调取原则取数：file: 形式经 UrlUtil.convert 走本机服务器 /file/ 路由。
+            // 裸路径没有 scheme，OkHttp.string 对非 http 地址直接返回空——本地包在站点管理
+            // 里加载失败正是这个根因。仅取数时转换，注册与显示的地址保持原样不动。
+            File file = LocalizeEngine.localFile(url);
+            if (file != null) target = "file://" + file.getAbsolutePath();
+        }
+        String text = OkHttp.string(UrlUtil.convert(target));
         if (TextUtils.isEmpty(text)) throw new IllegalStateException("empty response: " + url);
         return text;
     }
