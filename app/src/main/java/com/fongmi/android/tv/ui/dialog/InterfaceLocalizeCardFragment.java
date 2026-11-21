@@ -1,9 +1,11 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -15,6 +17,8 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.LinearLayoutCompat;
@@ -30,6 +34,7 @@ import com.fongmi.android.tv.databinding.DialogInterfaceCodeBinding;
 import com.fongmi.android.tv.databinding.DialogInterfaceManageBinding;
 import com.fongmi.android.tv.databinding.DialogInterfacePathBinding;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
+import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.localize.InterfaceParser;
@@ -40,6 +45,7 @@ import com.fongmi.android.tv.utils.localize.LocalizeFiles;
 import com.fongmi.android.tv.utils.localize.LocalizeSetting;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
+import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.impl.Callback;
 import com.github.catvod.utils.Task;
 import com.google.android.material.button.MaterialButton;
@@ -87,6 +93,14 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     private boolean loadFailed;
     private Map<String, LocalizeEngine.PackageInfo> packages = new HashMap<>();
     private ItemAdapter adapter;
+    private MaterialButton managedChip;
+
+    private final ActivityResultLauncher<Intent> fileLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null
+                        || result.getData().getData() == null) return;
+                onLocalFilePicked(FileChooser.getPathFromUri(result.getData().getData()));
+            });
 
     @Nullable
     @Override
@@ -137,26 +151,59 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
                 outRect.bottom = ResUtil.dp2px(8);
             }
         });
+        buildSourceRow();
         entries.addAll(InterfaceRegistry.load());
         packages = LocalizeEngine.scanPackages();
         seedCandidates();
-        InterfaceRegistry.Entry first = firstCandidate();
+        InterfaceRegistry.Entry first = null;
+        UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+        if (shell != null && shell.focusUrl() != null) first = entryOf(shell.focusUrl());
+        if (first == null) first = firstCandidate();
         if (first == null && !entries.isEmpty()) first = entries.get(0);
         if (first != null) setFocus(first);
         else renderAll();
+    }
+
+    /** 行2 三段：+本地包（选 json 登记，名称 = 文件名）/ +在线接口（仅单仓，名称必填）/ 当前管理接口 chip。 */
+    private void buildSourceRow() {
+        MaterialButton addLocal = makeChip(getString(R.string.um_add_local_pkg), false, false);
+        addLocal.setCheckable(false);
+        addLocal.setOnClickListener(v -> FileChooser.from(fileLauncher).show());
+        binding.sourceRow.addView(addLocal);
+        MaterialButton addOnline = makeChip(getString(R.string.um_add_online), false, false);
+        addOnline.setCheckable(false);
+        addOnline.setOnClickListener(v -> {
+            beforeAddUrls = new LinkedHashSet<>();
+            for (InterfaceRegistry.Entry e : entries) beforeAddUrls.add(e.url);
+            InterfaceAddDialog.showSingle(requireActivity(), this::onAfterAdd);
+        });
+        binding.sourceRow.addView(addOnline);
+        managedChip = makeChip(getString(R.string.um_add_please), false, false);
+        managedChip.setCheckable(false);
+        binding.sourceRow.addView(managedChip);
     }
 
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
         if (hidden || binding == null) return;
-        // 从接口管理卡切回来：合并新攒的队列并刷新两行候选
+        // 从接口管理卡切回来：刷新名册与包索引，并接过卡1 传来的焦点
         entries.clear();
         entries.addAll(InterfaceRegistry.load());
         packages = LocalizeEngine.scanPackages();
         seedCandidates();
-        renderHeads();
+        adoptShellFocus();
+        renderSourceRow();
         renderDetail();
+    }
+
+    /** 卡1 传来的焦点优先：宿主焦点指向别的接口时，本卡管理对象跟着换。 */
+    private void adoptShellFocus() {
+        UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+        if (shell == null || shell.focusUrl() == null) return;
+        if (focus != null && shell.focusUrl().equals(focus.url)) return;
+        InterfaceRegistry.Entry e = entryOf(shell.focusUrl());
+        if (e != null) setFocus(e);
     }
 
     /** 候选 = 宿主本地化队列（接口管理卡加入本地）+ 本会话 +URL 新增的接口。 */
@@ -179,24 +226,19 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         return null;
     }
 
-    private boolean isLocalizedEntry(InterfaceRegistry.Entry e) {
-        return packages.containsKey(e.url) || LocalizeEngine.isLocalUrl(e.url);
-    }
-
     private void initEvent() {
-        binding.pathBtn.setOnClickListener(v -> showPath());
-        binding.addBtn.setOnClickListener(v -> {
-            beforeAddUrls = new LinkedHashSet<>();
-            for (InterfaceRegistry.Entry e : entries) beforeAddUrls.add(e.url);
-            InterfaceAddDialog.show(requireActivity(), this::onAfterAdd);
+        binding.closeBtn.setOnClickListener(v -> {
+            UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+            if (shell != null) shell.dismiss();
         });
-        binding.detailBtn.setOnClickListener(v -> onDetailAction());
+        binding.localizeBtn.setOnClickListener(v -> {
+            if (focus == null) return;
+            if (packages.containsKey(focus.url)) switchToLocalized();
+            else showLocalizeDialog();
+        });
         binding.urlText.setOnClickListener(v -> {
             if (focus == null) return;
-            // 复制的就是地址行当前显示的内容（本地地址或远程地址）
-            LocalizeEngine.PackageInfo info = packages.get(focus.url);
-            if (info != null && info.jsonFile != null) copy(info.jsonFile.getAbsolutePath(), R.string.iface_copy_path);
-            else copy(focus.url, R.string.iface_copy_url);
+            copy(focus.url, R.string.iface_copy_url);
         });
         binding.zoneWork.setOnClickListener(v -> {
             zoneWork = true;
@@ -215,11 +257,6 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         binding.moveUp.setOnClickListener(v -> reorder(true));
         binding.moveDown.setOnClickListener(v -> reorder(false));
         binding.swap.setOnClickListener(v -> swap());
-        binding.batchBtn.setOnClickListener(v -> InterfaceBatchDialog.show(requireActivity(), () -> {
-            packages = LocalizeEngine.scanPackages();
-            renderHeads();
-            renderDetail();
-        }));
     }
 
     // ---------------------------------------------------------------- 焦点与数据
@@ -244,8 +281,44 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             }
         }
         beforeAddUrls = null;
-        renderHeads();
+        renderSourceRow();
         if (added != null) setFocus(added);
+    }
+
+    /** 切换本地化：管理对象换成已生成的本地包，之后全部按本地包逻辑（可编辑/可删/即时写回）。只换管理对象，不动 app 当前接口。 */
+    private void switchToLocalized() {
+        LocalizeEngine.PackageInfo info = packages.get(focus.url);
+        if (info == null || info.jsonFile == null) return;
+        String path = info.jsonFile.getAbsolutePath();
+        InterfaceRegistry.Entry e = entryOf(path);
+        if (e == null) {
+            InterfaceRegistry.add(info.name, path);
+            entries.clear();
+            entries.addAll(InterfaceRegistry.load());
+            e = entryOf(path);
+        }
+        if (e != null) setFocus(e);
+    }
+
+    /** +本地包：选本地 json 登记（名称 = 文件名）并设为管理对象。 */
+    private void onLocalFilePicked(String path) {
+        if (TextUtils.isEmpty(path) || !new File(path).exists()) {
+            Notify.show(R.string.um_file_invalid);
+            return;
+        }
+        String name = new File(path).getName();
+        if (name.toLowerCase().endsWith(".json")) name = name.substring(0, name.length() - 5);
+        InterfaceRegistry.Entry e = entryOf(path);
+        if (e == null) {
+            InterfaceRegistry.add(name, path);
+            entries.clear();
+            entries.addAll(InterfaceRegistry.load());
+            e = entryOf(path);
+        }
+        if (e != null) {
+            if (!candUrls.contains(e.url)) candUrls.add(e.url);
+            setFocus(e);
+        }
     }
 
     private void setFocus(InterfaceRegistry.Entry entry) {
@@ -368,51 +441,29 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     // ---------------------------------------------------------------- 渲染
 
     private void renderAll() {
-        renderHeads();
+        renderSourceRow();
         renderDetail();
         renderCats();
         renderZones();
         renderGrid();
     }
 
-    /** 行2 已本地化接口 + 行3 候选队列：点名切换焦点（显隐在接口管理卡）。 */
-    private void renderHeads() {
-        binding.localList.removeAllViews();
-        binding.candList.removeAllViews();
-        for (InterfaceRegistry.Entry entry : entries) {
-            if (!isLocalizedEntry(entry)) continue;
-            MaterialButton chip = makeChip(entry.name, entry == focus, false);
-            chip.setOnClickListener(v -> setFocus(entry));
-            binding.localList.addView(chip);
-        }
-        for (String url : candUrls) {
-            InterfaceRegistry.Entry entry = entryOf(url);
-            if (entry == null || isLocalizedEntry(entry)) continue;
-            MaterialButton chip = makeChip(entry.name, entry == focus, false);
-            chip.setOnClickListener(v -> setFocus(entry));
-            binding.candList.addView(chip);
-        }
+    /** 行2 当前管理接口 chip：无管理对象时显示「请添加接口」。 */
+    private void renderSourceRow() {
+        if (managedChip == null) return;
+        managedChip.setText(focus == null ? getString(R.string.um_add_please) : focus.name);
+        managedChip.setChecked(focus != null);
     }
 
+    /** 地址行显示管理接口地址；本地化钮仅在线接口出现：未本地化 = 本地化，已本地化 = 切换本地化。 */
     private void renderDetail() {
-        if (focus == null) {
-            binding.detailBtn.setText(R.string.iface_localize);
-            binding.urlText.setText("");
+        binding.urlText.setText(focus == null ? "" : focus.url);
+        if (focus == null || LocalizeEngine.isLocalUrl(focus.url)) {
+            binding.localizeBtn.setVisibility(View.GONE);
             return;
         }
-        LocalizeEngine.PackageInfo info = packages.get(focus.url);
-        boolean local = LocalizeEngine.isLocalUrl(focus.url);
-        binding.detailBtn.setText(info != null || local ? R.string.iface_localized_path : R.string.iface_localize);
-        // 地址行：已本地化显示本地地址，未本地化显示远程地址
-        binding.urlText.setText(info != null && info.jsonFile != null ? info.jsonFile.getAbsolutePath() : focus.url);
-    }
-
-    private void onDetailAction() {
-        if (focus == null) return;
-        LocalizeEngine.PackageInfo info = packages.get(focus.url);
-        if (info != null && info.jsonFile != null) copy(info.jsonFile.getAbsolutePath(), R.string.iface_copy_path);
-        else if (LocalizeEngine.isLocalUrl(focus.url)) copy(focus.url, R.string.iface_copy_path);
-        else runLocalize();
+        binding.localizeBtn.setVisibility(View.VISIBLE);
+        binding.localizeBtn.setText(packages.containsKey(focus.url) ? R.string.um_switch_local : R.string.iface_localize);
     }
 
     private void renderCats() {
@@ -559,7 +610,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             post(() -> {
                 if (progress.isShowing()) progress.dismiss();
                 packages = LocalizeEngine.scanPackages();
-                renderHeads();
+                renderSourceRow();
                 renderDetail();
                 Notify.show(result.message);
             });
@@ -597,6 +648,10 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             }
         }
         code.code.setText(initial);
+        // 在线接口只看（改动仅会话态、重拉即冲掉）；本地接口可编辑保存
+        boolean editable = focus != null && LocalizeEngine.isLocalUrl(focus.url);
+        code.code.setEnabled(editable);
+        code.positive.setVisibility(editable ? View.VISIBLE : View.GONE);
         androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
                 .setView(code.getRoot())
                 .create();
@@ -625,9 +680,9 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         dialog.show();
     }
 
-    // ---------------------------------------------------------------- 路径设置
+    // ---------------------------------------------------------------- 本地化设置 + 执行（同一个弹窗）
 
-    private void showPath() {
+    private void showLocalizeDialog() {
         DialogInterfacePathBinding path = DialogInterfacePathBinding.inflate(getLayoutInflater());
         path.path.setText(LocalizeSetting.getPath());
         path.liveSnapshot.setChecked(LocalizeSetting.isLiveSnapshot());
@@ -659,8 +714,9 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             LocalizeSetting.setWarmAll(path.warmAll.isChecked());
             packages = LocalizeEngine.scanPackages();
             renderDetail();
-            Notify.show(R.string.iface_saved);
             dialog.dismiss();
+            // 设置与执行放一起：保存设置后立即按当前工作区/回收站划分执行本地化
+            runLocalize();
         });
         dialog.show();
     }
@@ -716,6 +772,140 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         return "cms";
     }
 
+    // ---------------------------------------------------------------- 站点长按菜单
+
+    /**
+     * 单站点菜单：加载站点（仅站点条目）/ 查看代码（本地可编辑、在线只看）/
+     * 转回收站或转工作区 / 分享站点（复制条目代码）/ 删除站点（仅本地接口，
+     * spider 不出删除——它是包级引用不是条目）。在线接口没有拉黑：分区与查看
+     * 都是会话态、只服务本地化，远程重拉即冲掉。
+     */
+    private void showSiteMenu(InterfaceParser.Frag frag) {
+        boolean inWork = workIds.contains(frag.id);
+        boolean local = focus != null && LocalizeEngine.isLocalUrl(focus.url);
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        if (InterfaceParser.KIND_SITE.equals(frag.kind)) {
+            labels.add(getString(R.string.um_menu_load_site));
+            actions.add(() -> loadSite(frag));
+        }
+        labels.add(getString(R.string.um_menu_code));
+        actions.add(() -> openCode(frag));
+        labels.add(getString(inWork ? R.string.um_menu_to_rec : R.string.um_menu_to_work));
+        actions.add(() -> moveFragZone(frag));
+        labels.add(getString(R.string.um_menu_share_site));
+        actions.add(() -> shareFrag(frag));
+        if (local && !InterfaceParser.KIND_SPIDER.equals(frag.kind)) {
+            labels.add(getString(R.string.um_menu_delete_site));
+            actions.add(() -> confirmDeleteFrag(frag));
+        }
+        androidx.appcompat.app.AlertDialog menu = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+                .setTitle(frag.label)
+                .setItems(labels.toArray(new CharSequence[0]), (d, w) -> actions.get(w).run())
+                .create();
+        menu.show();
+        LightDialog.apply(menu);
+    }
+
+    private void moveFragZone(InterfaceParser.Frag frag) {
+        if (workIds.remove(frag.id)) recIds.add(frag.id);
+        else if (recIds.remove(frag.id)) workIds.add(frag.id);
+        selWork.remove(frag.id);
+        selRec.remove(frag.id);
+        persist();
+        renderGrid();
+    }
+
+    /** 分享站点 = 复制这个条目的代码（spider 复制引用串，站点/直播复制条目 JSON）。 */
+    private void shareFrag(InterfaceParser.Frag frag) {
+        String text;
+        if (InterfaceParser.KIND_SPIDER.equals(frag.kind)) {
+            String edit = workState == null ? null : workState.edits.get(frag.id);
+            text = edit != null ? edit : (parsed == null ? "" : parsed.spiderRaw);
+        } else {
+            JSONObject json = effJson(frag);
+            try {
+                text = json == null ? "" : json.toString(2);
+            } catch (Exception e) {
+                text = json == null ? "" : json.toString();
+            }
+        }
+        copy(text, R.string.um_site_copied);
+    }
+
+    private void confirmDeleteFrag(InterfaceParser.Frag frag) {
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+                .setTitle(R.string.um_menu_delete_site)
+                .setMessage(R.string.um_site_delete_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.um_menu_delete_site, (d, w) -> deleteFrag(frag))
+                .create();
+        dialog.show();
+        LightDialog.apply(dialog);
+    }
+
+    /** 删除站点（仅本地接口）：工作状态剔除 + persist 写回包 JSON，再失效解析缓存重读包文件。 */
+    private void deleteFrag(InterfaceParser.Frag frag) {
+        workIds.remove(frag.id);
+        recIds.remove(frag.id);
+        selWork.remove(frag.id);
+        selRec.remove(frag.id);
+        if (workState != null) workState.edits.remove(frag.id);
+        persist();
+        if (focus != null) {
+            parsedCache.remove(focus.url);
+            InterfaceRegistry.Entry current = focus;
+            focus = null;
+            setFocus(current);
+        }
+    }
+
+    /** 加载站点：回收站先转回工作区 → 切当前接口到本接口 → setHome + 待开标记 → 关卡回首页补开数据。 */
+    private void loadSite(InterfaceParser.Frag frag) {
+        if (focus == null) return;
+        if (recIds.contains(frag.id)) {
+            recIds.remove(frag.id);
+            workIds.add(frag.id);
+            persist();
+            renderGrid();
+        }
+        String key = frag.id.startsWith("site:") ? frag.id.substring(5) : "";
+        if (key.isEmpty()) {
+            Notify.show(R.string.um_site_load_failed);
+            return;
+        }
+        InterfaceRegistry.Entry target = focus;
+        if (target.url.equals(VodConfig.getUrl())) {
+            openSite(key);
+            return;
+        }
+        if (!target.reg) InterfaceRegistry.setOnline(target, true);
+        VodConfig.load(Config.find(target.url, target.name, 0), new Callback() {
+            @Override
+            public void success() {
+                openSite(key);
+            }
+
+            @Override
+            public void error(String msg) {
+                Notify.show(R.string.um_site_load_failed);
+            }
+        });
+    }
+
+    private void openSite(String key) {
+        Site site = VodConfig.get().getSite(key);
+        if (site == null || TextUtils.isEmpty(site.getKey())) {
+            Notify.show(R.string.um_site_load_failed);
+            return;
+        }
+        VodConfig.get().setHome(site);
+        VodConfig.get().markImportedHome(site.getKey());
+        Notify.show(getString(R.string.um_switched, site.getName()));
+        UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+        if (shell != null) shell.dismiss();
+    }
+
     private final class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.Holder> {
 
         private List<InterfaceParser.Frag> items = new ArrayList<>();
@@ -744,7 +934,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
                 notifyItemChanged(holder.getBindingAdapterPosition());
             });
             holder.binding.getRoot().setOnLongClickListener(v -> {
-                openCode(frag);
+                showSiteMenu(frag);
                 return true;
             });
         }

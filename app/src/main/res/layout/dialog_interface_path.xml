@@ -108,7 +108,7 @@
             android:layout_height="40dp"
             android:layout_marginStart="10dp"
             android:minHeight="40dp"
-            android:text="@string/iface_save"
+            android:text="@string/um_execute_localize"
             android:textColor="@color/dialog_primary_button_text"
             app:backgroundTint="@color/dialog_primary_button_bg" />
 

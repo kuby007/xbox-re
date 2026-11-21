@@ -41,12 +41,23 @@ public final class InterfaceAddDialog extends BaseAlertDialog {
     private DialogInterfaceAddBinding binding;
     private Runnable callback;
     private boolean depot;
+    private boolean singleOnly;
 
     public static void show(FragmentActivity activity, Runnable callback) {
+        showInternal(activity, callback, false);
+    }
+
+    /** 站点管理卡专用：只许单仓（名称必填），不出单仓/多仓切换。 */
+    public static void showSingle(FragmentActivity activity, Runnable callback) {
+        showInternal(activity, callback, true);
+    }
+
+    private static void showInternal(FragmentActivity activity, Runnable callback, boolean single) {
         for (Fragment f : activity.getSupportFragmentManager().getFragments())
             if (f instanceof InterfaceAddDialog && f.isAdded() && !f.isRemoving()) return;
         InterfaceAddDialog dialog = new InterfaceAddDialog();
         dialog.callback = callback;
+        dialog.singleOnly = single;
         dialog.setWidth(0.92f);
         dialog.show(activity.getSupportFragmentManager(), "InterfaceAddDialog");
     }
@@ -74,6 +85,7 @@ public final class InterfaceAddDialog extends BaseAlertDialog {
     }
 
     private void renderMode() {
+        binding.modeRow.setVisibility(singleOnly ? android.view.View.GONE : android.view.View.VISIBLE);
         binding.modeRow.removeAllViews();
         String[] labels = {getString(R.string.iface_single), getString(R.string.iface_depot)};
         for (int i = 0; i < labels.length; i++) {
