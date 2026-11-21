@@ -519,10 +519,14 @@ public final class ScriptManageCardFragment extends Fragment {
     }
 
     private void reorder(boolean up) {
-        if (!keepSel.isEmpty())
-            LocalScriptSource.reorder(currentDir, keepSel, up, false, keysOf(visible(sites)));
-        if (!bacSel.isEmpty())
-            LocalScriptSource.reorder(currentDir, bacSel, up, true, keysOf(visible(bac)));
+        // 单区模型：↑↓ 只作用于当前显示区（与卡1/卡3 同口径）；⇄ 仍跨区交换两区所选。
+        if (zoneWork) {
+            if (!keepSel.isEmpty())
+                LocalScriptSource.reorder(currentDir, keepSel, up, false, keysOf(visible(sites)));
+        } else {
+            if (!bacSel.isEmpty())
+                LocalScriptSource.reorder(currentDir, bacSel, up, true, keysOf(visible(bac)));
+        }
     }
 
     private void onSelect(int idx) {
