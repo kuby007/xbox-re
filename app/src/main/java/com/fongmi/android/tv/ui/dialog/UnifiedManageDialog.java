@@ -224,6 +224,8 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
         tab.setMinHeight(0);
         tab.setInsetTop(0);
         tab.setInsetBottom(0);
+        // 默认填充按钮自带 24dp 横向内距，三等分胶囊里会把第四个字挤掉——收到 10dp
+        tab.setPadding(ResUtil.dp2px(10), 0, ResUtil.dp2px(10), 0);
         tab.setCornerRadius(ResUtil.dp2px(20));
         tab.setOnClickListener(v -> switchTo(card));
         LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(0, ResUtil.dp2px(40), 1f);

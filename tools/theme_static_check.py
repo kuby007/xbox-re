@@ -680,6 +680,11 @@ _cal6 = rd('app/src/leanback/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter
 ck('listType == 0' in _cam6 and 'listType == 0' in _cal6, 'R-6 点播切换列表全量显示管理键（双 flavor）')
 ck('adoptScriptFocus' in _smf and _smf.count('public void onHiddenChanged') == 1, 'R-6 脚本卡消费文件夹定位')
 ck('setScriptFocusDir' in _umr2, 'R-5 卡1 站点管理跳脚本卡时带文件夹定位')
+ck('setPadding(ResUtil.dp2px(10), 0' in _umdlg, 'S-1 底部胶囊横向内距收窄防截字')
+_dsm = rd('app/src/main/res/layout/dialog_script_manage.xml')
+_dic1 = rd('app/src/main/res/layout/dialog_interface_card.xml')
+ck('shape_shell_proxy_dialog' not in _dsm and 'shape_shell_proxy_dialog' not in _dic1, 'S-1 卡片根不再重复套壳背景/内距（宿主统一提供）')
+ck('@+id/close' in _dsm and 'binding.close' in _smf, 'S-5 脚本卡标题行有关闭钮（同刷新钮样式）')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

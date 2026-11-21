@@ -208,6 +208,10 @@ public final class ScriptManageCardFragment extends Fragment {
     }
 
     private void initEvent() {
+        binding.close.setOnClickListener(v -> {
+            UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+            if (shell != null) shell.dismiss();
+        });
         binding.reset.setOnClickListener(v -> onTool(1));
         binding.refresh.setOnClickListener(v -> {
             if (TextUtils.isEmpty(currentDir)) return;
