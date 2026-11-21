@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/shape_shell_proxy_dialog"
@@ -8,24 +9,57 @@
     android:paddingStart="16dp"
     android:paddingTop="12dp"
     android:paddingEnd="16dp"
-    android:paddingBottom="12dp">
+    android:paddingBottom="10dp">
 
-    <!-- 行1：标题（暂无按钮） -->
-    <com.google.android.material.textview.MaterialTextView
+    <!-- 行1：标题 + 批量本地化文字按钮 + 关闭图标（规格同脚本管理标题行） -->
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:singleLine="true"
-        android:text="@string/iface_manage"
-        android:textColor="@color/dialog_outlined_button_text"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <!-- 行2：来源（chips 由代码构建：本地包 / 在线接口 / 本地脚本→卡3） -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="@string/iface_manage"
+            android:textColor="@color/dialog_outlined_button_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/batchBtn"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:minWidth="0dp"
+            android:minHeight="36dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/iface_batch"
+            android:textColor="@color/dialog_text_button" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/closeBtn"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/dialog_negative"
+            android:padding="6dp"
+            android:src="@drawable/ic_dialog_close"
+            app:tint="@color/dialog_outlined_button_text" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <!-- 行2：来源动作 chips（代码构建：+本地包 / +在线接口 / +本地脚本） -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="6dp"
+        android:overScrollMode="never"
         android:scrollbars="none">
 
         <androidx.appcompat.widget.LinearLayoutCompat
@@ -36,147 +70,116 @@
 
     </HorizontalScrollView>
 
-    <!-- 行3：分类（chips 由代码构建） -->
-    <HorizontalScrollView
+    <!-- 行2-1：地址行（脚本管理路径行样式，显示焦点接口地址） -->
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/summary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:scrollbars="none">
+        android:layout_marginTop="6dp"
+        android:ellipsize="middle"
+        android:singleLine="true"
+        android:textColor="@color/sync_device_subtext"
+        android:textSize="12sp"
+        tools:text="https://example.com/api.json" />
 
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/catRow"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-
-    </HorizontalScrollView>
-
-    <!-- 行4：工具行（全图标）：全选 上移 隐藏 | 中钮（删除/加入本地） | 显示 下移 反选 -->
+    <!-- 行3：分类 chips（代码构建：全部 / 脚本 / 本地源 / 影视源 / 猫源） -->
     <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/filterRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal" />
+
+    <!-- 行4：工作区/回收站工具行（同脚本管理：左中右三段，代码构建） -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/actionRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/actionLeft"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="start|center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal" />
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/toolAll"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/um_select_all"
-                android:focusable="true"
-                android:padding="3dp"
-                android:src="@drawable/icon_select_fill"
-                app:tint="@color/dialog_text_button" />
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/toolUp"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="10dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/um_move_up"
-                android:focusable="true"
-                android:padding="3dp"
-                android:src="@drawable/ic_player_button_up"
-                app:tint="@color/dialog_text_button" />
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/toolHide"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="10dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/um_hide"
-                android:focusable="true"
-                android:padding="3dp"
-                android:src="@drawable/ic_site_visible"
-                app:tint="@color/dialog_text_button" />
-
-        </androidx.appcompat.widget.LinearLayoutCompat>
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/toolMid"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/um_delete"
-            android:focusable="true"
-            android:padding="3dp"
-            android:src="@drawable/ic_action_delete"
-            app:tint="@color/dialog_text_button" />
+        <Space
+            android:layout_width="4dp"
+            android:layout_height="1dp" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/actionCenter"
+            android:layout_width="84dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal" />
+
+        <Space
+            android:layout_width="4dp"
+            android:layout_height="1dp" />
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/actionRight"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="end|center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal" />
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/toolShow"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/um_show"
-                android:focusable="true"
-                android:padding="3dp"
-                android:src="@drawable/ic_player_button_visible"
-                app:tint="@color/dialog_text_button" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/toolDown"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="10dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/um_move_down"
-                android:focusable="true"
-                android:padding="3dp"
-                android:src="@drawable/ic_player_button_down"
-                app:tint="@color/dialog_text_button" />
+    <!-- 行5：左右两列（左=工作区/上线，右=回收站/下线），同脚本管理双列 -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/columns"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/toolInv"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginStart="10dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/um_invert"
-                android:focusable="true"
-                android:padding="3dp"
-                android:src="@drawable/icon_select"
-                app:tint="@color/dialog_text_button" />
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.fongmi.android.tv.ui.custom.CustomRecyclerView
+                android:id="@+id/keepRecycler"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                app:maxHeight="0dp" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.fongmi.android.tv.ui.custom.CustomRecyclerView
+                android:id="@+id/bacRecycler"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                app:maxHeight="0dp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
     </androidx.appcompat.widget.LinearLayoutCompat>
-
-    <!-- 行5：单列名册列表 -->
-    <com.fongmi.android.tv.ui.custom.CustomRecyclerView
-        android:id="@+id/list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1" />
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/empty"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="@string/um_empty"
-        android:textColor="@color/sync_device_subtext"
-        android:textSize="13sp"
-        android:visibility="gone" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

@@ -182,7 +182,7 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
                 }
                 row.status = RUNNING;
                 post(() -> adapter.notifyDataSetChanged());
-                LocalizeEngine.Result result = LocalizeEngine.run(row.entry, c, null);
+                LocalizeEngine.Result result = LocalizeEngine.runPristine(row.entry, c, null);
                 row.status = c.stopped ? STOPPED : (result.success ? DONE : FAILED);
                 doneCount++;
                 post(() -> {

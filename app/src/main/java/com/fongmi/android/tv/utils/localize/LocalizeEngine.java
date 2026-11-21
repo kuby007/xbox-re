@@ -125,9 +125,17 @@ public final class LocalizeEngine {
     private String baseUrl = "";
     private ExecutorService warmPool;
 
+    /** pristine = 不读工作状态（批量本地化口径：不考虑单接口的工作区/回收站划分，整接口出包）。 */
+    private final boolean pristine;
+
     private LocalizeEngine(Control control, Listener listener) {
+        this(control, listener, false);
+    }
+
+    private LocalizeEngine(Control control, Listener listener, boolean pristine) {
         this.control = control == null ? new Control() : control;
         this.listener = listener;
+        this.pristine = pristine;
     }
 
     // ---------------------------------------------------------------- 识别
@@ -181,6 +189,11 @@ public final class LocalizeEngine {
         return new LocalizeEngine(control, listener).localize(entry);
     }
 
+    /** 批量专用：忽略该接口在站点管理卡里的工作区/回收站划分与条目编辑，整接口本地化。 */
+    public static Result runPristine(InterfaceRegistry.Entry entry, Control control, Listener listener) {
+        return new LocalizeEngine(control, listener, true).localize(entry);
+    }
+
     /** 按次序逐个本地化，每个接口按自己的编辑结果；控制信号在接口之间与站点之间都生效。 */
     public static void runAll(List<InterfaceRegistry.Entry> entries, Control control, Listener listener) {
         Control c = control == null ? new Control() : control;
@@ -199,7 +212,7 @@ public final class LocalizeEngine {
             event("拉取接口：" + entry.name);
             baseUrl = entry.url;
             InterfaceParser.Parsed parsed = InterfaceParser.parse(InterfaceParser.fetchText(entry.url));
-            InterfaceWorkState state = InterfaceWorkState.load(entry.url);
+            InterfaceWorkState state = pristine ? new InterfaceWorkState() : InterfaceWorkState.load(entry.url);
             List<InterfaceParser.Frag> work = workFrags(parsed, state);
             Set<String> workIds = new HashSet<>();
             for (InterfaceParser.Frag frag : work) workIds.add(frag.id);

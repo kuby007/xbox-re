@@ -1,8 +1,10 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -10,25 +12,39 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.AppCompatImageView;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.CatSource;
-import com.fongmi.android.tv.databinding.AdapterInterfaceEntryBinding;
+import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.bean.Config;
+import com.fongmi.android.tv.databinding.AdapterInterfaceNameBinding;
 import com.fongmi.android.tv.databinding.DialogInterfaceCardBinding;
+import com.fongmi.android.tv.databinding.DialogInterfaceCodeBinding;
+import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
+import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.localize.InterfaceParser;
 import com.fongmi.android.tv.utils.localize.InterfaceRegistry;
 import com.fongmi.android.tv.utils.localize.LocalizeEngine;
+import com.fongmi.android.tv.utils.localize.LocalizeFiles;
+import com.github.catvod.utils.Task;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import org.json.JSONObject;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -39,31 +55,40 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 接口管理卡（统一管理卡的卡1）：已注册接口的单列名册。
- * 来源行（本地包 / 在线接口 / 本地脚本→卡3）+ 分类行（全部 / 脚本 / 本地包 /
- * 影视源 / 猫源 / 未本地）+ 全图标工具行（全选 / 上移 / 隐藏 / 中钮 / 显示 /
- * 下移 / 反选；中钮在「未本地」分类下是加入本地，其余是永久删除）。
- * 显 / 隐即上线 / 下线；排序即时写回名册（可见即可得）；种类按来源实时判定
- * （脚本文件夹 = LocalScriptSource 的 store 地址，猫源 = CatSource.isBundle），
- * 本地 / 未本地按本地化包与地址形态实时判定，不落额外状态。
- * 永久删除 = 名册注销 + Config 真删除 + 工作状态清理 + 本地化包一并删除（带确认）。
+ * 接口管理卡（统一管理卡卡1）：布局与操作全套照原版脚本管理——标题行（标题 /
+ * 批量本地化 / 关闭）、来源动作行、地址行、分类行、工具行、左右双列。
+ * 双列即两区：左列工作区 = 上线（在 Config 名册），右列回收站 = 下线（仅名册
+ * 保留）；工具行 全/反 按列选择、↑↓ 在各列可见序列内一步交换（次序即时写回
+ * 名册）、⇄ 两列所选互换分区。排序与分区都落名册（可见即可得）。
+ * 来源行是添加动作：+本地包选本地 json 登记（名称 = 文件名）、+在线接口走添加
+ * 弹窗（单仓/多仓/猫源）、+本地脚本跳脚本管理卡。分类是过滤：全部 / 脚本 /
+ * 本地源 / 影视源 / 猫源，种类按来源实时判定、本地源按本地化包与地址形态判定。
+ * 单击条目 = 设焦点（地址行同步 + 焦点经宿主带给其它卡）并弹菜单：站点管理
+ * （脚本类跳脚本卡、猫源不出、其余跳站点管理卡）/ 设为当前 / 分享接口（复制
+ * 地址）/ 删除接口（真注销 + 删本地化包，删当前接口先切换）/ 转回收站或工作区
+ * / 查看代码（整份配置：本地文件可编辑保存，在线只看）。
  */
 public final class InterfaceManageCardFragment extends Fragment {
 
-    private static final String SRC_LOCAL = "local";
-    private static final String SRC_ONLINE = "online";
-    private static final String[] CATS = {"all", "script", "local", "vod", "cat", "unloc"};
+    private static final String[] CATS = {"all", "script", "local", "vod", "cat"};
 
     private DialogInterfaceCardBinding binding;
     private final List<InterfaceRegistry.Entry> entries = new ArrayList<>();
-    private final List<InterfaceRegistry.Entry> display = new ArrayList<>();
-    private final Set<String> selected = new LinkedHashSet<>();
-    private Map<String, LocalizeEngine.PackageInfo> packages = new HashMap<>();
-    private final List<MaterialButton> sourceChips = new ArrayList<>();
+    private final Set<String> keepSel = new LinkedHashSet<>();
+    private final Set<String> bacSel = new LinkedHashSet<>();
     private final List<MaterialButton> catChips = new ArrayList<>();
-    private String source = SRC_ONLINE;
+    private Map<String, LocalizeEngine.PackageInfo> packages = new HashMap<>();
     private String cat = "all";
-    private EntryAdapter adapter;
+    private String focusUrl;
+    private NameAdapter keepAdapter;
+    private NameAdapter bacAdapter;
+
+    private final ActivityResultLauncher<Intent> fileLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null
+                        || result.getData().getData() == null) return;
+                onLocalFilePicked(FileChooser.getPathFromUri(result.getData().getData()));
+            });
 
     @Nullable
     @Override
@@ -74,11 +99,11 @@ public final class InterfaceManageCardFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        adapter = new EntryAdapter();
-        binding.list.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.list.setItemAnimator(null);
-        binding.list.setAdapter(adapter);
-        buildChips();
+        keepAdapter = new NameAdapter(true);
+        bacAdapter = new NameAdapter(false);
+        binding.keepRecycler.setAdapter(keepAdapter);
+        binding.bacRecycler.setAdapter(bacAdapter);
+        buildRows();
         initEvent();
         reload();
     }
@@ -97,7 +122,16 @@ public final class InterfaceManageCardFragment extends Fragment {
         packages = LocalizeEngine.scanPackages();
         Set<String> alive = new LinkedHashSet<>();
         for (InterfaceRegistry.Entry e : entries) alive.add(e.url);
-        selected.retainAll(alive);
+        keepSel.retainAll(alive);
+        bacSel.retainAll(alive);
+        if (focusUrl == null || !alive.contains(focusUrl)) {
+            focusUrl = null;
+            for (InterfaceRegistry.Entry e : entries) if (e.reg) {
+                focusUrl = e.url;
+                break;
+            }
+            if (focusUrl == null && !entries.isEmpty()) focusUrl = entries.get(0).url;
+        }
         render();
     }
 
@@ -113,10 +147,6 @@ public final class InterfaceManageCardFragment extends Fragment {
         return !isScript(e) && CatSource.isBundle(e.url);
     }
 
-    private boolean sourceVisible(InterfaceRegistry.Entry e) {
-        return SRC_LOCAL.equals(source) ? isLocal(e) : !LocalizeEngine.isLocalUrl(e.url);
-    }
-
     private boolean catVisible(InterfaceRegistry.Entry e) {
         switch (cat) {
             case "script":
@@ -127,65 +157,139 @@ public final class InterfaceManageCardFragment extends Fragment {
                 return !isScript(e) && !isCat(e);
             case "cat":
                 return isCat(e);
-            case "unloc":
-                return !isLocal(e);
             default:
                 return true;
         }
     }
 
-    private void render() {
-        if (binding == null) return;
-        display.clear();
-        for (InterfaceRegistry.Entry e : entries) if (sourceVisible(e) && catVisible(e)) display.add(e);
-        adapter.notifyDataSetChanged();
-        binding.empty.setVisibility(display.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.list.setVisibility(display.isEmpty() ? View.GONE : View.VISIBLE);
-        boolean toLocal = "unloc".equals(cat);
-        binding.toolMid.setImageResource(toLocal ? R.drawable.ic_git_cloud_download : R.drawable.ic_action_delete);
-        binding.toolMid.setContentDescription(getString(toLocal ? R.string.um_add_local : R.string.um_delete));
-        for (int i = 0; i < sourceChips.size(); i++) applyChip(sourceChips.get(i), i == 0 ? SRC_LOCAL.equals(source) : SRC_ONLINE.equals(source));
-        for (int i = 0; i < catChips.size(); i++) applyChip(catChips.get(i), CATS[i].equals(cat));
+    private List<InterfaceRegistry.Entry> zoneList(boolean keep) {
+        List<InterfaceRegistry.Entry> out = new ArrayList<>();
+        for (InterfaceRegistry.Entry e : entries) if (e.reg == keep && catVisible(e)) out.add(e);
+        return out;
     }
 
-    // ---------------------------------------------------------------- 顶部两行 chips
+    private InterfaceRegistry.Entry focusEntry() {
+        for (InterfaceRegistry.Entry e : entries) if (e.url.equals(focusUrl)) return e;
+        return null;
+    }
 
-    private void buildChips() {
-        String[] srcLabels = {getString(R.string.um_source_local), getString(R.string.um_source_online)};
-        for (int i = 0; i < srcLabels.length; i++) {
-            MaterialButton chip = makeChip(srcLabels[i], false);
-            String value = i == 0 ? SRC_LOCAL : SRC_ONLINE;
-            chip.setOnClickListener(v -> {
-                source = value;
-                render();
-            });
-            sourceChips.add(chip);
-            binding.sourceRow.addView(chip);
+    private InterfaceRegistry.Entry byUrl(String url) {
+        for (InterfaceRegistry.Entry e : entries) if (e.url.equals(url)) return e;
+        return null;
+    }
+
+    private void render() {
+        if (binding == null) return;
+        keepAdapter.setItems(zoneList(true));
+        bacAdapter.setItems(zoneList(false));
+        InterfaceRegistry.Entry focus = focusEntry();
+        binding.summary.setText(focus == null ? getString(R.string.um_empty) : focus.url);
+        for (int i = 0; i < catChips.size(); i++) applyChip(catChips.get(i), CATS[i].equals(cat));
+        if (focusUrl != null) {
+            UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+            if (shell != null) shell.setFocusUrl(focusUrl);
         }
-        MaterialButton jump = makeChip(getString(R.string.um_source_script), false);
-        jump.setCheckable(false);
-        jump.setOnClickListener(v -> {
+    }
+
+    // ---------------------------------------------------------------- 顶部行构建（照脚本管理）
+
+    private void buildRows() {
+        MaterialButton addLocal = makeChip(getString(R.string.um_add_local_pkg), false, false);
+        addLocal.setCheckable(false);
+        addLocal.setOnClickListener(v -> FileChooser.from(fileLauncher).show());
+        binding.sourceRow.addView(addLocal);
+        MaterialButton addOnline = makeChip(getString(R.string.um_add_online), false, false);
+        addOnline.setCheckable(false);
+        addOnline.setOnClickListener(v -> InterfaceAddDialog.show(requireActivity(), this::reload));
+        binding.sourceRow.addView(addOnline);
+        MaterialButton jumpScript = makeChip(getString(R.string.um_add_script), false, false);
+        jumpScript.setCheckable(false);
+        jumpScript.setOnClickListener(v -> {
             UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
             if (shell != null) shell.switchTo(UnifiedManageDialog.CARD_SCRIPT);
         });
-        binding.sourceRow.addView(jump);
+        binding.sourceRow.addView(jumpScript);
+
         String[] labels = {getString(R.string.script_all), getString(R.string.um_cat_script),
-                getString(R.string.um_source_local), getString(R.string.um_cat_vod),
-                getString(R.string.um_cat_cat), getString(R.string.um_cat_unlocalized)};
+                getString(R.string.um_cat_local), getString(R.string.um_cat_vod),
+                getString(R.string.um_cat_cat)};
         for (int i = 0; i < CATS.length; i++) {
-            MaterialButton chip = makeChip(labels[i], false);
+            MaterialButton chip = makeChip(labels[i], i == 0, true);
             String value = CATS[i];
             chip.setOnClickListener(v -> {
                 cat = value;
                 render();
             });
+            chip.setTextSize(11);
+            chip.setPadding(dp(3), dp(6), dp(3), dp(6));
             catChips.add(chip);
-            binding.catRow.addView(chip);
+            binding.filterRow.addView(chip);
         }
+
+        addText(binding.actionLeft, "全", v -> onSelect(0), 0);
+        addLabel(binding.actionLeft, R.string.script_work_label, 2);
+        addText(binding.actionLeft, "反", v -> onSelect(1), 2);
+        addIcon(binding.actionCenter, R.drawable.ic_player_button_up, v -> reorder(true), 0);
+        addIcon(binding.actionCenter, R.drawable.ic_script_swap, v -> swapZones(), 6);
+        addIcon(binding.actionCenter, R.drawable.ic_player_button_down, v -> reorder(false), 6);
+        addText(binding.actionRight, "全", v -> onSelect(2), 0);
+        addLabel(binding.actionRight, R.string.script_bin_label, 2);
+        addText(binding.actionRight, "反", v -> onSelect(3), 2);
     }
 
-    /** chip 样式照脚本管理口径：OutlinedButton + dialog_toggle 色表，代码内建。 */
-    private MaterialButton makeChip(String text, boolean selected) {
+    private void initEvent() {
+        binding.closeBtn.setOnClickListener(v -> {
+            UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+            if (shell != null) shell.dismiss();
+        });
+        binding.batchBtn.setOnClickListener(v -> InterfaceBatchDialog.show(requireActivity(), this::reload));
+    }
+
+    /** 图标按钮：固定 24dp，与文字按钮同尺寸；gapDp 由调用方给定（照脚本管理）。 */
+    private void addIcon(LinearLayoutCompat row, int icon, View.OnClickListener click, int gapDp) {
+        AppCompatImageView view = new AppCompatImageView(requireContext());
+        view.setImageResource(icon);
+        view.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+        view.setPadding(dp(3), dp(3), dp(3), dp(3));
+        view.setFocusable(true);
+        view.setColorFilter(ContextCompat.getColor(requireContext(), R.color.dialog_text_button));
+        view.setOnClickListener(click);
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(dp(24), dp(24));
+        lp.setMarginStart(dp(gapDp));
+        row.addView(view, lp);
+    }
+
+    /** 「全」「反」纯文字按钮：14sp、固定 24dp（照脚本管理）。 */
+    private void addText(LinearLayoutCompat row, String text, View.OnClickListener click, int gapDp) {
+        android.widget.TextView view = new android.widget.TextView(requireContext());
+        view.setText(text);
+        view.setSingleLine(true);
+        view.setGravity(Gravity.CENTER);
+        view.setTextSize(14);
+        view.setTextColor(ContextCompat.getColor(requireContext(), R.color.dialog_text_button));
+        view.setFocusable(true);
+        view.setOnClickListener(click);
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(dp(24), dp(24));
+        lp.setMarginStart(dp(gapDp));
+        row.addView(view, lp);
+    }
+
+    /** 段标签：13sp、宽度自适应（照脚本管理）。 */
+    private void addLabel(LinearLayoutCompat row, int text, int gapDp) {
+        android.widget.TextView view = new android.widget.TextView(requireContext());
+        view.setText(text);
+        view.setSingleLine(true);
+        view.setGravity(Gravity.CENTER);
+        view.setTextSize(13);
+        view.setTextColor(ContextCompat.getColor(requireContext(), R.color.dialog_outlined_button_text));
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(
+                LinearLayoutCompat.LayoutParams.WRAP_CONTENT, dp(24));
+        lp.setMarginStart(dp(gapDp));
+        row.addView(view, lp);
+    }
+
+    /** chip 样式照脚本管理：OutlinedButton + dialog_toggle 色表。 */
+    private MaterialButton makeChip(String text, boolean selected, boolean fill) {
         MaterialButton view = new MaterialButton(requireContext(), null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
         view.setText(text);
@@ -199,15 +303,16 @@ public final class InterfaceManageCardFragment extends Fragment {
         view.setMinimumHeight(0);
         view.setInsetTop(0);
         view.setInsetBottom(0);
-        view.setPadding(ResUtil.dp2px(6), ResUtil.dp2px(7), ResUtil.dp2px(6), ResUtil.dp2px(7));
+        view.setPadding(dp(6), dp(7), dp(6), dp(7));
         view.setCheckable(true);
         view.setTextColor(ContextCompat.getColorStateList(requireContext(), R.color.dialog_toggle_button_text));
         view.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.dialog_toggle_button_bg));
         view.setStrokeColor(ContextCompat.getColorStateList(requireContext(), R.color.dialog_outlined_button_stroke));
         applyChip(view, selected);
-        androidx.appcompat.widget.LinearLayoutCompat.LayoutParams lp = new androidx.appcompat.widget.LinearLayoutCompat.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMarginStart(ResUtil.dp2px(4));
+        LinearLayoutCompat.LayoutParams lp = fill
+                ? new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                : new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart(dp(4));
         view.setLayoutParams(lp);
         return view;
     }
@@ -216,51 +321,64 @@ public final class InterfaceManageCardFragment extends Fragment {
         view.setChecked(selected);
     }
 
-    // ---------------------------------------------------------------- 工具行
-
-    private void initEvent() {
-        binding.toolAll.setOnClickListener(v -> {
-            for (InterfaceRegistry.Entry e : display) selected.add(e.url);
-            adapter.notifyDataSetChanged();
-        });
-        binding.toolInv.setOnClickListener(v -> {
-            Set<String> next = new LinkedHashSet<>();
-            for (InterfaceRegistry.Entry e : display) if (!selected.contains(e.url)) next.add(e.url);
-            selected.retainAll(urlsOf(entries));
-            selected.removeAll(urlsOf(display));
-            selected.addAll(next);
-            adapter.notifyDataSetChanged();
-        });
-        binding.toolUp.setOnClickListener(v -> reorder(true));
-        binding.toolDown.setOnClickListener(v -> reorder(false));
-        binding.toolHide.setOnClickListener(v -> setSelectedOnline(false));
-        binding.toolShow.setOnClickListener(v -> setSelectedOnline(true));
-        binding.toolMid.setOnClickListener(v -> {
-            if ("unloc".equals(cat)) enqueueSelected();
-            else confirmDelete(new ArrayList<>(selectedEntries()));
-        });
+    private int dp(int value) {
+        return ResUtil.dp2px(value);
     }
 
-    private Set<String> urlsOf(List<InterfaceRegistry.Entry> list) {
-        Set<String> out = new LinkedHashSet<>();
-        for (InterfaceRegistry.Entry e : list) out.add(e.url);
-        return out;
+    // ---------------------------------------------------------------- 工具行操作
+
+    private void onSelect(int idx) {
+        List<InterfaceRegistry.Entry> list = idx < 2 ? zoneList(true) : zoneList(false);
+        Set<String> target = idx < 2 ? keepSel : bacSel;
+        boolean invert = idx == 1 || idx == 3;
+        Set<String> keys = new LinkedHashSet<>();
+        for (InterfaceRegistry.Entry e : list) keys.add(e.url);
+        if (invert) {
+            Set<String> next = new LinkedHashSet<>(keys);
+            next.removeAll(target);
+            target.clear();
+            target.addAll(next);
+        } else {
+            target.clear();
+            target.addAll(keys);
+        }
+        keepAdapter.notifyDataSetChanged();
+        bacAdapter.notifyDataSetChanged();
     }
 
-    private List<InterfaceRegistry.Entry> selectedEntries() {
-        List<InterfaceRegistry.Entry> out = new ArrayList<>();
-        for (InterfaceRegistry.Entry e : display) if (selected.contains(e.url)) out.add(e);
-        return out;
+    /** ⇄ 两列所选互换分区：先把回收站所选上线，再把工作区所选下线（保证当前接口有接替）。 */
+    private void swapZones() {
+        if (keepSel.isEmpty() && bacSel.isEmpty()) return;
+        for (String url : new ArrayList<>(bacSel)) {
+            InterfaceRegistry.Entry e = byUrl(url);
+            if (e != null && !e.reg) InterfaceRegistry.setOnline(e, true);
+        }
+        for (String url : new ArrayList<>(keepSel)) {
+            InterfaceRegistry.Entry e = byUrl(url);
+            if (e != null && e.reg) InterfaceRegistry.setOnline(e, false);
+        }
+        keepSel.clear();
+        bacSel.clear();
+        reload();
     }
 
-    /** 排序在显示序列内一步交换，整表次序即时写回名册（注册即排序）。 */
+    /** ↑↓ 各列所选在自己的可见序列内一步交换，整表次序即时写回名册。 */
     private void reorder(boolean up) {
-        List<InterfaceRegistry.Entry> seq = new ArrayList<>(display);
+        boolean moved = reorderZone(true, up) | reorderZone(false, up);
+        if (moved) {
+            InterfaceRegistry.saveOrder(entries);
+            render();
+        }
+    }
+
+    private boolean reorderZone(boolean keep, boolean up) {
+        List<InterfaceRegistry.Entry> seq = zoneList(keep);
+        Set<String> sel = keep ? keepSel : bacSel;
+        if (seq.size() < 2 || sel.isEmpty()) return false;
         boolean moved = false;
         if (up) {
             for (int i = 1; i < seq.size(); i++) {
-                if (selected.contains(seq.get(i).url) && !selected.contains(seq.get(i - 1).url)) {
-                    swapInEntries(seq.get(i), seq.get(i - 1));
+                if (sel.contains(seq.get(i).url) && !sel.contains(seq.get(i - 1).url)) {
                     InterfaceRegistry.Entry t = seq.get(i);
                     seq.set(i, seq.get(i - 1));
                     seq.set(i - 1, t);
@@ -269,8 +387,7 @@ public final class InterfaceManageCardFragment extends Fragment {
             }
         } else {
             for (int i = seq.size() - 2; i >= 0; i--) {
-                if (selected.contains(seq.get(i).url) && !selected.contains(seq.get(i + 1).url)) {
-                    swapInEntries(seq.get(i), seq.get(i + 1));
+                if (sel.contains(seq.get(i).url) && !sel.contains(seq.get(i + 1).url)) {
                     InterfaceRegistry.Entry t = seq.get(i);
                     seq.set(i, seq.get(i + 1));
                     seq.set(i + 1, t);
@@ -278,45 +395,72 @@ public final class InterfaceManageCardFragment extends Fragment {
                 }
             }
         }
-        if (moved) {
-            InterfaceRegistry.saveOrder(entries);
-            render();
-        }
+        if (!moved) return false;
+        Set<String> members = new LinkedHashSet<>();
+        for (InterfaceRegistry.Entry e : zoneList(keep)) members.add(e.url);
+        int p = 0;
+        for (int i = 0; i < entries.size(); i++)
+            if (members.contains(entries.get(i).url)) entries.set(i, seq.get(p++));
+        return true;
     }
 
-    private void swapInEntries(InterfaceRegistry.Entry a, InterfaceRegistry.Entry b) {
-        int ia = entries.indexOf(a);
-        int ib = entries.indexOf(b);
-        if (ia < 0 || ib < 0) return;
-        entries.set(ia, b);
-        entries.set(ib, a);
+    // ---------------------------------------------------------------- 条目菜单
+
+    private void onItemClick(InterfaceRegistry.Entry e) {
+        focusUrl = e.url;
+        Set<String> sel = e.reg ? keepSel : bacSel;
+        if (!sel.remove(e.url)) sel.add(e.url);
+        render();
+        showEntryMenu(e);
     }
 
-    private void setSelectedOnline(boolean online) {
-        boolean any = false;
-        for (InterfaceRegistry.Entry e : selectedEntries()) {
-            if (e.reg != online) {
-                InterfaceRegistry.setOnline(e, online);
-                any = true;
-            }
-        }
-        if (any) reload();
-    }
-
-    private void enqueueSelected() {
-        List<InterfaceRegistry.Entry> targets = selectedEntries();
-        if (targets.isEmpty()) return;
+    private void showEntryMenu(InterfaceRegistry.Entry e) {
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
         UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
-        if (shell == null) return;
-        List<String> urls = new ArrayList<>();
-        for (InterfaceRegistry.Entry e : targets) urls.add(e.url);
-        int before = shell.localizeQueue().size();
-        shell.enqueueLocalize(urls);
-        int added = shell.localizeQueue().size() - before;
-        if (added > 0) Notify.show(getString(R.string.um_queued, added));
+        if (!isCat(e)) {
+            labels.add(getString(R.string.um_menu_sites));
+            actions.add(() -> {
+                if (shell == null) return;
+                shell.setFocusUrl(e.url);
+                shell.switchTo(isScript(e) ? UnifiedManageDialog.CARD_SCRIPT : UnifiedManageDialog.CARD_LOCALIZE);
+            });
+        }
+        if (!e.url.equals(VodConfig.getUrl())) {
+            labels.add(getString(R.string.um_menu_current));
+            actions.add(() -> setCurrent(e));
+        }
+        labels.add(getString(R.string.um_menu_share));
+        actions.add(() -> copy(e.url));
+        labels.add(getString(R.string.um_menu_delete));
+        actions.add(() -> {
+            List<InterfaceRegistry.Entry> one = new ArrayList<>();
+            one.add(e);
+            confirmDelete(one);
+        });
+        labels.add(getString(e.reg ? R.string.um_menu_to_rec : R.string.um_menu_to_work));
+        actions.add(() -> {
+            InterfaceRegistry.setOnline(e, !e.reg);
+            reload();
+        });
+        labels.add(getString(R.string.um_menu_code));
+        actions.add(() -> openConfigCode(e));
+        new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+                .setTitle(e.name)
+                .setItems(labels.toArray(new CharSequence[0]), (d, which) -> actions.get(which).run())
+                .show();
     }
 
-    // ---------------------------------------------------------------- 永久删除
+    /** 设为当前：上线（如在回收站）+ 加载该接口 + 关卡回首页。 */
+    private void setCurrent(InterfaceRegistry.Entry e) {
+        if (!e.reg) InterfaceRegistry.setOnline(e, true);
+        VodConfig.load(Config.find(e.url, e.name, 0), new Callback());
+        Notify.show(getString(R.string.um_switched, e.name));
+        UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+        if (shell != null) shell.dismiss();
+    }
+
+    // ---------------------------------------------------------------- 删除接口（真注销）
 
     private void confirmDelete(List<InterfaceRegistry.Entry> targets) {
         if (targets.isEmpty()) return;
@@ -329,11 +473,23 @@ public final class InterfaceManageCardFragment extends Fragment {
     }
 
     private void deleteEntries(List<InterfaceRegistry.Entry> targets) {
+        String current = VodConfig.getUrl();
         for (InterfaceRegistry.Entry e : targets) {
+            if (e.url.equals(current)) {
+                // 删的正是当前接口：先切到下一个上线接口，避免当前指向悬空
+                for (InterfaceRegistry.Entry next : entries) {
+                    if (next != e && next.reg && !targets.contains(next)) {
+                        VodConfig.load(Config.find(next.url, next.name, 0), new Callback());
+                        break;
+                    }
+                }
+            }
             LocalizeEngine.PackageInfo info = packages.get(e.url);
             if (info != null && info.dir != null) deleteTree(info.dir);
             InterfaceRegistry.remove(e);
-            selected.remove(e.url);
+            keepSel.remove(e.url);
+            bacSel.remove(e.url);
+            if (e.url.equals(focusUrl)) focusUrl = null;
         }
         Notify.show(getString(R.string.um_deleted, targets.size()));
         reload();
@@ -346,61 +502,123 @@ public final class InterfaceManageCardFragment extends Fragment {
         file.delete();
     }
 
+    // ---------------------------------------------------------------- 查看代码（整份配置）
+
+    /** 本地文件可编辑保存；在线接口拉取远程原文只看（改了也会被源更新覆盖）。 */
+    private void openConfigCode(InterfaceRegistry.Entry e) {
+        File file = LocalizeEngine.localFile(e.url);
+        boolean editable = file != null && file.exists();
+        Task.execute(() -> {
+            String text;
+            try {
+                text = editable ? LocalizeFiles.read(file) : InterfaceParser.fetchText(e.url);
+            } catch (Exception ex) {
+                App.post(() -> Notify.show(R.string.um_code_load_failed));
+                return;
+            }
+            String content = text == null ? "" : text;
+            App.post(() -> {
+                if (binding != null) showConfigCode(e, file, content, editable);
+            });
+        });
+    }
+
+    private void showConfigCode(InterfaceRegistry.Entry e, File file, String text, boolean editable) {
+        DialogInterfaceCodeBinding code = DialogInterfaceCodeBinding.inflate(getLayoutInflater());
+        code.title.setText(e.name + " · " + getString(R.string.iface_code));
+        code.code.setText(text);
+        code.code.setEnabled(editable);
+        code.positive.setVisibility(editable ? View.VISIBLE : View.GONE);
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+                .setView(code.getRoot())
+                .create();
+        code.negative.setOnClickListener(v -> dialog.dismiss());
+        code.positive.setOnClickListener(v -> {
+            String content = code.code.getText() == null ? "" : code.code.getText().toString();
+            try {
+                new JSONObject(content);
+            } catch (Exception ex) {
+                Notify.show(R.string.iface_code_invalid);
+                return;
+            }
+            LocalizeFiles.write(file, content);
+            dialog.dismiss();
+            if (e.url.equals(VodConfig.getUrl())) {
+                VodConfig.load(Config.find(e.url, 0), new Callback());
+                Notify.show(R.string.iface_reloaded);
+            } else {
+                Notify.show(R.string.iface_saved);
+            }
+        });
+        dialog.show();
+    }
+
+    // ---------------------------------------------------------------- 添加本地包
+
+    private void onLocalFilePicked(String path) {
+        if (TextUtils.isEmpty(path) || !new File(path).exists()) {
+            Notify.show(R.string.um_file_invalid);
+            return;
+        }
+        String name = new File(path).getName();
+        if (name.toLowerCase().endsWith(".json")) name = name.substring(0, name.length() - 5);
+        InterfaceRegistry.Entry e = InterfaceRegistry.find(path);
+        if (e == null) e = InterfaceRegistry.add(name, path);
+        if (e != null && !e.reg) InterfaceRegistry.setOnline(e, true);
+        focusUrl = path;
+        Notify.show(getString(R.string.um_added, name));
+        reload();
+    }
+
     private void copy(String text) {
         ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("url", text));
-        Notify.show(R.string.iface_copy_url);
+        Notify.show(R.string.um_share_copied);
     }
 
     // ---------------------------------------------------------------- 列表
 
-    private class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.Holder> {
+    private class NameAdapter extends RecyclerView.Adapter<NameAdapter.Holder> {
+
+        private final boolean keep;
+        private List<InterfaceRegistry.Entry> items = new ArrayList<>();
+
+        NameAdapter(boolean keep) {
+            this.keep = keep;
+        }
+
+        void setItems(List<InterfaceRegistry.Entry> list) {
+            items = list;
+            notifyDataSetChanged();
+        }
 
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(AdapterInterfaceEntryBinding.inflate(getLayoutInflater(), parent, false));
+            return new Holder(AdapterInterfaceNameBinding.inflate(getLayoutInflater(), parent, false));
         }
 
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
-            InterfaceRegistry.Entry e = display.get(position);
-            holder.binding.getRoot().setSelected(selected.contains(e.url));
+            InterfaceRegistry.Entry e = items.get(position);
             holder.binding.name.setText(e.name);
-            holder.binding.url.setText(e.url);
-            boolean local = isLocal(e);
-            holder.binding.statusIcon.setImageResource(local ? R.drawable.ic_script_check : R.drawable.ic_git_cloud_download);
-            holder.binding.statusIcon.setColorFilter(ContextCompat.getColor(requireContext(),
-                    local ? R.color.status_ok : R.color.sync_device_subtext));
-            holder.binding.eyeIcon.setAlpha(e.reg ? 1f : 0.35f);
-            holder.binding.getRoot().setOnClickListener(v -> {
-                if (!selected.remove(e.url)) selected.add(e.url);
-                notifyItemChanged(position);
-            });
+            holder.binding.getRoot().setSelected((keep ? keepSel : bacSel).contains(e.url));
+            holder.binding.getRoot().setOnClickListener(v -> onItemClick(e));
             holder.binding.getRoot().setOnLongClickListener(v -> {
                 copy(e.url);
                 return true;
-            });
-            holder.binding.eyeIcon.setOnClickListener(v -> {
-                InterfaceRegistry.setOnline(e, !e.reg);
-                reload();
-            });
-            holder.binding.deleteIcon.setOnClickListener(v -> {
-                List<InterfaceRegistry.Entry> one = new ArrayList<>();
-                one.add(e);
-                confirmDelete(one);
             });
         }
 
         @Override
         public int getItemCount() {
-            return display.size();
+            return items.size();
         }
 
         class Holder extends RecyclerView.ViewHolder {
-            final AdapterInterfaceEntryBinding binding;
+            final AdapterInterfaceNameBinding binding;
 
-            Holder(AdapterInterfaceEntryBinding binding) {
+            Holder(AdapterInterfaceNameBinding binding) {
                 super(binding.getRoot());
                 this.binding = binding;
             }
