@@ -653,7 +653,7 @@ ck('@+id/closeBtn' not in _umr1l, 'R-1 壳底栏无独立关闭钮（关闭走�
 ck('um_tab_sites' in _umr1 and 'setFocusUrl' in _umr1 and 'focusUrl()' in _umr1, 'R-1 站点管理命名与焦点接口传递在位')
 _umr2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java')
 _umr2l = rd('app/src/main/res/layout/dialog_interface_card.xml')
-ck('@+id/keepRecycler' in _umr2l and '@+id/bacRecycler' in _umr2l and '@+id/summary' in _umr2l and '@+id/batchBtn' in _umr2l, 'R-2 卡1 布局同脚本管理双列（工作区/回收站）+地址行+标题行批量按钮')
+ck('@+id/grid' in _umr2l and '@+id/summary' in _umr2l and '@+id/batchBtn' in _umr2l, 'R-2 卡1 布局单区格子（BULLET 改版取代双列）+地址行+标题行批量按钮')
 ck('zoneList' in _umr2 and 'swapZones' in _umr2 and 'reorderZone' in _umr2 and 'showEntryMenu' in _umr2, 'R-2 卡1 两区模型与单击菜单在位')
 ck('runPristine' in _le2 and 'runPristine' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceBatchDialog.java'), 'R-2 批量本地化走 pristine 路径（不读单接口工作状态）')
 ck('FileChooser' in _umr2 and 'InterfaceAddDialog.show' in _umr2 and 'setCurrent' in _umr2, 'R-2 卡1 来源动作（选本地包/加在线接口）与设为当前在位')
@@ -735,6 +735,10 @@ _smf2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFr
 _dsml = rd('app/src/main/res/layout/dialog_script_manage.xml')
 ck('addZoneTab' in _smf2 and 'AdapterBulletCellBinding' in _smf2 and 'setPad' in _smf2, 'BULLET-2 卡2 脚本管理单区页签 + 子弹头格 + 空位填充')
 ck('@+id/grid' in _dsml and 'keepRecycler' not in _dsml, 'BULLET-2 卡2 布局改单格区（双列 GridLayoutManager）')
+_umc2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java')
+_dic2 = rd('app/src/main/res/layout/dialog_interface_card.xml')
+ck('addZoneTab' in _umc2 and 'AdapterBulletCellBinding' in _umc2 and 'setActivated' in _umc2, 'BULLET-3 卡1 接口管理单区页签 + 子弹头格（焦点格 activated 高亮）')
+ck('@+id/grid' in _dic2 and 'keepRecycler' not in _dic2, 'BULLET-3 卡1 布局改单格区')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
