@@ -373,11 +373,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
 
     @Override
     public void onTextClick(Site item) {
-        if (block) {
-            SiteBlockSetting.toggle(item);
-            filter();
-            return;
-        }
+        // 两种眼睛状态下单击都切换站点（用户定版）：闭眼（block）态不再是点行切换屏蔽。
         if (listener != null) listener.setSite(item);
         dismiss();
     }
@@ -396,7 +392,15 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
 
     @Override
     public boolean onTextLongClick(SiteAdapter.ViewHolder holder) {
-        if (sortTouchHelper == null || holder.getBindingAdapterPosition() == RecyclerView.NO_POSITION) return false;
+        int position = holder.getBindingAdapterPosition();
+        if (position == RecyclerView.NO_POSITION) return false;
+        if (block) {
+            // 屏蔽/解除屏蔽改长按（单击已让给切换站点）：这是全应用唯一的屏蔽切换入口，不能丢。
+            SiteBlockSetting.toggle(adapter.getItems().get(position));
+            filter();
+            return true;
+        }
+        if (sortTouchHelper == null) return false;
         Util.hideKeyboard(binding.keyword);
         sortTouchHelper.startDrag(holder);
         return true;

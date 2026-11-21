@@ -979,6 +979,14 @@ ck(_sdl21.index('android:id="@+id/block"') < _sdl21.index('android:id="@+id/keyw
    and _sdl21.index('android:id="@+id/search"') < _sdl21.index('android:id="@+id/keyword"'),
    "P-21 四个图标钮必须在标题行（搜索框之前），搜索框独占一行拉长")
 
+# P-22（用户 2026-11-22 令）：站点弹窗两种眼睛状态单击都切换站点；屏蔽切换改长按（闭眼态）
+_sd22 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java")
+_i22 = _sd22.index("public void onTextClick")
+ck("SiteBlockSetting.toggle" not in _sd22[_i22:_i22 + 400], "P-22 单击不得再切换屏蔽（两态都切换站点）")
+ck("listener.setSite(item)" in _sd22[_i22:_i22 + 400], "P-22 单击必须切换站点")
+_j22 = _sd22.index("public boolean onTextLongClick")
+ck("SiteBlockSetting.toggle" in _sd22[_j22:_j22 + 700], "P-22 屏蔽/解除屏蔽必须保留在长按（闭眼态）")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
