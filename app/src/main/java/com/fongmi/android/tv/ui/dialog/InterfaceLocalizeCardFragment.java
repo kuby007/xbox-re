@@ -179,24 +179,39 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
     /** 工具行照脚本管理代码构建：单区操作——全/反与 ↑↓ 作用于当前显示区，工作区/回收站是页签，⇄ 跨区交换。 */
     private void buildToolbar() {
-        // 工具行（用户定版：一行七钮分散对齐）：加载工作区｜全选｜下移｜交换｜上移｜反选｜进入回收站
+        // 工具行（用户定版：一行七钮等权均分）：工作区｜全｜上移｜交换｜下移｜反｜回收站——间距统一、恒在屏内不变形
         zoneWorkBtn = makeChip(getString(R.string.um_load_work), zoneWork, false);
         zoneWorkBtn.setOnClickListener(v -> switchZone(true));
-        binding.actionLeft.addView(zoneWorkBtn);
+        binding.actionRow.addView(zoneWorkBtn);
         MaterialButton selectAllBtn = makeChip(getString(R.string.um_select_all), false, false);
         selectAllBtn.setCheckable(false);
         selectAllBtn.setOnClickListener(v -> selectVisible(zoneWork, true));
-        binding.actionLeft.addView(selectAllBtn);
-        binding.actionCenter.addView(makeToolIcon(R.drawable.ic_player_button_down, v -> reorder(false), 0));
-        binding.actionCenter.addView(makeToolIcon(R.drawable.ic_script_swap, v -> swap(), 6));
-        binding.actionCenter.addView(makeToolIcon(R.drawable.ic_player_button_up, v -> reorder(true), 6));
+        binding.actionRow.addView(selectAllBtn);
+        binding.actionRow.addView(makeToolIcon(R.drawable.ic_player_button_up, v -> reorder(true), 0));
+        binding.actionRow.addView(makeToolIcon(R.drawable.ic_script_swap, v -> swap(), 0));
+        binding.actionRow.addView(makeToolIcon(R.drawable.ic_player_button_down, v -> reorder(false), 0));
         MaterialButton invertBtn = makeChip(getString(R.string.um_invert_sel), false, false);
         invertBtn.setCheckable(false);
         invertBtn.setOnClickListener(v -> selectVisible(zoneWork, false));
-        binding.actionRight.addView(invertBtn);
+        binding.actionRow.addView(invertBtn);
         zoneBinBtn = makeChip(getString(R.string.um_enter_bin), !zoneWork, false);
         zoneBinBtn.setOnClickListener(v -> switchZone(false));
-        binding.actionRight.addView(zoneBinBtn);
+        binding.actionRow.addView(zoneBinBtn);
+        equalizeRow(binding.actionRow);
+    }
+
+    /** 等权均分一行：每钮 0dp+weight=1、间距统一 6dp（首钮无左距）——任意屏宽恰好铺满，不溢出不变形。 */
+    private void equalizeRow(LinearLayoutCompat row) {
+        for (int i = 0; i < row.getChildCount(); i++) {
+            View child = row.getChildAt(i);
+            ViewGroup.LayoutParams raw = child.getLayoutParams();
+            int height = raw != null ? raw.height : ViewGroup.LayoutParams.WRAP_CONTENT;
+            LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(0, height, 1f);
+            lp.setMarginStart(i == 0 ? 0 : dp(6));
+            child.setLayoutParams(lp);
+            if (child instanceof android.widget.TextView)
+                ((android.widget.TextView) child).setMaxWidth(Integer.MAX_VALUE);
+        }
     }
 
     /** 区分页签：竖排（标签 + 2dp 下划线），点选切换当前显示区（口径同脚本管理卡）。 */
@@ -287,6 +302,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         managedChip = makeChip(getString(R.string.um_add_please), false, false);
         managedChip.setCheckable(false);
         binding.sourceRow.addView(managedChip);
+        equalizeRow(binding.sourceRow);
     }
 
     /** 添加已注册接口：弹窗列出名册，选中即成为本卡的管理对象（显示在后面的当前接口 chip 上）。 */
@@ -709,6 +725,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             });
             binding.catsList.addView(chip);
         }
+        equalizeRow(binding.catsList);
     }
 
     /** 单区渲染：只提交当前显示区（工作区/回收站页签切换），空位格补足阵列。 */

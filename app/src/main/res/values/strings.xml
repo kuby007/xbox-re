@@ -1635,10 +1635,10 @@
     <string name="um_add_online_new">+在线接口</string>
     <string name="um_add_registered">+已订阅</string>
     <string name="um_registered_title">已订阅接口</string>
-    <string name="um_load_work">加载工作区</string>
-    <string name="um_enter_bin">进入回收站</string>
-    <string name="um_select_all">全选</string>
-    <string name="um_invert_sel">反选</string>
+    <string name="um_load_work">工作区</string>
+    <string name="um_enter_bin">回收站</string>
+    <string name="um_select_all">全</string>
+    <string name="um_invert_sel">反</string>
     <string name="um_add_script">+本地脚本</string>
     <string name="um_menu_sites">站点管理</string>
     <string name="um_menu_current">设为当前</string>

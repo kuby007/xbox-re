@@ -60,21 +60,13 @@
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <!-- 第 2 行：已添加文件夹 + 添加文件夹（带外圈，过长中间省略） -->
-    <HorizontalScrollView
+    <!-- 第 2 行：已添加文件夹 + 添加文件夹（带外圈，过长中间省略；等权均分整行，不滚动不溢出） -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/dirList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:overScrollMode="never"
-        android:scrollbars="none">
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/dirList"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-
-    </HorizontalScrollView>
+        android:orientation="horizontal" />
 
     <!-- 第 3 行：路径显示 -->
     <com.google.android.material.textview.MaterialTextView
@@ -96,49 +88,14 @@
         android:layout_marginTop="6dp"
         android:orientation="horizontal" />
 
-    <!-- 第 5 行：工作区/回收站的选择与移动工具（图标，无外圈，三段对齐） -->
-    <!-- 第 5 行：左右两段 weight=1 撑满整行，中段固定 84dp；
-         不再用固定 264dp 居中，屏幕两侧空白全部让给「工作区 / 回收站」文字。 -->
+    <!-- 第 5 行：工具行（代码构建：一行七钮 工作区｜全｜↑｜⇄｜↓｜反｜回收站，等权均分、等间距、恒在屏内） -->
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/actionRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/actionLeft"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="start|center_vertical"
-            android:orientation="horizontal" />
-
-        <Space
-            android:layout_width="4dp"
-            android:layout_height="1dp" />
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/actionCenter"
-            android:layout_width="84dp"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal" />
-
-        <Space
-            android:layout_width="4dp"
-            android:layout_height="1dp" />
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/actionRight"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="end|center_vertical"
-            android:orientation="horizontal" />
-
-    </androidx.appcompat.widget.LinearLayoutCompat>
+        android:orientation="horizontal" />
 
     <!-- 第 6 行：单区格子（双列子弹头），工作区/回收站由工具行页签切换，weight 撑满剩余高度 -->
     <com.fongmi.android.tv.ui.custom.CustomRecyclerView

@@ -49,21 +49,13 @@
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <!-- 行2：来源动作 chips（代码构建：+本地包 / +在线接口 / +本地脚本） -->
-    <HorizontalScrollView
+    <!-- 行2：来源动作 chips（代码构建：+本地包 / +在线接口 / +本地脚本；等权均分整行，不滚动不溢出） -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/sourceRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:overScrollMode="never"
-        android:scrollbars="none">
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/sourceRow"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-
-    </HorizontalScrollView>
+        android:orientation="horizontal" />
 
     <!-- 行2-1：地址行（脚本管理路径行样式，显示焦点接口地址） -->
     <com.google.android.material.textview.MaterialTextView
@@ -85,47 +77,14 @@
         android:layout_marginTop="6dp"
         android:orientation="horizontal" />
 
-    <!-- 行4：工作区/回收站工具行（同脚本管理：左中右三段，代码构建） -->
+    <!-- 行4：工具行（代码构建：一行七钮 工作区｜全｜↑｜⇄｜↓｜反｜回收站，等权均分、等间距、恒在屏内） -->
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/actionRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/actionLeft"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="start|center_vertical"
-            android:orientation="horizontal" />
-
-        <Space
-            android:layout_width="4dp"
-            android:layout_height="1dp" />
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/actionCenter"
-            android:layout_width="84dp"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal" />
-
-        <Space
-            android:layout_width="4dp"
-            android:layout_height="1dp" />
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/actionRight"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="end|center_vertical"
-            android:orientation="horizontal" />
-
-    </androidx.appcompat.widget.LinearLayoutCompat>
+        android:orientation="horizontal" />
 
     <!-- 行5：单区格子（双列子弹头），工作区（上线）/回收站（下线）由工具行页签切换 -->
     <com.fongmi.android.tv.ui.custom.CustomRecyclerView

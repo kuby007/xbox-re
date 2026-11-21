@@ -987,6 +987,21 @@ ck("listener.setSite(item)" in _sd22[_i22:_i22 + 400], "P-22 单击必须切换�
 _j22 = _sd22.index("public boolean onTextLongClick")
 ck("SiteBlockSetting.toggle" in _sd22[_j22:_j22 + 700], "P-22 屏蔽/解除屏蔽必须保留在长按（闭眼态）")
 
+# P-23（用户 2026-11-22 令）：三卡工具行改一行七钮等权均分（工作区｜全｜↑｜⇄｜↓｜反｜回收站），上方两行同逻辑
+_p23_str = rd("app/src/main/res/values/strings.xml")
+for _k, _v in (("um_load_work", "工作区"), ("um_enter_bin", "回收站"), ("um_select_all", "全"), ("um_invert_sel", "反")):
+    ck(f'<string name="{_k}">{_v}</string>' in _p23_str, f"P-23 工具行标签 {_k} 必须为「{_v}」")
+for _lay in ("dialog_interface_card.xml", "dialog_script_manage.xml", "dialog_interface_manage.xml"):
+    _lx = rd(f"app/src/main/res/layout/{_lay}")
+    ck("actionLeft" not in _lx and "actionCenter" not in _lx and "actionRight" not in _lx, f"P-23 {_lay} 不得再有三段式工具行容器")
+for _frag in ("InterfaceManageCardFragment", "ScriptManageCardFragment", "InterfaceLocalizeCardFragment"):
+    _fj = rd(f"app/src/main/java/com/fongmi/android/tv/ui/dialog/{_frag}.java")
+    ck("actionLeft" not in _fj and "actionCenter" not in _fj and "actionRight" not in _fj, f"P-23 {_frag} 不得再引用三段容器")
+    ck("private void equalizeRow" in _fj, f"P-23 {_frag} 必须有 equalizeRow 等权均分")
+    ck("equalizeRow(binding.actionRow)" in _fj, f"P-23 {_frag} 工具行必须 equalizeRow")
+    _u = _fj.index("ic_player_button_up"); _s = _fj.index("ic_script_swap"); _d = _fj.index("ic_player_button_down")
+    ck(_u < _s < _d, f"P-23 {_frag} 图标顺序必须 上移｜交换｜下移")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

@@ -243,25 +243,43 @@ public final class InterfaceManageCardFragment extends Fragment {
             binding.filterRow.addView(chip);
         }
 
-        // 工具行（用户定版：一行七钮分散对齐）：加载工作区｜全选｜下移｜交换｜上移｜反选｜进入回收站
-        // 文字钮照上方 chip 行样式（makeChip），图标钮同套色表加圆角成圈钮；两端区切换钮以 checked 标当前区。
+        equalizeRow(binding.sourceRow);
+        equalizeRow(binding.filterRow);
+
+        // 工具行（用户定版：一行七钮等权均分）：工作区｜全｜上移｜交换｜下移｜反｜回收站——间距统一、恒在屏内不变形
+        // 文字钮照上方 chip 行样式（makeChip），图标钮同套色表加圆角；两端区切换钮以 checked 标当前区。
         zoneWorkBtn = makeChip(getString(R.string.um_load_work), zoneWork, false);
         zoneWorkBtn.setOnClickListener(v -> switchZone(true));
-        binding.actionLeft.addView(zoneWorkBtn);
+        binding.actionRow.addView(zoneWorkBtn);
         MaterialButton selectAllBtn = makeChip(getString(R.string.um_select_all), false, false);
         selectAllBtn.setCheckable(false);
         selectAllBtn.setOnClickListener(v -> onSelect(0));
-        binding.actionLeft.addView(selectAllBtn);
-        binding.actionCenter.addView(makeToolIcon(R.drawable.ic_player_button_down, v -> reorder(false), 0));
-        binding.actionCenter.addView(makeToolIcon(R.drawable.ic_script_swap, v -> swapZones(), 6));
-        binding.actionCenter.addView(makeToolIcon(R.drawable.ic_player_button_up, v -> reorder(true), 6));
+        binding.actionRow.addView(selectAllBtn);
+        binding.actionRow.addView(makeToolIcon(R.drawable.ic_player_button_up, v -> reorder(true), 0));
+        binding.actionRow.addView(makeToolIcon(R.drawable.ic_script_swap, v -> swapZones(), 0));
+        binding.actionRow.addView(makeToolIcon(R.drawable.ic_player_button_down, v -> reorder(false), 0));
         MaterialButton invertBtn = makeChip(getString(R.string.um_invert_sel), false, false);
         invertBtn.setCheckable(false);
         invertBtn.setOnClickListener(v -> onSelect(1));
-        binding.actionRight.addView(invertBtn);
+        binding.actionRow.addView(invertBtn);
         zoneBinBtn = makeChip(getString(R.string.um_enter_bin), !zoneWork, false);
         zoneBinBtn.setOnClickListener(v -> switchZone(false));
-        binding.actionRight.addView(zoneBinBtn);
+        binding.actionRow.addView(zoneBinBtn);
+        equalizeRow(binding.actionRow);
+    }
+
+    /** 等权均分一行：每钮 0dp+weight=1、间距统一 6dp（首钮无左距）——任意屏宽恰好铺满，不溢出不变形。 */
+    private void equalizeRow(LinearLayoutCompat row) {
+        for (int i = 0; i < row.getChildCount(); i++) {
+            View child = row.getChildAt(i);
+            ViewGroup.LayoutParams raw = child.getLayoutParams();
+            int height = raw != null ? raw.height : ViewGroup.LayoutParams.WRAP_CONTENT;
+            LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(0, height, 1f);
+            lp.setMarginStart(i == 0 ? 0 : dp(6));
+            child.setLayoutParams(lp);
+            if (child instanceof android.widget.TextView)
+                ((android.widget.TextView) child).setMaxWidth(Integer.MAX_VALUE);
+        }
     }
 
     private void initEvent() {

@@ -49,21 +49,13 @@
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <!-- 第 2 行：+新增本地包 / +新增在线接口（仅单仓） / 添加已注册接口 / 当前管理接口 chip（代码构建，只管一个接口） -->
-    <HorizontalScrollView
+    <!-- 第 2 行：+新增本地包 / +新增在线接口（仅单仓） / 添加已注册接口 / 当前管理接口 chip（代码构建，只管一个接口；等权均分整行，不滚动不溢出） -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/sourceRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:overScrollMode="never"
-        android:scrollbars="none">
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/sourceRow"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-
-    </HorizontalScrollView>
+        android:orientation="horizontal" />
 
     <!-- 第 3 行：地址行（当前管理接口的地址，单击复制） -->
     <com.google.android.material.textview.MaterialTextView
@@ -77,63 +69,22 @@
         android:textSize="12sp"
         tools:text="https://example.com/config.json" />
 
-    <!-- 第 4 行：分类 chips（解析到才出现） -->
-    <HorizontalScrollView
+    <!-- 第 4 行：分类 chips（解析到才出现；等权均分整行，不滚动不溢出） -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/catsList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:overScrollMode="never"
-        android:scrollbars="none">
+        android:orientation="horizontal" />
 
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/catsList"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-
-    </HorizontalScrollView>
-
-    <!-- 第 5 行：工具行（代码构建，同脚本管理：左 全/工作区/反 · 中 ↑⇄↓ · 右 全/回收站/反） -->
+    <!-- 第 5 行：工具行（代码构建：一行七钮 工作区｜全｜↑｜⇄｜↓｜反｜回收站，等权均分、等间距、恒在屏内） -->
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/actionRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/actionLeft"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="start|center_vertical"
-            android:orientation="horizontal" />
-
-        <Space
-            android:layout_width="4dp"
-            android:layout_height="1dp" />
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/actionCenter"
-            android:layout_width="84dp"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal" />
-
-        <Space
-            android:layout_width="4dp"
-            android:layout_height="1dp" />
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/actionRight"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="end|center_vertical"
-            android:orientation="horizontal" />
-
-    </androidx.appcompat.widget.LinearLayoutCompat>
+        android:orientation="horizontal" />
 
     <!-- 第 6 行：单区格子（双列子弹头，工作区/回收站由工具行页签切换） + 加载状态提示 -->
     <FrameLayout
