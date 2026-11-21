@@ -164,10 +164,14 @@ public final class ScriptImport {
      */
     public static Site findSite(File landed) {
         if (landed == null) return null;
-        String target = "file://" + landed.getAbsolutePath();
+        String raw = "file://" + landed.getAbsolutePath();
+        // 站点对象经 Site.objectFrom 时 api/homePage 已被 UrlUtil.convert 改写成本地服务地址，
+        // 只比 file:// 原形永远匹配不上——分享导入切了接口却切不到刚加入的站点即此因。两种形态都比。
+        String converted = UrlUtil.convert(raw);
         try {
             for (Site site : VodConfig.get().getSites()) {
-                if (target.equals(site.getApi()) || target.equals(site.getHomePage())) return site;
+                if (raw.equals(site.getApi()) || converted.equals(site.getApi())
+                        || raw.equals(site.getHomePage()) || converted.equals(site.getHomePage())) return site;
             }
         } catch (Throwable ignored) {
         }

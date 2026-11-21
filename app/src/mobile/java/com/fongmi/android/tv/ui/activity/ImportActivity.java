@@ -32,6 +32,7 @@ import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ScriptImport;
 import com.fongmi.android.tv.utils.ShareJudge;
+import com.fongmi.android.tv.utils.Sniffer;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.utils.ToastUtil;
 import com.github.catvod.net.OkHttp;
@@ -109,12 +110,21 @@ public class ImportActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
-        // SEND 纯文本（海阔口令、magnet 文本等）不是文件：显式转交海阔页现行文本路，
-        // 总门只接文件流。海阔页清单里的 SEND 申报已摘除，这条转交是它唯一的入口。
+        // SEND 纯文本（无文件流）：总门统一分诊——分享入口已收口到总门一个组件（原首页
+        // HomeActivity 的 SEND 申报摘除，其 handleSend 分诊口径搬到这里）：网址文本走
+        // 推送播放，其余（海阔口令、magnet、规则文本等）转交海阔页现行文本路。
         if (Intent.ACTION_SEND.equals(intent.getAction())
                 && intent.getParcelableExtra(Intent.EXTRA_STREAM) == null
                 && !TextUtils.isEmpty(intent.getStringExtra(Intent.EXTRA_TEXT))) {
-            forwardTextToHk(intent);
+            String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+            String trimmed = text.trim();
+            if (trimmed.startsWith("http://") || trimmed.startsWith("https://")
+                    || !Sniffer.getUrl(trimmed).equals(trimmed)) {
+                VideoActivity.push(this, text);
+                finish();
+            } else {
+                forwardTextToHk(intent);
+            }
             return;
         }
         Uri uri = resolveUri(intent);

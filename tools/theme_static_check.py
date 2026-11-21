@@ -756,6 +756,12 @@ _vc = rd('app/src/main/java/com/fongmi/android/tv/api/config/VodConfig.java')
 ck('refreshSites' in _vc, 'FIX-SITEREFRESH VodConfig.refreshSites 只换站点列表（不重载配置/不发事件）')
 ck('refreshSiteList' in _sd_m and 'VodConfig.load' not in _sd_m.split('refreshSiteList')[1].split('private')[0], 'FIX-SITEREFRESH 手机站点弹窗刷新不走 VodConfig.load')
 ck('refreshSiteList' in _sd_l and 'reloadCurrentConfig' not in _sd_l, 'FIX-SITEREFRESH TV 站点弹窗刷新同样改列表级')
+_mani = rd('app/src/mobile/AndroidManifest.xml')
+_si = rd('app/src/main/java/com/fongmi/android/tv/utils/ScriptImport.java')
+_ia = rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/ImportActivity.java')
+ck(_mani.count('android.intent.action.SEND') == 1, 'FIX-SHARE 手机清单 SEND 只剩总门一个组件（分享面板不再出现两个同名入口）')
+ck('UrlUtil.convert(raw)' in _si, 'FIX-SHARE findSite 同时比对 convert 改写后的站点地址（分享脚本能切到新站点）')
+ck('VideoActivity.push' in _ia and 'Sniffer.getUrl' in _ia, 'FIX-SHARE 总门接管文本分诊（网址推送播放/其余转交海阔）')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
