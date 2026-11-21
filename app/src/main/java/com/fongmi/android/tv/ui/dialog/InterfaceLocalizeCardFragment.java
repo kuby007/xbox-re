@@ -6,7 +6,6 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -21,6 +20,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.AppCompatImageView;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -63,12 +63,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 本地化卡（统一管理卡的卡2）：行1 标题 + 本地化路径 + 批量本地；行2 已本地化
- * 接口、行3 +URL 与候选队列（接口管理卡「加入本地」送来 + 手动添加），点名切换
- * 焦点接口；行4 地址（已本地化显示本地地址，未本地化显示远程地址）；下方按
- * spider/sites/lives 解析结果管理工作区与回收站，本地化以编辑结果为准。
- * 名册显隐已由接口管理卡接管，本卡不再有上线/下线层。在线接口的工作状态只存
- * 会话内存（InterfaceWorkState 口径），本地数据仍落盘。
+ * 站点管理卡（统一管理卡的卡3）：只管一个接口——行1 标题 + 本地化/切换本地化
+ * + 关闭；行2 +新增本地包 / +新增在线接口（仅单仓）/ 添加已注册接口 / 当前管理
+ * 接口 chip；行3 地址；行4 分类 chips；行5 工具行与行6 左右双列（左工作区、
+ * 右回收站）整体同脚本管理。spider/sites/lives 解析结果在两区之间管理，
+ * 本地化以分区结果为准（产物带 sites_bac/lives_bac）。在线接口的工作状态
+ * 只存会话内存（InterfaceWorkState 口径），本地包即时写回包内 JSON。
  */
 public final class InterfaceLocalizeCardFragment extends Fragment {
 
@@ -88,11 +88,11 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     private final Set<String> selWork = new LinkedHashSet<>();
     private final Set<String> selRec = new LinkedHashSet<>();
     private String cat = "全部";
-    private boolean zoneWork = true;
     private boolean loadingFocus;
     private boolean loadFailed;
     private Map<String, LocalizeEngine.PackageInfo> packages = new HashMap<>();
-    private ItemAdapter adapter;
+    private ItemAdapter workAdapter;
+    private ItemAdapter recAdapter;
     private MaterialButton managedChip;
 
     private final ActivityResultLauncher<Intent> fileLauncher = registerForActivityResult(
@@ -138,19 +138,11 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     }
 
     private void initView() {
-        adapter = new ItemAdapter();
-        binding.grid.setAdapter(adapter);
-        // 间距照脚本管理口径走 Decoration（格子本身不带 margin）：列间 8dp、行间 8dp、外侧齐平
-        binding.grid.addItemDecoration(new RecyclerView.ItemDecoration() {
-            @Override
-            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-                int gap = ResUtil.dp2px(4);
-                int span = parent.getChildAdapterPosition(view) % 2;
-                outRect.left = span == 0 ? 0 : gap;
-                outRect.right = span == 0 ? gap : 0;
-                outRect.bottom = ResUtil.dp2px(8);
-            }
-        });
+        workAdapter = new ItemAdapter(true);
+        recAdapter = new ItemAdapter(false);
+        binding.workRecycler.setAdapter(workAdapter);
+        binding.recRecycler.setAdapter(recAdapter);
+        buildToolbar();
         buildSourceRow();
         entries.addAll(InterfaceRegistry.load());
         packages = LocalizeEngine.scanPackages();
@@ -164,13 +156,69 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         else renderAll();
     }
 
-    /** 行2 三段：+本地包（选 json 登记，名称 = 文件名）/ +在线接口（仅单仓，名称必填）/ 当前管理接口 chip。 */
+    /** 工具行照脚本管理代码构建：左 全/工作区/反 · 中 ↑⇄↓ · 右 全/回收站/反。 */
+    private void buildToolbar() {
+        addText(binding.actionLeft, getString(R.string.iface_all), v -> selectVisible(true, true), 0);
+        addLabel(binding.actionLeft, R.string.script_work_label, 0);
+        addText(binding.actionLeft, getString(R.string.iface_invert), v -> selectVisible(true, false), 0);
+        addIcon(binding.actionCenter, R.drawable.ic_player_button_up, v -> reorder(true), 0);
+        addIcon(binding.actionCenter, R.drawable.ic_script_swap, v -> swap(), 6);
+        addIcon(binding.actionCenter, R.drawable.ic_player_button_down, v -> reorder(false), 6);
+        addText(binding.actionRight, getString(R.string.iface_all), v -> selectVisible(false, true), 0);
+        addLabel(binding.actionRight, R.string.script_bin_label, 0);
+        addText(binding.actionRight, getString(R.string.iface_invert), v -> selectVisible(false, false), 0);
+    }
+
+    /** 图标按钮：固定 24dp，与文字按钮同尺寸；gapDp 由调用方给定（照脚本管理）。 */
+    private void addIcon(LinearLayoutCompat row, int icon, View.OnClickListener click, int gapDp) {
+        AppCompatImageView view = new AppCompatImageView(requireContext());
+        view.setImageResource(icon);
+        view.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+        view.setPadding(dp(3), dp(3), dp(3), dp(3));
+        view.setFocusable(true);
+        view.setColorFilter(ContextCompat.getColor(requireContext(), R.color.dialog_text_button));
+        view.setOnClickListener(click);
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(dp(24), dp(24));
+        lp.setMarginStart(dp(gapDp));
+        row.addView(view, lp);
+    }
+
+    /** 「全」「反」纯文字按钮：14sp、固定 24dp（照脚本管理）。 */
+    private void addText(LinearLayoutCompat row, String text, View.OnClickListener click, int gapDp) {
+        android.widget.TextView view = new android.widget.TextView(requireContext());
+        view.setText(text);
+        view.setSingleLine(true);
+        view.setGravity(Gravity.CENTER);
+        view.setTextSize(14);
+        view.setTextColor(ContextCompat.getColor(requireContext(), R.color.dialog_text_button));
+        view.setFocusable(true);
+        view.setOnClickListener(click);
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(dp(24), dp(24));
+        lp.setMarginStart(dp(gapDp));
+        row.addView(view, lp);
+    }
+
+    /** 段标签：13sp、宽度自适应（照脚本管理）。 */
+    private void addLabel(LinearLayoutCompat row, int text, int gapDp) {
+        android.widget.TextView view = new android.widget.TextView(requireContext());
+        view.setText(text);
+        view.setSingleLine(true);
+        view.setGravity(Gravity.CENTER);
+        view.setTextSize(13);
+        view.setTextColor(ContextCompat.getColor(requireContext(), R.color.dialog_outlined_button_text));
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(
+                LinearLayoutCompat.LayoutParams.WRAP_CONTENT, dp(24));
+        lp.setMarginStart(dp(gapDp));
+        row.addView(view, lp);
+    }
+
+    /** 行2 四段：+新增本地包（选 json 登记，名称 = 文件名）/ +新增在线接口（仅单仓，名称必填）/ 添加已注册接口（弹窗选名册）/ 当前管理接口 chip。 */
     private void buildSourceRow() {
-        MaterialButton addLocal = makeChip(getString(R.string.um_add_local_pkg), false, false);
+        MaterialButton addLocal = makeChip(getString(R.string.um_add_local_pkg_new), false, false);
         addLocal.setCheckable(false);
         addLocal.setOnClickListener(v -> FileChooser.from(fileLauncher).show());
         binding.sourceRow.addView(addLocal);
-        MaterialButton addOnline = makeChip(getString(R.string.um_add_online), false, false);
+        MaterialButton addOnline = makeChip(getString(R.string.um_add_online_new), false, false);
         addOnline.setCheckable(false);
         addOnline.setOnClickListener(v -> {
             beforeAddUrls = new LinkedHashSet<>();
@@ -178,9 +226,29 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             InterfaceAddDialog.showSingle(requireActivity(), this::onAfterAdd);
         });
         binding.sourceRow.addView(addOnline);
+        MaterialButton addRegistered = makeChip(getString(R.string.um_add_registered), false, false);
+        addRegistered.setCheckable(false);
+        addRegistered.setOnClickListener(v -> showRegisteredPicker());
+        binding.sourceRow.addView(addRegistered);
         managedChip = makeChip(getString(R.string.um_add_please), false, false);
         managedChip.setCheckable(false);
         binding.sourceRow.addView(managedChip);
+    }
+
+    /** 添加已注册接口：弹窗列出名册，选中即成为本卡的管理对象（显示在后面的当前接口 chip 上）。 */
+    private void showRegisteredPicker() {
+        if (entries.isEmpty()) {
+            Notify.show(R.string.um_add_please);
+            return;
+        }
+        List<String> names = new ArrayList<>();
+        for (InterfaceRegistry.Entry e : entries) names.add(e.name);
+        androidx.appcompat.app.AlertDialog picker = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+                .setTitle(R.string.um_add_registered)
+                .setItems(names.toArray(new CharSequence[0]), (d, w) -> setFocus(entries.get(w)))
+                .create();
+        picker.show();
+        LightDialog.apply(picker);
     }
 
     @Override
@@ -240,23 +308,6 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             if (focus == null) return;
             copy(focus.url, R.string.iface_copy_url);
         });
-        binding.zoneWork.setOnClickListener(v -> {
-            zoneWork = true;
-            renderGrid();
-            renderZones();
-        });
-        binding.zoneRec.setOnClickListener(v -> {
-            zoneWork = false;
-            renderGrid();
-            renderZones();
-        });
-        binding.allWork.setOnClickListener(v -> selectVisible(true, true));
-        binding.invWork.setOnClickListener(v -> selectVisible(true, false));
-        binding.allRec.setOnClickListener(v -> selectVisible(false, true));
-        binding.invRec.setOnClickListener(v -> selectVisible(false, false));
-        binding.moveUp.setOnClickListener(v -> reorder(true));
-        binding.moveDown.setOnClickListener(v -> reorder(false));
-        binding.swap.setOnClickListener(v -> swap());
     }
 
     // ---------------------------------------------------------------- 焦点与数据
@@ -325,7 +376,6 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         persist();
         focus = entry;
         cat = "全部";
-        zoneWork = true;
         selWork.clear();
         selRec.clear();
         workState = InterfaceWorkState.load(entry.url);
@@ -444,7 +494,6 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         renderSourceRow();
         renderDetail();
         renderCats();
-        renderZones();
         renderGrid();
     }
 
@@ -485,28 +534,15 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         }
     }
 
-    private void renderZones() {
-        styleZone(binding.zoneWork, zoneWork);
-        styleZone(binding.zoneRec, !zoneWork);
-    }
-
-    private void styleZone(View view, boolean active) {
-        com.google.android.material.textview.MaterialTextView text = (com.google.android.material.textview.MaterialTextView) view;
-        text.setTextColor(ContextCompat.getColor(requireContext(), active ? R.color.dialog_text_button : R.color.sync_device_subtext));
-        text.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-    }
-
+    /** 左右双列同时渲染：左列工作区、右列回收站（同脚本管理），空区就是空列。 */
     private void renderGrid() {
-        List<InterfaceParser.Frag> visible = visibleFrags(zoneWork);
-        adapter.submit(visible);
+        workAdapter.submit(visibleFrags(true));
+        recAdapter.submit(visibleFrags(false));
         if (loadingFocus) {
             binding.emptyText.setText(R.string.iface_loading);
             binding.emptyText.setVisibility(View.VISIBLE);
         } else if (loadFailed) {
             binding.emptyText.setText(R.string.iface_load_failed);
-            binding.emptyText.setVisibility(View.VISIBLE);
-        } else if (visible.isEmpty()) {
-            binding.emptyText.setText(zoneWork ? R.string.iface_empty_cat : R.string.iface_empty_recycle);
             binding.emptyText.setVisibility(View.VISIBLE);
         } else {
             binding.emptyText.setVisibility(View.GONE);
@@ -909,7 +945,12 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
     private final class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.Holder> {
 
+        private final boolean work;
         private List<InterfaceParser.Frag> items = new ArrayList<>();
+
+        ItemAdapter(boolean work) {
+            this.work = work;
+        }
 
         void submit(List<InterfaceParser.Frag> list) {
             items = list;
@@ -927,7 +968,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             InterfaceParser.Frag frag = items.get(position);
             String suffix = "[" + tagOf(frag) + "]";
             holder.binding.name.setText(frag.label.endsWith(suffix) ? frag.label : frag.label + " " + suffix);
-            Set<String> sel = zoneWork ? selWork : selRec;
+            Set<String> sel = work ? selWork : selRec;
             holder.binding.getRoot().setSelected(sel.contains(frag.id));
             holder.binding.getRoot().setOnClickListener(v -> {
                 if (sel.contains(frag.id)) sel.remove(frag.id);

@@ -607,7 +607,7 @@ _i10i = rd('app/src/main/res/layout/adapter_interface_item.xml')
 _i10d = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java')
 _i10b = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceBatchDialog.java')
 ck('isLocalUrl' in _le and 'isLocalUrl' in _i10d and 'isLocalUrl' in _i10b, 'IM-10 本地接口（file:/绝对路径）不参与本地化')
-ck('layout_margin' not in _i10i and 'ItemDecoration' in _i10d, 'IM-10 格子间距走 Decoration（照脚本管理口径，格子不带 margin）')
+ck('layout_margin' not in _i10i, 'IM-10 格子不带 margin（S-7 后卡3 改脚本管理式双列直排，无 Decoration）')
 ck('setInsetTop(0)' in _i10d and 'setInsetBottom(0)' in _i10d, 'IM-10 对话框按钮 insets 归零（代码构建 chip 归零；布局按钮已无 inset 承载者）')
 _ls = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeSetting.java')
 ck('本地包' in _ls and 'MODE_OVERWRITE' in _ls, 'IM-2 保存路径默认值与覆盖刷新模式在位')
@@ -695,6 +695,9 @@ ck('fitCodeArea' in _ld and 'fitCodeArea' in _umr2 and 'fitCodeArea' in _umf and
 ck('new JSONObject(text).toString(2)' in _umr2, 'S-4 卡1 整份配置显示前格式化')
 _ip = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/InterfaceParser.java')
 ck('isLocalUrl(url)' in _ip and '"file://" + file.getAbsolutePath()' in _ip, 'FIX-LOCAL 本地地址取数先转 file: 走本机服务器（注册/显示地址不变）')
+ck('workRecycler' in _iml and 'recRecycler' in _iml and 'android:id="@+id/grid"' not in _iml, 'S-7 卡3 列表改左右双列（工作区/回收站）')
+ck('showRegisteredPicker' in _umf and 'um_add_registered' in _umf, 'S-7 卡3 添加已注册接口弹窗选名册')
+ck('buildToolbar' in _umf and 'shape_shell_proxy_dialog' not in _iml, 'S-7 卡3 工具行代码构建同脚本管理 + 根不重复套壳')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
