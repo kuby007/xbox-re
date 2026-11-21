@@ -2,6 +2,7 @@ package com.fongmi.android.tv.ui.dialog;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -9,33 +10,43 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 
+import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AlertDialog;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.Task;
 import com.fongmi.android.tv.web.WebHomeTarget;
 import com.fongmi.android.tv.web.WebThemeManifestRollback;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.io.File;
 import java.io.IOException;
+import java.util.Locale;
 
 public final class WebHomeThemeDialog {
 
     private static final int MODE_DISABLED = 0;
     private static final int MODE_ECLIPSE = 1;
-    private static final int MODE_CUSTOM = 2;
+    private static final int MODE_LOCAL = 2;
+    private static final int MODE_CUSTOM = 3;
 
     private WebHomeThemeDialog() {
     }
 
     public static void show(Activity activity, Runnable onChanged) {
+        show(activity, null, onChanged);
+    }
+
+    public static void show(Activity activity, ActivityResultLauncher<Intent> fileLauncher, Runnable onChanged) {
         String[] items = {
                 activity.getString(R.string.setting_disable),
                 activity.getString(R.string.setting_web_home_theme_eclipse),
+                activity.getString(R.string.setting_web_home_theme_local),
                 activity.getString(R.string.setting_web_home_theme_custom)
         };
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(
@@ -46,7 +57,9 @@ public final class WebHomeThemeDialog {
                     dialog.dismiss();
                     if (which == MODE_DISABLED) apply(false, null, onChanged);
                     else if (which == MODE_ECLIPSE) apply(true, WebHomeTarget.ECLIPSE_URL, onChanged);
-                    else showCustomUrl(activity, onChanged);
+                    else if (which == MODE_LOCAL) {
+                        if (fileLauncher != null) FileChooser.from(fileLauncher).show(new String[]{"text/html", "application/json"});
+                    } else showCustomUrl(activity, onChanged);
                 });
         if (canShowRecovery()) {
             builder.setNeutralButton(R.string.setting_web_home_theme_recovery,
@@ -60,6 +73,11 @@ public final class WebHomeThemeDialog {
         if (!Setting.isWebHomeThemeEnabled()) return context.getString(R.string.setting_disable);
         String url = Setting.getWebHomeThemeUrl();
         if (WebHomeTarget.ECLIPSE_URL.equals(url)) return context.getString(R.string.setting_web_home_theme_eclipse);
+        if (WebHomeTarget.isLocalThemeFile(url)) {
+            String local = context.getString(R.string.setting_web_home_theme_local);
+            String name = new File(url.substring("file://".length())).getName();
+            return TextUtils.isEmpty(name) ? local : local + " · " + name;
+        }
         String host = host(url);
         String custom = context.getString(R.string.setting_web_home_theme_custom);
         return TextUtils.isEmpty(host) ? custom : custom + " · " + host;
@@ -67,7 +85,22 @@ public final class WebHomeThemeDialog {
 
     private static int selectedMode() {
         if (!Setting.isWebHomeThemeEnabled()) return MODE_DISABLED;
-        return WebHomeTarget.ECLIPSE_URL.equals(Setting.getWebHomeThemeUrl()) ? MODE_ECLIPSE : MODE_CUSTOM;
+        String url = Setting.getWebHomeThemeUrl();
+        if (WebHomeTarget.ECLIPSE_URL.equals(url)) return MODE_ECLIPSE;
+        return WebHomeTarget.isLocalThemeFile(url) ? MODE_LOCAL : MODE_CUSTOM;
+    }
+
+    /**
+     * 本地文件选取回调用：宿主（设置页）的 ActivityResultLauncher 拿到路径后走这里。
+     * 地址形态与 html 脚本一致（file:// + 绝对路径）；仅接受 .html 皮肤页 / .json 主题清单。
+     */
+    public static void applyLocal(Activity activity, String path, Runnable onChanged) {
+        String lower = path == null ? "" : path.toLowerCase(Locale.ROOT);
+        if (TextUtils.isEmpty(path) || !(lower.endsWith(".html") || lower.endsWith(".json"))) {
+            Notify.show(R.string.setting_web_home_theme_local_invalid);
+            return;
+        }
+        apply(true, "file://" + path, onChanged);
     }
 
     private static boolean canShowRecovery() {
@@ -141,7 +174,7 @@ public final class WebHomeThemeDialog {
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setHint(R.string.setting_web_home_theme_url_hint);
         String current = Setting.getWebHomeThemeUrl();
-        if (WebHomeTarget.ECLIPSE_URL.equals(current)) current = "";
+        if (WebHomeTarget.ECLIPSE_URL.equals(current) || WebHomeTarget.isLocalThemeFile(current)) current = "";
         input.setText(current);
         input.setSelection(input.length());
 

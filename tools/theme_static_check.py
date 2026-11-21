@@ -782,6 +782,22 @@ ck('isPackageFile(url)' in _reg10 and 'LOCAL_SUFFIX' in _reg10, 'P-10 名册对�
 ck('setBackgroundColor(color)' in _cwv, 'P-12 壁纸视图自身底色同步刷代表色（与窗口底色双层兜底）')
 ck(_cwv.count('applyWindowBackdrop();') >= 4, 'P-12 兜底刷色覆盖占位/加载/刷新/回到前台全部调用点（切换壁纸、切后台返回不再复现色条）')
 
+# P-2（修改点2）：内置 Eclipse 资产必须存在（theme.json + 两页 + 脚本）；本地皮肤四件套
+ck(os.path.isfile(os.path.join(root, "app/src/main/assets/webhome/theme.json"))
+   and os.path.isfile(os.path.join(root, "app/src/main/assets/webhome/eclipse.html"))
+   and os.path.isfile(os.path.join(root, "app/src/main/assets/webhome/eclipse-detail.html")),
+   "P-2 内置 Eclipse 资产缺失（webhome/theme.json / eclipse.html / eclipse-detail.html）")
+_wht = rd("app/src/main/java/com/fongmi/android/tv/web/WebHomeTarget.java")
+ck("isLocalThemeFile" in _wht and "getExternalStorageDirectory" in _wht,
+   "P-2 本地皮肤文件安全校验（外部存储根内 + .html/.json）缺失")
+_wml = rd("app/src/main/java/com/fongmi/android/tv/web/WebThemeManifestLoader.java")
+ck("isLocalThemeFile(url)" in _wml and "FileInputStream" in _wml, "P-2 本地清单必须直读文件（不走远程抓取）")
+_wtd = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/WebHomeThemeDialog.java")
+ck("MODE_LOCAL" in _wtd and "applyLocal" in _wtd and "text/html" in _wtd,
+   "P-2 皮肤弹窗本地文件选项/落地缺失")
+_wmf = rd("app/src/main/java/com/fongmi/android/tv/web/WebThemeManifest.java")
+ck("isLocalThemeFile(manifestUrl)" in _wmf, "P-2 本地清单条目必须限定同目录相对文件名")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

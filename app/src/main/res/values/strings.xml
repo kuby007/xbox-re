@@ -1387,6 +1387,8 @@
     <string name="setting_web_home_theme">全局 WebHome 皮肤</string>
     <string name="setting_web_home_theme_custom">自定义网址</string>
     <string name="setting_web_home_theme_eclipse">Eclipse（内置）</string>
+    <string name="setting_web_home_theme_local">本地文件</string>
+    <string name="setting_web_home_theme_local_invalid">请选择 .html 皮肤页或 .json 主题清单文件</string>
     <string name="setting_web_home_theme_invalid_url">请输入 HTTPS WebHome 网址</string>
     <string name="setting_web_home_theme_recovery">版本恢复</string>
     <string name="setting_web_home_theme_recovery_failed">无法更新主题版本</string>

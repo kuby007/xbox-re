@@ -155,11 +155,30 @@ public final class WebHomeTarget {
         return "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
     }
 
+    /**
+     * 本地皮肤文件（用户定版新增）：用户亲手从本机存储选取的 .html 皮肤页或 .json 主题清单，
+     * 地址形态与 html 脚本一致（file:// + 绝对路径）。信任级别等同本机脚本文件，不走远程信任确认；
+     * 边界：必须位于外部存储根目录内、无查询/片段/上级跳转、扩展名只允许 .html/.json。
+     */
+    public static boolean isLocalThemeFile(String value) {
+        String url = trim(value);
+        if (!url.startsWith("file:///")) return false;
+        if (url.toLowerCase(Locale.ROOT).startsWith("file:///android_asset/")) return false;
+        if (url.indexOf('?') >= 0 || url.indexOf('#') >= 0) return false;
+        String path = url.substring("file://".length());
+        if (path.contains("/../") || path.endsWith("/..")) return false;
+        String root = android.os.Environment.getExternalStorageDirectory().getAbsolutePath();
+        if (!path.startsWith(root + "/")) return false;
+        String lower = path.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".html") || lower.endsWith(".json");
+    }
+
     public static boolean isSafeThemeUrl(String value) {
         String url = trim(value);
         String lower = url.toLowerCase(Locale.ROOT);
         String assetPrefix = "file:///android_asset/";
         if (lower.startsWith(assetPrefix)) return isSafeThemeAsset(url);
+        if (isLocalThemeFile(url)) return true;
         try {
             URI uri = URI.create(url);
             String scheme = uri.getScheme();

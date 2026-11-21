@@ -59,6 +59,14 @@ public class SettingEnhanceFragment extends BaseFragment {
 
     private FragmentSettingEnhanceBinding mBinding;
 
+    // WebHome 本地皮肤文件选取（用户定版新增）：结果路径交 WebHomeThemeDialog.applyLocal 落地
+    private final androidx.activity.result.ActivityResultLauncher<Intent> webHomeThemeFileLauncher = registerForActivityResult(
+            new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != android.app.Activity.RESULT_OK || result.getData() == null || getActivity() == null) return;
+                String path = com.fongmi.android.tv.utils.FileChooser.getPathFromUri(result.getData().getData());
+                if (path != null) WebHomeThemeDialog.applyLocal(requireActivity(), path, this::setText);
+            });
+
     public static SettingEnhanceFragment newInstance() {
         return new SettingEnhanceFragment();
     }
@@ -119,7 +127,7 @@ public class SettingEnhanceFragment extends BaseFragment {
         mBinding.interfaceManage.setOnClickListener(view -> UnifiedManageDialog.show(requireActivity(), UnifiedManageDialog.CARD_INTERFACE, this::setText));
         mBinding.shortDramaSource.setOnClickListener(this::setShortDramaSource);
         mBinding.gitCloud.setOnClickListener(view -> GitCloudDialog.show(this, this::setText));
-        mBinding.webHomeTheme.setOnClickListener(view -> WebHomeThemeDialog.show(requireActivity(), this::setText));
+        mBinding.webHomeTheme.setOnClickListener(view -> WebHomeThemeDialog.show(requireActivity(), webHomeThemeFileLauncher, this::setText));
         mBinding.defaultProxy.setOnClickListener(view -> SiteFeatureDialog.proxyUrl(requireActivity(), this::setText));
     }
 

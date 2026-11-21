@@ -3,6 +3,8 @@ package com.fongmi.android.tv.web;
 import android.content.Context;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
@@ -196,6 +198,12 @@ final class WebThemeManifestLoader {
         if (WebHomeTarget.ECLIPSE_URL.equals(canonicalAsset)) {
             return load(url, target, force,
                     () -> read(context.getAssets().open("webhome/theme.json"),
+                            WebThemeManifest.MAX_MANIFEST_BYTES));
+        }
+        // 本地清单（用户本机选取的 .json）：与内置资产同路，直读文件、不走远程抓取与持久缓存。
+        if (WebHomeTarget.isLocalThemeFile(url)) {
+            return load(url, target, force,
+                    () -> read(new FileInputStream(new File(url.substring("file://".length()))),
                             WebThemeManifest.MAX_MANIFEST_BYTES));
         }
         PersistentCache persistent = context != null && canonicalAsset.isEmpty()

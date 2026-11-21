@@ -111,6 +111,15 @@ public final class WebThemeManifest {
     }
 
     private static String resolveEntry(String manifestUrl, String entry) {
+        // 本地清单（用户本机选取）：条目只允许清单同目录内的相对文件名，字符串拼接解析，
+        // 不走 URI（本地路径可含中文/空格）；越界（绝对路径/上级跳转/带 scheme）一律拒绝。
+        if (WebHomeTarget.isLocalThemeFile(manifestUrl)) {
+            String name = trim(entry);
+            if (name.isEmpty() || name.startsWith("/") || name.contains(":") || name.contains("..")
+                    || name.indexOf('?') >= 0 || name.indexOf('#') >= 0) return null;
+            String resolved = manifestUrl.substring(0, manifestUrl.lastIndexOf('/') + 1) + name;
+            return WebHomeTarget.isLocalThemeFile(resolved) ? resolved : null;
+        }
         try {
             URI manifest = URI.create(manifestUrl);
             URI resolved = manifest.resolve(entry).normalize();

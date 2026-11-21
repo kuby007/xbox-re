@@ -48,6 +48,14 @@ public class SettingEnhanceActivity extends BaseActivity {
     private static final String URL_GITHUB = "https://github.com/fish2018/webhtv";
     private static final String URL_CNB = "https://cnb.cool/fish2035/ext";
 
+    // WebHome 本地皮肤文件选取（用户定版新增）：结果路径交 WebHomeThemeDialog.applyLocal 落地
+    private final androidx.activity.result.ActivityResultLauncher<Intent> webHomeThemeFileLauncher = registerForActivityResult(
+            new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) return;
+                String path = com.fongmi.android.tv.utils.FileChooser.getPathFromUri(result.getData().getData());
+                if (path != null) WebHomeThemeDialog.applyLocal(this, path, this::setText);
+            });
+
     private ActivitySettingEnhanceBinding mBinding;
 
     public static void start(Activity activity) {
@@ -100,7 +108,7 @@ public class SettingEnhanceActivity extends BaseActivity {
         mBinding.interfaceManage.setOnClickListener(view -> UnifiedManageDialog.show(this, UnifiedManageDialog.CARD_INTERFACE, this::setText));
         mBinding.shortDramaSource.setOnClickListener(this::setShortDramaSource);
         mBinding.gitCloud.setOnClickListener(view -> GitCloudDialog.show(this, this::setText));
-        mBinding.webHomeTheme.setOnClickListener(view -> WebHomeThemeDialog.show(this, this::setText));
+        mBinding.webHomeTheme.setOnClickListener(view -> WebHomeThemeDialog.show(this, webHomeThemeFileLauncher, this::setText));
     }
 
     private void reorderItems() {
