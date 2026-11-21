@@ -90,12 +90,15 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
 
     @Override
     protected void initView() {
+        binding.title.setText(type == 0 ? R.string.dialog_history_vod : type == 1 ? R.string.dialog_history_live : R.string.dialog_history_wall);
         adapter = new ConfigAdapter(this);
         binding.recycler.setItemAnimator(null);
         binding.recycler.setHasFixedSize(false);
-        if (isFull()) binding.recycler.setMaxHeight(ResUtil.dp2px(264));
         binding.recycler.addItemDecoration(new SpaceItemDecoration(2, 8));
         binding.recycler.setAdapter(adapter.readOnly(readOnly).addAll(type, getConfig()));
+        // 当前订阅入列（点播/直播）时滚到可见区
+        int current = adapter.getCurrentPosition();
+        if (current > 0) binding.recycler.post(() -> binding.recycler.scrollToPosition(current));
     }
 
     private Config getConfig() {
@@ -150,14 +153,21 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
         if (getDialog() == null || getDialog().getWindow() == null) return;
         Window window = getDialog().getWindow();
         WindowManager.LayoutParams params = window.getAttributes();
-        boolean land = ResUtil.isLand(requireContext());
-        int width = Math.min(Math.round(ResUtil.getScreenWidth(requireContext()) * (land ? 0.5f : 0.84f)), ResUtil.dp2px(520));
-        params.width = Math.max(width, ResUtil.dp2px(320));
-        params.height = WindowManager.LayoutParams.WRAP_CONTENT;
-        params.gravity = Gravity.CENTER;
+        // 底部上弹片（用户定版）：全宽、屏高 2/3、贴底，与统一管理卡同高。
+        params.width = ResUtil.getScreenWidth(requireContext());
+        params.height = (int) (ResUtil.getScreenHeight(requireContext()) * 2f / 3f);
+        params.gravity = Gravity.BOTTOM;
+        params.windowAnimations = R.style.UmSheetAnimation;
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         window.getDecorView().setPadding(0, 0, 0, 0);
         window.setAttributes(params);
-        window.setLayout(params.width, WindowManager.LayoutParams.WRAP_CONTENT);
+        window.setLayout(params.width, params.height);
+        if (binding != null) {
+            android.view.ViewGroup.LayoutParams lp = binding.getRoot().getLayoutParams();
+            if (lp == null) lp = new android.view.ViewGroup.LayoutParams(params.width, params.height);
+            lp.width = params.width;
+            lp.height = params.height;
+            binding.getRoot().setLayoutParams(lp);
+        }
     }
 }

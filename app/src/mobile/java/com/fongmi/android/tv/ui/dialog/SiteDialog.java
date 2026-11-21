@@ -234,12 +234,10 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         setColumnCount(resolveColumnCount(baseColumn));
     }
 
-    /** 弹窗实际宽度（dp），与 configureWindow 的宽度口径一致，供列数分档。 */
+    /** 弹窗实际宽度（dp）：底部上弹片全宽，与 configureWindow 口径一致，供列数分档。 */
     private int dialogWidthDp() {
         float density = requireContext().getResources().getDisplayMetrics().density;
-        int screenDp = Math.round(ResUtil.getScreenWidth(requireContext()) / density);
-        boolean land = ResUtil.isLand(requireContext());
-        return Math.min(Math.round(screenDp * (land ? 0.5f : 0.92f)), 620);
+        return Math.round(ResUtil.getScreenWidth(requireContext()) / density);
     }
 
     /** 单列设置恒为 1 列；多列设置按弹窗宽度分档：常规 2 列、宽屏 3 列。 */
@@ -275,7 +273,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         boolean all = TextUtils.isEmpty(group);
         MaterialButton button = new MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.setMarginEnd(ResUtil.dp2px(8));
+        params.setMarginEnd(ResUtil.dp2px(6));
         button.setLayoutParams(params);
         button.setText(all ? getString(R.string.site_group_all) : NameCleaner.cleanGroup(group));
         button.setTag(group);
@@ -289,7 +287,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         button.setMinimumHeight(0);
         button.setInsetTop(0);
         button.setInsetBottom(0);
-        button.setPadding(ResUtil.dp2px(14), ResUtil.dp2px(6), ResUtil.dp2px(14), ResUtil.dp2px(6));
+        button.setPadding(ResUtil.dp2px(10), ResUtil.dp2px(4), ResUtil.dp2px(10), ResUtil.dp2px(4));
         button.setTextColor(ContextCompat.getColorStateList(requireContext(), R.color.dialog_outlined_button_text));
         button.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.dialog_outlined_button_bg));
         button.setStrokeColor(ContextCompat.getColorStateList(requireContext(), R.color.dialog_outlined_button_stroke));
@@ -430,20 +428,23 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         if (getDialog() == null || getDialog().getWindow() == null) return;
         Window window = getDialog().getWindow();
         WindowManager.LayoutParams params = window.getAttributes();
-        boolean land = ResUtil.isLand(requireContext());
-        int width = Math.min(Math.round(ResUtil.getScreenWidth(requireContext()) * (land ? 0.5f : 0.92f)), ResUtil.dp2px(620));
-        params.width = Math.max(width, ResUtil.dp2px(320));
-        params.height = WindowManager.LayoutParams.WRAP_CONTENT;
-        params.gravity = Gravity.CENTER;
+        // 底部上弹片（用户定版）：全宽、屏高 2/3、贴底，与统一管理卡同高；列表吃满剩余高度，
+        // 筛选/搜索时弹窗不再忽大忽小。
+        params.width = ResUtil.getScreenWidth(requireContext());
+        params.height = (int) (ResUtil.getScreenHeight(requireContext()) * 2f / 3f);
+        params.gravity = Gravity.BOTTOM;
+        params.windowAnimations = R.style.UmSheetAnimation;
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         window.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
         window.getDecorView().setPadding(0, 0, 0, 0);
         window.setAttributes(params);
-        window.setLayout(params.width, WindowManager.LayoutParams.WRAP_CONTENT);
-        // 列表高度固定（原 maxHeight 上限 376dp），筛选/搜索时弹窗不再忽大忽小；
-        // 横屏时按屏高比例收敛，避免弹窗超出屏幕。
-        ViewGroup.LayoutParams recyclerParams = binding.recycler.getLayoutParams();
-        recyclerParams.height = Math.min(ResUtil.dp2px(376), Math.round(ResUtil.getScreenHeight(requireContext()) * 0.6f));
-        binding.recycler.setLayoutParams(recyclerParams);
+        window.setLayout(params.width, params.height);
+        if (binding != null) {
+            ViewGroup.LayoutParams lp = binding.getRoot().getLayoutParams();
+            if (lp == null) lp = new ViewGroup.LayoutParams(params.width, params.height);
+            lp.width = params.width;
+            lp.height = params.height;
+            binding.getRoot().setLayoutParams(lp);
+        }
     }
 }

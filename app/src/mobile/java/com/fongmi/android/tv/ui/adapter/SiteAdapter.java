@@ -194,7 +194,10 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         root.setSelected(!block && item.isSelected());
         root.setActivated(block ? blocked : item.isSelected());
         root.setEnabled(on);
-        holder.binding.text.setGravity(right || mid ? Gravity.CENTER : Gravity.START);
+        // 空心环取消（用户定版）：圆环只在当前站点行出现（已选态自带实心点），其余行留空；
+        // 健康点独立成点、垂直居中于圆头区。文字：左列靠左、右列靠右（中列居中）。
+        holder.binding.ring.setVisibility(!block && item.isSelected() ? View.VISIBLE : View.INVISIBLE);
+        holder.binding.text.setGravity(right ? Gravity.END : mid ? Gravity.CENTER : Gravity.START);
         holder.binding.text.setText(NameCleaner.clean(item.getName()));
         holder.binding.health.setBackgroundTintList(ColorStateList.valueOf(SiteHealthStore.getColor(item)));
         holder.binding.text.setEnabled(on);

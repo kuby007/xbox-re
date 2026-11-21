@@ -6,11 +6,24 @@
     android:layout_height="wrap_content"
     android:background="@drawable/shape_shell_proxy_dialog"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:paddingStart="20dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="16dp">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/dialog_site_title"
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -22,7 +35,7 @@
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/keyword"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="40dp"
             android:layout_weight="1"
             android:minWidth="0dp"
             android:background="@drawable/shape_danmaku_search_keyword"
@@ -44,12 +57,12 @@
         <!-- 仅脚本文件夹接口显示：编辑打开脚本管理，刷新重扫当前目录 -->
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/edit"
-            android:layout_width="32dp"
-            android:layout_height="48dp"
+            android:layout_width="28dp"
+            android:layout_height="40dp"
             android:layout_marginStart="6dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/script_edit"
-            android:padding="4dp"
+            android:padding="2dp"
             android:scaleType="center"
             android:src="@drawable/ic_git_cloud_edit"
             android:visibility="gone"
@@ -58,12 +71,12 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/refresh"
-            android:layout_width="32dp"
-            android:layout_height="48dp"
+            android:layout_width="28dp"
+            android:layout_height="40dp"
             android:layout_marginStart="6dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/config_refresh"
-            android:padding="4dp"
+            android:padding="2dp"
             android:scaleType="center"
             android:src="@drawable/ic_setting_refresh"
             android:visibility="gone"
@@ -74,7 +87,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/selectAll"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="32dp"
             android:layout_marginStart="6dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -95,7 +108,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/invert"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="32dp"
             android:layout_marginStart="4dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -116,7 +129,7 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/block"
             android:layout_width="24dp"
-            android:layout_height="48dp"
+            android:layout_height="40dp"
             android:layout_marginStart="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:padding="0dp"
@@ -127,7 +140,7 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/search"
             android:layout_width="24dp"
-            android:layout_height="48dp"
+            android:layout_height="40dp"
             android:layout_marginStart="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:padding="0dp"
@@ -158,14 +171,14 @@
     <com.fongmi.android.tv.ui.custom.CustomRecyclerView
         android:id="@+id/recycler"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="16dp"
+        android:layout_weight="1"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:overScrollMode="never"
         android:paddingTop="10dp"
         android:paddingBottom="4dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:maxHeight="376dp" />
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

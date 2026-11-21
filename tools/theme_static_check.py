@@ -512,7 +512,7 @@ ck('Color.rgb(32, 33, 36)' not in rd('app/src/main/java/com/fongmi/android/tv/ui
 ck('parseColor("#202124")' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/CspWarmupDialog.java') and 'parseColor("#202124")' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/SliderNumberDialog.java'), 'X 预热/滑杆弹窗文字走主题色')
 ck('#FFFFFF' not in rd('app/src/main/res/drawable/selector_update_version_item.xml'), 'X 更新版本卡走主题容器')
 ck('@color/white' not in rd('app/src/mobile/res/layout/dialog_apk_push_method.xml'), 'X 推送方式按钮走主题底')
-ck('recyclerParams.height' in rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java'), 'X 站点弹窗列表固定高度')
+ck('2f / 3f' in rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java'), 'X 站点弹窗高度固定（底部片屏高 2/3、列表吃满剩余高度，筛选时不跳动；原固定 376dp 口径已被修改点5取代）')
 ck('setTint(Color.WHITE)' not in rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/CollectFragment.java'), 'X 搜集页列切换图标 tint 走主题色')
 ck('liveSetting.setColorFilter' in rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java'), 'X 直播经典样式齿轮随主题取色')
 _te = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
@@ -746,7 +746,7 @@ ck('selector_bullet_cell_mid' in _sa and 'selector_bullet_ring' in _sal and '@+i
 _ca = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java')
 _cal = rd('app/src/mobile/res/layout/adapter_config.xml')
 _dh = rd('app/src/mobile/res/layout/dialog_history.xml')
-ck('selector_bullet_cell_right' in _ca and 'currentUrl' in _ca and 'selector_bullet_ring' in _cal, 'BULLET-6 接口切换改子弹头格（删除入圆弧、管理入竖边、圆环标当前）')
+ck('selector_bullet_cell_right' in _ca and 'currentUrl' in _ca and 'selector_bullet_ring' not in _cal and 'setActivated' in _ca, 'BULLET-6 接口切换改子弹头格（删除入圆弧、管理入竖边、当前靠 activated 高亮底；圆环已按修改点6取消）')
 ck('GridLayoutManager' in _dh and 'spanCount' in _dh, 'BULLET-6 接口切换列表改双列格')
 ck('markHomeChanged' in _umd and 'openedUrl' in _umd and 'urlChanged' in _umd, 'FIX-REFRESH 统一卡关闭回调按需触发（当前接口切换或内容重载才刷新首页）')
 ck(_smf2.count('markHomeChanged') >= 1 and _umf.count('markHomeChanged') >= 1 and _umc2.count('markHomeChanged') >= 1, 'FIX-REFRESH 三卡当前接口重载点都打了 homeChanged 标记')
@@ -823,6 +823,30 @@ for _sf in ("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingFragme
             "app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingActivity.java"):
     ck("version.setOnLongClickListener" in rd(_sf) and "Util.copy(AppVersion.fullName())" in rd(_sf),
        "P-4 设置关于行长按复制版本号缺失: " + _sf)
+
+# P-5/6/8b（修改点5/6/8b）：站点切换与三订阅弹窗改底部上弹片（全宽、屏高 2/3、与统一卡同高）
+_sd = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java")
+_hd = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/HistoryDialog.java")
+for _dlg, _nm in ((_sd, "站点切换"), (_hd, "订阅切换")):
+    ck("Gravity.BOTTOM" in _dlg and "2f / 3f" in _dlg and "UmSheetAnimation" in _dlg,
+       "P-5/6 " + _nm + "必须为底部上弹片（全宽/屏高2/3/贴底）")
+_sdl = rd("app/src/mobile/res/layout/dialog_site.xml")
+ck('android:id="@+id/title"' in _sdl and "dialog_site_title" in _sdl, "P-5 站点切换弹窗缺标题")
+ck('android:layout_height="40dp"' in _sdl, "P-5 搜索行未降高（应 40dp 与侧钮齐平）")
+ck("dp2px(10), ResUtil.dp2px(4)" in _sd, "P-5 分类 chip 未收紧（内边距应 10/4）")
+_sa = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java")
+ck("ring.setVisibility" in _sa and "View.INVISIBLE" in _sa, "P-5 空心环未取消（圆环只应出现在当前站点行）")
+ck("Gravity.END : mid" in _sa, "P-5 站点文字右列未靠右")
+_asl = rd("app/src/mobile/res/layout/adapter_site.xml")
+ck('android:layout_gravity="end|center_vertical"' in _asl, "P-5 健康点未独立垂直居中于圆头区")
+_hdl = rd("app/src/mobile/res/layout/dialog_history.xml")
+ck('android:id="@+id/title"' in _hdl and "dialog_history_vod" in _hd and "dialog_history_live" in _hd and "dialog_history_wall" in _hd,
+   "P-6 订阅弹窗缺标题（点播订阅/直播订阅/壁纸订阅）")
+_acl = rd("app/src/mobile/res/layout/adapter_config.xml")
+ck('android:id="@+id/ring"' not in _acl, "P-6 订阅条目圆环未取消（当前项靠 activated 高亮底）")
+_ca = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java")
+ck("listType == 2" in _ca and "removeIf" in _ca, "P-8b 点播/直播当前订阅应入列（仅壁纸维持剔除当前项）")
+ck("Gravity.END : Gravity.START" in _ca, "P-6 订阅文字右列未靠右")
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

@@ -1389,6 +1389,10 @@
     <string name="setting_web_home_theme_custom">自定义网址</string>
     <string name="setting_web_home_theme_eclipse">Eclipse（内置）</string>
     <string name="setting_web_home_theme_local">本地文件</string>
+    <string name="dialog_site_title">站点切换</string>
+    <string name="dialog_history_vod">点播订阅</string>
+    <string name="dialog_history_live">直播订阅</string>
+    <string name="dialog_history_wall">壁纸订阅</string>
     <string name="setting_web_home_theme_local_invalid">请选择 .html 皮肤页或 .json 主题清单文件</string>
     <string name="setting_web_home_theme_invalid_url">请输入 HTTPS WebHome 网址</string>
     <string name="setting_web_home_theme_recovery">版本恢复</string>

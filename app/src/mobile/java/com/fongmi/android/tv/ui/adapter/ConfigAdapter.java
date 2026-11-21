@@ -50,8 +50,15 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
         listType = type;
         mItems = Config.getAll(type);
         currentUrl = current == null ? null : current.getUrl();
-        if (!readOnly && !TextUtils.isEmpty(currentUrl)) mItems.removeIf(item -> TextUtils.equals(item.getUrl(), currentUrl));
+        // 点播/直播（用户定版 8b）：当前订阅入列并高亮，不再剔除；壁纸维持旧口径——可编辑列表不含当前项。
+        if (!readOnly && listType == 2 && !TextUtils.isEmpty(currentUrl)) mItems.removeIf(item -> TextUtils.equals(item.getUrl(), currentUrl));
         return this;
+    }
+
+    public int getCurrentPosition() {
+        if (TextUtils.isEmpty(currentUrl)) return -1;
+        for (int i = 0; i < mItems.size(); i++) if (currentUrl.equals(mItems.get(i).getUrl())) return i;
+        return -1;
     }
 
     public int remove(Config item) {
@@ -77,8 +84,8 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Config item = mItems.get(position);
-        // 子弹头格：右列镜像；圆环 + activated 底标当前接口（只读列表里当前接口在列时才出现）；
-        // 删除（每行都有）入圆弧区，管理入竖边端。
+        // 子弹头格：右列镜像；当前接口靠 activated 高亮底标识（圆环已按用户定版取消）；
+        // 删除（每行都有）入圆弧区，管理入竖边端。文字左列靠左、右列靠右。
         boolean right = position % 2 == 1;
         View root = holder.binding.getRoot();
         root.setBackgroundResource(right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
@@ -87,7 +94,7 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
         root.setSelected(isCurrent);
         root.setActivated(isCurrent);
         root.setOnClickListener(v -> listener.onTextClick(item));
-        holder.binding.text.setGravity(right ? Gravity.CENTER : Gravity.START);
+        holder.binding.text.setGravity(right ? Gravity.END : Gravity.START);
         holder.binding.text.setText(item.getDisplayName());
         holder.binding.text.setOnClickListener(v -> listener.onTextClick(item));
         holder.binding.delete.setVisibility(readOnly ? View.GONE : View.VISIBLE);

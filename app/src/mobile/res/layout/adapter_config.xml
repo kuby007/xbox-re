@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 接口切换条目 = 子弹头格子：圆头 cap 区放当前接口圆环 + 删除图标（每行都有的入圆弧区），
-     名称居中段，管理（编辑）图标在竖边端格内。左右列背景与方向由 ConfigAdapter 按列位设置。 -->
+<!-- 接口切换条目 = 子弹头格子：圆头 cap 区放删除图标（每行都有），名称段（左列靠左/右列靠右），
+     管理（编辑）图标在竖边端格内。当前接口不再画圆环——靠格子 activated 高亮底标识（用户定版去圈）。
+     左右列背景与方向由 ConfigAdapter 按列位设置。 -->
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -11,19 +12,6 @@
     android:orientation="horizontal"
     android:paddingStart="5dp"
     android:paddingEnd="6dp">
-
-    <FrameLayout
-        android:layout_width="26dp"
-        android:layout_height="26dp">
-
-        <View
-            android:id="@+id/ring"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_gravity="center"
-            android:background="@drawable/selector_bullet_ring"
-            android:duplicateParentState="true" />
-    </FrameLayout>
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/delete"
