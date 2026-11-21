@@ -219,7 +219,8 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         Util.hideKeyboard(binding.keyword);
         block = !block;
         binding.block.setSelected(block);
-        binding.block.setImageResource(block ? R.drawable.ic_site_visible : R.drawable.ic_site_hidden);
+        // 图标与行内按钮显隐同向（用户定版）：睁眼=搜索/换源钮可见（block 关），闭眼=钮隐藏（block 开）
+        binding.block.setImageResource(block ? R.drawable.ic_site_hidden : R.drawable.ic_site_visible);
         adapter.block(block);
         groups = getGroups();
         setGroupView();
@@ -277,7 +278,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         button.setLayoutParams(params);
         button.setText(all ? getString(R.string.site_group_all) : NameCleaner.cleanGroup(group));
         button.setTag(group);
-        button.setTextSize(12);
+        button.setTextSize(13);
         button.setCornerRadius(ResUtil.dp2px(16));
         button.setSingleLine(true);
         button.setAllCaps(false);

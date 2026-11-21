@@ -195,9 +195,9 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         root.setSelected(!block && item.isSelected());
         root.setActivated(block ? blocked : item.isSelected());
         root.setEnabled(on);
-        // 空心环取消（用户定版）：圆环只在当前站点行出现（已选态自带实心点），其余行留空；
+        // 圆环彻底取消（用户定版）：当前站点靠 activated 高亮底 + 根 selected 态已足够标识，不再画环；
         // 健康点独立成点、垂直居中于圆头区。文字：左列靠左、右列靠右（中列居中）。
-        holder.binding.ring.setVisibility(!block && item.isSelected() ? View.VISIBLE : View.INVISIBLE);
+        holder.binding.ring.setVisibility(View.GONE);
         // 绝对 LEFT/RIGHT（不用 START/END）：纯数字名无强方向字符，会继承格子的 RTL 镜像方向
         // 把 END 翻到左边（真机实测 122/123 贴左、字母名贴右不一致）——绝对对齐与内容无关。
         holder.binding.text.setGravity(right ? Gravity.RIGHT : mid ? Gravity.CENTER : Gravity.LEFT);

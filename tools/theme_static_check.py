@@ -835,7 +835,7 @@ ck('android:id="@+id/title"' in _sdl and "dialog_site_title" in _sdl, "P-5 站�
 ck('android:layout_height="40dp"' in _sdl, "P-5 搜索行未降高（应 40dp 与侧钮齐平）")
 ck("dp2px(10), ResUtil.dp2px(4)" in _sd, "P-5 分类 chip 未收紧（内边距应 10/4）")
 _sa = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java")
-ck("ring.setVisibility" in _sa and "View.INVISIBLE" in _sa, "P-5 空心环未取消（圆环只应出现在当前站点行）")
+ck("ring.setVisibility(View.GONE)" in _sa, "P-5 圆环已彻底取消（P-21 修订：当前站点靠高亮底标识）")
 ck("Gravity.RIGHT : mid" in _sa, "P-5 站点文字右列未靠右（绝对 RIGHT，P-20 修订）")
 _asl = rd("app/src/mobile/res/layout/adapter_site.xml")
 ck('android:layout_gravity="end|center_vertical"' in _asl, "P-5 健康点未独立垂直居中于圆头区")
@@ -966,6 +966,18 @@ _hd20 = rd("app/src/mobile/res/layout/dialog_history.xml")
 ck('android:id="@+id/title"' in _hd20 and 'android:layout_weight="1"' in _hd20
    and _hd20.index('android:id="@+id/title"') < _hd20.index('android:id="@+id/chrome"'),
    "P-20 订阅弹窗两钮必须与标题同一行、标题占满左侧、钮在最右")
+
+# P-21（真机复验五修，用户 2026-11-22 截图）：站点弹窗——圆环取消/眼睛图标同向/四钮上标题行/搜索框拉长/分类字加大
+ck("ring.setVisibility(View.GONE)" in _sa3, "P-21 站点行圆环必须恒 GONE")
+ck("isSelected() ? View.VISIBLE" not in _sa3, "P-21 当前站点不得再画圆环")
+_sd21 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java")
+ck("block ? R.drawable.ic_site_hidden : R.drawable.ic_site_visible" in _sd21,
+   "P-21 眼睛图标须与行内按钮显隐同向（睁眼=钮可见、闭眼=钮隐藏）")
+ck("setTextSize(13)" in _sd21, "P-21 分类 chip 字体须 13sp（加大一号）")
+_sdl21 = rd("app/src/mobile/res/layout/dialog_site.xml")
+ck(_sdl21.index('android:id="@+id/block"') < _sdl21.index('android:id="@+id/keyword"')
+   and _sdl21.index('android:id="@+id/search"') < _sdl21.index('android:id="@+id/keyword"'),
+   "P-21 四个图标钮必须在标题行（搜索框之前），搜索框独占一行拉长")
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

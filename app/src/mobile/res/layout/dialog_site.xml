@@ -11,14 +11,75 @@
     android:paddingEnd="20dp"
     android:paddingBottom="16dp">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/title"
+    <!-- 标题行：标题在左，四个图标钮（编辑/刷新/眼睛/列钮）贴右但不紧贴（根 paddingEnd 留距），避免贴边误触关弹窗 -->
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/dialog_site_title"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/dialog_site_title"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- 仅脚本文件夹接口显示：编辑打开脚本管理，刷新重扫当前目录 -->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/edit"
+            android:layout_width="28dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/script_edit"
+            android:padding="2dp"
+            android:scaleType="center"
+            android:src="@drawable/ic_git_cloud_edit"
+            android:visibility="gone"
+            app:tint="@color/dialog_outlined_button_text"
+            tools:visibility="visible" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/refresh"
+            android:layout_width="28dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/config_refresh"
+            android:padding="2dp"
+            android:scaleType="center"
+            android:src="@drawable/ic_setting_refresh"
+            android:visibility="gone"
+            app:tint="@color/dialog_outlined_button_text"
+            tools:visibility="visible" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/block"
+            android:layout_width="24dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="0dp"
+            android:scaleType="center"
+            android:src="@drawable/ic_site_visible"
+            app:tint="@color/dialog_outlined_button_text" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/search"
+            android:layout_width="24dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="0dp"
+            android:scaleType="center"
+            android:src="@drawable/ic_site_single_column"
+            app:tint="@color/dialog_outlined_button_text" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
@@ -53,35 +114,6 @@
             android:textSize="14sp"
             app:drawableStartCompat="@drawable/ic_site_search"
             app:drawableTint="@color/dialog_outlined_button_text" />
-
-        <!-- 仅脚本文件夹接口显示：编辑打开脚本管理，刷新重扫当前目录 -->
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/edit"
-            android:layout_width="28dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="6dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/script_edit"
-            android:padding="2dp"
-            android:scaleType="center"
-            android:src="@drawable/ic_git_cloud_edit"
-            android:visibility="gone"
-            app:tint="@color/dialog_outlined_button_text"
-            tools:visibility="visible" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/refresh"
-            android:layout_width="28dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="6dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/config_refresh"
-            android:padding="2dp"
-            android:scaleType="center"
-            android:src="@drawable/ic_setting_refresh"
-            android:visibility="gone"
-            app:tint="@color/dialog_outlined_button_text"
-            tools:visibility="visible" />
 
         <!-- 全选 / 反选：仅在搜索范围弹窗显示，作用范围为筛选后当前显示的站点 -->
         <com.google.android.material.button.MaterialButton
@@ -125,28 +157,6 @@
             app:strokeColor="@color/dialog_outlined_button_stroke"
             app:strokeWidth="1dp"
             tools:visibility="visible" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/block"
-            android:layout_width="24dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="8dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="0dp"
-            android:scaleType="center"
-            android:src="@drawable/ic_site_hidden"
-            app:tint="@color/dialog_outlined_button_text" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/search"
-            android:layout_width="24dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="8dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="0dp"
-            android:scaleType="center"
-            android:src="@drawable/ic_site_single_column"
-            app:tint="@color/dialog_outlined_button_text" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
