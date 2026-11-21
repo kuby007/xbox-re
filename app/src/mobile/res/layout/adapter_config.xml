@@ -1,45 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 接口切换条目 = 子弹头格子：圆头 cap 区放当前接口圆环 + 删除图标（每行都有的入圆弧区），
+     名称居中段，管理（编辑）图标在竖边端格内。左右列背景与方向由 ConfigAdapter 按列位设置。 -->
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="47dp"
+    android:background="@drawable/selector_bullet_cell_left"
     android:gravity="center_vertical"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    android:paddingStart="5dp"
+    android:paddingEnd="6dp">
 
-    <com.google.android.material.button.MaterialButton
+    <FrameLayout
+        android:layout_width="26dp"
+        android:layout_height="26dp">
+
+        <View
+            android:id="@+id/ring"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:background="@drawable/selector_bullet_ring"
+            android:duplicateParentState="true" />
+    </FrameLayout>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/delete"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginStart="1dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="2dp"
+        android:src="@drawable/ic_setting_delete"
+        app:tint="@color/dialog_outlined_button_text" />
+
+    <com.google.android.material.textview.MaterialTextView
         android:id="@+id/text"
-        style="?attr/materialButtonOutlinedStyle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="7dp"
         android:layout_weight="1"
         android:ellipsize="middle"
         android:singleLine="true"
         android:textColor="@color/dialog_outlined_button_text"
-        android:textSize="14sp"
-        app:backgroundTint="@color/dialog_outlined_button_bg"
-        app:strokeColor="@color/dialog_outlined_button_stroke"
+        android:textSize="13sp"
         tools:text="https://fongmi.github.io/cat.json" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/edit"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/script_edit"
+        android:padding="5dp"
         android:src="@drawable/ic_git_cloud_edit"
         android:visibility="gone"
         app:tint="@color/dialog_outlined_button_text"
         tools:visibility="visible" />
-
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/delete"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:src="@drawable/ic_setting_delete"
-        app:tint="@color/dialog_outlined_button_text" />
-
 </androidx.appcompat.widget.LinearLayoutCompat>

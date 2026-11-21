@@ -743,6 +743,11 @@ ck('addZoneTab' in _umf and 'AdapterBulletCellBinding' in _umf and 'showRegister
 _sa = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java')
 _sal = rd('app/src/mobile/res/layout/adapter_site.xml')
 ck('selector_bullet_cell_mid' in _sa and 'selector_bullet_ring' in _sal and '@+id/health' in _sal, 'BULLET-5 站点切换改子弹头格（圆环标当前站、健康点入圆弧、图标入竖边）')
+_ca = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java')
+_cal = rd('app/src/mobile/res/layout/adapter_config.xml')
+_dh = rd('app/src/mobile/res/layout/dialog_history.xml')
+ck('selector_bullet_cell_right' in _ca and 'currentUrl' in _ca and 'selector_bullet_ring' in _cal, 'BULLET-6 接口切换改子弹头格（删除入圆弧、管理入竖边、圆环标当前）')
+ck('GridLayoutManager' in _dh and 'spanCount' in _dh, 'BULLET-6 接口切换列表改双列格')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
