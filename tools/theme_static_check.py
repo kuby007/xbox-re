@@ -666,6 +666,7 @@ _smf = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFra
 ck('showScriptMenu' in _smf and 'setOnLongClickListener' in _smf, 'R-3b 脚本卡长按单脚本菜单在位')
 ck('loadScript' in _smf and 'markImportedHome' in _smf and 'ScriptImport.findSite' in _smf and 'ScriptImport.configFor' in _smf, 'R-3b 加载脚本走切接口+setHome+待开标记全链')
 ck('FileProvider.getUriForFile' in _smf and 'LocalScriptSource.removeUrl' in _smf and 'viewScriptCode' in _smf and 'editEntryJson' in _smf, 'R-3b 分享（文件）/删除/查看代码/编辑条目在位')
+ck(_smf.count('LightDialog.apply') >= 3 and _umr2.count('LightDialog.apply') >= 2, 'R-3c 新增弹窗与导入弹窗同格：统一 LightDialog.apply 收尾（壳形框+TV 尺寸）')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

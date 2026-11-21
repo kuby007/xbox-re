@@ -528,10 +528,12 @@ public final class ScriptManageCardFragment extends Fragment {
         }
         labels.add(getString(R.string.um_menu_load_script));
         actions.add(() -> loadScript(item, inBac));
-        new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+        androidx.appcompat.app.AlertDialog menu = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(item.optString("name"))
                 .setItems(labels.toArray(new CharSequence[0]), (d, w) -> actions.get(w).run())
-                .show();
+                .create();
+        menu.show();
+        LightDialog.apply(menu);
     }
 
     /** 条目对应的本地文件：py/js 看 api、html 看 homePage（都是 file:// 绝对路径）；解析不到返回 null。 */
@@ -574,12 +576,14 @@ public final class ScriptManageCardFragment extends Fragment {
     }
 
     private void confirmDeleteScript(JSONObject item, File file) {
-        new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.um_menu_delete)
                 .setMessage(R.string.um_script_delete_confirm)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.um_menu_delete, (d, w) -> deleteScript(item, file))
-                .show();
+                .create();
+        dialog.show();
+        LightDialog.apply(dialog);
     }
 
     /** 真删除：文件脚本删文件后 refresh 让存储扫描剪枝；URL 脚本只删注册。两边回收站都不留。 */

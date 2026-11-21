@@ -445,10 +445,12 @@ public final class InterfaceManageCardFragment extends Fragment {
         });
         labels.add(getString(R.string.um_menu_code));
         actions.add(() -> openConfigCode(e));
-        new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+        androidx.appcompat.app.AlertDialog menu = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
                 .setTitle(e.name)
                 .setItems(labels.toArray(new CharSequence[0]), (d, which) -> actions.get(which).run())
-                .show();
+                .create();
+        menu.show();
+        LightDialog.apply(menu);
     }
 
     /** 设为当前：上线（如在回收站）+ 加载该接口 + 关卡回首页。 */
@@ -464,12 +466,14 @@ public final class InterfaceManageCardFragment extends Fragment {
 
     private void confirmDelete(List<InterfaceRegistry.Entry> targets) {
         if (targets.isEmpty()) return;
-        new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
                 .setTitle(R.string.um_delete)
                 .setMessage(R.string.um_delete_confirm)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.um_delete, (d, w) -> deleteEntries(targets))
-                .show();
+                .create();
+        dialog.show();
+        LightDialog.apply(dialog);
     }
 
     private void deleteEntries(List<InterfaceRegistry.Entry> targets) {
