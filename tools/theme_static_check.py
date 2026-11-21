@@ -810,6 +810,20 @@ ck('key.startsWith("localize_")' in _bk and 'key.startsWith("web_home_theme_")' 
 _ireg = rd("app/src/main/java/com/fongmi/android/tv/utils/localize/InterfaceRegistry.java")
 ck("public static synchronized void invalidate()" in _ireg, "P-3 名册需有缓存失效钩子（恢复写回后调用）")
 
+# P-4（修改点4）：关于弹窗加宽分层（竖屏 0.96、侧边距 18dp、正文容器块、出处拆分、分隔线走主题令牌）+ 关于行长按复制版本号
+_ab = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/AboutDialog.java")
+ck("0.96f" in _ab, "P-4 关于弹窗竖屏宽度应为 0.96")
+_abl = rd("app/src/main/res/layout/dialog_about.xml")
+ck("#E5E7EB" not in _abl and "colorOutlineVariant" in _abl, "P-4 分隔线不得写死颜色，走 colorOutlineVariant")
+ck("shape_about_block" in _abl and "sourceLink1" in _abl and "sourceLink2" in _abl,
+   "P-4 正文须进主题容器块，出处拆为独立小节两行链接")
+_str = rd("app/src/main/res/values/strings.xml")
+ck("about_source_title" in _str and "TVBoxOSC\\n" not in _str, "P-4 about_disclaimer 只留正文，出处已拆出")
+for _sf in ("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingFragment.java",
+            "app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingActivity.java"):
+    ck("version.setOnLongClickListener" in rd(_sf) and "Util.copy(AppVersion.fullName())" in rd(_sf),
+       "P-4 设置关于行长按复制版本号缺失: " + _sf)
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
