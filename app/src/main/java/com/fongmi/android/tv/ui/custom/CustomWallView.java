@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.BitmapDrawable;
@@ -105,7 +106,11 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
     /**
      * 底色兜底：图片壁纸下壁纸层没有盖满手势区时，露出的底色是主题窗口底色
      * （浅色主题白、深色主题黑），屏幕底部会出现一条色条（雾蓝极简/纯白因与底色接近看不出来）。
-     * 双层兜底：本视图自身底色 + 宿主窗口底色都刷成当前壁纸的代表色，哪一层露出来都与壁纸融为一体。
+     * 三层兜底：本视图自身底色 + 宿主窗口底色 + 系统导航条颜色都刷成当前壁纸的底色，
+     * 哪一层露出来都与壁纸融为一体。导航条是独立着色面，只刷窗口背景够不着它——
+     * 前两轮修复后底部仍有黑/白条，根因就在这（P-31）。
+     * 底色取值：纯色/绿色内置壁纸用预设色（精确）；图片/设计图壁纸从实际位图底部采样
+     * 平均色——旧口径对自定义图片一律套日光极简的固定浅色，深色壁纸下必出白条（P-31）。
      * 调用点必须覆盖全部生命周期：占位/每次加载/刷新/回到前台（onResume）——只在启动时刷，
      * 切换壁纸或切后台返回后底色被系统流程复原，色条会再现（已实测两条复现路径）。
      */
@@ -114,13 +119,42 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
         int type = Setting.getWallType();
         int color;
         if (isGreen(wall, type)) color = 0xFF45AF7E;
-        else if (type == TYPE_RES) color = Setting.getBuiltInWallColor(wall);
-        else color = DEFAULT_WALL_COLOR;
+        else if (isBuiltInColor(wall, type)) color = Setting.getBuiltInWallColor(wall);
+        else {
+            int sampled = sampleBottomColor();
+            if (sampled != 0) color = sampled;
+            else if (type == TYPE_RES) color = Setting.getBuiltInWallColor(wall);
+            else color = DEFAULT_WALL_COLOR;
+        }
         setBackgroundColor(color);
         if (!(getContext() instanceof Activity)) return;
         Window window = ((Activity) getContext()).getWindow();
         if (window == null) return;
         window.setBackgroundDrawable(new ColorDrawable(color));
+        window.setNavigationBarColor(color);
+    }
+
+    /** 当前壁纸位图最底部一条（约 12 行、横向隔点采样）的平均色；无位图时返回 0 表示无采样。 */
+    private int sampleBottomColor() {
+        if (binding == null || binding.image == null) return 0;
+        Drawable drawable = binding.image.getDrawable();
+        if (!(drawable instanceof BitmapDrawable)) return 0;
+        Bitmap bitmap = ((BitmapDrawable) drawable).getBitmap();
+        if (bitmap == null || bitmap.getWidth() <= 0 || bitmap.getHeight() <= 0) return 0;
+        int rows = Math.max(1, Math.min(12, bitmap.getHeight() / 50));
+        long r = 0, g = 0, b = 0;
+        int n = 0;
+        for (int y = bitmap.getHeight() - rows; y < bitmap.getHeight(); y++) {
+            for (int x = 0; x < bitmap.getWidth(); x += 4) {
+                int pixel = bitmap.getPixel(x, y);
+                r += Color.red(pixel);
+                g += Color.green(pixel);
+                b += Color.blue(pixel);
+                n++;
+            }
+        }
+        if (n == 0) return 0;
+        return 0xFF000000 | ((int) (r / n) << 16) | ((int) (g / n) << 8) | (int) (b / n);
     }
 
     private boolean isReady() {

@@ -1058,6 +1058,11 @@ _p29 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.jav
 ck("HistoryDialog.create().vod().show(this)" in _p29, "P-29 首页 logo 的点播订阅必须与设置页同款完整弹窗")
 ck("HistoryDialog.create().vod().readOnly()" not in _p29, "P-29 首页 logo 不得再开 readOnly 点播订阅")
 
+# P-31（用户 2026-11-22 提醒+截图）：壁纸底部黑/白条第三轮根治——导航条同色 + 图片壁纸真实采样色
+_p31 = rd("app/src/main/java/com/fongmi/android/tv/ui/custom/CustomWallView.java")
+ck("window.setNavigationBarColor(color)" in _p31, "P-31 必须给系统导航条同刷壁纸底色（只刷窗口背景够不着导航条）")
+ck("sampleBottomColor" in _p31, "P-31 图片/设计图壁纸必须从实际位图底部采样底色，不得一律套固定浅色")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
