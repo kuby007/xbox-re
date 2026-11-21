@@ -333,10 +333,10 @@ public final class LocalizeEngine {
     /** file:// 或绝对路径 → File；其余（http 等）返回 null。 */
     public static File localFile(String url) {
         if (TextUtils.isEmpty(url)) return null;
-        if (url.startsWith("file:")) {
-            String path = Uri.parse(url).getPath();
-            return TextUtils.isEmpty(path) ? null : new File(path);
-        }
+        // file: 形式一律走 app 的 Path.local 解析：configUrl/文件选择器存的是相对存储根的
+        // file:/本地包/... 形式，Uri.getPath()+new File 会得到不存在的 /本地包/... ——
+        // 脚本扫描.json 在站点管理加载失败正是这个根因。Path.local 会按存储根锚定。
+        if (url.startsWith("file:")) return Path.local(url);
         return url.startsWith("/") ? new File(url) : null;
     }
 

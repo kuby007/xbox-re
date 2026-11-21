@@ -55,10 +55,14 @@ public final class InterfaceParser {
     public static String fetchText(String url) throws Exception {
         String target = url;
         if (LocalizeEngine.isLocalUrl(url)) {
-            // 本地文件按 app 的调取原则取数：file: 形式经 UrlUtil.convert 走本机服务器 /file/ 路由。
-            // 裸路径没有 scheme，OkHttp.string 对非 http 地址直接返回空——本地包在站点管理
-            // 里加载失败正是这个根因。仅取数时转换，注册与显示的地址保持原样不动。
+            // 本地文件直读磁盘（管理侧取数口径，与 LocalScriptSource/LocalizeFiles 一致）：
+            // localFile 已按 Path.local 锚定存储根，文件存在就直读；裸路径/file: 形式都覆盖。
+            // 注册与显示的地址保持原样不动。
             File file = LocalizeEngine.localFile(url);
+            if (file != null && file.isFile()) {
+                String local = LocalizeFiles.read(file);
+                if (!TextUtils.isEmpty(local)) return local;
+            }
             if (file != null) target = "file://" + file.getAbsolutePath();
         }
         String text = OkHttp.string(UrlUtil.convert(target));
