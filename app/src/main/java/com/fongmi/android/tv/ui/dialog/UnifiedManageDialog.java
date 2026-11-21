@@ -35,7 +35,8 @@ import java.util.Map;
  * 统一管理卡宿主：一个卡片装三张分卡（接口管理 / 本地化管理 / 脚本管理），底部
  * 切换行取代原各弹窗的确定/取消行；所有操作即时生效，关闭时统一收尾（各卡
  * commitOnClose + 入口回调）。窗口规格与原脚本管理弹窗一致（96% 宽、高随横竖屏）。
- * UM-1 阶段先挂本地化管理与脚本管理两卡，接口管理卡在 UM-2 接入（TAB_CARDS 首位插入）。
+ * 三卡均已接入（UM-2）；宿主另持有本地化候选队列（接口管理卡「加入本地」写入，
+ * 本地化管理卡在 UM-3 消费），队列仅会话内有效，不落盘。
  */
 public final class UnifiedManageDialog extends BaseAlertDialog {
 
@@ -44,7 +45,7 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
     public static final int CARD_SCRIPT = 2;
 
     /** 当前已接入的卡（按切换行从左到右的顺序）。 */
-    private static final int[] TAB_CARDS = {CARD_LOCALIZE, CARD_SCRIPT};
+    private static final int[] TAB_CARDS = {CARD_INTERFACE, CARD_LOCALIZE, CARD_SCRIPT};
 
     private DialogUnifiedManageBinding binding;
     private Runnable closeCallback;
@@ -53,6 +54,18 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
     private final Map<Integer, Fragment> fragments = new HashMap<>();
     private final Map<Integer, AppCompatImageView> tabIcons = new HashMap<>();
     private final Map<Integer, MaterialTextView> tabTexts = new HashMap<>();
+    /** 本地化候选队列（接口 url，去重保序；仅会话内，UM-3 由本地化卡消费）。 */
+    private final java.util.List<String> localizeQueue = new java.util.ArrayList<>();
+
+    /** 接口管理卡「加入本地」：把接口 url 攒进本地化候选队列（不自动跳卡）。 */
+    public void enqueueLocalize(java.util.List<String> urls) {
+        for (String url : urls) if (url != null && !localizeQueue.contains(url)) localizeQueue.add(url);
+    }
+
+    /** 本地化卡读取候选队列（UM-3）。 */
+    public java.util.List<String> localizeQueue() {
+        return new java.util.ArrayList<>(localizeQueue);
+    }
 
     public static void show(FragmentActivity activity, int card, Runnable callback) {
         UnifiedManageDialog existing = find(activity);
@@ -161,6 +174,7 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
 
     private Fragment createCard(int card) {
         if (card == CARD_SCRIPT) return new ScriptManageCardFragment();
+        if (card == CARD_INTERFACE) return new InterfaceManageCardFragment();
         return new InterfaceLocalizeCardFragment();
     }
 

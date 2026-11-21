@@ -86,6 +86,17 @@ public final class InterfaceRegistry {
         return entry;
     }
 
+    /** 按给定顺序重排名册并落盘（统一卡接口管理卡的排序即注册，UM 可见即可得）。 */
+    public static synchronized void saveOrder(List<Entry> ordered) {
+        load();
+        List<Entry> next = new ArrayList<>();
+        for (Entry e : ordered) if (e != null && cache.contains(e)) next.add(e);
+        for (Entry e : cache) if (!next.contains(e)) next.add(e);
+        cache.clear();
+        cache.addAll(next);
+        save();
+    }
+
     public static synchronized void remove(Entry entry) {
         if (entry == null) return;
         load();
