@@ -45,7 +45,7 @@
             android:contentDescription="@string/dialog_negative"
             android:padding="6dp"
             android:src="@drawable/ic_dialog_close"
-            app:tint="@color/dialog_outlined_button_text" />
+            app:tint="@color/dialog_text_button" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 

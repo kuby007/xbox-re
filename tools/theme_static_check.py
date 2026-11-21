@@ -733,13 +733,13 @@ ck('colorSecondaryContainer' in _bcl and 'colorSecondaryContainer' in _bcr and '
 ck('duplicateParentState' in _bcell and '@+id/capIcon' in _bcell and '@+id/edgeIcon1' in _bcell, 'BULLET 共用格子布局：cap 区 + 圆环跟随父状态 + 竖边图标位')
 _smf2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java')
 _dsml = rd('app/src/main/res/layout/dialog_script_manage.xml')
-ck('addZoneTab' in _smf2 and 'AdapterBulletCellBinding' in _smf2 and 'setPad' in _smf2, 'BULLET-2 卡2 脚本管理单区页签 + 子弹头格 + 空位填充')
+ck('switchZone' in _smf2 and 'AdapterBulletCellBinding' in _smf2 and 'setPad' in _smf2, 'BULLET-2 卡2 脚本管理单区 + 子弹头格 + 空位填充（区切换已按修改点7改工具行两端文字钮）')
 ck('@+id/grid' in _dsml and 'keepRecycler' not in _dsml, 'BULLET-2 卡2 布局改单格区（双列 GridLayoutManager）')
 _umc2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java')
 _dic2 = rd('app/src/main/res/layout/dialog_interface_card.xml')
-ck('addZoneTab' in _umc2 and 'AdapterBulletCellBinding' in _umc2 and 'setActivated' in _umc2, 'BULLET-3 卡1 接口管理单区页签 + 子弹头格（焦点格 activated 高亮）')
+ck('switchZone' in _umc2 and 'AdapterBulletCellBinding' in _umc2 and 'setActivated' in _umc2, 'BULLET-3 卡1 接口管理单区 + 子弹头格（焦点格 activated 高亮；区切换已按修改点7改工具行两端文字钮）')
 ck('@+id/grid' in _dic2 and 'keepRecycler' not in _dic2, 'BULLET-3 卡1 布局改单格区')
-ck('addZoneTab' in _umf and 'AdapterBulletCellBinding' in _umf and 'showRegisteredPicker' in _umf and 'GridLayoutManager(requireActivity(), 2)' in _umf, 'BULLET-4 卡3 站点管理单区页签 + 子弹头格 + 注册接口格子选择弹窗')
+ck('switchZone' in _umf and 'AdapterBulletCellBinding' in _umf and 'showRegisteredPicker' in _umf and 'GridLayoutManager(requireActivity(), 2)' in _umf, 'BULLET-4 卡3 站点管理单区 + 子弹头格 + 注册接口格子选择弹窗（区切换已按修改点7改工具行两端文字钮）')
 _sa = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java')
 _sal = rd('app/src/mobile/res/layout/adapter_site.xml')
 ck('selector_bullet_cell_mid' in _sa and 'selector_bullet_ring' in _sal and '@+id/health' in _sal, 'BULLET-5 站点切换改子弹头格（圆环标当前站、健康点入圆弧、图标入竖边）')
@@ -847,6 +847,29 @@ ck('android:id="@+id/ring"' not in _acl, "P-6 订阅条目圆环未取消（当�
 _ca = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java")
 ck("listType == 2" in _ca and "removeIf" in _ca, "P-8b 点播/直播当前订阅应入列（仅壁纸维持剔除当前项）")
 ck("Gravity.END : Gravity.START" in _ca, "P-6 订阅文字右列未靠右")
+
+# P-7/8a/9（修改点7/8a/9）：统一卡三卡工具行七钮 + 关闭钮统一 + 卡2/3单击焦点 + 卡3三钮改名
+for _cf, _nm in (("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java", "卡1"),
+                 ("app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java", "卡2"),
+                 ("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java", "卡3")):
+    _src = rd(_cf)
+    ck("um_load_work" in _src and "um_enter_bin" in _src and "um_select_all" in _src and "um_invert_sel" in _src,
+       "P-7 " + _nm + "工具行缺两端区切换钮/全选/反选（七钮口径）")
+    ck("makeToolIcon" in _src and "setCornerRadius(dp(15))" in _src, "P-7 " + _nm + "工具行图标钮未做圈钮")
+    ck("addZoneTab" not in _src, "P-7 " + _nm + "旧下划线页签应已下线")
+    ck("switchZone" in _src and "renderZoneTabs" in _src, "P-7 " + _nm + "区切换钮态同步缺失")
+ck("focusKey" in rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java"),
+   "P-8a 卡2 单击焦点（focusKey + activated）缺失")
+_kl = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java")
+ck("focusFragId" in _kl, "P-8a 卡3 单击焦点（focusFragId + activated）缺失")
+ck("um_registered_title" in _kl, "P-9 已订阅弹窗标题应为「已订阅接口」")
+_strs = rd("app/src/main/res/values/strings.xml")
+ck('name="um_add_local_pkg_new">+本地包<' in _strs and 'name="um_add_online_new">+在线接口<' in _strs
+   and 'name="um_add_registered">+已订阅<' in _strs, "P-9 卡3 三钮改名未落地（+本地包/+在线接口/+已订阅）")
+for _lay in ("app/src/main/res/layout/dialog_interface_card.xml", "app/src/main/res/layout/dialog_interface_manage.xml"):
+    _lx = rd(_lay)
+    ck('ic_dialog_close' in _lx and 'app:tint="@color/dialog_text_button"' in _lx,
+       "P-7 关闭钮未与卡2统一（dialog_text_button）: " + _lay)
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

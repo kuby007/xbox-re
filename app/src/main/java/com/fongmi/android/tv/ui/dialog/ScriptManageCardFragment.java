@@ -98,10 +98,9 @@ public final class ScriptManageCardFragment extends Fragment {
     private final String[] filters = {"all", "py", "js", "html", "url"};
     private ItemAdapter adapter;
     private boolean zoneWork = true;
-    private TextView zoneTabWorkText;
-    private TextView zoneTabRecText;
-    private View zoneTabWorkLine;
-    private View zoneTabRecLine;
+    private MaterialButton zoneWorkBtn;
+    private MaterialButton zoneBinBtn;
+    private String focusKey;
 
     private final ActivityResultLauncher<Intent> folderLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -239,59 +238,67 @@ public final class ScriptManageCardFragment extends Fragment {
         binding.filterRow.addView(imp);
 
         // 第 5 行：单区操作行——「全/反」与 ↑⇄↓ 都作用于当前显示区，工作区/回收站是页签
-        addText(binding.actionLeft, "全", v -> onSelect(0), 0);
-        addZoneTab(binding.actionLeft, R.string.script_work_label, true, 4);
-        addZoneTab(binding.actionLeft, R.string.script_bin_label, false, 4);
-        addText(binding.actionLeft, "反", v -> onSelect(1), 4);
-        addIcon(binding.actionCenter, R.drawable.ic_player_button_up, v -> onTool(3), 0);
-        addIcon(binding.actionCenter, R.drawable.ic_script_swap, v -> onTool(2), 6);
-        addIcon(binding.actionCenter, R.drawable.ic_player_button_down, v -> onTool(4), 6);
+        // 工具行（用户定版：一行七钮分散对齐）：加载工作区｜全选｜下移｜交换｜上移｜反选｜进入回收站
+        zoneWorkBtn = makeChip(getString(R.string.um_load_work), zoneWork, false);
+        zoneWorkBtn.setOnClickListener(v -> switchZone(true));
+        binding.actionLeft.addView(zoneWorkBtn);
+        MaterialButton selectAllBtn = makeChip(getString(R.string.um_select_all), false, false);
+        selectAllBtn.setCheckable(false);
+        selectAllBtn.setOnClickListener(v -> onSelect(0));
+        binding.actionLeft.addView(selectAllBtn);
+        binding.actionCenter.addView(makeToolIcon(R.drawable.ic_player_button_down, v -> onTool(4), 0));
+        binding.actionCenter.addView(makeToolIcon(R.drawable.ic_script_swap, v -> onTool(2), 6));
+        binding.actionCenter.addView(makeToolIcon(R.drawable.ic_player_button_up, v -> onTool(3), 6));
+        MaterialButton invertBtn = makeChip(getString(R.string.um_invert_sel), false, false);
+        invertBtn.setCheckable(false);
+        invertBtn.setOnClickListener(v -> onSelect(1));
+        binding.actionRight.addView(invertBtn);
+        zoneBinBtn = makeChip(getString(R.string.um_enter_bin), !zoneWork, false);
+        zoneBinBtn.setOnClickListener(v -> switchZone(false));
+        binding.actionRight.addView(zoneBinBtn);
     }
 
     /** 区分页签：竖排（标签 + 2dp 下划线），点选切换当前显示区。 */
-    private void addZoneTab(LinearLayoutCompat row, int labelRes, boolean work, int gapDp) {
-        LinearLayoutCompat tab = new LinearLayoutCompat(requireContext());
-        tab.setOrientation(LinearLayoutCompat.VERTICAL);
-        tab.setGravity(Gravity.CENTER_HORIZONTAL);
-        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (gapDp > 0) lp.setMarginStart(dp(gapDp));
-        tab.setLayoutParams(lp);
-        TextView text = new TextView(requireContext());
-        text.setText(labelRes);
-        text.setTextSize(13);
-        text.setSingleLine(true);
-        tab.addView(text);
-        View line = new View(requireContext());
-        LinearLayoutCompat.LayoutParams llp = new LinearLayoutCompat.LayoutParams(dp(26), dp(2));
-        llp.topMargin = dp(2);
-        line.setLayoutParams(llp);
-        tab.addView(line);
-        tab.setOnClickListener(v -> {
-            if (zoneWork != work) {
-                zoneWork = work;
-                render();
-            }
-        });
-        if (work) {
-            zoneTabWorkText = text;
-            zoneTabWorkLine = line;
-        } else {
-            zoneTabRecText = text;
-            zoneTabRecLine = line;
+    /** 区切换（工具行两端文字钮）：切当前显示区；已在该区时只回正钮态（chip 自身会翻转 checked）。 */
+    private void switchZone(boolean work) {
+        if (zoneWork != work) {
+            zoneWork = work;
+            render();
         }
-        row.addView(tab);
+        renderZoneTabs();
     }
 
     private void renderZoneTabs() {
-        if (zoneTabWorkText == null) return;
-        styleZoneTab(zoneTabWorkText, zoneTabWorkLine, zoneWork);
-        styleZoneTab(zoneTabRecText, zoneTabRecLine, !zoneWork);
+        if (zoneWorkBtn == null || zoneBinBtn == null) return;
+        zoneWorkBtn.setChecked(zoneWork);
+        zoneBinBtn.setChecked(!zoneWork);
     }
 
-    private void styleZoneTab(TextView text, View line, boolean active) {
-        text.setTextColor(ResUtil.getColor(active ? R.color.dialog_outlined_button_text : R.color.sync_device_subtext));
-        text.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-        line.setBackgroundColor(active ? ThemeEngine.color(requireContext(), androidx.appcompat.R.attr.colorPrimary, 0xFF000000) : 0x00000000);
+    /** 圈钮：与文字钮同套 chip 色表（底/描边），30dp 圆角成圈，图标居中。 */
+    private MaterialButton makeToolIcon(int iconRes, View.OnClickListener click, int gapDp) {
+        MaterialButton view = new MaterialButton(requireContext(), null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        view.setIcon(ContextCompat.getDrawable(requireContext(), iconRes));
+        view.setIconSize(dp(14));
+        view.setIconPadding(0);
+        view.setIconTint(ContextCompat.getColorStateList(requireContext(), R.color.dialog_text_button));
+        view.setText("");
+        view.setSingleLine(true);
+        view.setMinWidth(0);
+        view.setMinHeight(0);
+        view.setMinimumWidth(0);
+        view.setMinimumHeight(0);
+        view.setInsetTop(0);
+        view.setInsetBottom(0);
+        view.setPadding(0, 0, 0, 0);
+        view.setCornerRadius(dp(15));
+        view.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.dialog_toggle_button_bg));
+        view.setStrokeColor(ContextCompat.getColorStateList(requireContext(), R.color.dialog_outlined_button_stroke));
+        view.setOnClickListener(click);
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(dp(30), dp(30));
+        lp.setMarginStart(dp(gapDp));
+        view.setLayoutParams(lp);
+        return view;
     }
 
     /** 空位格填充：按格区高度补足虚线子弹头占位，空白区域保留格子阵列。 */
@@ -301,35 +308,6 @@ public final class ScriptManageCardFragment extends Fragment {
         if (h <= 0) return;
         int rows = Math.max(1, (h + dp(8)) / dp(55));
         adapter.setPad(Math.max(0, rows * 2 - adapter.itemCount()));
-    }
-
-    /** 图标按钮：固定 24dp，与文字按钮同尺寸；gapDp 由调用方给定，不动态算。 */
-    private void addIcon(LinearLayoutCompat row, int icon, View.OnClickListener click, int gapDp) {
-        AppCompatImageView view = new AppCompatImageView(requireContext());
-        view.setImageResource(icon);
-        view.setScaleType(android.widget.ImageView.ScaleType.CENTER);
-        view.setPadding(dp(3), dp(3), dp(3), dp(3));
-        view.setFocusable(true);
-        view.setColorFilter(ContextCompat.getColor(requireContext(), R.color.dialog_text_button));
-        view.setOnClickListener(click);
-        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(dp(24), dp(24));
-        lp.setMarginStart(dp(gapDp));
-        row.addView(view, lp);
-    }
-
-    /** 「全」「反」纯文字按钮：14sp、固定 24dp，无任何文字提示。 */
-    private void addText(LinearLayoutCompat row, String text, View.OnClickListener click, int gapDp) {
-        android.widget.TextView view = new android.widget.TextView(requireContext());
-        view.setText(text);
-        view.setSingleLine(true);
-        view.setGravity(Gravity.CENTER);
-        view.setTextSize(14);
-        view.setTextColor(ContextCompat.getColor(requireContext(), R.color.dialog_text_button));
-        view.setFocusable(true);
-        view.setOnClickListener(click);
-        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(dp(24), dp(24));
-        lp.setMarginStart(dp(gapDp));
-        row.addView(view, lp);
     }
 
     /** 段标签：13sp、宽度自适应、不省略；左右段由 weight 撑满，文字完整显示。 */
@@ -559,6 +537,7 @@ public final class ScriptManageCardFragment extends Fragment {
     }
 
     private void toggle(boolean inBac, String key) {
+        focusKey = key;
         Set<String> sel = inBac ? bacSel : keepSel;
         if (!sel.remove(key)) sel.add(key);
         adapter.notifyDataSetChanged();
@@ -1215,6 +1194,7 @@ public final class ScriptManageCardFragment extends Fragment {
             if (getItemViewType(position) == 1) {
                 b.getRoot().setBackgroundResource(right ? R.drawable.shape_bullet_cell_empty_right : R.drawable.shape_bullet_cell_empty_left);
                 b.getRoot().setSelected(false);
+                b.getRoot().setActivated(false);
                 b.getRoot().setOnClickListener(null);
                 b.getRoot().setOnLongClickListener(null);
                 b.cap.setVisibility(View.GONE);
@@ -1227,6 +1207,8 @@ public final class ScriptManageCardFragment extends Fragment {
             boolean selected = (inBac ? bacSel : keepSel).contains(key);
             b.getRoot().setBackgroundResource(right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
             b.getRoot().setSelected(selected);
+            // 单击焦点（修改点8a，同卡1）：被点格 activated 高亮，与勾选态相互独立
+            b.getRoot().setActivated(key.equals(focusKey));
             b.cap.setVisibility(View.VISIBLE);
             b.name.setVisibility(View.VISIBLE);
             b.name.setGravity(right ? Gravity.CENTER : Gravity.START);
