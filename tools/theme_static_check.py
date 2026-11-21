@@ -354,7 +354,7 @@ ck('createTempFile' in _si and 'finally' in _si and '.import-staging-' in _si,
 # I-3: GBK 条目名回退 + 内容嗅探 + 远程文件名 + 显示名不整文件复制
 ck('GBK' in _si and 'zipCharset' in _si, 'T landScriptZip 有 GBK 条目名回退')
 ck('kindOfContent' in _si, 'T ScriptImport 有内容嗅探兜底')
-_dm = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java')
+_dm = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java')
 ck('kindOfContent' in _dm and 'Content-Disposition' in _dm and 'downloadRemote' in _dm,
    'T 远程导入用嗅探兜底 + Content-Disposition 文件名')
 ck(_dm.count('FileChooser.getPathFromUri') == 1, 'T displayName 不再整文件复制取名字（仅余文件夹选择一处）')
@@ -396,7 +396,7 @@ for _f in ('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/CacheSettingDial
 _dbg2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/DebugLogDialog.java')
 ck('androidx.appcompat.app.AlertDialog.Builder' not in _dbg2 and 'new android.widget.Button' not in _dbg2,
    'U DebugLogDialog 子弹窗与按钮已主题化构建')
-ck('LightDialog.apply(menu)' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java'),
+ck('LightDialog.apply(menu)' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java'),
    'U 脚本导入菜单 show 后 apply 主题面板')
 # U-4: 单面写死面板/借壁纸页面（RC-2 布局版 + RC-7）
 ck('?attr/webhtvDialogPanel' in rd('app/src/main/res/drawable/shape_one_key_sync_dialog.xml'),
@@ -604,20 +604,29 @@ ck('DEFAULT_TOP_SHOW = Arrays.asList(PROXY, SCRIPT, CACHE, IFACE)' in _hb and 'D
 ck('R.id.menu_interface' in _vf and 'InterfaceManageDialog.show' in _vf, 'IM-9 首页工具栏接口管理按钮接线')
 _i10l = rd('app/src/main/res/layout/dialog_interface_manage.xml')
 _i10i = rd('app/src/main/res/layout/adapter_interface_item.xml')
-_i10d = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageDialog.java')
+_i10d = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java')
 _i10b = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceBatchDialog.java')
 ck('isLocalUrl' in _le and 'isLocalUrl' in _i10d and 'isLocalUrl' in _i10b, 'IM-10 本地接口（file:/绝对路径）不参与本地化')
 ck('layout_margin' not in _i10i and 'ItemDecoration' in _i10d, 'IM-10 格子间距走 Decoration（照脚本管理口径，格子不带 margin）')
-ck(_i10l.count('app:insetTop="0dp"') >= 4, 'IM-10 对话框按钮 insets 归零（文字垂直居中、防截断）')
+ck(_i10l.count('app:insetTop="0dp"') >= 2, 'IM-10 对话框按钮 insets 归零（文字垂直居中、防截断）')
 _ls = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeSetting.java')
 ck('本地包' in _ls and 'MODE_OVERWRITE' in _ls, 'IM-2 保存路径默认值与覆盖刷新模式在位')
 ck('snapshotAllSources' in rd('quickjs/src/main/java/com/fongmi/quickjs/utils/Module.java'), 'IM-3 legacy quickjs Module 有源码快照接口')
 ck('snapshotAllSources' in rd('quickjsng/src/main/java/com/fongmi/quickjs/ng/utils/Module.java'), 'IM-3 quickjsng Module 有源码快照接口')
-ck(os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageDialog.java')), 'IM-4 接口管理界面在位')
+ck(os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java')), 'IM-4 接口管理界面在位（已并入统一卡本地化卡）')
 for _ef in ['app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingEnhanceFragment.java', 'app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingEnhanceActivity.java']:
     ck('InterfaceManageDialog.show' in rd(_ef), 'IM-5 增强页已接接口管理入口: ' + _ef)
 for _el in ['app/src/mobile/res/layout/fragment_setting_enhance.xml', 'app/src/leanback/res/layout/activity_setting_enhance.xml']:
     ck('@+id/interfaceManage' in rd(_el), 'IM-5 增强页有接口管理行: ' + _el)
+print('\n== 阶段UM: 统一管理卡 ==')
+_um = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/UnifiedManageDialog.java')
+ck(os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/dialog/UnifiedManageDialog.java')), 'UM-1 统一管理卡宿主在位')
+ck('ScriptManageCardFragment' in _um and 'InterfaceLocalizeCardFragment' in _um and 'commitOnClose' in _um, 'UM-1 宿主挂载两卡且关闭时统一收尾')
+ck('CARD_SCRIPT' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java') and 'CARD_LOCALIZE' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageDialog.java'), 'UM-1 旧弹窗类已降为落点转发')
+_sml = rd('app/src/main/res/layout/dialog_script_manage.xml')
+_iml = rd('app/src/main/res/layout/dialog_interface_manage.xml')
+ck('@+id/positive' not in _sml and '@+id/negative' not in _sml, 'UM-1 脚本管理卡已去掉确定/取消行（由切换行取代）')
+ck('@+id/positive' not in _iml and '@+id/negative' not in _iml and '@+id/batchBtn' in _iml, 'UM-1 本地化卡已去掉确定/取消行，批量本地化保留')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
@@ -642,7 +651,7 @@ ck('landScriptZipOutcome' in _si and 'class ZipOutcome' in _si, 'T ScriptImport 
 # I-2: 脚本 ZIP staging 全量校验后整体发布，两处入口都走共用实现
 ck('landScriptZip' in _si and 'ZIP_MAX_TOTAL_BYTES' in _si and 'ZIP_MAX_LANDED' in _si,
    'T ScriptImport.landScriptZip 有总量/数量闸')
-ck('ScriptImport.landScriptZip' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java'),
+ck('ScriptImport.landScriptZip' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java'),
    'T ScriptManageDialog 走共用 staging 落地')
 ck('ScriptImport.landScriptZip' in rd('app/src/main/java/com/fongmi/android/tv/server/process/Action.java'),
    'T TV Action 走共用 staging 落地')
