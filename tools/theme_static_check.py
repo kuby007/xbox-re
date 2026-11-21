@@ -739,7 +739,7 @@ _umc2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCar
 _dic2 = rd('app/src/main/res/layout/dialog_interface_card.xml')
 ck('switchZone' in _umc2 and 'AdapterBulletCellBinding' in _umc2 and 'setActivated' in _umc2, 'BULLET-3 卡1 接口管理单区 + 子弹头格（焦点格 activated 高亮；区切换已按修改点7改工具行两端文字钮）')
 ck('@+id/grid' in _dic2 and 'keepRecycler' not in _dic2, 'BULLET-3 卡1 布局改单格区')
-ck('switchZone' in _umf and 'AdapterBulletCellBinding' in _umf and 'showRegisteredPicker' in _umf and 'GridLayoutManager(requireActivity(), 2)' in _umf, 'BULLET-4 卡3 站点管理单区 + 子弹头格 + 注册接口格子选择弹窗（区切换已按修改点7改工具行两端文字钮）')
+ck('switchZone' in _umf and 'AdapterBulletCellBinding' in _umf and 'showRegisteredPicker' in _umf and 'GridLayoutManager(requireActivity(), span[0])' in _umf, 'BULLET-4 卡3 站点管理单区 + 子弹头格 + 注册接口格子选择弹窗（选择器列数已按修改点P-15改站点设置驱动）')
 _sa = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java')
 _sal = rd('app/src/mobile/res/layout/adapter_site.xml')
 ck('selector_bullet_cell_mid' in _sa and 'selector_bullet_ring' in _sal and '@+id/health' in _sal, 'BULLET-5 站点切换改子弹头格（圆环标当前站、健康点入圆弧、图标入竖边）')
@@ -888,6 +888,22 @@ ck("public ConfigAdapter chrome(boolean chrome)" in _ca2 and "public ConfigAdapt
 ck("chrome && !readOnly" in _ca2, "P-14 删除钮必须受眼睛钮总控（默认隐藏）")
 _hdl2 = rd("app/src/mobile/res/layout/dialog_history.xml")
 ck('android:id="@+id/chrome"' in _hdl2 and 'android:id="@+id/column"' in _hdl2, "P-14 订阅弹窗布局缺工具行两钮")
+
+# P-15（单列全胶囊 + 已订阅选择器照订阅切换重做）
+import os as _os15
+ck(_os15.path.exists(_os15.path.join(root, "app/src/main/res/drawable/selector_bullet_cell_full.xml")),
+   "P-15 缺单列全胶囊 selector_bullet_cell_full")
+_f15 = rd("app/src/main/res/drawable/selector_bullet_cell_full.xml")
+ck(_f15.count('Radius="24dp"') >= 12, "P-15 全胶囊四角必须都是半圆半径（两端半圆）")
+_sa3 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java")
+ck("selector_bullet_cell_full" in _sa3, "P-15 站点列表单列未用全胶囊")
+_ca3 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java")
+ck("selector_bullet_cell_full" in _ca3, "P-15 订阅列表单列未用全胶囊")
+_lc15 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java")
+ck("selector_bullet_cell_full" in _lc15 and "Setting.putSiteColumn(span[0])" in _lc15,
+   "P-15 已订阅选择器缺全胶囊或列数未共用 site_column")
+ck("UmSheetAnimation" in _lc15 and "Gravity.BOTTOM" in _lc15, "P-15 已订阅选择器未改底部上弹片（参照订阅切换）")
+ck("setTitle(R.string.um_registered_title)" not in _lc15, "P-15 已订阅选择器标题应进自带标题行（右侧带列钮），不再用系统标题")
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

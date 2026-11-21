@@ -25,6 +25,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
@@ -46,6 +47,8 @@ import com.fongmi.android.tv.utils.localize.InterfaceRegistry;
 import com.fongmi.android.tv.utils.localize.InterfaceWorkState;
 import com.fongmi.android.tv.utils.localize.LocalizeEngine;
 import com.fongmi.android.tv.utils.localize.LocalizeFiles;
+import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.localize.LocalizeSetting;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
@@ -288,28 +291,48 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
     /** 添加已注册接口：弹窗列出名册，选中即成为本卡的管理对象（显示在后面的当前接口 chip 上）。 */
     /** 已注册接口选择：子弹头格子弹窗（纯名称单选，圆环标当前管理接口），点选即设为管理对象。 */
+    /** 已订阅接口选择（参照订阅切换弹窗）：底部上弹片（全宽、屏高 2/3、贴底），标题行右侧单/双列切换钮，
+     *  子弹头格子单选——双列半胶囊、单列全胶囊；列数与站点展示模式共用 site_column 设置约束。
+     *  本弹窗没有编辑按钮，故不设显示隐藏钮。当前管理接口格 selected + activated 高亮。 */
     private void showRegisteredPicker() {
         if (entries.isEmpty()) {
             Notify.show(R.string.um_add_please);
             return;
         }
+        final int[] span = {Setting.getSiteColumn() == 1 ? 1 : 2};
+        LinearLayoutCompat root = new LinearLayoutCompat(requireActivity());
+        root.setOrientation(LinearLayoutCompat.VERTICAL);
+        root.setBackground(ContextCompat.getDrawable(requireActivity(), R.drawable.shape_shell_proxy_dialog));
+        root.setPadding(dp(20), dp(16), dp(20), dp(16));
+        LinearLayoutCompat titleRow = new LinearLayoutCompat(requireActivity());
+        titleRow.setOrientation(LinearLayoutCompat.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = new TextView(requireActivity());
+        title.setText(R.string.um_registered_title);
+        title.setTextSize(16);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setTextColor(ThemeEngine.color(requireActivity(), com.google.android.material.R.attr.colorOnSurface, 0xFF000000));
+        titleRow.addView(title, new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        AppCompatImageView columnBtn = new AppCompatImageView(requireActivity());
+        columnBtn.setImageResource(span[0] == 1 ? R.drawable.ic_site_double_column : R.drawable.ic_site_single_column);
+        android.util.TypedValue ripple = new android.util.TypedValue();
+        if (requireActivity().getTheme().resolveAttribute(androidx.appcompat.R.attr.selectableItemBackgroundBorderless, ripple, true))
+            columnBtn.setBackgroundResource(ripple.resourceId);
+        ImageViewCompat.setImageTintList(columnBtn, ContextCompat.getColorStateList(requireActivity(), R.color.dialog_outlined_button_text));
+        titleRow.addView(columnBtn, new LinearLayoutCompat.LayoutParams(dp(24), dp(40)));
+        root.addView(titleRow);
         CustomRecyclerView list = new CustomRecyclerView(requireActivity());
-        list.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(requireActivity(), 2));
-        list.setPadding(dp(16), dp(4), dp(16), dp(8));
         list.setClipToPadding(false);
-        list.addItemDecoration(new RecyclerView.ItemDecoration() {
-            @Override
-            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-                int pos = parent.getChildAdapterPosition(view);
-                if (pos < 0) return;
-                outRect.left = pos % 2 == 0 ? 0 : dp(4);
-                outRect.right = pos % 2 == 0 ? dp(4) : 0;
-                outRect.top = pos < 2 ? 0 : dp(8);
-            }
-        });
+        list.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        androidx.recyclerview.widget.GridLayoutManager layoutManager = new androidx.recyclerview.widget.GridLayoutManager(requireActivity(), span[0]);
+        list.setLayoutManager(layoutManager);
+        final SpaceItemDecoration[] deco = {new SpaceItemDecoration(span[0], 8)};
+        list.addItemDecoration(deco[0]);
+        LinearLayoutCompat.LayoutParams listLp = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        listLp.topMargin = dp(12);
+        root.addView(list, listLp);
         androidx.appcompat.app.AlertDialog picker = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
-                .setTitle(R.string.um_registered_title)
-                .setView(list)
+                .setView(root)
                 .create();
         RecyclerView.Adapter<RecyclerView.ViewHolder> pickerAdapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             @NonNull
@@ -324,13 +347,15 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
                 AdapterBulletCellBinding cell = AdapterBulletCellBinding.bind(holder.itemView);
                 InterfaceRegistry.Entry e = entries.get(position);
-                boolean right = position % 2 == 1;
+                // 双列半胶囊对、单列全胶囊（两端半圆）；文字口径同订阅切换：左列靠左、右列靠右
+                boolean single = span[0] == 1;
+                boolean right = !single && position % 2 == 1;
                 cell.getRoot().setLayoutDirection(right ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-                cell.getRoot().setBackgroundResource(right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
+                cell.getRoot().setBackgroundResource(single ? R.drawable.selector_bullet_cell_full : right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
                 cell.getRoot().setSelected(focus != null && e.url.equals(focus.url));
                 // 焦点处理与三卡格子一致：当前管理接口格 activated 高亮
                 cell.getRoot().setActivated(focus != null && e.url.equals(focus.url));
-                cell.name.setGravity(right ? Gravity.CENTER : Gravity.START);
+                cell.name.setGravity(right ? Gravity.END : Gravity.START);
                 cell.name.setText(e.name);
                 cell.getRoot().setOnClickListener(v -> {
                     picker.dismiss();
@@ -344,8 +369,35 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             }
         };
         list.setAdapter(pickerAdapter);
+        columnBtn.setOnClickListener(v -> {
+            span[0] = span[0] == 1 ? 2 : 1;
+            Setting.putSiteColumn(span[0]);
+            columnBtn.setImageResource(span[0] == 1 ? R.drawable.ic_site_double_column : R.drawable.ic_site_single_column);
+            layoutManager.setSpanCount(span[0]);
+            list.removeItemDecoration(deco[0]);
+            deco[0] = new SpaceItemDecoration(span[0], 8);
+            list.addItemDecoration(deco[0]);
+            pickerAdapter.notifyDataSetChanged();
+        });
         picker.show();
-        LightDialog.apply(picker);
+        // 底部上弹片窗口（同订阅切换 HistoryDialog）：全宽、屏高 2/3、贴底；根视图自带壳底，不走 LightDialog 的居中弹窗底
+        Window window = picker.getWindow();
+        if (window != null) {
+            WindowManager.LayoutParams params = window.getAttributes();
+            params.width = ResUtil.getScreenWidth(requireActivity());
+            params.height = (int) (ResUtil.getScreenHeight(requireActivity()) * 2f / 3f);
+            params.gravity = Gravity.BOTTOM;
+            params.windowAnimations = R.style.UmSheetAnimation;
+            window.setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+            window.getDecorView().setPadding(0, 0, 0, 0);
+            window.setAttributes(params);
+            window.setLayout(params.width, params.height);
+            ViewGroup.LayoutParams lp = root.getLayoutParams();
+            if (lp == null) lp = new ViewGroup.LayoutParams(params.width, params.height);
+            lp.width = params.width;
+            lp.height = params.height;
+            root.setLayoutParams(lp);
+        }
     }
 
     @Override

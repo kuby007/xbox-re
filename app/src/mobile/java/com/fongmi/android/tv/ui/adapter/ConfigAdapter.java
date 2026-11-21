@@ -107,7 +107,8 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
         // 删除（每行都有）入圆弧区，管理入竖边端。文字左列靠左、右列靠右。
         boolean right = column > 1 && position % 2 == 1;
         View root = holder.binding.getRoot();
-        root.setBackgroundResource(right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
+        // 单列 = 全胶囊（两端半圆，用户定版）；双列才是半胶囊对
+        root.setBackgroundResource(column == 1 ? R.drawable.selector_bullet_cell_full : right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
         root.setLayoutDirection(right ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         boolean isCurrent = !TextUtils.isEmpty(currentUrl) && currentUrl.equals(item.getUrl());
         root.setSelected(isCurrent);

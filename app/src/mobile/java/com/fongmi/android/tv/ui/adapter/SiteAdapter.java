@@ -189,7 +189,8 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         boolean right = span > 1 && col == span - 1;
         boolean mid = span > 2 && col != 0 && !right;
         View root = holder.binding.getRoot();
-        root.setBackgroundResource(mid ? R.drawable.selector_bullet_cell_mid : right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
+        // 单列 = 全胶囊（两端半圆，用户定版）；双/三列才是半胶囊对
+        root.setBackgroundResource(span == 1 ? R.drawable.selector_bullet_cell_full : mid ? R.drawable.selector_bullet_cell_mid : right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
         root.setLayoutDirection(right ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         root.setSelected(!block && item.isSelected());
         root.setActivated(block ? blocked : item.isSelected());
