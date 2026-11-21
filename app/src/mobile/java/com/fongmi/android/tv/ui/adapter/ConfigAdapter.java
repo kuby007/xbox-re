@@ -21,6 +21,8 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
     private final OnClickListener listener;
     private List<Config> mItems;
     private boolean readOnly;
+    private boolean chrome;
+    private int column = 2;
     private int listType;
     private String currentUrl;
 
@@ -39,6 +41,23 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
 
     public ConfigAdapter readOnly(boolean readOnly) {
         this.readOnly = readOnly;
+        return this;
+    }
+
+    /** 编辑/删除钮显隐（弹窗眼睛钮控制，默认隐藏）：隐藏时列表只做切换，行内无管理钮。 */
+    public ConfigAdapter chrome(boolean chrome) {
+        if (this.chrome == chrome) return this;
+        this.chrome = chrome;
+        notifyDataSetChanged();
+        return this;
+    }
+
+    /** 列数（1/2，与站点切换共用 site_column 设置）：单列时全部行走左列形态、文字靠左。 */
+    public ConfigAdapter column(int column) {
+        int value = Math.max(1, Math.min(2, column));
+        if (this.column == value) return this;
+        this.column = value;
+        notifyDataSetChanged();
         return this;
     }
 
@@ -86,7 +105,7 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
         Config item = mItems.get(position);
         // 子弹头格：右列镜像；当前接口靠 activated 高亮底标识（圆环已按用户定版取消）；
         // 删除（每行都有）入圆弧区，管理入竖边端。文字左列靠左、右列靠右。
-        boolean right = position % 2 == 1;
+        boolean right = column > 1 && position % 2 == 1;
         View root = holder.binding.getRoot();
         root.setBackgroundResource(right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
         root.setLayoutDirection(right ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
@@ -97,11 +116,13 @@ public class ConfigAdapter extends RecyclerView.Adapter<ConfigAdapter.ViewHolder
         holder.binding.text.setGravity(right ? Gravity.END : Gravity.START);
         holder.binding.text.setText(item.getDisplayName());
         holder.binding.text.setOnClickListener(v -> listener.onTextClick(item));
-        holder.binding.delete.setVisibility(readOnly ? View.GONE : View.VISIBLE);
+        // 编辑/删除钮受弹窗眼睛钮总控（默认隐藏）；删除另受 readOnly 限制。
+        holder.binding.delete.setVisibility(chrome && !readOnly ? View.VISIBLE : View.GONE);
         holder.binding.delete.setOnClickListener(v -> listener.onDeleteClick(item));
         // 管理入口：点播列表全量显示（点击按接口种类落到对应管理卡并定位该接口）；
-        // 直播/壁纸列表沿用旧口径——只有脚本文件夹接口才显示
-        holder.binding.edit.setVisibility(listType == 0 || LocalScriptSource.isStoreUrl(item.getUrl()) ? View.VISIBLE : View.INVISIBLE);
+        // 直播/壁纸列表沿用旧口径——只有脚本文件夹接口才显示；
+        // 眼睛钮关时整钮 GONE（不占位），开时不合资格的行 INVISIBLE 占位保文字对齐。
+        holder.binding.edit.setVisibility(!chrome ? View.GONE : listType == 0 || LocalScriptSource.isStoreUrl(item.getUrl()) ? View.VISIBLE : View.INVISIBLE);
         holder.binding.edit.setOnClickListener(v -> listener.onEditClick(item));
     }
 

@@ -10,6 +10,7 @@ import android.view.WindowManager;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
@@ -21,6 +22,7 @@ import com.fongmi.android.tv.api.config.WallConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.databinding.DialogHistoryBinding;
 import com.fongmi.android.tv.impl.ConfigListener;
+import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.ui.adapter.ConfigAdapter;
 import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.utils.LocalScriptSource;
@@ -32,9 +34,13 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
     private DialogHistoryBinding binding;
     private ConfigListener listener;
     private ConfigAdapter adapter;
+    private SpaceItemDecoration itemDecoration;
 
     private int type;
     private boolean readOnly;
+    private boolean chrome;
+    private int baseColumn = 2;
+    private int columnCount = 2;
 
     public static HistoryDialog create() {
         return new HistoryDialog();
@@ -94,11 +100,38 @@ public class HistoryDialog extends BaseAlertDialog implements ConfigAdapter.OnCl
         adapter = new ConfigAdapter(this);
         binding.recycler.setItemAnimator(null);
         binding.recycler.setHasFixedSize(false);
-        binding.recycler.addItemDecoration(new SpaceItemDecoration(2, 8));
         binding.recycler.setAdapter(adapter.readOnly(readOnly).addAll(type, getConfig()));
+        // 列数与站点切换共用 site_column 设置（默认双列，可调单列）；编辑/删除钮默认隐藏，眼睛钮总控。
+        baseColumn = Setting.getSiteColumn();
+        setColumnCount(baseColumn == 1 ? 1 : 2);
+        binding.chrome.setImageResource(R.drawable.ic_site_hidden);
         // 当前订阅入列（点播/直播）时滚到可见区
         int current = adapter.getCurrentPosition();
         if (current > 0) binding.recycler.post(() -> binding.recycler.scrollToPosition(current));
+    }
+
+    @Override
+    protected void initEvent() {
+        binding.chrome.setOnClickListener(v -> {
+            chrome = !chrome;
+            binding.chrome.setImageResource(chrome ? R.drawable.ic_site_visible : R.drawable.ic_site_hidden);
+            adapter.chrome(chrome);
+        });
+        binding.column.setOnClickListener(v -> {
+            baseColumn = baseColumn == 1 ? 2 : 1;
+            Setting.putSiteColumn(baseColumn);
+            setColumnCount(baseColumn);
+        });
+    }
+
+    private void setColumnCount(int count) {
+        columnCount = Math.max(1, Math.min(2, count));
+        if (itemDecoration != null) binding.recycler.removeItemDecoration(itemDecoration);
+        itemDecoration = new SpaceItemDecoration(columnCount, 8);
+        binding.recycler.addItemDecoration(itemDecoration);
+        binding.recycler.setLayoutManager(new GridLayoutManager(requireContext(), columnCount));
+        binding.column.setImageResource(columnCount == 1 ? R.drawable.ic_site_double_column : R.drawable.ic_site_single_column);
+        if (adapter != null) adapter.column(columnCount);
     }
 
     private Config getConfig() {

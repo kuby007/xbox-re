@@ -19,6 +19,37 @@
         android:textSize="16sp"
         android:textStyle="bold" />
 
+    <!-- 工具行（同站点切换逻辑）：左侧眼睛钮控制条目里编辑/删除钮的显隐（默认隐藏）、列钮切换单/双列 -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/chrome"
+            android:layout_width="24dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="0dp"
+            android:scaleType="center"
+            android:src="@drawable/ic_site_hidden"
+            app:tint="@color/dialog_outlined_button_text" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/column"
+            android:layout_width="24dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="0dp"
+            android:scaleType="center"
+            android:src="@drawable/ic_site_single_column"
+            app:tint="@color/dialog_outlined_button_text" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
     <com.fongmi.android.tv.ui.custom.CustomRecyclerView
         android:id="@+id/recycler"
         android:layout_width="match_parent"

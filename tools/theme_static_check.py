@@ -875,6 +875,20 @@ for _lay in ("app/src/main/res/layout/dialog_interface_card.xml", "app/src/main/
 _rp = rd("app/src/main/java/com/fongmi/android/tv/remote/RemoteConfigSiteParser.java")
 ck("LocalizeEngine.loadableUrl(config.getUrl())" in _rp, "P-11b 远程配置解析未走 loadableUrl（本地包会重现订阅切换地址病）")
 
+# P-14（订阅/点播/直播切换与站点切换同逻辑）：眼睛钮总控编辑/删除（默认隐藏）+ 单/双列切换，列数共用 site_column
+_hd2 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/HistoryDialog.java")
+ck("Setting.getSiteColumn()" in _hd2 and "Setting.putSiteColumn(baseColumn)" in _hd2,
+   "P-14 订阅切换列数必须与站点切换共用 site_column 设置")
+ck("adapter.chrome(chrome)" in _hd2 and "ic_site_visible" in _hd2 and "ic_site_hidden" in _hd2,
+   "P-14 订阅切换缺眼睛钮（编辑/删除显隐总控，同站点切换图标逻辑）")
+ck("setColumnCount" in _hd2 and "GridLayoutManager" in _hd2, "P-14 订阅切换缺单/双列切换")
+_ca2 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java")
+ck("public ConfigAdapter chrome(boolean chrome)" in _ca2 and "public ConfigAdapter column(int column)" in _ca2,
+   "P-14 ConfigAdapter 缺 chrome/column 控制")
+ck("chrome && !readOnly" in _ca2, "P-14 删除钮必须受眼睛钮总控（默认隐藏）")
+_hdl2 = rd("app/src/mobile/res/layout/dialog_history.xml")
+ck('android:id="@+id/chrome"' in _hdl2 and 'android:id="@+id/column"' in _hdl2, "P-14 订阅弹窗布局缺工具行两钮")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
