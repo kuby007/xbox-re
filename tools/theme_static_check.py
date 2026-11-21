@@ -905,6 +905,15 @@ ck("selector_bullet_cell_full" in _lc15 and "Setting.putSiteColumn(span[0])" in 
 ck("UmSheetAnimation" in _lc15 and "Gravity.BOTTOM" in _lc15, "P-15 已订阅选择器未改底部上弹片（参照订阅切换）")
 ck("setTitle(R.string.um_registered_title)" not in _lc15, "P-15 已订阅选择器标题应进自带标题行（右侧带列钮），不再用系统标题")
 
+# P-16（四主题切换正确性钉版，用户 2026-11-22 令）：本轮新增面必须全走主题 attr/对话框套件色，禁写死颜色
+ck("#" not in _f15.replace("<?xml", "").replace("encoding=", "").replace("utf-8", ""),
+   "P-16 全胶囊 drawable 不得出现写死颜色（须全 ?attr）")
+_hd3 = rd("app/src/mobile/res/layout/dialog_history.xml")
+ck(_hd3.count('app:tint="@color/dialog_outlined_button_text"') >= 2,
+   "P-16 订阅弹窗工具行图标 tint 必须走对话框套件色（随四主题切换）")
+_sa4 = rd("app/src/main/res/drawable/selector_bullet_cell_left.xml")
+ck("#" not in _sa4 and "#" not in _f15, "P-16 子弹头格子（半/全胶囊）颜色必须全走主题 attr")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
