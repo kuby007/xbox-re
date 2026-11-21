@@ -49,20 +49,24 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- 小程序列表顶栏：小程序 …… 右侧 搜索 | 排序 | 编辑（内边距 24dp：胶囊 16dp 边距＋24dp 内边距，
-                         两头按钮离屏边 40dp，不贴边；与下方分组 chips 对齐） -->
+                    <!-- 小程序列表顶栏：小程序 …… 右侧 搜索 | 排序 | 历史/收藏/编辑
+                         （2026-11-21 修正：原 24dp 内边距＋64dp 胶囊在 360dp 宽屏上总宽溢出，编辑钮被裁；
+                         改内边距 16dp、胶囊收至 54dp，标题改弹性宽吸收余量，窄屏时标题先省略、按钮永不被裁） -->
                     <LinearLayout
                         android:id="@+id/top_bar_rules"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:gravity="center_vertical"
-                        android:paddingLeft="24dp"
-                        android:paddingRight="24dp">
+                        android:paddingLeft="16dp"
+                        android:paddingRight="16dp">
 
                         <TextView
                             android:id="@+id/tv_title_rule"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:singleLine="true"
                             android:text="小程序"
                             android:textColor="#101216"
                             android:textSize="20sp"
@@ -151,22 +155,17 @@
                             android:textSize="14sp"
                             android:visibility="gone" />
 
-                        <Space
-                            android:layout_width="0dp"
-                            android:layout_height="1dp"
-                            android:layout_weight="1" />
-
                         <!-- 用户拍板（2026-10-23）：历史入口放收藏左边（… 历史/收藏/编辑），与收藏同款胶囊 -->
                         <TextView
                             android:id="@+id/btn_history_rule"
                             android:layout_width="wrap_content"
                             android:layout_height="32dp"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="6dp"
                             android:background="@drawable/hk_btn_glass"
                             android:gravity="center"
-                            android:minWidth="64dp"
-                            android:paddingLeft="14dp"
-                            android:paddingRight="14dp"
+                            android:minWidth="54dp"
+                            android:paddingLeft="10dp"
+                            android:paddingRight="10dp"
                             android:text="历史"
                             android:textColor="#101216"
                             android:textSize="14sp" />
@@ -176,12 +175,12 @@
                             android:id="@+id/btn_favorite_rule"
                             android:layout_width="wrap_content"
                             android:layout_height="32dp"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="6dp"
                             android:background="@drawable/hk_btn_glass"
                             android:gravity="center"
-                            android:minWidth="64dp"
-                            android:paddingLeft="14dp"
-                            android:paddingRight="14dp"
+                            android:minWidth="54dp"
+                            android:paddingLeft="10dp"
+                            android:paddingRight="10dp"
                             android:text="收藏"
                             android:textColor="#101216"
                             android:textSize="14sp" />
@@ -190,12 +189,12 @@
                             android:id="@+id/btn_edit_rule"
                             android:layout_width="wrap_content"
                             android:layout_height="32dp"
-                            android:layout_marginStart="8dp"
+                            android:layout_marginStart="6dp"
                             android:background="@drawable/hk_btn_glass"
                             android:gravity="center"
-                            android:minWidth="64dp"
-                            android:paddingLeft="14dp"
-                            android:paddingRight="14dp"
+                            android:minWidth="54dp"
+                            android:paddingLeft="10dp"
+                            android:paddingRight="10dp"
                             android:text="编辑"
                             android:textColor="#101216"
                             android:textSize="14sp" />

@@ -241,15 +241,12 @@ B_EXEMPT = {
     "mobile/res/layout/dialog_danmaku.xml",
     "mobile/res/layout/dialog_danmaku_search.xml",
     "mobile/res/layout/dialog_danmaku_setting.xml",
-    "mobile/res/layout/dialog_episode_list.xml",
     "mobile/res/layout/dialog_live.xml",
     "mobile/res/layout/dialog_live_epg.xml",
     "mobile/res/layout/dialog_offset.xml",
-    "mobile/res/layout/dialog_quick_search.xml",
     "mobile/res/layout/dialog_timer.xml",
     "mobile/res/layout/dialog_title.xml",
     "mobile/res/layout/dialog_track.xml",
-    "mobile/res/layout/dialog_video_content.xml",
     "mobile/res/layout/item_icon_3_fill.xml",
     "mobile/res/layout/item_movie_tools.xml",
     "mobile/res/layout/item_movie_tools_marquee.xml",
@@ -702,6 +699,20 @@ ck('if (currentCard == -1) switchTo(restoredCard >= 0 ? restoredCard : initialCa
 ck('persistToStore' in _umf and 'LocalScriptSource.save(dir, sites, bac)' in _umf, 'REV 卡3 管脚本接口时分区直写回脚本扫描.json（与卡2 同源，不走覆盖层）')
 ck('site.length() == 0' in _ip and 'live.length() == 0' in _ip, 'REV 解析跳过空占位条目（脚本 store 的 lives [{}] 不进站点管理）')
 ck('chip.setTextSize(11);' in _umf and 'chip.setPadding(dp(3), dp(6), dp(3), dp(6));' in _umf, 'REV2 卡3 分类 chips 与脚本管理过滤 chips 同规格（11sp 紧凑内距）')
+print('\n== 阶段GLASS 玻璃片主题配套 ==')
+_gt = rd('app/src/mobile/res/layout/dialog_type.xml')
+_gf = rd('app/src/mobile/res/layout/dialog_filter.xml')
+_gq = rd('app/src/mobile/res/layout/dialog_quick_search.xml')
+_gv = rd('app/src/mobile/res/layout/dialog_video_content.xml')
+_ge = rd('app/src/mobile/res/layout/dialog_episode_list.xml')
+_gtd = rd('app/src/mobile/res/layout/adapter_type_dialog.xml')
+_gav = rd('app/src/mobile/res/layout/adapter_value.xml')
+_hkl = rd('app/src/mobile/res/layout/activity_hk.xml')
+ck(all('shape_dialog_glass_white_sheet' in x for x in (_gt, _gf, _gq, _gv)), 'GLASS 首页/详情底部片面板走主题面板（分类/筛选/快搜/简介）')
+ck('shape_dialog_drawer_panel' in _ge and 'selector_dialog_sheet_chip' in _gtd and 'selector_dialog_sheet_chip' in _gav, 'GLASS 选集抽屉走主题抽屉面板 + 分类/筛选 chips 走主题 chip 对')
+ck('shape_dialog_control_glass_panel' not in _gt + _gf and 'shape_quick_search_panel' not in _gq and 'shape_player_child_sheet_panel' not in _gv and 'shape_dialog_glass_panel' not in _ge, 'GLASS 五处布局不再引用玻璃面板')
+ck(_hkl.count('android:minWidth="54dp"') >= 3, 'GLASS 海阔顶栏胶囊收至 54dp + 标题弹性宽（编辑钮不被裁）')
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

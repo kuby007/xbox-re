@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 首页/详情底部片 chips 文字（替代 selector_control_sheet_text 玻璃系）：全走主题 attr。 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.45" android:color="?attr/colorOnSurface" android:state_enabled="false" />
+    <item android:color="?attr/colorOnSecondaryContainer" android:state_checked="true" />
+    <item android:color="?attr/colorOnSecondaryContainer" android:state_activated="true" />
+    <item android:color="?attr/colorOnSecondaryContainer" android:state_selected="true" />
+    <item android:color="?attr/colorOnSurface" android:state_pressed="true" />
+    <item android:color="?attr/colorOnSurface" android:state_focused="true" />
+    <item android:color="?attr/colorOnSurface" />
+</selector>

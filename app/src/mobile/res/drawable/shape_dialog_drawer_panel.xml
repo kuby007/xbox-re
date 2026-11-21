@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 右侧抽屉面板（选集列表）：主题面板色 + 左侧 22dp 圆角 + 描边，几何对应原玻璃版全圆角抽屉。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?attr/webhtvDialogPanel" />
+
+    <corners
+        android:bottomLeftRadius="22dp"
+        android:topLeftRadius="22dp" />
+
+    <stroke
+        android:width="1dp"
+        android:color="?attr/colorOutlineVariant" />
+</shape>
