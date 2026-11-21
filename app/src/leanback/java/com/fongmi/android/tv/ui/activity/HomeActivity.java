@@ -739,6 +739,23 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         super.onResume();
         mClock.start();
         if (mWeb != null) mWeb.onResume();
+        openPendingImportIfAny();
+    }
+
+    /**
+     * 消费导入待开标记（与手机端 VodFragment 同口径，此前 TV 端无消费方）：
+     * 导入方 setHome 后登记目标 key；标记指向当前 home 时清标记并补发一次
+     * HOME 刷新，避免 RefreshEvent 时点错过后首页停在旧站点数据；
+     * 不指向当前 home（用户已切去别的源）时不消费、留待它再次成为 home。
+     */
+    private void openPendingImportIfAny() {
+        try {
+            String key = VodConfig.get().pendingImportedHome();
+            if (key == null || !key.equals(getHome().getKey())) return;
+            VodConfig.get().clearImportedHome();
+            RefreshEvent.home();
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override

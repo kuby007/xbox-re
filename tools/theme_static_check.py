@@ -660,6 +660,8 @@ ck('@+id/keepRecycler' in _umr2l and '@+id/bacRecycler' in _umr2l and '@+id/summ
 ck('zoneList' in _umr2 and 'swapZones' in _umr2 and 'reorderZone' in _umr2 and 'showEntryMenu' in _umr2, 'R-2 卡1 两区模型与单击菜单在位')
 ck('runPristine' in _le2 and 'runPristine' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceBatchDialog.java'), 'R-2 批量本地化走 pristine 路径（不读单接口工作状态）')
 ck('FileChooser' in _umr2 and 'InterfaceAddDialog.show' in _umr2 and 'setCurrent' in _umr2, 'R-2 卡1 来源动作（选本地包/加在线接口）与设为当前在位')
+ck('markImportedHome' in rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/ImportActivity.java'), 'R-3a 导入切包后登记待开标记（待开机制有生产者）')
+ck('openPendingImportIfAny' in rd('app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java') and 'pendingImportedHome' in rd('app/src/leanback/java/com/fongmi/android/tv/ui/activity/HomeActivity.java'), 'R-3a TV 首页消费导入待开标记（与手机端同口径）')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

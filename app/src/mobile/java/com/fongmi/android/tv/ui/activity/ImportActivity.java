@@ -282,7 +282,12 @@ public class ImportActivity extends AppCompatActivity {
                     public void success() {
                         if (openSite && dest != null) {
                             Site site = ScriptImport.findSite(dest);
-                            if (site != null) VodConfig.get().setHome(site);
+                            if (site != null) {
+                                VodConfig.get().setHome(site);
+                                // 待开标记是 RefreshEvent 丢失时的确定性补开凭据：
+                                // 首页露面自查消费。此前无人登记，机制空转（漏改）。
+                                VodConfig.get().markImportedHome(site.getKey());
+                            }
                         }
                         if (doneToast != null) ToastUtil.show(ImportActivity.this, doneToast, Toast.LENGTH_LONG);
                         RefreshEvent.home();
