@@ -185,6 +185,18 @@ public final class LocalizeEngine {
         return !TextUtils.isEmpty(url) && (url.startsWith("file:") || url.startsWith("/"));
     }
 
+    /**
+     * 加载管线收口规范化：本地文件地址一律换成 file:// + 绝对路径——这是 UrlUtil.convert
+     * 唯一认得并能转成本机服务地址的形态。登记侧存量形态（裸路径、file:/ 单斜杠）不改存储，
+     * 只在 VodConfig/LiveConfig 加载时过一遍本方法；否则 convert 原样放行、OkHttp 拒收非 http
+     * 地址，本地化包在订阅切换弹窗里就加载不出来（卡内直读磁盘不受影响，曾掩盖此问题）。
+     */
+    public static String loadableUrl(String url) {
+        if (!isLocalUrl(url)) return url;
+        File file = localFile(url);
+        return file == null ? url : "file://" + file.getAbsolutePath();
+    }
+
     public static Result run(InterfaceRegistry.Entry entry, Control control, Listener listener) {
         return new LocalizeEngine(control, listener).localize(entry);
     }

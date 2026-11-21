@@ -769,6 +769,13 @@ ck('scheme="magnet"' not in _mani.split('HkPageActivity')[1].split('</activity>'
 print('\n== 阶段P 本轮修改点（短剧规则/本地地址/壁纸条） ==')
 _sdc = rd('app/src/main/java/com/fongmi/android/tv/bean/ShortDramaConfig.java')
 ck('List.of("红果", "短", "短剧", "hongguo")' in _sdc, 'P-1 短剧源默认启用规则为 红果/短/短剧/hongguo（contains 匹配，未存自定义规则时生效）')
+_le2 = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeEngine.java')
+ck('public static String loadableUrl' in _le2 and '"file://" + file.getAbsolutePath()' in _le2, 'P-11 LocalizeEngine.loadableUrl 把本地地址规范化为 file:// + 绝对路径（存储形态不动）')
+ck('Decoder.getJson(UrlUtil.convert(LocalizeEngine.loadableUrl(url)), TAG)' in _vc, 'P-11 VodConfig 加载收口过 loadableUrl（本地化包在订阅切换里可加载）')
+_lc11 = rd('app/src/main/java/com/fongmi/android/tv/api/config/LiveConfig.java')
+ck('LocalizeEngine.loadableUrl(config.getUrl())' in _lc11, 'P-11 LiveConfig 加载收口同过 loadableUrl（直播订阅同族）')
+_wc11 = rd('app/src/main/java/com/fongmi/android/tv/api/config/WallConfig.java')
+ck('LocalizeEngine.isLocalUrl(url)' in _wc11 and 'LocalizeEngine.localFile(url)' in _wc11, 'P-11 WallConfig 本地壁纸文件走 localFile 拷贝（裸路径不再掉进 Download 空转）')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

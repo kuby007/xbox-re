@@ -15,6 +15,7 @@ import com.fongmi.android.tv.utils.Download;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.fongmi.android.tv.utils.localize.LocalizeEngine;
 import com.github.catvod.utils.Path;
 
 import java.io.File;
@@ -89,7 +90,9 @@ public class WallConfig extends BaseConfig {
     }
 
     private void checkUrl(String url, File file) throws Throwable {
-        if (url.startsWith("file")) Path.copy(Path.local(url), file);
+        // 本地壁纸文件（file: 各形态与裸路径）一律走 LocalizeEngine.localFile 解析后拷贝，
+        // 与 Vod/Live 加载收口同口径；裸路径旧实现会掉进 Download 分支拿 convert 空转。
+        if (LocalizeEngine.isLocalUrl(url)) Path.copy(LocalizeEngine.localFile(url), file);
         else Download.create(UrlUtil.convert(url), file).tag(TAG).get();
         if (!Path.exists(file)) throw new FileNotFoundException();
     }

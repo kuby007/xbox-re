@@ -20,6 +20,7 @@ import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.setting.CustomCspSetting;
 import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.UrlUtil;
+import com.fongmi.android.tv.utils.localize.LocalizeEngine;
 import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
 import com.github.catvod.bean.Doh;
 import com.github.catvod.bean.Header;
@@ -144,10 +145,12 @@ public class VodConfig extends BaseConfig {
                 LocalScriptSource.refresh(dir);
                 json = LocalScriptSource.buildJson(dir);
             } catch (Throwable ignored) {
-                json = Decoder.getJson(UrlUtil.convert(url), TAG);
+                json = Decoder.getJson(UrlUtil.convert(LocalizeEngine.loadableUrl(url)), TAG);
             }
         } else {
-            json = Decoder.getJson(UrlUtil.convert(url), TAG);
+            // 本地文件（本地化包/选文件登记）先规范化成 file:// 形态再 convert，
+            // 裸路径与 file:/ 单斜杠形态 convert 不认、OkHttp 拒收（订阅切换加载失败的根因）。
+            json = Decoder.getJson(UrlUtil.convert(LocalizeEngine.loadableUrl(url)), TAG);
         }
         checkJson(config, Json.parse(json).getAsJsonObject());
     }
