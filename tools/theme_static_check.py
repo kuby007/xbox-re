@@ -927,6 +927,32 @@ import re as _re18
 _names18 = _re18.findall(r'<string\s+name="([^"]+)"', rd("app/src/main/res/values/strings.xml"))
 ck(len(_names18) == len(set(_names18)), "P-18 values/strings.xml 存在同名 string 重复定义")
 
+# P-19（构建修复 run 44932847907 教训）：main 源集 Java 引用的 R.drawable 必须在 main 资源
+# 或 mobile+leanback 双变体都存在——只在单变体的图标会让另一变体 cannot find symbol。
+import os as _os19, re as _re19
+def _dr19(base):
+    s = set()
+    if _os19.path.isdir(base):
+        for sub in _os19.listdir(base):
+            if sub == "drawable" or sub.startswith("drawable-"):
+                for f in _os19.listdir(_os19.path.join(base, sub)):
+                    s.add(_os19.path.splitext(f)[0])
+    return s
+_main_dr = _dr19(_os19.path.join(root, "app/src/main/res"))
+_mob_dr = _dr19(_os19.path.join(root, "app/src/mobile/res"))
+_lean_dr = _dr19(_os19.path.join(root, "app/src/leanback/res"))
+_bad19 = []
+for _dp, _dn, _fn in _os19.walk(_os19.path.join(root, "app/src/main/java")):
+    for _f in _fn:
+        if not _f.endswith(".java"):
+            continue
+        _src = open(_os19.path.join(_dp, _f), encoding="utf-8").read()
+        _src = _re19.sub(r"android\.R\.drawable\.\w+", "", _src)
+        for _m in _re19.findall(r"R\.drawable\.(\w+)", _src):
+            if _m not in _main_dr and not (_m in _mob_dr and _m in _lean_dr):
+                _bad19.append(_f + ":" + _m)
+ck(not _bad19, "P-19 main 源集引用了变体不可见的 drawable: " + ",".join(sorted(set(_bad19))[:6]))
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
