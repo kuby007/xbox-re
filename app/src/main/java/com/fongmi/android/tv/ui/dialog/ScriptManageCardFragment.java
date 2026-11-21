@@ -6,6 +6,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,6 +15,7 @@ import android.util.Pair;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.TextView;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -36,13 +38,14 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.databinding.AdapterScriptItemBinding;
+import com.fongmi.android.tv.databinding.AdapterBulletCellBinding;
 import com.fongmi.android.tv.databinding.DialogScriptManageBinding;
 import com.fongmi.android.tv.databinding.DialogImportProgressBinding;
 import com.fongmi.android.tv.databinding.DialogInterfaceCodeBinding;
 import com.fongmi.android.tv.databinding.DialogScriptUrlBinding;
 import com.fongmi.android.tv.impl.Callback;
 import com.fongmi.android.tv.ui.custom.CustomRecyclerView;
+import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.fongmi.android.tv.utils.Notify;
@@ -93,8 +96,12 @@ public final class ScriptManageCardFragment extends Fragment {
     private final Set<String> bacSel = new LinkedHashSet<>();
     private final List<MaterialButton> filterChips = new ArrayList<>();
     private final String[] filters = {"all", "py", "js", "html", "url"};
-    private ItemAdapter keepAdapter;
-    private ItemAdapter bacAdapter;
+    private ItemAdapter adapter;
+    private boolean zoneWork = true;
+    private TextView zoneTabWorkText;
+    private TextView zoneTabRecText;
+    private View zoneTabWorkLine;
+    private View zoneTabRecLine;
 
     private final ActivityResultLauncher<Intent> folderLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -145,46 +152,21 @@ public final class ScriptManageCardFragment extends Fragment {
         }
     }
 
-    @Override
-    public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
-        applyColumnLayout();
-    }
-
-    /** 始终左右两列；横竖屏只由窗口尺寸与图标密度适配，不再切上下布局。 */
-    private void applyColumnLayout() {
-        if (binding == null) return;
-        binding.columns.setOrientation(LinearLayoutCompat.HORIZONTAL);
-        LinearLayoutCompat.LayoutParams cp =
-                (LinearLayoutCompat.LayoutParams) binding.columns.getLayoutParams();
-        cp.height = 0;
-        cp.weight = 1f;
-        binding.columns.setLayoutParams(cp);
-        for (LinearLayoutCompat col : new LinearLayoutCompat[]{binding.keepColumn, binding.bacColumn}) {
-            LinearLayoutCompat.LayoutParams lp = (LinearLayoutCompat.LayoutParams) col.getLayoutParams();
-            lp.width = 0;
-            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
-            lp.weight = 1f;
-            col.setLayoutParams(lp);
-        }
-        for (CustomRecyclerView rv : new CustomRecyclerView[]{binding.keepRecycler, binding.bacRecycler}) {
-            LinearLayoutCompat.LayoutParams lp = (LinearLayoutCompat.LayoutParams) rv.getLayoutParams();
-            lp.height = 0;
-            lp.weight = 1f;
-            rv.setLayoutParams(lp);
-            rv.setMaxHeight(0);
-        }
-    }
-
     private void initView() {
-        keepAdapter = new ItemAdapter(false);
-        bacAdapter = new ItemAdapter(true);
-        binding.keepRecycler.setItemAnimator(null);
-        binding.bacRecycler.setItemAnimator(null);
-        binding.keepRecycler.setAdapter(keepAdapter);
-        binding.bacRecycler.setAdapter(bacAdapter);
+        adapter = new ItemAdapter();
+        binding.grid.setItemAnimator(null);
+        binding.grid.setAdapter(adapter);
+        binding.grid.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                int pos = parent.getChildAdapterPosition(view);
+                if (pos < 0) return;
+                outRect.left = pos % 2 == 0 ? 0 : dp(4);
+                outRect.right = pos % 2 == 0 ? dp(4) : 0;
+                outRect.top = pos < 2 ? 0 : dp(8);
+            }
+        });
         buildRows();
-        applyColumnLayout();
         adoptScriptFocus();
         bindState();
     }
@@ -254,16 +236,69 @@ public final class ScriptManageCardFragment extends Fragment {
         imp.setOnClickListener(v -> showImportMenu());
         binding.filterRow.addView(imp);
 
-        // 第 5 行：固定 264dp 一行；「全」「反」分列栏名两侧，图标与文字同尺寸
+        // 第 5 行：单区操作行——「全/反」与 ↑⇄↓ 都作用于当前显示区，工作区/回收站是页签
         addText(binding.actionLeft, "全", v -> onSelect(0), 0);
-        addLabel(binding.actionLeft, R.string.script_work_label, 2);
-        addText(binding.actionLeft, "反", v -> onSelect(1), 2);
+        addZoneTab(binding.actionLeft, R.string.script_work_label, true, 4);
+        addZoneTab(binding.actionLeft, R.string.script_bin_label, false, 4);
+        addText(binding.actionLeft, "反", v -> onSelect(1), 4);
         addIcon(binding.actionCenter, R.drawable.ic_player_button_up, v -> onTool(3), 0);
         addIcon(binding.actionCenter, R.drawable.ic_script_swap, v -> onTool(2), 6);
         addIcon(binding.actionCenter, R.drawable.ic_player_button_down, v -> onTool(4), 6);
-        addText(binding.actionRight, "全", v -> onSelect(2), 0);
-        addLabel(binding.actionRight, R.string.script_bin_label, 2);
-        addText(binding.actionRight, "反", v -> onSelect(3), 2);
+    }
+
+    /** 区分页签：竖排（标签 + 2dp 下划线），点选切换当前显示区。 */
+    private void addZoneTab(LinearLayoutCompat row, int labelRes, boolean work, int gapDp) {
+        LinearLayoutCompat tab = new LinearLayoutCompat(requireContext());
+        tab.setOrientation(LinearLayoutCompat.VERTICAL);
+        tab.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (gapDp > 0) lp.setMarginStart(dp(gapDp));
+        tab.setLayoutParams(lp);
+        TextView text = new TextView(requireContext());
+        text.setText(labelRes);
+        text.setTextSize(13);
+        text.setSingleLine(true);
+        tab.addView(text);
+        View line = new View(requireContext());
+        LinearLayoutCompat.LayoutParams llp = new LinearLayoutCompat.LayoutParams(dp(26), dp(2));
+        llp.topMargin = dp(2);
+        line.setLayoutParams(llp);
+        tab.addView(line);
+        tab.setOnClickListener(v -> {
+            if (zoneWork != work) {
+                zoneWork = work;
+                render();
+            }
+        });
+        if (work) {
+            zoneTabWorkText = text;
+            zoneTabWorkLine = line;
+        } else {
+            zoneTabRecText = text;
+            zoneTabRecLine = line;
+        }
+        row.addView(tab);
+    }
+
+    private void renderZoneTabs() {
+        if (zoneTabWorkText == null) return;
+        styleZoneTab(zoneTabWorkText, zoneTabWorkLine, zoneWork);
+        styleZoneTab(zoneTabRecText, zoneTabRecLine, !zoneWork);
+    }
+
+    private void styleZoneTab(TextView text, View line, boolean active) {
+        text.setTextColor(ResUtil.getColor(active ? R.color.dialog_outlined_button_text : R.color.sync_device_subtext));
+        text.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        line.setBackgroundColor(active ? ThemeEngine.color(requireContext(), androidx.appcompat.R.attr.colorPrimary, 0xFF000000) : 0x00000000);
+    }
+
+    /** 空位格填充：按格区高度补足虚线子弹头占位，空白区域保留格子阵列。 */
+    private void applyPad() {
+        if (binding == null || adapter == null) return;
+        int h = binding.grid.getHeight();
+        if (h <= 0) return;
+        int rows = Math.max(1, (h + dp(8)) / dp(55));
+        adapter.setPad(Math.max(0, rows * 2 - adapter.itemCount()));
     }
 
     /** 图标按钮：固定 24dp，与文字按钮同尺寸；gapDp 由调用方给定，不动态算。 */
@@ -446,8 +481,9 @@ public final class ScriptManageCardFragment extends Fragment {
         LocalScriptSource.dedupUrls(keep, gone);
         binding.summary.setText(TextUtils.isEmpty(currentDir)
                 ? getString(R.string.script_empty) : currentDir);
-        keepAdapter.setItems(keep);
-        bacAdapter.setItems(gone);
+        adapter.setItems(zoneWork ? keep : gone, !zoneWork);
+        renderZoneTabs();
+        binding.grid.post(this::applyPad);
         for (int i = 0; i < filterChips.size(); i++)
             applyChipStyle(filterChips.get(i), filters[i].equals(filter));
     }
@@ -490,9 +526,9 @@ public final class ScriptManageCardFragment extends Fragment {
     }
 
     private void onSelect(int idx) {
-        List<JSONObject> list = idx < 2 ? visible(sites) : visible(bac);
-        Set<String> target = idx < 2 ? keepSel : bacSel;
-        boolean invert = idx == 1 || idx == 3;
+        List<JSONObject> list = zoneWork ? visible(sites) : visible(bac);
+        Set<String> target = zoneWork ? keepSel : bacSel;
+        boolean invert = idx == 1;
         Set<String> keys = keysOf(list);
         if (invert) {
             Set<String> next = new LinkedHashSet<>(keys);
@@ -503,8 +539,7 @@ public final class ScriptManageCardFragment extends Fragment {
             target.clear();
             target.addAll(keys);
         }
-        keepAdapter.notifyDataSetChanged();
-        bacAdapter.notifyDataSetChanged();
+        adapter.notifyDataSetChanged();
     }
 
     private void runOp(Runnable op) {
@@ -520,8 +555,7 @@ public final class ScriptManageCardFragment extends Fragment {
     private void toggle(boolean inBac, String key) {
         Set<String> sel = inBac ? bacSel : keepSel;
         if (!sel.remove(key)) sel.add(key);
-        keepAdapter.notifyDataSetChanged();
-        bacAdapter.notifyDataSetChanged();
+        adapter.notifyDataSetChanged();
     }
 
     /* ---------------- 单脚本长按菜单（返工 R-3b） ----------------
@@ -1136,49 +1170,80 @@ public final class ScriptManageCardFragment extends Fragment {
 
     private class ItemAdapter extends RecyclerView.Adapter<ItemAdapter.Holder> {
 
-        private final boolean inBac;
+        private boolean inBac;
+        private int pad;
         private List<JSONObject> items = new ArrayList<>();
 
-        ItemAdapter(boolean inBac) {
-            this.inBac = inBac;
+        void setItems(List<JSONObject> items, boolean bac) {
+            this.items = items;
+            this.inBac = bac;
+            notifyDataSetChanged();
         }
 
-        void setItems(List<JSONObject> items) {
-            this.items = items;
+        void setPad(int pad) {
+            if (this.pad == pad) return;
+            this.pad = pad;
             notifyDataSetChanged();
+        }
+
+        int itemCount() {
+            return items.size();
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            return position < items.size() ? 0 : 1;
         }
 
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(AdapterScriptItemBinding.inflate(getLayoutInflater(), parent, false));
+            return new Holder(AdapterBulletCellBinding.inflate(getLayoutInflater(), parent, false));
         }
 
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
+            AdapterBulletCellBinding b = holder.binding;
+            boolean right = position % 2 == 1;
+            b.getRoot().setLayoutDirection(right ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+            if (getItemViewType(position) == 1) {
+                b.getRoot().setBackgroundResource(right ? R.drawable.shape_bullet_cell_empty_right : R.drawable.shape_bullet_cell_empty_left);
+                b.getRoot().setSelected(false);
+                b.getRoot().setOnClickListener(null);
+                b.getRoot().setOnLongClickListener(null);
+                b.cap.setVisibility(View.GONE);
+                b.name.setVisibility(View.GONE);
+                b.edgeIcon1.setVisibility(View.GONE);
+                return;
+            }
             JSONObject item = items.get(position);
             String key = item.optString("key");
             boolean selected = (inBac ? bacSel : keepSel).contains(key);
-            holder.binding.getRoot().setSelected(selected);
-            holder.binding.name.setText(item.optString("name"));
-            holder.binding.edit.setVisibility(LocalScriptSource.isEditable(item) ? View.VISIBLE : View.GONE);
-            holder.binding.getRoot().setOnClickListener(v -> toggle(inBac, key));
-            holder.binding.getRoot().setOnLongClickListener(v -> {
+            b.getRoot().setBackgroundResource(right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
+            b.getRoot().setSelected(selected);
+            b.cap.setVisibility(View.VISIBLE);
+            b.name.setVisibility(View.VISIBLE);
+            b.name.setGravity(right ? Gravity.CENTER : Gravity.START);
+            b.name.setText(item.optString("name"));
+            b.edgeIcon1.setImageResource(R.drawable.ic_git_cloud_edit);
+            b.edgeIcon1.setVisibility(LocalScriptSource.isEditable(item) ? View.VISIBLE : View.GONE);
+            b.edgeIcon1.setOnClickListener(v -> showUrlDialog(item));
+            b.getRoot().setOnClickListener(v -> toggle(inBac, key));
+            b.getRoot().setOnLongClickListener(v -> {
                 showScriptMenu(item, inBac);
                 return true;
             });
-            holder.binding.edit.setOnClickListener(v -> showUrlDialog(item));
         }
 
         @Override
         public int getItemCount() {
-            return items.size();
+            return items.size() + pad;
         }
 
         class Holder extends RecyclerView.ViewHolder {
-            final AdapterScriptItemBinding binding;
+            final AdapterBulletCellBinding binding;
 
-            Holder(AdapterScriptItemBinding binding) {
+            Holder(AdapterBulletCellBinding binding) {
                 super(binding.getRoot());
                 this.binding = binding;
             }

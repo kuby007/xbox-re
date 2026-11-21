@@ -731,6 +731,10 @@ ck('Gravity.BOTTOM' in _umd and '2f / 3f' in _umd, 'BULLET 统一卡壳底部上
 ck('shape_dialog_glass_white_sheet' in _umdl, 'BULLET 壳面板走顶部圆角主题面板')
 ck('colorSecondaryContainer' in _bcl and 'colorSecondaryContainer' in _bcr and 'state_selected' in _brg, 'BULLET 子弹头格对 + 圆环资源就位（主题 attr）')
 ck('duplicateParentState' in _bcell and '@+id/capIcon' in _bcell and '@+id/edgeIcon1' in _bcell, 'BULLET 共用格子布局：cap 区 + 圆环跟随父状态 + 竖边图标位')
+_smf2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java')
+_dsml = rd('app/src/main/res/layout/dialog_script_manage.xml')
+ck('addZoneTab' in _smf2 and 'AdapterBulletCellBinding' in _smf2 and 'setPad' in _smf2, 'BULLET-2 卡2 脚本管理单区页签 + 子弹头格 + 空位填充')
+ck('@+id/grid' in _dsml and 'keepRecycler' not in _dsml, 'BULLET-2 卡2 布局改单格区（双列 GridLayoutManager）')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

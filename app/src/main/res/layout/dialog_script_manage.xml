@@ -140,56 +140,17 @@
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <!-- 第 6 行：左右两列，weight 撑满剩余高度，仅列表滚动 -->
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:id="@+id/columns"
+    <!-- 第 6 行：单区格子（双列子弹头），工作区/回收站由工具行页签切换，weight 撑满剩余高度 -->
+    <com.fongmi.android.tv.ui.custom.CustomRecyclerView
+        android:id="@+id/grid"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="6dp"
         android:layout_weight="1"
-        android:orientation="horizontal">
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/keepColumn"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <com.fongmi.android.tv.ui.custom.CustomRecyclerView
-                android:id="@+id/keepRecycler"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginTop="4dp"
-                android:layout_weight="1"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                app:maxHeight="0dp" />
-
-        </androidx.appcompat.widget.LinearLayoutCompat>
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/bacColumn"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <com.fongmi.android.tv.ui.custom.CustomRecyclerView
-                android:id="@+id/bacRecycler"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginTop="4dp"
-                android:layout_weight="1"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                app:maxHeight="0dp" />
-
-        </androidx.appcompat.widget.LinearLayoutCompat>
-
-    </androidx.appcompat.widget.LinearLayoutCompat>
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+        app:maxHeight="0dp"
+        app:spanCount="2" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>
