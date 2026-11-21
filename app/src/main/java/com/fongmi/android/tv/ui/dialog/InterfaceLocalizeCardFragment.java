@@ -36,13 +36,19 @@ import com.fongmi.android.tv.utils.localize.InterfaceParser;
 import com.fongmi.android.tv.utils.localize.InterfaceRegistry;
 import com.fongmi.android.tv.utils.localize.InterfaceWorkState;
 import com.fongmi.android.tv.utils.localize.LocalizeEngine;
+import com.fongmi.android.tv.utils.localize.LocalizeFiles;
 import com.fongmi.android.tv.utils.localize.LocalizeSetting;
+import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.bean.Config;
+import com.fongmi.android.tv.impl.Callback;
 import com.github.catvod.utils.Task;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -69,6 +75,8 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     private Set<String> beforeAddUrls;
     private InterfaceParser.Parsed parsed;
     private InterfaceWorkState workState;
+    /** 本会话内被即时改写过的本地包地址（关卡时若正被使用则重载生效）。 */
+    private String rewrittenPackageUrl;
     private final List<String> workIds = new ArrayList<>();
     private final List<String> recIds = new ArrayList<>();
     private final Set<String> selWork = new LinkedHashSet<>();
@@ -93,9 +101,20 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         initEvent();
     }
 
-    /** 壳关闭时统一收尾（原「确定」语义）：保存焦点接口的工作状态。 */
+    /** 壳关闭时统一收尾（原「确定」语义）：保存焦点接口的工作状态；本地包已即时改写时，若当前正用该包则重载生效（同脚本管理口径）。 */
     public void commitOnClose() {
         persist();
+        if (rewrittenPackageUrl == null) return;
+        try {
+            String current = VodConfig.getUrl();
+            File a = LocalizeEngine.localFile(current);
+            File b = LocalizeEngine.localFile(rewrittenPackageUrl);
+            if (a != null && b != null && a.getAbsolutePath().equals(b.getAbsolutePath())) {
+                VodConfig.load(Config.find(current, 0), new Callback());
+                Notify.show(R.string.iface_reloaded);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
@@ -273,14 +292,21 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         recIds.clear();
         if (parsed == null || workState == null) return;
         if (!workState.initialized) {
-            for (InterfaceParser.Frag frag : parsed.frags) workIds.add(frag.id);
+            for (InterfaceParser.Frag frag : parsed.frags) {
+                if (frag.bac) recIds.add(frag.id);
+                else workIds.add(frag.id);
+            }
             return;
         }
         for (String id : workState.work) if (parsed.frag(id) != null) workIds.add(id);
         for (String id : workState.rec) if (parsed.frag(id) != null) recIds.add(id);
         Set<String> known = new LinkedHashSet<>(workIds);
         known.addAll(recIds);
-        for (InterfaceParser.Frag frag : parsed.frags) if (!known.contains(frag.id)) workIds.add(frag.id);
+        for (InterfaceParser.Frag frag : parsed.frags) {
+            if (known.contains(frag.id)) continue;
+            if (frag.bac) recIds.add(frag.id);
+            else workIds.add(frag.id);
+        }
     }
 
     private void persist() {
@@ -289,6 +315,54 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         workState.rec = new ArrayList<>(recIds);
         workState.initialized = true;
         workState.save(focus.url);
+        // 本地包同脚本口径：工作区/回收站划分与编辑即时写回包内 JSON（黑名单进 sites_bac/lives_bac）
+        if (LocalizeEngine.isPackageFile(focus.url) && rewritePackageInPlace()) rewrittenPackageUrl = focus.url;
+    }
+
+    private JSONObject effJson(InterfaceParser.Frag frag) {
+        String edit = workState == null ? null : workState.edits.get(frag.id);
+        if (edit != null) {
+            try {
+                return new JSONObject(edit);
+            } catch (Exception ignored) {
+            }
+        }
+        return frag.json;
+    }
+
+    /** 把当前工作区/回收站划分与编辑态写回本地包 JSON 本身；其他顶层参数原文保留。 */
+    private boolean rewritePackageInPlace() {
+        try {
+            File file = LocalizeEngine.localFile(focus.url);
+            if (file == null) return false;
+            JSONObject out = new JSONObject(parsed.text);
+            String spiderEdit = workState.edits.get(InterfaceWorkState.spiderId());
+            if (spiderEdit != null && !spiderEdit.trim().isEmpty()) out.put("spider", spiderEdit.trim());
+            JSONArray sites = new JSONArray();
+            JSONArray lives = new JSONArray();
+            JSONArray bacSites = new JSONArray();
+            JSONArray bacLives = new JSONArray();
+            for (String id : workIds) {
+                InterfaceParser.Frag frag = parsed.frag(id);
+                if (frag == null) continue;
+                if (InterfaceParser.KIND_SITE.equals(frag.kind)) sites.put(effJson(frag));
+                else if (InterfaceParser.KIND_LIVE.equals(frag.kind)) lives.put(effJson(frag));
+            }
+            for (String id : recIds) {
+                InterfaceParser.Frag frag = parsed.frag(id);
+                if (frag == null) continue;
+                if (InterfaceParser.KIND_SITE.equals(frag.kind)) bacSites.put(effJson(frag));
+                else if (InterfaceParser.KIND_LIVE.equals(frag.kind)) bacLives.put(effJson(frag));
+            }
+            out.put("sites", sites);
+            if (parsed.root.has("lives") || lives.length() > 0 || bacLives.length() > 0) out.put("lives", lives);
+            if (bacSites.length() > 0) out.put("sites_bac", bacSites); else out.remove("sites_bac");
+            if (bacLives.length() > 0) out.put("lives_bac", bacLives); else out.remove("lives_bac");
+            LocalizeFiles.write(file, out.toString());
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     // ---------------------------------------------------------------- 渲染

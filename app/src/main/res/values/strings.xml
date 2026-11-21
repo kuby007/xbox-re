@@ -1662,6 +1662,7 @@
     <string name="iface_code">代码</string>
     <string name="iface_save">保存</string>
     <string name="iface_saved">已保存</string>
+    <string name="iface_reloaded">接口已重新加载</string>
     <string name="iface_added">已添加</string>
     <string name="iface_copy_path">本地路径已复制</string>
     <string name="iface_copy_url">远程地址已复制</string>

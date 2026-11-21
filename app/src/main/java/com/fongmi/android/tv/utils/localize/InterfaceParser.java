@@ -32,6 +32,8 @@ public final class InterfaceParser {
         public List<String> cats = new ArrayList<>();
         public JSONObject json;
         public int index;
+        /** 来自 sites_bac / lives_bac（黑名单口径同脚本管理：保留数据、不进生效配置）。 */
+        public boolean bac;
     }
 
     public static final class Parsed {
@@ -70,46 +72,55 @@ public final class InterfaceParser {
             frag.index = -1;
             add(parsed, frag);
         }
-        JSONArray sites = parsed.root.optJSONArray("sites");
-        if (sites != null) {
-            for (int i = 0; i < sites.length(); i++) {
-                JSONObject site = sites.optJSONObject(i);
-                if (site == null) continue;
-                Frag frag = new Frag();
-                frag.kind = KIND_SITE;
-                frag.json = site;
-                frag.index = i;
-                frag.id = InterfaceWorkState.siteId(site.optString("key", ""));
-                frag.label = site.optString("name", "");
-                if (TextUtils.isEmpty(frag.label)) frag.label = site.optString("key", "");
-                frag.cats.add("sites");
-                String engine = engineOf(site);
-                if (!TextUtils.isEmpty(engine)) frag.cats.add(engine);
-                add(parsed, frag);
-            }
-        }
-        JSONArray lives = parsed.root.optJSONArray("lives");
-        if (lives != null) {
-            for (int i = 0; i < lives.length(); i++) {
-                JSONObject live = lives.optJSONObject(i);
-                if (live == null) continue;
-                Frag frag = new Frag();
-                frag.kind = KIND_LIVE;
-                frag.json = live;
-                frag.index = i;
-                frag.id = InterfaceWorkState.liveId(live.optString("name", ""));
-                frag.label = live.optString("name", "");
-                if (TextUtils.isEmpty(frag.label)) frag.label = fileName(live.optString("url", ""));
-                frag.cats.add("lives");
-                add(parsed, frag);
-            }
-        }
+        addSites(parsed, parsed.root.optJSONArray("sites"), false);
+        addLives(parsed, parsed.root.optJSONArray("lives"), false);
+        addSites(parsed, parsed.root.optJSONArray("sites_bac"), true);
+        addLives(parsed, parsed.root.optJSONArray("lives_bac"), true);
         return parsed;
     }
 
+    private static void addSites(Parsed parsed, JSONArray sites, boolean bac) {
+        if (sites == null) return;
+        for (int i = 0; i < sites.length(); i++) {
+            JSONObject site = sites.optJSONObject(i);
+            if (site == null) continue;
+            Frag frag = new Frag();
+            frag.kind = KIND_SITE;
+            frag.json = site;
+            frag.index = i;
+            frag.bac = bac;
+            frag.id = InterfaceWorkState.siteId(site.optString("key", ""));
+            frag.label = site.optString("name", "");
+            if (TextUtils.isEmpty(frag.label)) frag.label = site.optString("key", "");
+            frag.cats.add("sites");
+            String engine = engineOf(site);
+            if (!TextUtils.isEmpty(engine)) frag.cats.add(engine);
+            add(parsed, frag);
+        }
+    }
+
+    private static void addLives(Parsed parsed, JSONArray lives, boolean bac) {
+        if (lives == null) return;
+        for (int i = 0; i < lives.length(); i++) {
+            JSONObject live = lives.optJSONObject(i);
+            if (live == null) continue;
+            Frag frag = new Frag();
+            frag.kind = KIND_LIVE;
+            frag.json = live;
+            frag.index = i;
+            frag.bac = bac;
+            frag.id = InterfaceWorkState.liveId(live.optString("name", ""));
+            frag.label = live.optString("name", "");
+            if (TextUtils.isEmpty(frag.label)) frag.label = fileName(live.optString("url", ""));
+            frag.cats.add("lives");
+            add(parsed, frag);
+        }
+    }
+
     private static void add(Parsed parsed, Frag frag) {
+        if (parsed.byId.containsKey(frag.id)) return;
         parsed.frags.add(frag);
-        if (!parsed.byId.containsKey(frag.id)) parsed.byId.put(frag.id, frag);
+        parsed.byId.put(frag.id, frag);
     }
 
     /** 站点引擎分类：只看 api 标记与 homePage，与 App 自身的分流口径一致。 */

@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.utils.localize;
 
+import android.net.Uri;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.api.SiteApi;
@@ -200,7 +201,14 @@ public final class LocalizeEngine {
             InterfaceParser.Parsed parsed = InterfaceParser.parse(InterfaceParser.fetchText(entry.url));
             InterfaceWorkState state = InterfaceWorkState.load(entry.url);
             List<InterfaceParser.Frag> work = workFrags(parsed, state);
-            Set<String> recIds = state.initialized ? new HashSet<>(state.rec) : new HashSet<>();
+            Set<String> workIds = new HashSet<>();
+            for (InterfaceParser.Frag frag : work) workIds.add(frag.id);
+            // 黑名单口径同脚本：回收站条目保留进产物 sites_bac/lives_bac，不进生效区。
+            // 已初始化状态以状态为准；源自带的 bac 条目（本地包再本地化）默认续进黑名单。
+            List<String> recOrder = new ArrayList<>();
+            if (state.initialized) for (String id : state.rec) if (parsed.frag(id) != null && !workIds.contains(id)) recOrder.add(id);
+            for (InterfaceParser.Frag frag : parsed.frags) if (frag.bac && !workIds.contains(frag.id) && !recOrder.contains(frag.id)) recOrder.add(frag.id);
+            Set<String> recIds = new HashSet<>(recOrder);
 
             File root = LocalizeSetting.saveRoot();
             if (!root.exists() && !root.mkdirs()) return fail("保存路径不可用：" + root.getAbsolutePath());
@@ -238,6 +246,16 @@ public final class LocalizeEngine {
             if (logoLocal != null) product.put("logo", logoLocal);
             product.put("sites", productSites);
             if (parsed.root.has("lives") || productLives.length() > 0) product.put("lives", productLives);
+            JSONArray bacSites = new JSONArray();
+            JSONArray bacLives = new JSONArray();
+            for (String id : recOrder) {
+                InterfaceParser.Frag frag = parsed.frag(id);
+                if (frag == null) continue;
+                if (InterfaceParser.KIND_SITE.equals(frag.kind)) bacSites.put(bacEntry(frag, state));
+                else if (InterfaceParser.KIND_LIVE.equals(frag.kind)) bacLives.put(bacEntry(frag, state));
+            }
+            if (bacSites.length() > 0) product.put("sites_bac", bacSites); else product.remove("sites_bac");
+            if (bacLives.length() > 0) product.put("lives_bac", bacLives); else product.remove("lives_bac");
 
             String jsonName = baseName + ".json";
             LocalizeFiles.write(new File(staging, jsonName), product.toString());
@@ -262,7 +280,7 @@ public final class LocalizeEngine {
     private List<InterfaceParser.Frag> workFrags(InterfaceParser.Parsed parsed, InterfaceWorkState state) {
         List<InterfaceParser.Frag> work = new ArrayList<>();
         if (!state.initialized) {
-            work.addAll(parsed.frags);
+            for (InterfaceParser.Frag frag : parsed.frags) if (!frag.bac) work.add(frag);
             return work;
         }
         for (String id : state.work) {
@@ -271,8 +289,42 @@ public final class LocalizeEngine {
         }
         Set<String> known = new HashSet<>(state.work);
         known.addAll(state.rec);
-        for (InterfaceParser.Frag frag : parsed.frags) if (!known.contains(frag.id)) work.add(frag);
+        for (InterfaceParser.Frag frag : parsed.frags) if (!known.contains(frag.id) && !frag.bac) work.add(frag);
         return work;
+    }
+
+    /** 黑名单条目原文保留（带编辑态），仅把 ./ ../ 相对引用展开成全路径，不收割、不改内容。 */
+    private JSONObject bacEntry(InterfaceParser.Frag frag, InterfaceWorkState state) throws Exception {
+        JSONObject entry = new JSONObject(effective(frag, state).toString());
+        for (String key : new String[]{"api", "jar", "ext"}) {
+            String value = entry.optString(key, "");
+            if (!TextUtils.isEmpty(value)) entry.put(key, resolveRef(value));
+        }
+        return entry;
+    }
+
+    /** 本地文件是否为本地化产物：同目录有 manifest.json 且其 json 字段指向该文件。 */
+    public static boolean isPackageFile(String url) {
+        File file = localFile(url);
+        if (file == null || !file.isFile()) return false;
+        File manifest = new File(file.getParentFile(), "manifest.json");
+        if (!manifest.isFile()) return false;
+        try {
+            JSONObject json = new JSONObject(LocalizeFiles.read(manifest));
+            return file.getName().equals(json.optString("json", ""));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** file:// 或绝对路径 → File；其余（http 等）返回 null。 */
+    public static File localFile(String url) {
+        if (TextUtils.isEmpty(url)) return null;
+        if (url.startsWith("file:")) {
+            String path = Uri.parse(url).getPath();
+            return TextUtils.isEmpty(path) ? null : new File(path);
+        }
+        return url.startsWith("/") ? new File(url) : null;
     }
 
     private JSONObject effective(InterfaceParser.Frag frag, InterfaceWorkState state) {
