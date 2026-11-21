@@ -648,6 +648,12 @@ _sml = rd('app/src/main/res/layout/dialog_script_manage.xml')
 _iml = rd('app/src/main/res/layout/dialog_interface_manage.xml')
 ck('@+id/positive' not in _sml and '@+id/negative' not in _sml, 'UM-1 脚本管理卡已去掉确定/取消行（由切换行取代）')
 ck('@+id/positive' not in _iml and '@+id/negative' not in _iml and '@+id/batchBtn' in _iml, 'UM-1 本地化卡已去掉确定/取消行，批量本地化保留')
+_umr1 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/UnifiedManageDialog.java')
+_umr1l = rd('app/src/main/res/layout/dialog_unified_manage.xml')
+ck('TAB_CARDS = {CARD_INTERFACE, CARD_SCRIPT, CARD_LOCALIZE}' in _umr1, 'R-1 底栏顺序为接口管理/脚本管理/站点管理')
+ck('MaterialButton' in _umr1 and 'dialog_primary_button_bg' in _umr1 and 'dialog_outlined_button_bg' in _umr1, 'R-1 底栏为胶囊按钮（选中填充主题色/未选描边）')
+ck('@+id/closeBtn' not in _umr1l, 'R-1 壳底栏无独立关闭钮（关闭走各卡标题行）')
+ck('um_tab_sites' in _umr1 and 'setFocusUrl' in _umr1 and 'focusUrl()' in _umr1, 'R-1 站点管理命名与焦点接口传递在位')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

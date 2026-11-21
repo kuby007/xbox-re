@@ -2,18 +2,16 @@ package com.fongmi.android.tv.ui.dialog;
 
 import android.app.Dialog;
 import android.content.DialogInterface;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.AppCompatImageView;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -25,18 +23,19 @@ import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogUnifiedManageBinding;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textview.MaterialTextView;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 统一管理卡宿主：一个卡片装三张分卡（接口管理 / 本地化管理 / 脚本管理），底部
- * 切换行取代原各弹窗的确定/取消行；所有操作即时生效，关闭时统一收尾（各卡
- * commitOnClose + 入口回调）。窗口规格与原脚本管理弹窗一致（96% 宽、高随横竖屏）。
- * 三卡均已接入（UM-2）；宿主另持有本地化候选队列（接口管理卡「加入本地」写入，
- * 本地化管理卡在 UM-3 消费），队列仅会话内有效，不落盘。
+ * 统一管理卡宿主：一个卡片装三张分卡，底部切换行取代原各弹窗的确定/取消行；
+ * 切换行从左到右为 接口管理 / 脚本管理 / 站点管理（胶囊按钮，规格同原版脚本
+ * 管理底部按钮行），关闭走各卡标题行的关闭钮。所有操作即时生效，关闭时统一
+ * 收尾（各卡 commitOnClose + 入口回调）。窗口规格与原脚本管理弹窗一致
+ * （96% 宽、高随横竖屏）。宿主持有一份「焦点接口 url」：切卡时带过去，
+ * 卡1 换焦点、卡3 换管理对象都经它同步。
  */
 public final class UnifiedManageDialog extends BaseAlertDialog {
 
@@ -44,27 +43,38 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
     public static final int CARD_LOCALIZE = 1;
     public static final int CARD_SCRIPT = 2;
 
-    /** 当前已接入的卡（按切换行从左到右的顺序）。 */
-    private static final int[] TAB_CARDS = {CARD_INTERFACE, CARD_LOCALIZE, CARD_SCRIPT};
+    /** 切换行从左到右：接口管理 / 脚本管理 / 站点管理。 */
+    private static final int[] TAB_CARDS = {CARD_INTERFACE, CARD_SCRIPT, CARD_LOCALIZE};
 
     private DialogUnifiedManageBinding binding;
     private Runnable closeCallback;
     private int initialCard = CARD_LOCALIZE;
     private int currentCard = -1;
     private final Map<Integer, Fragment> fragments = new HashMap<>();
-    private final Map<Integer, AppCompatImageView> tabIcons = new HashMap<>();
-    private final Map<Integer, MaterialTextView> tabTexts = new HashMap<>();
-    /** 本地化候选队列（接口 url，去重保序；仅会话内，UM-3 由本地化卡消费）。 */
+    private final Map<Integer, MaterialButton> tabButtons = new HashMap<>();
+    /** 本地化候选队列（接口 url，去重保序；仅会话内，站点管理卡消费）。 */
     private final java.util.List<String> localizeQueue = new java.util.ArrayList<>();
+    /** 焦点接口 url：切卡时带过去（卡1 焦点 / 卡3 管理对象经它同步）。 */
+    private String focusUrl;
 
     /** 接口管理卡「加入本地」：把接口 url 攒进本地化候选队列（不自动跳卡）。 */
     public void enqueueLocalize(java.util.List<String> urls) {
         for (String url : urls) if (url != null && !localizeQueue.contains(url)) localizeQueue.add(url);
     }
 
-    /** 本地化卡读取候选队列（UM-3）。 */
+    /** 站点管理卡读取候选队列。 */
     public java.util.List<String> localizeQueue() {
         return new java.util.ArrayList<>(localizeQueue);
+    }
+
+    /** 记录焦点接口（卡1 换焦点、卡3 换管理对象时调用）。 */
+    public void setFocusUrl(String url) {
+        focusUrl = url;
+    }
+
+    /** 当前焦点接口 url（可能为 null：尚未选过）。 */
+    public String focusUrl() {
+        return focusUrl;
     }
 
     public static void show(FragmentActivity activity, int card, Runnable callback) {
@@ -136,13 +146,8 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
 
     @Override
     protected void initView() {
-        for (int card : TAB_CARDS) binding.tabs.addView(makeTab(card));
+        for (int i = 0; i < TAB_CARDS.length; i++) binding.tabs.addView(makeTab(TAB_CARDS[i], i == 0));
         styleTabs();
-    }
-
-    @Override
-    protected void initEvent() {
-        binding.closeBtn.setOnClickListener(v -> dismiss());
     }
 
     @Override
@@ -178,54 +183,46 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
         return new InterfaceLocalizeCardFragment();
     }
 
-    private View makeTab(int card) {
-        LinearLayoutCompat tab = new LinearLayoutCompat(requireContext());
-        tab.setOrientation(LinearLayoutCompat.VERTICAL);
-        tab.setGravity(Gravity.CENTER);
+    /**
+     * 切换按钮 = 原版脚本管理底部按钮行的胶囊规格：等宽（weight 1）、高 40dp、
+     * 颗间 12dp；选中填充主题色（dialog_primary_button_*），未选描边
+     * （dialog_outlined_button_*）。颜色在 styleTabs 里按选中态套。
+     */
+    private MaterialButton makeTab(int card, boolean first) {
+        MaterialButton tab = new MaterialButton(requireContext());
+        tab.setText(textFor(card));
+        tab.setTextSize(14);
+        tab.setAllCaps(false);
+        tab.setSingleLine(true);
         tab.setFocusable(true);
-        TypedValue tv = new TypedValue();
-        if (requireContext().getTheme().resolveAttribute(androidx.appcompat.R.attr.selectableItemBackgroundBorderless, tv, true))
-            tab.setBackgroundResource(tv.resourceId);
-        AppCompatImageView icon = new AppCompatImageView(requireContext());
-        icon.setImageResource(iconFor(card));
-        tab.addView(icon, new LinearLayoutCompat.LayoutParams(ResUtil.dp2px(22), ResUtil.dp2px(22)));
-        MaterialTextView text = new MaterialTextView(requireContext());
-        text.setText(textFor(card));
-        text.setTextSize(11);
-        text.setSingleLine(true);
-        LinearLayoutCompat.LayoutParams textLp = new LinearLayoutCompat.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        textLp.topMargin = ResUtil.dp2px(2);
-        tab.addView(text, textLp);
+        tab.setMinWidth(0);
+        tab.setMinHeight(0);
+        tab.setInsetTop(0);
+        tab.setInsetBottom(0);
+        tab.setCornerRadius(ResUtil.dp2px(20));
         tab.setOnClickListener(v -> switchTo(card));
-        tab.setLayoutParams(new LinearLayoutCompat.LayoutParams(0, ResUtil.dp2px(52), 1f));
-        tabIcons.put(card, icon);
-        tabTexts.put(card, text);
+        LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(0, ResUtil.dp2px(40), 1f);
+        if (!first) lp.setMarginStart(ResUtil.dp2px(12));
+        tab.setLayoutParams(lp);
+        tabButtons.put(card, tab);
         return tab;
     }
 
     private void styleTabs() {
         for (int card : TAB_CARDS) {
+            MaterialButton tab = tabButtons.get(card);
+            if (tab == null) continue;
             boolean selected = card == currentCard;
-            int color = ContextCompat.getColor(requireContext(), selected ? R.color.dialog_text_button : R.color.sync_device_subtext);
-            AppCompatImageView icon = tabIcons.get(card);
-            if (icon != null) icon.setColorFilter(color);
-            MaterialTextView text = tabTexts.get(card);
-            if (text != null) {
-                text.setTextColor(color);
-                text.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            if (selected) {
+                tab.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.dialog_primary_button_bg)));
+                tab.setTextColor(ContextCompat.getColor(requireContext(), R.color.dialog_primary_button_text));
+                tab.setStrokeWidth(0);
+            } else {
+                tab.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.dialog_outlined_button_bg)));
+                tab.setTextColor(ContextCompat.getColor(requireContext(), R.color.dialog_outlined_button_text));
+                tab.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.dialog_outlined_button_stroke)));
+                tab.setStrokeWidth(ResUtil.dp2px(1));
             }
-        }
-    }
-
-    private static int iconFor(int card) {
-        switch (card) {
-            case CARD_SCRIPT:
-                return R.drawable.ic_popup_script;
-            case CARD_INTERFACE:
-                return R.drawable.ic_popup_iface;
-            default:
-                return R.drawable.ic_git_cloud_download;
         }
     }
 
@@ -236,7 +233,7 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
             case CARD_INTERFACE:
                 return R.string.iface_manage;
             default:
-                return R.string.um_tab_localize;
+                return R.string.um_tab_sites;
         }
     }
 }

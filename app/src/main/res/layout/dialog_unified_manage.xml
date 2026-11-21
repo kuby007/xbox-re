@@ -17,31 +17,12 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- 底部切换行（取代原确定/取消行）：卡片切换标签（代码构建） + 关闭 -->
+    <!-- 底部切换行（取代原确定/取消行）：三张卡的胶囊按钮（代码构建，规格同原版脚本管理底部按钮行）；关闭走各卡标题行 -->
     <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/tabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/tabs"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="horizontal" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/closeBtn"
-            android:layout_width="40dp"
-            android:layout_height="52dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/dialog_negative"
-            android:padding="10dp"
-            android:src="@drawable/ic_dialog_close"
-            app:tint="@color/sync_device_subtext" />
-
-    </androidx.appcompat.widget.LinearLayoutCompat>
+        android:orientation="horizontal" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>
