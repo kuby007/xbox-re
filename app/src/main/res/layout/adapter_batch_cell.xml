@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 批量本地化格子：与已订阅选择器子弹头格子（adapter_bullet_cell）同构——圆头端放勾选标记，
+     名称居中段，竖边端放批量自有状态文字；右列由适配器换右向背景 + RTL 翻转。 -->
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="47dp"
+    android:background="@drawable/selector_bullet_cell_left"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="5dp"
+    android:paddingEnd="6dp">
+
+    <FrameLayout
+        android:id="@+id/cap"
+        android:layout_width="26dp"
+        android:layout_height="26dp">
+
+        <View
+            android:id="@+id/ring"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:background="@drawable/selector_bullet_ring"
+            android:duplicateParentState="true"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/dot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/shape_site_health"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/capIcon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginStart="1dp"
+        android:padding="2dp"
+        android:visibility="gone"
+        app:tint="@color/dialog_outlined_button_text" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="7dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textColor="@color/dialog_outlined_button_text"
+        android:textSize="13sp" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:singleLine="true"
+        android:textColor="@color/sync_device_subtext"
+        android:textSize="11sp" />
+
+</androidx.appcompat.widget.LinearLayoutCompat>

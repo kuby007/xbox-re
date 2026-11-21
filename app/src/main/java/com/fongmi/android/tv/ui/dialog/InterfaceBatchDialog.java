@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.ui.dialog;
 
 import android.app.Dialog;
+import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -11,15 +12,17 @@ import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.R;
-import com.fongmi.android.tv.databinding.AdapterInterfaceCheckBinding;
+import com.fongmi.android.tv.databinding.AdapterBatchCellBinding;
 import com.fongmi.android.tv.databinding.DialogInterfaceBatchBinding;
+import com.fongmi.android.tv.setting.Setting;
+import com.fongmi.android.tv.ui.custom.SpaceItemDecoration;
 import com.fongmi.android.tv.ui.theme.ThemeEngine;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.localize.InterfaceRegistry;
@@ -33,7 +36,8 @@ import java.util.Map;
 
 /**
  * 批量本地化：列全部接口，勾选后按次序逐个本地化（各自按自己的编辑结果），
- * 带进度与暂停 / 继续 / 终止。
+ * 带进度与暂停 / 继续 / 终止。列表形态与已订阅选择器一致（底部上弹片 + 子弹头格子 +
+ * 单/双列共用 site_column）；勾选/状态/按钮与执行逻辑为批量自有。
  */
 public final class InterfaceBatchDialog extends BaseAlertDialog {
 
@@ -58,6 +62,9 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
     private boolean running;
     private int doneCount;
     private int totalCount;
+    private int span;
+    private GridLayoutManager layoutManager;
+    private SpaceItemDecoration decoration;
 
     public static void show(FragmentActivity activity, Runnable callback) {
         for (Fragment f : activity.getSupportFragmentManager().getFragments())
@@ -90,11 +97,12 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
         if (dialog == null || dialog.getWindow() == null) return;
         Window window = dialog.getWindow();
         WindowManager.LayoutParams params = window.getAttributes();
-        boolean land = ResUtil.isLand(requireContext());
-        params.width = (int) (ResUtil.getScreenWidth(requireContext()) * 0.96f);
-        params.height = (int) (ResUtil.getScreenHeight(requireContext()) * (land ? 0.96f : 0.90f));
-        params.gravity = Gravity.CENTER;
-        window.setBackgroundDrawable(new ColorDrawable(ContextCompat.getColor(requireContext(), R.color.transparent)));
+        // 底部上弹片（与已订阅选择器/订阅切换一致）：全宽、屏高 2/3、贴底
+        params.width = ResUtil.getScreenWidth(requireContext());
+        params.height = (int) (ResUtil.getScreenHeight(requireContext()) * 2f / 3f);
+        params.gravity = Gravity.BOTTOM;
+        params.windowAnimations = R.style.UmSheetAnimation;
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         window.getDecorView().setPadding(0, 0, 0, 0);
         window.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
         window.setAttributes(params);
@@ -135,7 +143,14 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
             rows.add(row);
         }
         adapter = new CheckAdapter();
+        // 列表形态同已订阅选择器：子弹头格子网格，列数共用 site_column
+        span = Setting.getSiteColumn() == 1 ? 1 : 2;
+        layoutManager = new GridLayoutManager(requireContext(), span);
+        binding.list.setLayoutManager(layoutManager);
+        decoration = new SpaceItemDecoration(span, 8);
+        binding.list.addItemDecoration(decoration);
         binding.list.setAdapter(adapter);
+        binding.columnBtn.setImageResource(span == 1 ? R.drawable.ic_site_double_column : R.drawable.ic_site_single_column);
         renderButtons();
     }
 
@@ -144,6 +159,17 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
         // 设置与站点管理卡的本地化设置共用同一弹窗、同一份全局值（LocalizeSetting），改哪边都互通
         binding.settingsBtn.setOnClickListener(v -> {
             if (!running) LocalizeSettingDialog.show(requireActivity(), R.string.iface_save, null);
+        });
+        // 列钮同已订阅选择器：单/双列切换并写回共用的 site_column
+        binding.columnBtn.setOnClickListener(v -> {
+            span = span == 1 ? 2 : 1;
+            Setting.putSiteColumn(span);
+            binding.columnBtn.setImageResource(span == 1 ? R.drawable.ic_site_double_column : R.drawable.ic_site_single_column);
+            layoutManager.setSpanCount(span);
+            binding.list.removeItemDecoration(decoration);
+            decoration = new SpaceItemDecoration(span, 8);
+            binding.list.addItemDecoration(decoration);
+            adapter.notifyDataSetChanged();
         });
         binding.leftBtn.setOnClickListener(v -> {
             if (!running) {
@@ -245,16 +271,24 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(AdapterInterfaceCheckBinding.inflate(getLayoutInflater(), parent, false));
+            return new Holder(AdapterBatchCellBinding.inflate(getLayoutInflater(), parent, false));
         }
 
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
             Row row = rows.get(position);
+            // 子弹头口径同已订阅选择器：双列半胶囊对、单列全胶囊；左列靠左、右列靠右（绝对 Gravity）
+            boolean single = span == 1;
+            boolean right = !single && position % 2 == 1;
+            holder.binding.getRoot().setLayoutDirection(right ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+            holder.binding.getRoot().setBackgroundResource(single ? R.drawable.selector_bullet_cell_full : right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
+            // 勾选为批量自有语义：圆头端勾选标记 + activated 高亮底
+            holder.binding.capIcon.setImageResource(R.drawable.ic_script_check);
+            holder.binding.capIcon.setVisibility(row.checked ? View.VISIBLE : View.GONE);
+            holder.binding.getRoot().setActivated(row.checked);
+            holder.binding.name.setGravity(right ? Gravity.RIGHT : Gravity.LEFT);
             holder.binding.name.setText(row.entry.reg ? row.entry.name : row.entry.name + "（" + getString(R.string.iface_offline) + "）");
-            holder.binding.sub.setVisibility(View.GONE);
             holder.binding.status.setText(statusText(row.status));
-            holder.binding.check.setChecked(row.checked);
             holder.binding.getRoot().setOnClickListener(v -> {
                 if (running) return;
                 row.checked = !row.checked;
@@ -268,9 +302,9 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
         }
 
         final class Holder extends RecyclerView.ViewHolder {
-            final AdapterInterfaceCheckBinding binding;
+            final AdapterBatchCellBinding binding;
 
-            Holder(AdapterInterfaceCheckBinding binding) {
+            Holder(AdapterBatchCellBinding binding) {
                 super(binding.getRoot());
                 this.binding = binding;
             }

@@ -1018,6 +1018,18 @@ ck("private void awaitWarm" in _p24_eng and "control.stopped" in _p24_eng[_p24_e
    "P-24 预热等待必须轮询终止信号（停止不等满预热超时）")
 ck(_p24_eng.count('return fail("已终止")') >= 3, "P-24 引擎终止检查点：spider 前/逐站/发布前至少三处")
 
+# P-25（用户 2026-11-22 令）：批量本地化列表形态与已订阅选择器一致（逻辑/按钮仍各自）
+_p25_b = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceBatchDialog.java")
+ck("AdapterBatchCellBinding" in _p25_b, "P-25 批量列表必须用子弹头格子（adapter_batch_cell）")
+ck("GridLayoutManager" in _p25_b and "SpaceItemDecoration" in _p25_b, "P-25 批量列表必须是网格 + 同款间距装饰")
+ck("Setting.getSiteColumn" in _p25_b and "Setting.putSiteColumn" in _p25_b, "P-25 批量列数必须共用 site_column")
+ck("Gravity.BOTTOM" in _p25_b and "UmSheetAnimation" in _p25_b, "P-25 批量弹窗必须是底部上弹片（全宽 2/3 高）")
+ck("selector_bullet_cell_full" in _p25_b and "selector_bullet_cell_right" in _p25_b, "P-25 批量格子背景必须同子弹头口径（单列全胶囊/双列半胶囊）")
+_p25_lay = rd("app/src/main/res/layout/dialog_interface_batch.xml")
+ck('android:id="@+id/columnBtn"' in _p25_lay, "P-25 批量标题行必须有列钮（同已订阅选择器）")
+_p25_cell = rd("app/src/main/res/layout/adapter_batch_cell.xml")
+ck('android:id="@+id/status"' in _p25_cell and 'android:id="@+id/capIcon"' in _p25_cell, "P-25 批量格子须含自有状态文字与勾选标记位")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
