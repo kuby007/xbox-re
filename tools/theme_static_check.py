@@ -922,6 +922,11 @@ for _f17, _tag17 in (("app/src/main/java/com/fongmi/android/tv/ui/dialog/Interfa
     ck("right ? Gravity.END : Gravity.START" in _s17, f"P-17 {_tag17} 格子文字未统一左列靠左/右列靠右")
     ck("right ? Gravity.CENTER : Gravity.START" not in _s17, f"P-17 {_tag17} 格子右列不得再居中")
 
+# P-18（构建修复 run 44932255242 教训）：主 strings.xml 不得有同名 <string> 重复定义（资源合并器直接失败）
+import re as _re18
+_names18 = _re18.findall(r'<string\s+name="([^"]+)"', rd("app/src/main/res/values/strings.xml"))
+ck(len(_names18) == len(set(_names18)), "P-18 values/strings.xml 存在同名 string 重复定义")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
