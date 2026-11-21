@@ -1050,6 +1050,11 @@ ck("getBootIcon" in _p28 and "getPassIcon" in _p28, "P-28 boot/pass 两钮必须
 ck("Setting.getSiteColumn" in _p28, "P-28 列数必须共用 site_column")
 ck("LiveDialog.show(this)" not in rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingFragment.java"), "P-28 设置页不得再开旧 LiveDialog")
 
+# P-29（用户 2026-11-22 补充令）：两个点播订阅统一——首页 logo 不再开 readOnly 版
+_p29 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
+ck("HistoryDialog.create().vod().show(this)" in _p29, "P-29 首页 logo 的点播订阅必须与设置页同款完整弹窗")
+ck("HistoryDialog.create().vod().readOnly()" not in _p29, "P-29 首页 logo 不得再开 readOnly 点播订阅")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

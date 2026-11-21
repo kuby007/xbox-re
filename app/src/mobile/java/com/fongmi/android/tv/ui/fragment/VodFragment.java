@@ -356,7 +356,9 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     }
 
     private void onLogo(View view) {
-        HistoryDialog.create().vod().readOnly().show(this);
+        // 两个点播订阅统一（用户定版）：首页 logo 打开的与设置页历史图标打开的是同一个完整弹窗，
+        // 不再用 readOnly 阉割版——标题行眼睛/列钮、眼睛总控的管理/删除，两边完全一致。
+        HistoryDialog.create().vod().show(this);
     }
 
     private void onSite(View view) {
