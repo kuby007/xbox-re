@@ -679,6 +679,7 @@ _cam6 = rd('app/src/mobile/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.j
 _cal6 = rd('app/src/leanback/java/com/fongmi/android/tv/ui/adapter/ConfigAdapter.java')
 ck('listType == 0' in _cam6 and 'listType == 0' in _cal6, 'R-6 点播切换列表全量显示管理键（双 flavor）')
 ck('adoptScriptFocus' in _smf and _smf.count('public void onHiddenChanged') == 1, 'R-6 脚本卡消费文件夹定位')
+ck('setScriptFocusDir' in _umr2, 'R-5 卡1 站点管理跳脚本卡时带文件夹定位')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

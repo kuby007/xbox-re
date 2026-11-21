@@ -423,6 +423,7 @@ public final class InterfaceManageCardFragment extends Fragment {
             actions.add(() -> {
                 if (shell == null) return;
                 shell.setFocusUrl(e.url);
+                if (isScript(e)) shell.setScriptFocusDir(LocalScriptSource.dirOfUrl(e.url));
                 shell.switchTo(isScript(e) ? UnifiedManageDialog.CARD_SCRIPT : UnifiedManageDialog.CARD_LOCALIZE);
             });
         }
