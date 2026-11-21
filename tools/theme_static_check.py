@@ -798,6 +798,18 @@ ck("MODE_LOCAL" in _wtd and "applyLocal" in _wtd and "text/html" in _wtd,
 _wmf = rd("app/src/main/java/com/fongmi/android/tv/web/WebThemeManifest.java")
 ck("isLocalThemeFile(manifestUrl)" in _wmf, "P-2 本地清单条目必须限定同目录相对文件名")
 
+# P-3（修改点3）：本地备份带名册/工作状态文件与首页按钮 SP；一键同步白名单补新功能键
+_bk = rd("app/src/main/java/com/fongmi/android/tv/bean/Backup.java")
+ck("interface_files" in _bk and "readInterfaceFiles" in _bk and "restoreInterfaceFiles" in _bk,
+   "P-3 本地备份必须带 interface_registry.json + interface_work 并可写回")
+ck("home_buttons" in _bk and "restoreHomeButtons" in _bk, "P-3 本地备份必须带首页按钮独立 SP 并可写回")
+ck('"app_theme"' in _bk and '"site_column"' in _bk and '"short_drama_config"' in _bk,
+   "P-3 同步白名单缺新功能键（app_theme/site_column/short_drama_config）")
+ck('key.startsWith("localize_")' in _bk and 'key.startsWith("web_home_theme_")' in _bk,
+   "P-3 同步白名单缺 localize_ / web_home_theme_ 前缀规则")
+_ireg = rd("app/src/main/java/com/fongmi/android/tv/utils/localize/InterfaceRegistry.java")
+ck("public static synchronized void invalidate()" in _ireg, "P-3 名册需有缓存失效钩子（恢复写回后调用）")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

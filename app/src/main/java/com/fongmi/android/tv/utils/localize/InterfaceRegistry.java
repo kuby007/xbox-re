@@ -49,6 +49,11 @@ public final class InterfaceRegistry {
     private InterfaceRegistry() {
     }
 
+    /** 名册文件被外部整表替换（如备份恢复）后调用：丢弃内存缓存，下次读取按新文件重载。 */
+    public static synchronized void invalidate() {
+        cache = null;
+    }
+
     public static synchronized List<Entry> load() {
         if (cache == null) {
             cache = new ArrayList<>();

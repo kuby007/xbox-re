@@ -112,6 +112,12 @@ public final class HomeButtonSetting {
         return App.get().getSharedPreferences(PREF, Context.MODE_PRIVATE);
     }
 
+    /** 外部整表替换（如备份恢复写回 SP）后调用：丢弃内存缓存，下次读取按新值重载。 */
+    public static synchronized void reload() {
+        sLoaded = false;
+        sRevision++;
+    }
+
     private static synchronized void ensure() {
         if (sLoaded) return;
         SharedPreferences sp = sp();

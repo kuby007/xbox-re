@@ -25,6 +25,27 @@ public class BackupPreferenceFilterTest {
     }
 
     @Test
+    public void newFeaturePreferencesFollowTheirOptions() {
+        SyncOptions settingsOnly = new SyncOptions().config(false).spider(false).webHome(false).settings(true);
+        SyncOptions webHomeOnly = new SyncOptions().config(false).spider(false).webHome(true).settings(false);
+
+        // 新功能设置键走「设置」类：全局主题、站点列数、短剧源配置、本地化四键
+        assertTrue(Backup.include("app_theme", settingsOnly));
+        assertTrue(Backup.include("site_column", settingsOnly));
+        assertTrue(Backup.include("short_drama_config", settingsOnly));
+        assertTrue(Backup.include("localize_path", settingsOnly));
+        assertTrue(Backup.include("localize_refresh_mode", settingsOnly));
+        assertFalse(Backup.include("app_theme", webHomeOnly));
+        assertFalse(Backup.include("localize_path", webHomeOnly));
+
+        // WebHome 皮肤三键随 WebHome 类同步
+        assertTrue(Backup.include("web_home_theme_enabled", webHomeOnly));
+        assertTrue(Backup.include("web_home_theme_url", webHomeOnly));
+        assertTrue(Backup.include("web_home_theme_trusted_url", webHomeOnly));
+        assertFalse(Backup.include("web_home_theme_url", settingsOnly));
+    }
+
+    @Test
     public void unrelatedWebHomeDisplaySettingRemainsAnAppSetting() {
         SyncOptions webHomeOnly = new SyncOptions().config(false).spider(false).webHome(true).settings(false);
         SyncOptions settingsOnly = new SyncOptions().config(false).spider(false).webHome(false).settings(true);

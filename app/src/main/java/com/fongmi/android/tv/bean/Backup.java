@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.bean;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
@@ -13,6 +14,7 @@ import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.utils.localize.LocalizeFiles;
 import com.fongmi.android.tv.web.HomeWebController;
 import com.fongmi.android.tv.web.ext.WebHomeExtensionRegistry;
 import com.github.catvod.utils.Prefers;
@@ -22,6 +24,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.ToNumberPolicy;
 import com.google.gson.annotations.SerializedName;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -33,7 +41,7 @@ public class Backup {
     public static final String PREF_WEB_HOME_EXTENSION = "web_home_extension";
     public static final String PREF_WEB_HOME_EXTENSION_SOURCES = "web_home_extension_user_sources";
 
-    private static final Set<String> APP_PREFS = Set.of("doh", "ua", "wall", "wall_type", "reset", "site_mode", "site_block_keys", "search_column", "sync_mode", "sync_paths", "incognito", "drive_check", "drive_check_cache", "compact_episode_title", "web_home_fullscreen", "viewing_record_sync_enabled", "viewing_record_sync_local_write", "playback_remote_sync_config", "playback_webhook_config", "playback_webhook_privacy_accepted", "shell_proxy", "shell_proxy_rules", "shell_proxy_url", "shell_proxy_hosts", "update", "update_source", "update_github_proxy", "update_github_proxy_url", "update_github_proxy_mode", "update_oci_mirror", "update_oci_mirror_url", "adblock", "zhuyin", "theme_color", "wall_color", "crash", "render", "pad_live_mode", "size", "scale", "buffer", "buffer_bytes", "back_buffer", "play_cache", "preload", "preload_threads", "preload_size", "preload_time", "player_auto_change", "background", "speed", "play_speed", "caption", "tunnel", "exo_4k_compat", "playback_bluray_menu", "playback_performance_profile", "playback_performance_initialized", "perf_codec_async_queueing", "perf_dynamic_scheduling", "perf_video_duration_progress", "perf_late_drop_input", "perf_track_limit", "perf_adaptive_downgrade", "perf_load_only_selected_tracks", "perf_surface_fixed_size", "perf_decoder_fallback", "perf_soft_video_tune", "perf_high_buffer", "perf_bandwidth_meter", "perf_exo_network_protection_mode", "player_button_order", "player_button_hidden", "audio_prefer", "video_prefer", "prefer_aac", "subtitle_text_size", "subtitle_position", "player_osd_title", "player_osd_resolution", "player_osd_time", "player_osd_progress", "player_osd_traffic", "player_osd_mini", "player_osd_diagnostics", "boot_live", "across", "change", "invert", "scale_live", "live_epg_url", "live_epg_history");
+    private static final Set<String> APP_PREFS = Set.of("doh", "ua", "wall", "wall_type", "reset", "site_mode", "site_block_keys", "search_column", "sync_mode", "sync_paths", "incognito", "drive_check", "drive_check_cache", "compact_episode_title", "web_home_fullscreen", "viewing_record_sync_enabled", "viewing_record_sync_local_write", "playback_remote_sync_config", "playback_webhook_config", "playback_webhook_privacy_accepted", "shell_proxy", "shell_proxy_rules", "shell_proxy_url", "shell_proxy_hosts", "update", "update_source", "update_github_proxy", "update_github_proxy_url", "update_github_proxy_mode", "update_oci_mirror", "update_oci_mirror_url", "adblock", "zhuyin", "theme_color", "wall_color", "crash", "render", "pad_live_mode", "size", "scale", "buffer", "buffer_bytes", "back_buffer", "play_cache", "preload", "preload_threads", "preload_size", "preload_time", "player_auto_change", "background", "speed", "play_speed", "caption", "tunnel", "exo_4k_compat", "playback_bluray_menu", "playback_performance_profile", "playback_performance_initialized", "perf_codec_async_queueing", "perf_dynamic_scheduling", "perf_video_duration_progress", "perf_late_drop_input", "perf_track_limit", "perf_adaptive_downgrade", "perf_load_only_selected_tracks", "perf_surface_fixed_size", "perf_decoder_fallback", "perf_soft_video_tune", "perf_high_buffer", "perf_bandwidth_meter", "perf_exo_network_protection_mode", "player_button_order", "player_button_hidden", "audio_prefer", "video_prefer", "prefer_aac", "subtitle_text_size", "subtitle_position", "player_osd_title", "player_osd_resolution", "player_osd_time", "player_osd_progress", "player_osd_traffic", "player_osd_mini", "player_osd_diagnostics", "boot_live", "across", "change", "invert", "scale_live", "live_epg_url", "live_epg_history", "app_theme", "site_column", "short_drama_config");
 
     @SerializedName("site")
     private List<Site> site;
@@ -51,6 +59,14 @@ public class Backup {
     private List<Device> device;
     @SerializedName("prefers")
     private Map<String, ?> prefers;
+    // 本地备份专用载荷（修改点3）：接口名册与工作状态文件、首页按钮独立 SP。
+    // 一键同步（create(options)）不带这两项——名册含本机本地包路径、按钮是本机布局，跨设备照搬会指向不存在的文件。
+    @SerializedName("interface_files")
+    private Map<String, String> interfaceFiles;
+    @SerializedName("home_buttons")
+    private Map<String, ?> homeButtons;
+
+    private static final String HOME_BUTTON_PREFS = "home_buttons";
 
     public static Backup create() {
         Backup backup = new Backup();
@@ -62,7 +78,75 @@ public class Backup {
         backup.setHistory(AppDatabase.get().getHistoryDao().findAll());
         backup.setTrack(AppDatabase.get().getTrackDao().findAll());
         backup.setDevice(AppDatabase.get().getDeviceDao().findAll());
+        backup.setInterfaceFiles(readInterfaceFiles());
+        backup.setHomeButtons(App.get().getSharedPreferences(HOME_BUTTON_PREFS, Context.MODE_PRIVATE).getAll());
         return backup;
+    }
+
+    private static Map<String, String> readInterfaceFiles() {
+        Map<String, String> files = new HashMap<>();
+        File registry = LocalizeFiles.registryFile();
+        String registryText = readText(registry);
+        if (registryText != null) files.put(registry.getName(), registryText);
+        File[] work = LocalizeFiles.workDir().listFiles();
+        if (work != null) for (File file : work) {
+            if (!file.isFile()) continue;
+            String text = readText(file);
+            if (text != null) files.put("interface_work/" + file.getName(), text);
+        }
+        return files;
+    }
+
+    private static String readText(File file) {
+        if (file == null || !file.isFile()) return null;
+        try (InputStream in = new FileInputStream(file); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int len;
+            while ((len = in.read(buffer)) != -1) out.write(buffer, 0, len);
+            return out.toString(StandardCharsets.UTF_8.name());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static void writeText(File file, String text) {
+        try {
+            File parent = file.getParentFile();
+            if (parent != null && !parent.exists()) parent.mkdirs();
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                out.write(text.getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    // 全量恢复的替换语义：载荷在场才动名册（旧备份无此字段 → 保持现状不动）
+    private static void restoreInterfaceFiles(Map<String, String> files) {
+        if (files == null) return;
+        File registry = LocalizeFiles.registryFile();
+        String registryText = files.get(registry.getName());
+        if (registryText != null) writeText(registry, registryText);
+        else if (registry.exists()) registry.delete();
+        File workDir = LocalizeFiles.workDir();
+        File[] existing = workDir.listFiles();
+        if (existing != null) for (File file : existing) {
+            if (file.isFile() && !files.containsKey("interface_work/" + file.getName())) file.delete();
+        }
+        for (Map.Entry<String, String> entry : files.entrySet()) {
+            if (entry.getKey().startsWith("interface_work/")) {
+                writeText(new File(workDir, entry.getKey().substring("interface_work/".length())), entry.getValue());
+            }
+        }
+        com.fongmi.android.tv.utils.localize.InterfaceRegistry.invalidate();
+    }
+
+    private static void restoreHomeButtons(Map<String, ?> values) {
+        if (values == null) return;
+        SharedPreferences.Editor editor = App.get().getSharedPreferences(HOME_BUTTON_PREFS, Context.MODE_PRIVATE).edit();
+        editor.clear();
+        putPrefers(editor, values);
+        editor.commit();
+        com.fongmi.android.tv.setting.HomeButtonSetting.reload();
     }
 
     public static Backup create(SyncOptions options) {
@@ -102,6 +186,8 @@ public class Backup {
         AppDatabase.get().getTrackDao().insertOrUpdate(getTrack());
         AppDatabase.get().getDeviceDao().insertOrUpdate(getDevice());
         restorePrefers(getPrefers(), true, preserveMissingWebHomePrefs);
+        restoreInterfaceFiles(getInterfaceFiles());
+        restoreHomeButtons(getHomeButtons());
     }
 
     public void restore(SyncOptions options, boolean force) {
@@ -182,6 +268,8 @@ public class Backup {
         if (key.startsWith("config_")) return options.isConfig();
         if ("keyword".equals(key) || "hot".equals(key) || key.startsWith("hot_")) return options.isSearch();
         if ("git_cloud_accounts".equals(key)) return options.isSpider() || options.isSettings() || options.isLoginState();
+        if (key.startsWith("localize_")) return options.isSettings();
+        if (key.startsWith("web_home_theme_")) return options.isWebHome();
         if (key.startsWith("login_state_")) return options.isLoginState();
         if (key.startsWith("mpv_config_")) return false;
         if (isAppPref(key)) return options.isSettings();
@@ -321,6 +409,22 @@ public class Backup {
 
     public void setPrefers(Map<String, ?> prefers) {
         this.prefers = prefers;
+    }
+
+    public Map<String, String> getInterfaceFiles() {
+        return interfaceFiles;
+    }
+
+    public void setInterfaceFiles(Map<String, String> interfaceFiles) {
+        this.interfaceFiles = interfaceFiles;
+    }
+
+    public Map<String, ?> getHomeButtons() {
+        return homeButtons;
+    }
+
+    public void setHomeButtons(Map<String, ?> homeButtons) {
+        this.homeButtons = homeButtons;
     }
 
     @NonNull
