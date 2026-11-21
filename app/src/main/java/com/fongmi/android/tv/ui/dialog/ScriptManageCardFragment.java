@@ -645,6 +645,7 @@ public final class ScriptManageCardFragment extends Fragment {
                 if (binding == null) return;
                 DialogInterfaceCodeBinding code = DialogInterfaceCodeBinding.inflate(getLayoutInflater());
                 code.title.setText(file.getName() + " · " + getString(R.string.iface_code));
+                LightDialog.fitCodeArea(code.code);
                 code.code.setText(text == null ? "" : text);
                 androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
                         .setView(code.getRoot())
@@ -674,6 +675,7 @@ public final class ScriptManageCardFragment extends Fragment {
     private void editEntryJson(JSONObject item, boolean inBac) {
         DialogInterfaceCodeBinding code = DialogInterfaceCodeBinding.inflate(getLayoutInflater());
         code.title.setText(item.optString("name") + " · " + getString(R.string.iface_code));
+        LightDialog.fitCodeArea(code.code);
         String initial;
         try {
             initial = item.toString(2);

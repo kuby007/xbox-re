@@ -31,6 +31,7 @@
             android:id="@+id/code"
             android:layout_width="match_parent"
             android:layout_height="280dp"
+            android:fontFamily="monospace"
             android:gravity="top|start"
             android:inputType="textMultiLine|textNoSuggestions"
             android:scrollbars="vertical"

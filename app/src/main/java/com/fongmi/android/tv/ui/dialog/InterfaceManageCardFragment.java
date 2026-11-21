@@ -533,7 +533,14 @@ public final class InterfaceManageCardFragment extends Fragment {
     private void showConfigCode(InterfaceRegistry.Entry e, File file, String text, boolean editable) {
         DialogInterfaceCodeBinding code = DialogInterfaceCodeBinding.inflate(getLayoutInflater());
         code.title.setText(e.name + " · " + getString(R.string.iface_code));
-        code.code.setText(text);
+        LightDialog.fitCodeArea(code.code);
+        // 整份配置多为单行紧凑 JSON：能解析就先格式化再显示（保存写回格式化文本，语义不变）
+        String pretty = text;
+        try {
+            pretty = new JSONObject(text).toString(2);
+        } catch (Exception ignored) {
+        }
+        code.code.setText(pretty);
         code.code.setEnabled(editable);
         code.positive.setVisibility(editable ? View.VISIBLE : View.GONE);
         androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())

@@ -628,6 +628,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     private void openCode(InterfaceParser.Frag frag) {
         DialogInterfaceCodeBinding code = DialogInterfaceCodeBinding.inflate(getLayoutInflater());
         code.title.setText(frag.label + " · " + getString(R.string.iface_code));
+        LightDialog.fitCodeArea(code.code);
         boolean spider = InterfaceParser.KIND_SPIDER.equals(frag.kind);
         String initial;
         String edit = workState == null ? null : workState.edits.get(frag.id);

@@ -690,6 +690,9 @@ ck('isLocalUrl(entry.url)) continue' in _bd, 'S-3 批量本地化排除非远程
 ck(_umr2.count('showEntryMenu') == 2 and 'setOnLongClickListener' in _umr2, 'S-2 卡1 长按弹菜单、单击只选择')
 ck('!isLocal(e) && !isScript(e) && !isCat(e)' in _umr2, 'S-2 影视源只收在线接口（本地接口只归本地源）')
 ck('switchTo(UnifiedManageDialog.CARD_LOCALIZE)' in _umr2, 'S-6 脚本类站点管理落卡3 且脚本卡同步定位')
+_ld = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java')
+ck('fitCodeArea' in _ld and 'fitCodeArea' in _umr2 and 'fitCodeArea' in _umf and _smf.count('fitCodeArea') >= 2, 'S-4 代码窗统一撑高（屏高约 55%）四处接入')
+ck('new JSONObject(text).toString(2)' in _umr2, 'S-4 卡1 整份配置显示前格式化')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

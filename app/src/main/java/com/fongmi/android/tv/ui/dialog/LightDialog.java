@@ -37,6 +37,14 @@ public final class LightDialog {
     private LightDialog() {
     }
 
+    /** 代码查看/编辑窗共用：把代码框撑到屏高约 55%——整份接口 JSON 这类长文本在固定小框里没法看。 */
+    public static void fitCodeArea(View codeView) {
+        ViewGroup.LayoutParams lp = codeView.getLayoutParams();
+        if (lp == null) return;
+        lp.height = (int) (ResUtil.getScreenHeight(codeView.getContext()) * 0.55f);
+        codeView.setLayoutParams(lp);
+    }
+
     public static void apply(AlertDialog dialog) {
         if (dialog == null) return;
         Window window = dialog.getWindow();
