@@ -601,7 +601,7 @@ _hb = rd('app/src/main/java/com/fongmi/android/tv/setting/HomeButtonSetting.java
 _vf = rd('app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java')
 ck('IFACE = "iface"' in _hb and 'MAX_TOP_SHOW = 4' in _hb, 'IM-9 接口管理加入首页按钮，顶部显示区上限 5 个（含固定搜索）')
 ck('DEFAULT_TOP_SHOW = Arrays.asList(PROXY, SCRIPT, CACHE, IFACE)' in _hb and 'DEFAULT_BOTTOM = Arrays.asList(HIKER, KEEP, HISTORY)' in _hb, 'IM-9 出厂默认布局为用户定版（顶显 代理/脚本/缓存/接口管理，底导 小程序/收藏/历史）')
-ck('R.id.menu_interface' in _vf and 'InterfaceManageDialog.show' in _vf, 'IM-9 首页工具栏接口管理按钮接线')
+ck('R.id.menu_interface' in _vf and 'UnifiedManageDialog.show' in _vf and 'CARD_INTERFACE' in _vf, 'IM-9 首页工具栏接口管理按钮接线（UM-4 落统一卡卡1）')
 _i10l = rd('app/src/main/res/layout/dialog_interface_manage.xml')
 _i10i = rd('app/src/main/res/layout/adapter_interface_item.xml')
 _i10d = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java')
@@ -615,7 +615,7 @@ ck('snapshotAllSources' in rd('quickjs/src/main/java/com/fongmi/quickjs/utils/Mo
 ck('snapshotAllSources' in rd('quickjsng/src/main/java/com/fongmi/quickjs/ng/utils/Module.java'), 'IM-3 quickjsng Module 有源码快照接口')
 ck(os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java')), 'IM-4 接口管理界面在位（已并入统一卡本地化卡）')
 for _ef in ['app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingEnhanceFragment.java', 'app/src/leanback/java/com/fongmi/android/tv/ui/activity/SettingEnhanceActivity.java']:
-    ck('InterfaceManageDialog.show' in rd(_ef), 'IM-5 增强页已接接口管理入口: ' + _ef)
+    ck('UnifiedManageDialog.show' in rd(_ef), 'IM-5 增强页已接接口管理入口: ' + _ef)
 for _el in ['app/src/mobile/res/layout/fragment_setting_enhance.xml', 'app/src/leanback/res/layout/activity_setting_enhance.xml']:
     ck('@+id/interfaceManage' in rd(_el), 'IM-5 增强页有接口管理行: ' + _el)
 print('\n== 阶段UM: 统一管理卡 ==')
@@ -635,7 +635,8 @@ ck('SESSION' in _ws and 'isLocalUrl' in _ws, 'UM-3 在线接口工作状态只�
 _um = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/UnifiedManageDialog.java')
 ck(os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/dialog/UnifiedManageDialog.java')), 'UM-1 统一管理卡宿主在位')
 ck('ScriptManageCardFragment' in _um and 'InterfaceLocalizeCardFragment' in _um and 'commitOnClose' in _um, 'UM-1 宿主挂载两卡且关闭时统一收尾')
-ck('CARD_SCRIPT' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java') and 'CARD_LOCALIZE' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageDialog.java'), 'UM-1 旧弹窗类已降为落点转发')
+ck(not os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageDialog.java')) and not os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageDialog.java')), 'UM-4 旧弹窗类已下线，入口统一到 UnifiedManageDialog')
+ck('scriptManage' not in rd('app/src/mobile/res/layout/fragment_setting_enhance.xml') and 'scriptManage' not in rd('app/src/leanback/res/layout/activity_setting_enhance.xml'), 'UM-4 增强页脚本管理行已合并（只剩接口管理一行）')
 _sml = rd('app/src/main/res/layout/dialog_script_manage.xml')
 _iml = rd('app/src/main/res/layout/dialog_interface_manage.xml')
 ck('@+id/positive' not in _sml and '@+id/negative' not in _sml, 'UM-1 脚本管理卡已去掉确定/取消行（由切换行取代）')

@@ -208,7 +208,7 @@ public class ConfigDialog extends BaseAlertDialog {
     private void onImportScript() {
         FragmentActivity activity = requireActivity();
         dismiss();
-        App.post(() -> ScriptManageDialog.show(activity, null), 100);
+        App.post(() -> UnifiedManageDialog.show(activity, UnifiedManageDialog.CARD_SCRIPT, null), 100);
     }
 
     private void onPositive(View view) {

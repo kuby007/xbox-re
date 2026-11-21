@@ -340,7 +340,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     private void onEditScript() {
         FragmentActivity activity = getDialogActivity();
         dismiss();
-        App.post(() -> ScriptManageDialog.show(activity, null), 100);
+        App.post(() -> UnifiedManageDialog.show(activity, UnifiedManageDialog.CARD_SCRIPT, null), 100);
     }
 
     /** 重载当前点播配置（脚本文件夹 json 会先重扫再解析）。 */

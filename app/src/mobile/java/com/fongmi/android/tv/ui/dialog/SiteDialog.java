@@ -177,7 +177,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     private void onEditScript() {
         final FragmentActivity activity = requireActivity();
         dismiss();
-        App.post(() -> ScriptManageDialog.show(activity, null), 100);
+        App.post(() -> UnifiedManageDialog.show(activity, UnifiedManageDialog.CARD_SCRIPT, null), 100);
     }
 
     /** 通用「重新加载当前配置」：脚本文件夹 json 会先重扫再解析，普通 http 源也会重新拉一次 */
