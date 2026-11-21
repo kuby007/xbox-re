@@ -720,6 +720,18 @@ ck('shape_dialog_drawer_panel' in _ge and 'selector_dialog_sheet_chip' in _gtd a
 ck('shape_dialog_control_glass_panel' not in _gt + _gf and 'shape_quick_search_panel' not in _gq and 'shape_player_child_sheet_panel' not in _gv and 'shape_dialog_glass_panel' not in _ge, 'GLASS 五处布局不再引用玻璃面板')
 ck(_hkl.count('android:minWidth="54dp"') >= 3, 'GLASS 海阔顶栏胶囊收至 54dp + 标题弹性宽（编辑钮不被裁）')
 
+print('\n== 阶段BULLET 子弹头格子 + 底部上弹壳 ==')
+_umd = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/UnifiedManageDialog.java')
+_umdl = rd('app/src/main/res/layout/dialog_unified_manage.xml')
+_bcl = rd('app/src/main/res/drawable/selector_bullet_cell_left.xml')
+_bcr = rd('app/src/main/res/drawable/selector_bullet_cell_right.xml')
+_brg = rd('app/src/main/res/drawable/selector_bullet_ring.xml')
+_bcell = rd('app/src/main/res/layout/adapter_bullet_cell.xml')
+ck('Gravity.BOTTOM' in _umd and '2f / 3f' in _umd, 'BULLET 统一卡壳底部上弹：全宽 + 屏高 2/3 + 贴底')
+ck('shape_dialog_glass_white_sheet' in _umdl, 'BULLET 壳面板走顶部圆角主题面板')
+ck('colorSecondaryContainer' in _bcl and 'colorSecondaryContainer' in _bcr and 'state_selected' in _brg, 'BULLET 子弹头格对 + 圆环资源就位（主题 attr）')
+ck('duplicateParentState' in _bcell and '@+id/capIcon' in _bcell and '@+id/edgeIcon1' in _bcell, 'BULLET 共用格子布局：cap 区 + 圆环跟随父状态 + 竖边图标位')
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 格子圆头内的选中圆环：未选 = 描边空心环，已选（state_selected，跟随父容器状态）= 主题色环 + 实心点。 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <layer-list>
+            <item>
+                <shape android:shape="oval">
+                    <size
+                        android:width="18dp"
+                        android:height="18dp" />
+                    <stroke
+                        android:width="2dp"
+                        android:color="?attr/colorPrimary" />
+                </shape>
+            </item>
+            <item
+                android:bottom="5dp"
+                android:left="5dp"
+                android:right="5dp"
+                android:top="5dp">
+                <shape android:shape="oval">
+                    <solid android:color="?attr/colorPrimary" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="oval">
+                    <size
+                        android:width="18dp"
+                        android:height="18dp" />
+                    <stroke
+                        android:width="2dp"
+                        android:color="?attr/colorOutline" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

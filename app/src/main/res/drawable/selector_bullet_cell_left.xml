@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 子弹头格子（左列）：左端半圆（圆头）、右端近平；一对左右格合起来是中间断开的全胶囊。
+     配色全走主题 attr：默认浅容器底+细描边，当前项（activated）次级容器底，按下高容器底。 -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item>
+        <selector>
+            <item android:state_pressed="true">
+                <shape android:shape="rectangle">
+                    <corners
+                        android:bottomLeftRadius="24dp"
+                        android:bottomRightRadius="4dp"
+                        android:topLeftRadius="24dp"
+                        android:topRightRadius="4dp" />
+                    <solid android:color="?attr/colorSurfaceContainerHigh" />
+                </shape>
+            </item>
+            <item android:state_activated="true">
+                <shape android:shape="rectangle">
+                    <corners
+                        android:bottomLeftRadius="24dp"
+                        android:bottomRightRadius="4dp"
+                        android:topLeftRadius="24dp"
+                        android:topRightRadius="4dp" />
+                    <solid android:color="?attr/colorSecondaryContainer" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="?attr/colorOutlineVariant" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners
+                        android:bottomLeftRadius="24dp"
+                        android:bottomRightRadius="4dp"
+                        android:topLeftRadius="24dp"
+                        android:topRightRadius="4dp" />
+                    <solid android:color="?attr/colorSurfaceContainerLow" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="?attr/colorOutlineVariant" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

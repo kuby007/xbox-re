@@ -153,10 +153,11 @@ public final class UnifiedManageDialog extends BaseAlertDialog {
         if (dialog == null || dialog.getWindow() == null) return;
         Window window = dialog.getWindow();
         WindowManager.LayoutParams params = window.getAttributes();
-        boolean land = ResUtil.isLand(requireContext());
-        params.width = (int) (ResUtil.getScreenWidth(requireContext()) * 0.96f);
-        params.height = (int) (ResUtil.getScreenHeight(requireContext()) * (land ? 0.96f : 0.90f));
-        params.gravity = Gravity.CENTER;
+        // 底部上弹片：全宽、屏高 2/3、贴底（用户定版形态，取代原居中大卡）。
+        params.width = ResUtil.getScreenWidth(requireContext());
+        params.height = (int) (ResUtil.getScreenHeight(requireContext()) * 2f / 3f);
+        params.gravity = Gravity.BOTTOM;
+        params.windowAnimations = R.style.UmSheetAnimation;
         window.setBackgroundDrawable(new ColorDrawable(ContextCompat.getColor(requireContext(), R.color.transparent)));
         window.getDecorView().setPadding(0, 0, 0, 0);
         window.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
