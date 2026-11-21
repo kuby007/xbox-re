@@ -186,7 +186,7 @@ public final class InterfaceManageCardFragment extends Fragment {
         keepAdapter.setItems(zoneList(true));
         bacAdapter.setItems(zoneList(false));
         InterfaceRegistry.Entry focus = focusEntry();
-        binding.summary.setText(focus == null ? getString(R.string.um_empty) : focus.url);
+        binding.summary.setText(focus == null ? getString(R.string.um_empty) : LocalizeEngine.displayUrl(focus.url));
         for (int i = 0; i < catChips.size(); i++) applyChip(catChips.get(i), CATS[i].equals(cat));
         if (focusUrl != null) {
             UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());

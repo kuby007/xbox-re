@@ -257,7 +257,12 @@ public class Config {
         if (!TextUtils.isEmpty(getName())) return getName();
         String url = getUrl();
         if (TextUtils.isEmpty(url)) return "";
-        if (!url.startsWith("http://") && !url.startsWith("https://")) return url;
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            // 本地接口命名口径（与接口管理一致）：脚本订阅源显示文件夹名，
+            // 直接选的 json 文件显示文件名（去扩展名）；解析不出才原样返回。
+            String local = localDisplayName(url);
+            return local != null ? local : url;
+        }
         try {
             Uri uri = Uri.parse(url);
             String segment = uri.getLastPathSegment();
@@ -271,6 +276,28 @@ public class Config {
         } catch (Exception ignored) {
         }
         return url;
+    }
+
+    /** 本地地址的显示名：脚本订阅源（脚本扫描.json）取所在文件夹名，其余本地文件取文件名去扩展名；解析不出返回 null。 */
+    private static String localDisplayName(String url) {
+        try {
+            String path = url.replace('\\', '/');
+            while (path.endsWith("/")) path = path.substring(0, path.length() - 1);
+            int slash = path.lastIndexOf('/');
+            String file = slash >= 0 ? path.substring(slash + 1) : path;
+            if (file.isEmpty()) return null;
+            if ("脚本扫描.json".equals(Uri.decode(file))) {
+                String parent = slash >= 0 ? path.substring(0, slash) : "";
+                int pSlash = parent.lastIndexOf('/');
+                String folder = pSlash >= 0 ? parent.substring(pSlash + 1) : parent;
+                return folder.isEmpty() ? null : Uri.decode(folder);
+            }
+            int dot = file.lastIndexOf('.');
+            String stem = dot > 0 ? file.substring(0, dot) : file;
+            return stem.isEmpty() ? null : Uri.decode(stem);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     public Config insert() {

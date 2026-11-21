@@ -532,7 +532,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
     /** 地址行显示管理接口地址；本地化钮仅在线接口出现：未本地化 = 本地化，已本地化 = 切换本地化。 */
     private void renderDetail() {
-        binding.urlText.setText(focus == null ? "" : focus.url);
+        binding.urlText.setText(focus == null ? "" : LocalizeEngine.displayUrl(focus.url));
         if (focus == null || LocalizeEngine.isLocalUrl(focus.url)) {
             binding.localizeBtn.setVisibility(View.GONE);
             return;

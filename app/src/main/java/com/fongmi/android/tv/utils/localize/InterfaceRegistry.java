@@ -1,13 +1,16 @@
 package com.fongmi.android.tv.utils.localize;
 
+import android.net.Uri;
 import android.text.TextUtils;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.utils.LocalScriptSource;
 import com.google.gson.reflect.TypeToken;
 
+import java.io.File;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -162,6 +165,15 @@ public final class InterfaceRegistry {
         Iterator<Entry> it = cache.iterator();
         while (it.hasNext()) {
             Entry e = it.next();
+            // 名称修复：历史条目的名称是原始地址本身（旧版显示名对本地地址原样返回）时，
+            // 按本地命名口径重算——脚本订阅源用文件夹名，直接选的 json 用文件名去扩展名。
+            if (isRawAddressName(e)) {
+                String fixed = nameForUrl(e.url);
+                if (!TextUtils.isEmpty(fixed) && !fixed.equals(e.name)) {
+                    e.name = fixed;
+                    changed = true;
+                }
+            }
             if (urls.contains(e.url)) {
                 if (!e.reg) {
                     e.reg = true;
@@ -176,6 +188,26 @@ public final class InterfaceRegistry {
             }
         }
         if (changed) save();
+    }
+
+    /** 条目名称是否还是原始地址本身（未命名/旧版原样登记）。 */
+    private static boolean isRawAddressName(Entry e) {
+        return TextUtils.isEmpty(e.name) || e.name.equals(e.url) || e.name.startsWith("file:") || e.name.startsWith("/");
+    }
+
+    /** 按地址推导显示名（本地命名口径）：脚本订阅源取文件夹名，本地文件取文件名去扩展名；远程或推导不出返回空。 */
+    static String nameForUrl(String url) {
+        if (TextUtils.isEmpty(url)) return "";
+        if (LocalScriptSource.isStoreUrl(url)) {
+            String dir = LocalScriptSource.dirOfUrl(url);
+            if (!TextUtils.isEmpty(dir)) return new File(dir).getName();
+        }
+        if (!LocalizeEngine.isLocalUrl(url)) return "";
+        File file = LocalizeEngine.localFile(url);
+        String name = file == null ? "" : file.getName();
+        int dot = name.lastIndexOf('.');
+        if (dot > 0) name = name.substring(0, dot);
+        return name.isEmpty() ? "" : Uri.decode(name);
     }
 
     private static void save() {

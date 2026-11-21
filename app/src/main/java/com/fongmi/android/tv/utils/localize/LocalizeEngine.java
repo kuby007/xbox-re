@@ -336,8 +336,33 @@ public final class LocalizeEngine {
         // file: 形式一律走 app 的 Path.local 解析：configUrl/文件选择器存的是相对存储根的
         // file:/本地包/... 形式，Uri.getPath()+new File 会得到不存在的 /本地包/... ——
         // 脚本扫描.json 在站点管理加载失败正是这个根因。Path.local 会按存储根锚定。
-        if (url.startsWith("file:")) return Path.local(url);
+        if (url.startsWith("file:")) {
+            File file = Path.local(url);
+            if (file.exists()) return file;
+            // 兜底 file://Download/... 混合形式（scheme 后直接跟相对路径，Path.local 锚定落空）：
+            // 剥 scheme 与前导斜杠后按存储根重新锚定。
+            String rel = url.substring(5).replaceFirst("^/+", "");
+            if (!rel.isEmpty()) {
+                File anchored = new File(Path.root(), rel);
+                if (anchored.exists()) return anchored;
+            }
+            return file;
+        }
         return url.startsWith("/") ? new File(url) : null;
+    }
+
+    /**
+     * 本地接口的规范显示路径：与脚本接口同一口径——存储根内的文件显示为
+     * file:/相对路径（configUrl/文件选择器的规范形式），根外文件显示绝对路径，
+     * 远程地址原样。仅显示层使用，注册地址与取数解析（localFile）各自独立。
+     */
+    public static String displayUrl(String url) {
+        if (!isLocalUrl(url)) return url;
+        File file = localFile(url);
+        if (file == null) return url;
+        String abs = file.getAbsolutePath();
+        String rel = abs.replace(Path.rootPath(), "");
+        return rel.equals(abs) ? abs : "file:/" + rel;
     }
 
     private JSONObject effective(InterfaceParser.Frag frag, InterfaceWorkState state) {
