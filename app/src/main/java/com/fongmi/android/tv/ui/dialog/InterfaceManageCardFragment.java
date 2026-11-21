@@ -154,9 +154,10 @@ public final class InterfaceManageCardFragment extends Fragment {
             case "local":
                 return isLocal(e);
             case "vod":
-                return !isScript(e) && !isCat(e);
+                // 影视源口径 = 在线影视接口：本地接口（本地包/本地文件）只归「本地源」，不进影视源
+                return !isLocal(e) && !isScript(e) && !isCat(e);
             case "cat":
-                return isCat(e);
+                return !isLocal(e) && isCat(e);
             default:
                 return true;
         }
@@ -406,12 +407,12 @@ public final class InterfaceManageCardFragment extends Fragment {
 
     // ---------------------------------------------------------------- 条目菜单
 
+    /** 单击只做选择并同步地址行；菜单走长按（菜单里已有复制地址，不再占用长按）。 */
     private void onItemClick(InterfaceRegistry.Entry e) {
         focusUrl = e.url;
         Set<String> sel = e.reg ? keepSel : bacSel;
         if (!sel.remove(e.url)) sel.add(e.url);
         render();
-        showEntryMenu(e);
     }
 
     private void showEntryMenu(InterfaceRegistry.Entry e) {
@@ -423,8 +424,9 @@ public final class InterfaceManageCardFragment extends Fragment {
             actions.add(() -> {
                 if (shell == null) return;
                 shell.setFocusUrl(e.url);
+                // 脚本类接口：落站点管理卡的同时给脚本卡也写好文件夹定位，两卡同时就位
                 if (isScript(e)) shell.setScriptFocusDir(LocalScriptSource.dirOfUrl(e.url));
-                shell.switchTo(isScript(e) ? UnifiedManageDialog.CARD_SCRIPT : UnifiedManageDialog.CARD_LOCALIZE);
+                shell.switchTo(UnifiedManageDialog.CARD_LOCALIZE);
             });
         }
         if (!e.url.equals(VodConfig.getUrl())) {
@@ -610,7 +612,9 @@ public final class InterfaceManageCardFragment extends Fragment {
             holder.binding.getRoot().setSelected((keep ? keepSel : bacSel).contains(e.url));
             holder.binding.getRoot().setOnClickListener(v -> onItemClick(e));
             holder.binding.getRoot().setOnLongClickListener(v -> {
-                copy(e.url);
+                focusUrl = e.url;
+                render();
+                showEntryMenu(e);
                 return true;
             });
         }

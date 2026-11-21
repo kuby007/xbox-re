@@ -124,9 +124,12 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
     protected void initView() {
         Map<String, LocalizeEngine.PackageInfo> packages = LocalizeEngine.scanPackages();
         for (InterfaceRegistry.Entry entry : InterfaceRegistry.load()) {
+            // 批量只收远程接口：本地接口（本地包/本地文件/脚本文件夹）不进列表；
+            // 远程接口已本地化的保留在列表里（状态标已本地化），用户可勾选重跑更新
+            if (LocalizeEngine.isLocalUrl(entry.url)) continue;
             Row row = new Row();
             row.entry = entry;
-            boolean localized = packages.containsKey(entry.url) || LocalizeEngine.isLocalUrl(entry.url);
+            boolean localized = packages.containsKey(entry.url);
             row.status = localized ? LOCALIZED : WAIT;
             row.checked = entry.reg && !localized;
             rows.add(row);
@@ -156,10 +159,6 @@ public final class InterfaceBatchDialog extends BaseAlertDialog {
     }
 
     private void start() {
-        for (Row row : rows) if (LocalizeEngine.isLocalUrl(row.entry.url)) {
-            row.checked = false;
-            row.status = LOCALIZED;
-        }
         totalCount = 0;
         for (Row row : rows) if (row.checked) totalCount++;
         if (totalCount == 0) return;

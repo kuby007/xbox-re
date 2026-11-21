@@ -685,6 +685,11 @@ _dsm = rd('app/src/main/res/layout/dialog_script_manage.xml')
 _dic1 = rd('app/src/main/res/layout/dialog_interface_card.xml')
 ck('shape_shell_proxy_dialog' not in _dsm and 'shape_shell_proxy_dialog' not in _dic1, 'S-1 卡片根不再重复套壳背景/内距（宿主统一提供）')
 ck('@+id/close' in _dsm and 'binding.close' in _smf, 'S-5 脚本卡标题行有关闭钮（同刷新钮样式）')
+_bd = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceBatchDialog.java')
+ck('isLocalUrl(entry.url)) continue' in _bd, 'S-3 批量本地化排除非远程接口（远程已本地化保留可更新）')
+ck(_umr2.count('showEntryMenu') == 2 and 'setOnLongClickListener' in _umr2, 'S-2 卡1 长按弹菜单、单击只选择')
+ck('!isLocal(e) && !isScript(e) && !isCat(e)' in _umr2, 'S-2 影视源只收在线接口（本地接口只归本地源）')
+ck('switchTo(UnifiedManageDialog.CARD_LOCALIZE)' in _umr2, 'S-6 脚本类站点管理落卡3 且脚本卡同步定位')
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
