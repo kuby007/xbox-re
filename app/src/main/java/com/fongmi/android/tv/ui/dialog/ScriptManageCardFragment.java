@@ -1211,7 +1211,7 @@ public final class ScriptManageCardFragment extends Fragment {
             b.getRoot().setActivated(key.equals(focusKey));
             b.cap.setVisibility(View.VISIBLE);
             b.name.setVisibility(View.VISIBLE);
-            b.name.setGravity(right ? Gravity.CENTER : Gravity.START);
+            b.name.setGravity(right ? Gravity.END : Gravity.START);
             b.name.setText(item.optString("name"));
             b.edgeIcon1.setImageResource(R.drawable.ic_git_cloud_edit);
             b.edgeIcon1.setVisibility(LocalScriptSource.isEditable(item) ? View.VISIBLE : View.GONE);

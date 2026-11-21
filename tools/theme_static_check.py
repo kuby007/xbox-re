@@ -914,6 +914,14 @@ ck(_hd3.count('app:tint="@color/dialog_outlined_button_text"') >= 2,
 _sa4 = rd("app/src/main/res/drawable/selector_bullet_cell_left.xml")
 ck("#" not in _sa4 and "#" not in _f15, "P-16 子弹头格子（半/全胶囊）颜色必须全走主题 attr")
 
+# P-17（格子文字对齐全统一，用户 2026-11-22 令）：所有子弹头格子左列靠左、右列靠右（含三卡）
+for _f17, _tag17 in (("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java", "卡1"),
+                     ("app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java", "卡2"),
+                     ("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java", "卡3")):
+    _s17 = rd(_f17)
+    ck("right ? Gravity.END : Gravity.START" in _s17, f"P-17 {_tag17} 格子文字未统一左列靠左/右列靠右")
+    ck("right ? Gravity.CENTER : Gravity.START" not in _s17, f"P-17 {_tag17} 格子右列不得再居中")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

@@ -1174,7 +1174,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             b.getRoot().setBackgroundResource(right ? R.drawable.selector_bullet_cell_right : R.drawable.selector_bullet_cell_left);
             b.cap.setVisibility(View.VISIBLE);
             b.name.setVisibility(View.VISIBLE);
-            b.name.setGravity(right ? Gravity.CENTER : Gravity.START);
+            b.name.setGravity(right ? Gravity.END : Gravity.START);
             b.name.setText(frag.label.endsWith(suffix) ? frag.label : frag.label + " " + suffix);
             Set<String> sel = work ? selWork : selRec;
             b.getRoot().setSelected(sel.contains(frag.id));
