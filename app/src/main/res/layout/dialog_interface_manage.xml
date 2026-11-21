@@ -11,7 +11,7 @@
     android:paddingEnd="16dp"
     android:paddingBottom="10dp">
 
-    <!-- 第 1 行：标题 + 本地化路径 + 添加（+ 图标用 App 现成资源） -->
+    <!-- 第 1 行：标题「本地化」 + 本地化路径 + 批量本地 -->
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -24,7 +24,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:singleLine="true"
-            android:text="@string/iface_manage"
+            android:text="@string/um_tab_localize"
             android:textColor="@color/dialog_outlined_button_text"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -41,6 +41,44 @@
             android:text="@string/iface_path"
             android:textColor="@color/dialog_text_button" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/batchBtn"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:minWidth="0dp"
+            android:minHeight="36dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/iface_batch"
+            android:textColor="@color/dialog_text_button" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <!-- 第 2 行：已本地化的接口（点名切换焦点） -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/localList"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+
+    </HorizontalScrollView>
+
+    <!-- 第 3 行：+URL（添加接口） + 候选队列（接口管理卡加入本地 + 手动添加） -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/addBtn"
             android:layout_width="36dp"
@@ -51,23 +89,6 @@
             android:src="@drawable/ic_action_plus"
             app:tint="@color/dialog_text_button" />
 
-    </androidx.appcompat.widget.LinearLayoutCompat>
-
-    <!-- 第 2 行：上线层 -->
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <com.google.android.material.textview.MaterialTextView
-            android:layout_width="34dp"
-            android:layout_height="wrap_content"
-            android:text="@string/iface_online"
-            android:textColor="@color/sync_device_subtext"
-            android:textSize="11sp" />
-
         <HorizontalScrollView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -76,7 +97,7 @@
             android:scrollbars="none">
 
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:id="@+id/onlineList"
+                android:id="@+id/candList"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal" />
@@ -85,39 +106,7 @@
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
-    <!-- 第 3 行：下线层 -->
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <com.google.android.material.textview.MaterialTextView
-            android:layout_width="34dp"
-            android:layout_height="wrap_content"
-            android:text="@string/iface_offline"
-            android:textColor="@color/sync_device_subtext"
-            android:textSize="11sp" />
-
-        <HorizontalScrollView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:overScrollMode="never"
-            android:scrollbars="none">
-
-            <androidx.appcompat.widget.LinearLayoutCompat
-                android:id="@+id/offlineList"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal" />
-
-        </HorizontalScrollView>
-
-    </androidx.appcompat.widget.LinearLayoutCompat>
-
-    <!-- 第 4 行：详情（本地化/本地路径按钮 + 远程地址，单击复制） -->
+    <!-- 第 4 行：详情（本地化/本地路径按钮 + 地址：已本地化显示本地地址、未本地化显示远程地址，单击复制） -->
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -343,32 +332,5 @@
             tools:visibility="visible" />
 
     </FrameLayout>
-
-    <!-- 底部：批量本地化（整行；取消/确定已由统一管理卡的切换行取代） -->
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/batchBtn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:minWidth="0dp"
-            android:minHeight="40dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:text="@string/iface_batch"
-            app:insetBottom="0dp"
-            app:insetTop="0dp"
-            android:textColor="@color/dialog_outlined_button_text"
-            app:backgroundTint="@color/dialog_outlined_button_bg"
-            app:strokeColor="@color/dialog_outlined_button_stroke" />
-
-    </androidx.appcompat.widget.LinearLayoutCompat>
 
 </androidx.appcompat.widget.LinearLayoutCompat>

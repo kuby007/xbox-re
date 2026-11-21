@@ -51,10 +51,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 本地化管理卡（统一管理卡的卡2）：原 InterfaceManageDialog 的内容整体搬入——
- * 接口分上线 / 下线两层（长按切换），点名加载为焦点接口；下方按 spider/sites/lives
- * 解析结果管理工作区与回收站，操作即时落盘，本地化以编辑结果为准。
- * 窗口与关闭收尾由 UnifiedManageDialog 宿主负责（名册层将在 UM-2 迁往接口管理卡）。
+ * 本地化卡（统一管理卡的卡2）：行1 标题 + 本地化路径 + 批量本地；行2 已本地化
+ * 接口、行3 +URL 与候选队列（接口管理卡「加入本地」送来 + 手动添加），点名切换
+ * 焦点接口；行4 地址（已本地化显示本地地址，未本地化显示远程地址）；下方按
+ * spider/sites/lives 解析结果管理工作区与回收站，本地化以编辑结果为准。
+ * 名册显隐已由接口管理卡接管，本卡不再有上线/下线层。在线接口的工作状态只存
+ * 会话内存（InterfaceWorkState 口径），本地数据仍落盘。
  */
 public final class InterfaceLocalizeCardFragment extends Fragment {
 
@@ -62,6 +64,9 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     private final List<InterfaceRegistry.Entry> entries = new ArrayList<>();
     private final Map<String, InterfaceParser.Parsed> parsedCache = new HashMap<>();
     private InterfaceRegistry.Entry focus;
+    /** 候选队列（接口地址）：宿主队列 + 本会话手动添加，点名即焦点。 */
+    private final List<String> candUrls = new ArrayList<>();
+    private Set<String> beforeAddUrls;
     private InterfaceParser.Parsed parsed;
     private InterfaceWorkState workState;
     private final List<String> workIds = new ArrayList<>();
@@ -115,16 +120,64 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         });
         entries.addAll(InterfaceRegistry.load());
         packages = LocalizeEngine.scanPackages();
-        if (!entries.isEmpty()) setFocus(entries.get(0));
+        seedCandidates();
+        InterfaceRegistry.Entry first = firstCandidate();
+        if (first == null && !entries.isEmpty()) first = entries.get(0);
+        if (first != null) setFocus(first);
         else renderAll();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (hidden || binding == null) return;
+        // 从接口管理卡切回来：合并新攒的队列并刷新两行候选
+        entries.clear();
+        entries.addAll(InterfaceRegistry.load());
+        packages = LocalizeEngine.scanPackages();
+        seedCandidates();
+        renderHeads();
+        renderDetail();
+    }
+
+    /** 候选 = 宿主本地化队列（接口管理卡加入本地）+ 本会话 +URL 新增的接口。 */
+    private void seedCandidates() {
+        UnifiedManageDialog shell = UnifiedManageDialog.find(requireActivity());
+        if (shell != null) for (String url : shell.localizeQueue())
+            if (!candUrls.contains(url)) candUrls.add(url);
+    }
+
+    private InterfaceRegistry.Entry entryOf(String url) {
+        for (InterfaceRegistry.Entry e : entries) if (e.url.equals(url)) return e;
+        return null;
+    }
+
+    private InterfaceRegistry.Entry firstCandidate() {
+        for (String url : candUrls) {
+            InterfaceRegistry.Entry e = entryOf(url);
+            if (e != null) return e;
+        }
+        return null;
+    }
+
+    private boolean isLocalizedEntry(InterfaceRegistry.Entry e) {
+        return packages.containsKey(e.url) || LocalizeEngine.isLocalUrl(e.url);
     }
 
     private void initEvent() {
         binding.pathBtn.setOnClickListener(v -> showPath());
-        binding.addBtn.setOnClickListener(v -> InterfaceAddDialog.show(requireActivity(), this::reloadEntries));
+        binding.addBtn.setOnClickListener(v -> {
+            beforeAddUrls = new LinkedHashSet<>();
+            for (InterfaceRegistry.Entry e : entries) beforeAddUrls.add(e.url);
+            InterfaceAddDialog.show(requireActivity(), this::onAfterAdd);
+        });
         binding.detailBtn.setOnClickListener(v -> onDetailAction());
         binding.urlText.setOnClickListener(v -> {
-            if (focus != null) copy(focus.url, R.string.iface_copy_url);
+            if (focus == null) return;
+            // 复制的就是地址行当前显示的内容（本地地址或远程地址）
+            LocalizeEngine.PackageInfo info = packages.get(focus.url);
+            if (info != null && info.jsonFile != null) copy(info.jsonFile.getAbsolutePath(), R.string.iface_copy_path);
+            else copy(focus.url, R.string.iface_copy_url);
         });
         binding.zoneWork.setOnClickListener(v -> {
             zoneWork = true;
@@ -145,6 +198,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         binding.swap.setOnClickListener(v -> swap());
         binding.batchBtn.setOnClickListener(v -> InterfaceBatchDialog.show(requireActivity(), () -> {
             packages = LocalizeEngine.scanPackages();
+            renderHeads();
             renderDetail();
         }));
     }
@@ -157,6 +211,22 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         packages = LocalizeEngine.scanPackages();
         if (focus == null && !entries.isEmpty()) setFocus(entries.get(0));
         else renderAll();
+    }
+
+    /** +URL 添加完成：把本次新增的接口并入候选队列并切为焦点。 */
+    private void onAfterAdd() {
+        reloadEntries();
+        if (beforeAddUrls == null) return;
+        InterfaceRegistry.Entry added = null;
+        for (InterfaceRegistry.Entry e : entries) {
+            if (!beforeAddUrls.contains(e.url)) {
+                if (!candUrls.contains(e.url)) candUrls.add(e.url);
+                if (added == null) added = e;
+            }
+        }
+        beforeAddUrls = null;
+        renderHeads();
+        if (added != null) setFocus(added);
     }
 
     private void setFocus(InterfaceRegistry.Entry entry) {
@@ -224,31 +294,30 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     // ---------------------------------------------------------------- 渲染
 
     private void renderAll() {
-        renderLayers();
+        renderHeads();
         renderDetail();
         renderCats();
         renderZones();
         renderGrid();
     }
 
-    private void renderLayers() {
-        binding.onlineList.removeAllViews();
-        binding.offlineList.removeAllViews();
+    /** 行2 已本地化接口 + 行3 候选队列：点名切换焦点（显隐在接口管理卡）。 */
+    private void renderHeads() {
+        binding.localList.removeAllViews();
+        binding.candList.removeAllViews();
         for (InterfaceRegistry.Entry entry : entries) {
+            if (!isLocalizedEntry(entry)) continue;
             MaterialButton chip = makeChip(entry.name, entry == focus, false);
             chip.setOnClickListener(v -> setFocus(entry));
-            chip.setOnLongClickListener(v -> {
-                toggleOnline(entry);
-                return true;
-            });
-            (entry.reg ? binding.onlineList : binding.offlineList).addView(chip);
+            binding.localList.addView(chip);
         }
-    }
-
-    private void toggleOnline(InterfaceRegistry.Entry entry) {
-        InterfaceRegistry.setOnline(entry, !entry.reg);
-        Notify.show(entry.name + " " + getString(entry.reg ? R.string.iface_online_done : R.string.iface_offline_done));
-        renderLayers();
+        for (String url : candUrls) {
+            InterfaceRegistry.Entry entry = entryOf(url);
+            if (entry == null || isLocalizedEntry(entry)) continue;
+            MaterialButton chip = makeChip(entry.name, entry == focus, false);
+            chip.setOnClickListener(v -> setFocus(entry));
+            binding.candList.addView(chip);
+        }
     }
 
     private void renderDetail() {
@@ -260,7 +329,8 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         LocalizeEngine.PackageInfo info = packages.get(focus.url);
         boolean local = LocalizeEngine.isLocalUrl(focus.url);
         binding.detailBtn.setText(info != null || local ? R.string.iface_localized_path : R.string.iface_localize);
-        binding.urlText.setText(focus.url);
+        // 地址行：已本地化显示本地地址，未本地化显示远程地址
+        binding.urlText.setText(info != null && info.jsonFile != null ? info.jsonFile.getAbsolutePath() : focus.url);
     }
 
     private void onDetailAction() {
@@ -415,6 +485,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             post(() -> {
                 if (progress.isShowing()) progress.dismiss();
                 packages = LocalizeEngine.scanPackages();
+                renderHeads();
                 renderDetail();
                 Notify.show(result.message);
             });
