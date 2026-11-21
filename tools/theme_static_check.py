@@ -695,7 +695,7 @@ ck('isLocalUrl(url)' in _ip and 'LocalizeFiles.read(file)' in _ip, 'FIX-LOCAL �
 ck('Path.local(url)' in _le, 'FIX-LOCAL2 localFile 的 file: 形式走 Path.local 锚定存储根（根相对 file:/本地包/... 不再解析成不存在的路径）')
 _cfgj = rd('app/src/main/java/com/fongmi/android/tv/bean/Config.java')
 _regj = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/InterfaceRegistry.java')
-ck('displayUrl' in _le and 'replaceFirst("^/+"' in _le, 'FIX-LOCAL3 localFile 混合形式 file://相对路径 兜底锚定 + displayUrl 规范显示路径（与 configUrl 同构造）')
+ck('displayUrl' in _le and 'replaceFirst("^/+"' in _le and 'return file.getAbsolutePath();' in _le, 'FIX-LOCAL3 localFile 混合形式 file://相对路径 兜底锚定 + displayUrl 显示裸绝对路径')
 ck('localDisplayName' in _cfgj and '脚本扫描.json' in _cfgj, 'FIX-NAME Config 显示名本地口径：脚本订阅源=文件夹名、json 文件=文件名去扩展名')
 ck('nameForUrl' in _regj and 'isRawAddressName' in _regj, 'FIX-NAME2 名册对账时修复原始地址名条目')
 ck('LocalizeEngine.displayUrl(focus.url)' in _umf and 'LocalizeEngine.displayUrl(focus.url)' in _umr2, 'FIX-LOCAL4 卡1/卡3 地址行显示规范路径')

@@ -352,17 +352,14 @@ public final class LocalizeEngine {
     }
 
     /**
-     * 本地接口的规范显示路径：与脚本接口同一口径——存储根内的文件显示为
-     * file:/相对路径（configUrl/文件选择器的规范形式），根外文件显示绝对路径，
-     * 远程地址原样。仅显示层使用，注册地址与取数解析（localFile）各自独立。
+     * 本地接口的显示路径：统一显示解析后的裸绝对路径（如 /storage/emulated/0/本地包/脚本扫描.json，
+     * 与脚本管理卡的路径行同口径），远程地址原样。仅显示层使用，注册地址与取数解析（localFile）各自独立。
      */
     public static String displayUrl(String url) {
         if (!isLocalUrl(url)) return url;
         File file = localFile(url);
         if (file == null) return url;
-        String abs = file.getAbsolutePath();
-        String rel = abs.replace(Path.rootPath(), "");
-        return rel.equals(abs) ? abs : "file:/" + rel;
+        return file.getAbsolutePath();
     }
 
     private JSONObject effective(InterfaceParser.Frag frag, InterfaceWorkState state) {
