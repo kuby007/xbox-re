@@ -608,7 +608,7 @@ _i10d = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeC
 _i10b = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceBatchDialog.java')
 ck('isLocalUrl' in _le and 'isLocalUrl' in _i10d and 'isLocalUrl' in _i10b, 'IM-10 本地接口（file:/绝对路径）不参与本地化')
 ck('layout_margin' not in _i10i and 'ItemDecoration' in _i10d, 'IM-10 格子间距走 Decoration（照脚本管理口径，格子不带 margin）')
-ck(_i10l.count('app:insetTop="0dp"') >= 1, 'IM-10 对话框按钮 insets 归零（文字垂直居中、防截断）')
+ck(_i10l.count('android:insetTop="0dp"') >= 1, 'IM-10 对话框按钮 insets 归零（文字垂直居中、防截断；须 android: 命名空间）')
 _ls = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeSetting.java')
 ck('本地包' in _ls and 'MODE_OVERWRITE' in _ls, 'IM-2 保存路径默认值与覆盖刷新模式在位')
 ck('snapshotAllSources' in rd('quickjs/src/main/java/com/fongmi/quickjs/utils/Module.java'), 'IM-3 legacy quickjs Module 有源码快照接口')
@@ -637,6 +637,8 @@ _le2 = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeEngine
 ck('sites_bac' in _ip and 'lives_bac' in _ip and 'frag.bac' in _le2, 'LB 解析器识别 sites_bac/lives_bac 且引擎工作区排除黑名单')
 ck('sites_bac' in _le2 and 'lives_bac' in _le2 and 'bacEntry' in _le2 and 'isPackageFile' in _le2, 'LB 产物保留黑名单（原文+相对引用展开），且能识别本地化产物文件')
 ck('rewritePackageInPlace' in _umf and 'iface_reloaded' in _umf, 'LB 本地包工作区变更即时写回包内 JSON，关卡时在用则重载')
+_bad_inset = [p for p in _glob.glob(os.path.join(root, 'app/src/**/layout/*.xml'), recursive=True) if 'app:insetTop' in rd(os.path.relpath(p, root)) or 'app:insetBottom' in rd(os.path.relpath(p, root))]
+ck(not _bad_inset, 'FIX 布局禁止 app:insetTop/insetBottom（MaterialButton 只认 android: 命名空间，app: 会 AAPT 链接失败）')
 _um = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/UnifiedManageDialog.java')
 ck(os.path.exists(os.path.join(root, 'app/src/main/java/com/fongmi/android/tv/ui/dialog/UnifiedManageDialog.java')), 'UM-1 统一管理卡宿主在位')
 ck('ScriptManageCardFragment' in _um and 'InterfaceLocalizeCardFragment' in _um and 'commitOnClose' in _um, 'UM-1 宿主挂载两卡且关闭时统一收尾')

@@ -126,9 +126,9 @@
             android:paddingBottom="0dp"
             android:text="@string/iface_localize"
             android:textColor="@color/dialog_outlined_button_text"
+            android:insetBottom="0dp"
+            android:insetTop="0dp"
             app:backgroundTint="@color/dialog_outlined_button_bg"
-            app:insetBottom="0dp"
-            app:insetTop="0dp"
             app:strokeColor="@color/dialog_outlined_button_stroke" />
 
         <com.google.android.material.textview.MaterialTextView
