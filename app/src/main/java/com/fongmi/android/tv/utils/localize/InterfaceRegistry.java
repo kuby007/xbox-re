@@ -167,7 +167,8 @@ public final class InterfaceRegistry {
             Entry e = it.next();
             // 名称修复：历史条目的名称是原始地址本身（旧版显示名对本地地址原样返回）时，
             // 按本地命名口径重算——脚本订阅源用文件夹名，直接选的 json 用文件名去扩展名。
-            if (isRawAddressName(e)) {
+            // 本地化包条目名称没带 |本 后缀的（存量包）同样重算补齐，与在线原接口防重名。
+            if (isRawAddressName(e) || (LocalizeEngine.isPackageFile(e.url) && !e.name.endsWith(LocalizeEngine.LOCAL_SUFFIX))) {
                 String fixed = nameForUrl(e.url);
                 if (!TextUtils.isEmpty(fixed) && !fixed.equals(e.name)) {
                     e.name = fixed;
@@ -207,7 +208,12 @@ public final class InterfaceRegistry {
         String name = file == null ? "" : file.getName();
         int dot = name.lastIndexOf('.');
         if (dot > 0) name = name.substring(0, dot);
-        return name.isEmpty() ? "" : Uri.decode(name);
+        if (name.isEmpty()) return "";
+        name = Uri.decode(name);
+        // 本地化包与在线原接口防重名：包的显示名一律带 |本 后缀（用户定版）。
+        // 新包的 JSON 文件名已自带（{名称}|本.json）；存量包文件名没带时在名册显示层补齐，文件不动。
+        if (LocalizeEngine.isPackageFile(url) && !name.endsWith(LocalizeEngine.LOCAL_SUFFIX)) name += LocalizeEngine.LOCAL_SUFFIX;
+        return name;
     }
 
     private static void save() {

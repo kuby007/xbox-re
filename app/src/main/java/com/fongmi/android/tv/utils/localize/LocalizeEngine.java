@@ -185,6 +185,15 @@ public final class LocalizeEngine {
         return !TextUtils.isEmpty(url) && (url.startsWith("file:") || url.startsWith("/"));
     }
 
+    /** 本地化包的防重名后缀（用户定版）：在线原接口 {名称}，本地包 {名称}|本。 */
+    public static final String LOCAL_SUFFIX = "|本";
+
+    /** 本地化包的显示名：原名 + |本（已带后缀不重复加）。 */
+    public static String localName(String name) {
+        String base = name == null ? "" : name.trim();
+        return base.endsWith(LOCAL_SUFFIX) ? base : base + LOCAL_SUFFIX;
+    }
+
     /**
      * 加载管线收口规范化：本地文件地址一律换成 file:// + 绝对路径——这是 UrlUtil.convert
      * 唯一认得并能转成本机服务地址的形态。登记侧存量形态（裸路径、file:/ 单斜杠）不改存储，
@@ -282,7 +291,9 @@ public final class LocalizeEngine {
             if (bacSites.length() > 0) product.put("sites_bac", bacSites); else product.remove("sites_bac");
             if (bacLives.length() > 0) product.put("lives_bac", bacLives); else product.remove("lives_bac");
 
-            String jsonName = baseName + ".json";
+            // 防重名（用户定版）：包内 JSON 名为 {名称}|本.json，在线原接口保持 {名称}；
+            // 后缀在 sanitize 之后拼接（sanitize 会把 | 替成 _，不能走它）。
+            String jsonName = baseName + LOCAL_SUFFIX + ".json";
             LocalizeFiles.write(new File(staging, jsonName), product.toString());
             writeManifest(entry, jsonName);
             if (!validate(product)) return fail("产物校验失败：存在指向缺失文件的相对引用");
@@ -789,7 +800,7 @@ public final class LocalizeEngine {
 
     private void writeManifest(InterfaceRegistry.Entry entry, String jsonName) throws Exception {
         JSONObject manifest = new JSONObject();
-        manifest.put("name", entry.name);
+        manifest.put("name", localName(entry.name));
         manifest.put("sourceUrl", entry.url);
         manifest.put("json", jsonName);
         manifest.put("time", System.currentTimeMillis());
