@@ -235,6 +235,21 @@ public class VodConfig extends BaseConfig {
         setHome(config, home, false);
     }
 
+    /** 站点切换弹窗「刷新」专用：只替换站点列表数据（脚本文件夹重扫解析后调用），处理与
+     *  initSite 的站点段一致（同步持久状态、特性钩子、自定义源注入、当前站选中标记），
+     *  但不重载配置、不清爬虫、不发任何事件——首页宫格数据不受影响（用户口径）。 */
+    public void refreshSites(List<Site> newSites) {
+        setSites(newSites);
+        Map<String, Site> items = Site.findAll().stream().collect(Collectors.toMap(Site::getKey, Function.identity()));
+        getSites().forEach(site -> { site.sync(items.get(site.getKey())); SiteFeature.onConfigParsed(site); });
+        CustomCspSetting.Result custom = CustomCspSetting.inject(getSites());
+        Site current = getHome();
+        Site match = !custom.home().isEmpty() ? custom.home() : getSites().stream().filter(item -> item.getKey().equals(current.getKey())).findFirst().orElse(getSites().isEmpty() ? new Site() : getSites().get(0));
+        home = match;
+        match.setSelected(true);
+        getSites().forEach(item -> item.setSelected(match));
+    }
+
     private void initParse(Config config, JsonObject object) {
         setParses(Json.safeListElement(object, "parses").stream().map(Parse::objectFrom).distinct().collect(Collectors.toCollection(ArrayList::new)));
         setParse(config, getParses().isEmpty() ? new Parse() : getParses().stream().filter(item -> item.getName().equals(config.getParse())).findFirst().orElse(getParses().get(0)), false);

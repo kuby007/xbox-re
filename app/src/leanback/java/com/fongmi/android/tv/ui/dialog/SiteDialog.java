@@ -19,6 +19,9 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
+import com.github.catvod.utils.Json;
+import com.github.catvod.utils.Task;
+import com.google.gson.JsonObject;
 import com.fongmi.android.tv.api.config.LiveConfig;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Config;
@@ -216,7 +219,7 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         binding.invert.setOnClickListener(v -> {
             if (adapter != null) adapter.invert();
         });
-        binding.refresh.setOnClickListener(v -> reloadCurrentConfig());
+        binding.refresh.setOnClickListener(v -> refreshSiteList());
         binding.edit.setOnClickListener(v -> onEditScript());
         binding.select.setOnClickListener(v -> {
             if (adapter != null) adapter.selectAll();
@@ -345,14 +348,31 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         App.post(() -> UnifiedManageDialog.show(activity, UnifiedManageDialog.CARD_SCRIPT, null, dir, null), 100);
     }
 
-    /** 重载当前点播配置（脚本文件夹 json 会先重扫再解析）。 */
-    private void reloadCurrentConfig() {
-        dismiss();
-        VodConfig.load(VodConfig.get().getConfig(), new Callback() {
-            @Override
-            public void success() {
-                Notify.show(R.string.script_reloaded);
+    /** 刷新按钮（仅脚本接口可见）：重扫脚本文件夹 → 只换 VodConfig 的站点列表数据 → 本弹窗列表重排；
+     *  不走 VodConfig.load——那会清爬虫并连带首页宫格重取（用户口径：只要刷新列表数据）。弹窗不关。 */
+    private void refreshSiteList() {
+        String url = VodConfig.getUrl();
+        if (!LocalScriptSource.isStoreUrl(url)) return;
+        String dir = LocalScriptSource.dirOfUrl(url);
+        binding.refresh.setEnabled(false);
+        Task.execute(() -> {
+            List<Site> sites = null;
+            try {
+                JsonObject object = Json.parse(LocalScriptSource.buildJson(dir)).getAsJsonObject();
+                String spider = Json.safeString(object, "spider");
+                sites = Json.safeListElement(object, "sites").stream().map(e -> Site.objectFrom(e, spider)).distinct().collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+            } catch (Throwable ignored) {
             }
+            List<Site> result = sites;
+            App.post(() -> {
+                if (binding == null) return;
+                binding.refresh.setEnabled(true);
+                if (result == null) return;
+                VodConfig.get().refreshSites(result);
+                adapter.refresh();
+                setRecyclerHeight(adapter.getItemCount());
+                Notify.show(R.string.script_reloaded);
+            });
         });
     }
 

@@ -750,6 +750,12 @@ ck('selector_bullet_cell_right' in _ca and 'currentUrl' in _ca and 'selector_bul
 ck('GridLayoutManager' in _dh and 'spanCount' in _dh, 'BULLET-6 接口切换列表改双列格')
 ck('markHomeChanged' in _umd and 'openedUrl' in _umd and 'urlChanged' in _umd, 'FIX-REFRESH 统一卡关闭回调按需触发（当前接口切换或内容重载才刷新首页）')
 ck(_smf2.count('markHomeChanged') >= 1 and _umf.count('markHomeChanged') >= 1 and _umc2.count('markHomeChanged') >= 1, 'FIX-REFRESH 三卡当前接口重载点都打了 homeChanged 标记')
+_sd_m = rd('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java')
+_sd_l = rd('app/src/leanback/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java')
+_vc = rd('app/src/main/java/com/fongmi/android/tv/api/config/VodConfig.java')
+ck('refreshSites' in _vc, 'FIX-SITEREFRESH VodConfig.refreshSites 只换站点列表（不重载配置/不发事件）')
+ck('refreshSiteList' in _sd_m and 'VodConfig.load' not in _sd_m.split('refreshSiteList')[1].split('private')[0], 'FIX-SITEREFRESH 手机站点弹窗刷新不走 VodConfig.load')
+ck('refreshSiteList' in _sd_l and 'reloadCurrentConfig' not in _sd_l, 'FIX-SITEREFRESH TV 站点弹窗刷新同样改列表级')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

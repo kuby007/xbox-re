@@ -79,6 +79,14 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         notifyItemRangeChanged(0, getItemCount());
     }
 
+    /** 刷新按钮：站点数据已在 VodConfig 侧更新，这里重拉列表并按当前关键词重排。 */
+    public void refresh() {
+        allItems.clear();
+        mItems.clear();
+        addAll();
+        notifyDataSetChanged();
+    }
+
     private void addAll() {
         long collectStart = System.currentTimeMillis();
         for (Site site : VodConfig.get().getSites()) if (!site.isHide()) allItems.add(site);

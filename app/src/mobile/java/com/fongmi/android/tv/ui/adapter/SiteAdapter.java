@@ -87,6 +87,11 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         addAll();
     }
 
+    /** 刷新按钮：站点数据已在 VodConfig 侧更新，这里重拉列表并按当前分组/关键词重排。 */
+    public void refresh() {
+        reload();
+    }
+
     private void addAll() {
         mAllItems.addAll(SiteBlockSetting.filter(VodConfig.get().getSites(), block));
         if (Setting.isSiteHealthDialogSort()) SiteHealthStore.sortSites(mAllItems);
