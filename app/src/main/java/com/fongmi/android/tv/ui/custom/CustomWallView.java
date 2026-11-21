@@ -103,20 +103,23 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
     }
 
     /**
-     * 窗口底色兜底：图片壁纸下壁纸层没有盖满手势区时，露出的窗口底色是主题白，
-     * 屏幕底部会出现一条白条（雾蓝极简/纯白因底色与壁纸接近看不出来，其余壁纸都露）。
-     * 把窗口底色刷成当前壁纸的代表色，露出的区域与壁纸融为一体。
+     * 底色兜底：图片壁纸下壁纸层没有盖满手势区时，露出的底色是主题窗口底色
+     * （浅色主题白、深色主题黑），屏幕底部会出现一条色条（雾蓝极简/纯白因与底色接近看不出来）。
+     * 双层兜底：本视图自身底色 + 宿主窗口底色都刷成当前壁纸的代表色，哪一层露出来都与壁纸融为一体。
+     * 调用点必须覆盖全部生命周期：占位/每次加载/刷新/回到前台（onResume）——只在启动时刷，
+     * 切换壁纸或切后台返回后底色被系统流程复原，色条会再现（已实测两条复现路径）。
      */
     private void applyWindowBackdrop() {
-        if (!(getContext() instanceof Activity)) return;
-        Window window = ((Activity) getContext()).getWindow();
-        if (window == null) return;
         int wall = Setting.getWall();
         int type = Setting.getWallType();
         int color;
         if (isGreen(wall, type)) color = 0xFF45AF7E;
         else if (type == TYPE_RES) color = Setting.getBuiltInWallColor(wall);
         else color = DEFAULT_WALL_COLOR;
+        setBackgroundColor(color);
+        if (!(getContext() instanceof Activity)) return;
+        Window window = ((Activity) getContext()).getWindow();
+        if (window == null) return;
         window.setBackgroundDrawable(new ColorDrawable(color));
     }
 
@@ -149,6 +152,7 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
         else if (motionEnabled && type == TYPE_VIDEO) loadVideo(FileUtil.getWall(wall));
         else if (motionEnabled && type == TYPE_GIF) loadGif(FileUtil.getWall(wall));
         else loadImage();
+        applyWindowBackdrop();
     }
 
     private void loadRes(int resId) {
@@ -323,6 +327,8 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
 
     @Override
     public void onResume(@NonNull LifecycleOwner owner) {
+        // 切到其他 app 再返回时系统可能复原窗口底色，回到前台必须重刷兜底（黑/白条复现路径之一）。
+        applyWindowBackdrop();
         if (drawable != null) drawable.start();
         if (!hasVideo()) return;
         video.setPlayer(player);

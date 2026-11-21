@@ -776,6 +776,8 @@ _lc11 = rd('app/src/main/java/com/fongmi/android/tv/api/config/LiveConfig.java')
 ck('LocalizeEngine.loadableUrl(config.getUrl())' in _lc11, 'P-11 LiveConfig 加载收口同过 loadableUrl（直播订阅同族）')
 _wc11 = rd('app/src/main/java/com/fongmi/android/tv/api/config/WallConfig.java')
 ck('LocalizeEngine.isLocalUrl(url)' in _wc11 and 'LocalizeEngine.localFile(url)' in _wc11, 'P-11 WallConfig 本地壁纸文件走 localFile 拷贝（裸路径不再掉进 Download 空转）')
+ck('setBackgroundColor(color)' in _cwv, 'P-12 壁纸视图自身底色同步刷代表色（与窗口底色双层兜底）')
+ck(_cwv.count('applyWindowBackdrop();') >= 4, 'P-12 兜底刷色覆盖占位/加载/刷新/回到前台全部调用点（切换壁纸、切后台返回不再复现色条）')
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
