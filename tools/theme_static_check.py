@@ -1690,8 +1690,8 @@ ck('android:id="@+id/typeMark"' in _fv70 and "getSelectedPosition" in _ta70 and 
 ck('android:paddingBottom="0dp"' in _fv70.split('android:id="@+id/type"')[1].split('/>')[0],
    "P-77 分类列表底部不得留白：下发丝线须贴分类按钮底色下界（仅隔 3dp 短杠条带），上发丝线贴按钮上界，两线围住分类带")
 _ah70 = rd("app/src/mobile/res/layout/activity_home.xml")
-ck("shape_home_capsule" in _ah70 and 'android:layout_marginBottom="12dp"' in _ah70,
-   "P-70 底部导航必须为一颗悬浮胶囊（shape_home_capsule 实底+左右下 12dp 留白），不得回退整条贴边")
+ck("shape_home_capsule_alpha" in _ah70 and 'android:layout_marginBottom="12dp"' in _ah70,
+   "P-70/P-71 底部导航必须为一颗悬浮胶囊（shape_home_capsule_alpha 主题色半透明+左右下 12dp 留白），不得回退整条贴边")
 _hc70 = rd("app/src/mobile/res/drawable/shape_home_capsule.xml")
 ck("?attr/webhtvNavCapsule" in _hc70, "P-72 三颗胶囊底色统一为主题色半透明 webhtvNavCapsule（colorSurface 的 85% alpha；用户定版方案一，不要毛玻璃）")
 ck('android:color="?attr/colorOutlineVariant"' in rd("app/src/mobile/res/drawable/shape_home_capsule_alpha.xml"),
