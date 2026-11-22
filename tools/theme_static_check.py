@@ -393,8 +393,8 @@ ck('?attr/webhtvDialogPanel' in rd('app/src/main/res/drawable/shape_one_key_sync
    'U 一键同步 sheet 面板走主题')
 ck('background.setColor(Color.WHITE)' not in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/BackupProgressDialog.java'),
    'U BackupProgressDialog 面板走主题色')
-for _f in ('app/src/mobile/res/layout/adapter_restore.xml', 'app/src/leanback/res/layout/adapter_restore.xml'):
-    ck('selector_git_cloud_card' in rd(_f), 'U 备份条目卡主题化: %s' % _f.split('/')[2])
+ck('selector_git_cloud_card' in rd('app/src/leanback/res/layout/adapter_restore.xml'), 'U 备份条目卡主题化: leanback')
+ck('selector_bullet_cell_full' in rd('app/src/mobile/res/layout/adapter_restore.xml'), 'P-65 备份条目卡套用子弹头主题: mobile（ supersede U 的 git cloud 卡口径，用户定版与点播订阅统一）')
 ck('?attr/colorSurface' in rd('app/src/main/res/layout/activity_app_branding.xml'),
    'U APP 图标页有自有表面、不再借壁纸当底')
 # U-5: 工具栏溢出菜单图标 tint 跟主题弹窗文字色（RC-5），旧浅色 ToolbarPopupTheme 退役
@@ -1635,6 +1635,11 @@ print('\n== P-64: 播放器按钮默认隐藏 ==')
 _pb64 = rd("app/src/main/java/com/fongmi/android/tv/setting/PlayerButtonSetting.java")
 ck("!Prefers.getPrefers().contains(HIDDEN)" in _pb64 and "hidden.add(PREV)" in _pb64 and "hidden.add(NEXT)" in _pb64,
    "P-64 未保存过显隐配置时必须默认隐藏上集/下集（prev/next），保存过以用户值为准")
+
+print('\n== P-65: 恢复弹窗套用子弹头主题 ==')
+_rs65 = rd("app/src/mobile/res/layout/adapter_restore.xml")
+ck('android:background="@drawable/selector_bullet_cell_full"' in _rs65 and "selector_git_cloud_card" not in _rs65,
+   "P-65 选择备份条目必须套用与点播订阅相同的子弹头全胶囊主题（selector_bullet_cell_full），不得用 Git 云盘卡片样式")
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
