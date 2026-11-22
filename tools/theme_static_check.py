@@ -185,7 +185,7 @@ upd = rd('app/src/main/res/layout/dialog_update_settings.xml')
 ck('tabIndicatorColor="?attr/colorPrimary"' in upd and 'tabTextColor="?attr/colorOnSurfaceVariant"' in upd,
    'D-2 更新设置 TabLayout 已 attr 化')
 vod = rd('app/src/mobile/res/layout/fragment_vod.xml')
-ck('backgroundTint="@android:color/transparent"' in vod, 'D-2/P-76 首页 FAB 无底色（用户改定参照顶部图标；原 colorSecondaryContainer 色块口径已被 P-76 取代）')
+ck('FloatingActionButton' not in vod and vod.count('AppCompatImageButton') == 3, 'D-2/P-78 首页三悬浮钮已换 AppCompatImageButton 无底（FAB 底板/阴影管线在浅色主题留方块模糊，用户令改与漏斗钮同款）')
 nav = rd('app/src/mobile/res/color/selector_nav.xml') or rd('app/src/main/res/color/selector_nav.xml')
 ck('?attr/colorPrimary' in nav, 'D-2 底部导航选中态走 colorPrimary（未选白字为压壁纸的 B 类设计，存档）')
 _d3 = ''.join(rd(p) for p in (
@@ -1272,8 +1272,8 @@ ck("shape_type_more_bg" not in _fv59 and "selectableItemBackgroundBorderless" in
    "P-76 typeMore 必须无底色（用户改定：参照顶部图标按钮；仅留无边框水波纹按压反馈），P-61 色块方案已被用户本人推翻、不得恢复")
 ck(not os.path.exists(os.path.join(root, "app/src/mobile/res/drawable/shape_type_more_bg.xml")),
    "P-76 shape_type_more_bg 色块资源必须已删除（无引用）")
-ck(_fv59.count('app:backgroundTint="@android:color/transparent"') == 3 and _fv59.count('app:tint="?attr/webhtvOnWallpaper"') == 3,
-   "P-76 三个悬浮按钮（筛选/推送链条/回顶）必须无底色：backgroundTint 透明、图标 tint 走 webhtvOnWallpaper 与顶部图标一致")
+ck(_fv59.count('app:tint="?attr/webhtvOnWallpaper"') == 3 and _fv59.count('android:background="?attr/selectableItemBackgroundBorderless"') == 5,
+   "P-76/P-78 悬浮按钮无底色：三钮与漏斗钮同款无边框水波纹背景（三钮+漏斗+logo 共 5 处）、图标 tint 走 webhtvOnWallpaper 与顶部图标一致")
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
@@ -1669,16 +1669,16 @@ for _f69 in ("InterfaceManageCardFragment", "ScriptManageCardFragment", "Interfa
 
 print('\n== P-70: 首页胶囊与分区双线 ==')
 _fv70 = rd("app/src/mobile/res/layout/fragment_vod.xml")
-ck("shape_home_capsule" in _fv70 and 'android:background="?attr/colorOutlineVariant"' in _fv70,
-   "P-70 首页顶栏左胶囊（logo+标题包入 shape_home_capsule）与分类行下贯通发丝线（colorOutlineVariant）必须在位")
+ck("shape_home_capsule" in _fv70 and 'android:id="@+id/logoCapsule"' in _fv70,
+   "P-70 首页顶栏左胶囊（logo+标题包入 shape_home_capsule）必须在位（两条发丝线已于 P-78 按用户令拆除）")
 _vf70 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
 ck("R.drawable.shape_home_capsule" in _vf70 and "toolbarParams.height = ResUtil.dp2px(48)" in _vf70 and "menu.setElevation(ResUtil.dp2px(6))" in _vf70,
    "P-70R6 右胶囊由 compactToolbar 给 ActionMenuView 套 shape_home_capsule+48dp 居中+6dp 阴影（与左胶囊成对、中间断开）")
 _hc70b = rd("app/src/mobile/res/drawable/shape_home_capsule.xml")
 ck('android:color="?attr/colorOutlineVariant"' in _hc70b and 'android:radius="28dp"' in _hc70b,
    "P-70R5/R6 顶部胶囊必须带 1dp 主题描边（colorOutlineVariant 随主题：浅色蓝灰/米灰、深色深灰）且全圆角，不得写死颜色")
-ck(_fv70.count('android:background="?attr/colorOutlineVariant"') >= 2 and 'android:layout_height="2dp"' not in _fv70,
-   "P-70R3/R4 顶部子弹头下方必须有一条贯通横杠（工具栏与分类行之间），且与分类行下发丝线同款效果（1dp、colorOutlineVariant，用户定版两杠统一）")
+ck('lineTop' not in _fv70 and 'lineBottom' not in _fv70 and 'android:background="?attr/colorOutlineVariant"' not in _fv70,
+   "P-78 两条发丝线（lineTop/lineBottom）已按用户令拆除：视图与横线背景不得回潮")
 ck('android:elevation="6dp"' in _fv70 and 'app:contentInsetEnd="12dp"' in _fv70 and 'app:contentInsetStart="8dp"' in _fv70,
    "P-70R 左胶囊同为 48dp+6dp 阴影，顶栏左右悬浮边距与底部胶囊对齐（insetStart 8+margin 4=12dp、insetEnd 12dp）")
 _at70 = rd("app/src/mobile/res/layout/adapter_type.xml")
@@ -1688,7 +1688,7 @@ ck("@+id/bar" not in _at70 and "binding.bar" not in _ta70 and "MaterialTextView"
 ck('android:id="@+id/typeMark"' in _fv70 and "getSelectedPosition" in _ta70 and "positionTypeMark" in rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java"),
    "P-74 短杠为分类行下方单根固定条（typeMark），由 VodFragment 按选中按钮对齐、随滚动跟随")
 ck('android:paddingBottom="0dp"' in _fv70.split('android:id="@+id/type"')[1].split('/>')[0],
-   "P-77 分类列表底部不得留白：下发丝线须贴分类按钮底色下界（仅隔 3dp 短杠条带），上发丝线贴按钮上界，两线围住分类带")
+   "P-77/P-78 分类列表底部内距保持 0dp（短杠条带紧贴分类行；两线已拆、此间距保留）")
 _ah70 = rd("app/src/mobile/res/layout/activity_home.xml")
 ck("shape_home_capsule_alpha" in _ah70 and 'android:layout_marginBottom="12dp"' in _ah70,
    "P-70/P-71 底部导航必须为一颗悬浮胶囊（shape_home_capsule_alpha 主题色半透明+左右下 12dp 留白），不得回退整条贴边")
@@ -1710,13 +1710,13 @@ ck("?attr/webhtvNavCapsule" in _ca71 and 'name="webhtvNavCapsule"' in _at71 and 
 ck("#D9FAFCFE" in _tc71 and "#D9161B21" in _tc71 and "#D9FFFEFB" in _tc71 and "#D930302E" in _tc71,
    "P-71 四主题半透明底 = 各自 colorSurface 的 85% alpha（D9 前缀），与实色一一对应")
 _tf71 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java")
-ck("ResUtil.dp2px(56)" in _tf71 and "setClipToPadding(false)" in _tf71,
-   "P-71 首页宫格底部必须留 56dp 悬浮让位（P-73R 细长胶囊 36+12+8）且 clipToPadding=false（内容可滚入胶囊下方、末行不被遮）")
+ck("ResUtil.dp2px(68)" in _tf71 and "setClipToPadding(false)" in _tf71,
+   "P-71 首页宫格底部必须留 68dp 悬浮让位（P-78 底栏复核 48+12+8）且 clipToPadding=false（内容可滚入胶囊下方、末行不被遮）")
 for _f71 in ("fragment_setting", "fragment_setting_player", "fragment_setting_enhance", "fragment_setting_danmaku", "fragment_setting_personal"):
-    ck('android:paddingBottom="56dp"' in rd("app/src/mobile/res/layout/%s.xml" % _f71),
-       "P-71/P-73 设置页 %s 的滚动区必须留 56dp 悬浮让位" % _f71)
-ck('android:layout_height="36dp"' in rd("app/src/mobile/res/layout/activity_home.xml"),
-   "P-73R 底栏胶囊高 36dp（用户两度定版细长：56→44 仍嫌高，再收至 36、贴合导航按钮）")
+    ck('android:paddingBottom="68dp"' in rd("app/src/mobile/res/layout/%s.xml" % _f71),
+       "P-71/P-78 设置页 %s 的滚动区必须留 68dp 悬浮让位" % _f71)
+ck('android:layout_height="48dp"' in rd("app/src/mobile/res/layout/activity_home.xml"),
+   "P-78 底栏胶囊高 48dp（36dp 时导航项内距溢出、图标被裁切看不清——用户真机图证；48=图标 24+上下各 12 呼吸、仍细长，圆角 24=高之半）")
 
 print('\n== P-75 胶囊线条图层开关 ==')
 _ps75 = rd("app/src/main/java/com/fongmi/android/tv/setting/PlayerSetting.java")
@@ -1728,16 +1728,30 @@ _ap75 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog
 ck("setting_home_chrome" in _ap75 and "putHomeChrome" in _ap75 and "recreate()" in _ap75,
    "P-75 外观弹窗必须有「胶囊线条」行，切换写 pref 并重建当前页")
 _fv75 = rd("app/src/mobile/res/layout/fragment_vod.xml")
-ck('android:id="@+id/logoCapsule"' in _fv75 and 'android:id="@+id/lineTop"' in _fv75 and 'android:id="@+id/lineBottom"' in _fv75,
-   "P-75 顶部左胶囊与两条发丝线必须有 id 供关层时运行时撤除")
+ck('android:id="@+id/logoCapsule"' in _fv75 and 'lineTop' not in _fv75 and 'lineBottom' not in _fv75,
+   "P-75/P-78 顶部左胶囊必须有 id 供关层撤除；两条发丝线已拆除、不得回潮")
 _vf75 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
 ck("applyHomeChrome" in _vf75 and "PlayerSetting.isHomeChrome() && menu.getBackground() == null" in _vf75,
-   "P-75 VodFragment 关层须撤左胶囊与发丝线、右胶囊套装须受开关门禁")
+   "P-75 VodFragment 关层须撤左胶囊、右胶囊套装须受开关门禁")
 _ha75 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/activity/HomeActivity.java")
 ck("applyHomeChrome" in _ha75 and "RelativeLayout.ABOVE" in _ha75 and "SettingPersonalFragment" in _ha75,
    "P-75 HomeActivity 关层须底栏通栏贴底+内容停靠其上，并归零五设置页悬浮让位")
-ck("PlayerSetting.isHomeChrome() ? ResUtil.dp2px(56) : 0" in rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java"),
-   "P-75 首页宫格悬浮让位 56dp 必须受图层开关门禁（关层归零）")
+ck("PlayerSetting.isHomeChrome() ? ResUtil.dp2px(68) : 0" in rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java"),
+   "P-75 首页宫格悬浮让位 68dp 必须受图层开关门禁（关层归零）")
+
+
+print('\n== P-78: 底栏复核/悬浮钮换型/拆两线 ==')
+_fv78 = rd("app/src/mobile/res/layout/fragment_vod.xml")
+_cb78 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/custom/CustomFabBehavior.java")
+ck("CoordinatorLayout.Behavior<AppCompatImageButton>" in _cb78 and "FloatingActionButton" not in _cb78,
+   "P-78 CustomFabBehavior 必须随悬浮钮换型为 AppCompatImageButton 泛型（滚动显隐逻辑与原 FAB 版一致）")
+_vf78 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
+ck("mBinding.filter.show()" not in _vf78 and "mBinding.link.show()" not in _vf78 and "lineTop" not in _vf78 and "lineBottom" not in _vf78,
+   "P-78 VodFragment 不得再调用 FAB 专属 show()，且两线引用必须清零")
+ck('android:radius="24dp"' in rd("app/src/mobile/res/drawable/shape_home_capsule_alpha.xml"),
+   "P-78 底栏胶囊圆角 24dp（=48dp 高之半、全圆端头）")
+ck('<string name="setting_home_chrome">悬浮胶囊</string>' in rd("app/src/main/res/values/strings.xml"),
+   "P-78 图层开关改名「悬浮胶囊」（两线已拆、开关只管三颗胶囊）")
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

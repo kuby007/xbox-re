@@ -323,11 +323,11 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         } else if (!mAdapter.get(position).getFilters().isEmpty()) {
             mBinding.top.setVisibility(View.INVISIBLE);
             mBinding.link.setVisibility(View.GONE);
-            mBinding.filter.show();
+            mBinding.filter.setVisibility(View.VISIBLE);
         } else if (position == 0 || mAdapter.get(position).getFilters().isEmpty()) {
             mBinding.top.setVisibility(View.INVISIBLE);
             mBinding.filter.setVisibility(View.GONE);
-            mBinding.link.show();
+            mBinding.link.setVisibility(View.VISIBLE);
         }
     }
 
@@ -340,8 +340,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     private void onTop(View view) {
         getFragment().scrollToTop();
         mBinding.top.setVisibility(View.INVISIBLE);
-        if (mBinding.filter.getVisibility() == View.INVISIBLE) mBinding.filter.show();
-        else if (mBinding.link.getVisibility() == View.INVISIBLE) mBinding.link.show();
+        if (mBinding.filter.getVisibility() == View.INVISIBLE) mBinding.filter.setVisibility(View.VISIBLE);
+        else if (mBinding.link.getVisibility() == View.INVISIBLE) mBinding.link.setVisibility(View.VISIBLE);
     }
 
     private boolean onLink(View view) {
@@ -909,11 +909,9 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         mBinding.type.post(this::positionTypeMark);
     }
 
-    // 胶囊线条图层关闭时（P-75）：撤左胶囊的底/描边/阴影/内距并隐藏两条发丝线，工具栏回到原版形态；右胶囊由 compactToolbar 的开关门禁负责不套装。短杠（P-74）是分类行的固定件，不属图层、照常显示。
+    // 悬浮胶囊图层关闭时（P-75，两线已于 P-78 拆除）：撤左胶囊的底/描边/阴影/内距，工具栏回到原版形态；右胶囊由 compactToolbar 的开关门禁负责不套装。短杠（P-74）是分类行的固定件，不属图层、照常显示。
     private void applyHomeChrome() {
         if (PlayerSetting.isHomeChrome()) return;
-        mBinding.lineTop.setVisibility(View.GONE);
-        mBinding.lineBottom.setVisibility(View.GONE);
         mBinding.logoCapsule.setBackground(null);
         mBinding.logoCapsule.setElevation(0);
         mBinding.logoCapsule.setPadding(0, 0, 0, 0);
