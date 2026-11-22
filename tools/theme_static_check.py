@@ -1204,6 +1204,12 @@ ck("gridModeStyle" in _p46 and "gridModeColumns" in _p46 and "applyGridCorners" 
 _ad46 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java")
 ck("setting_grid_mode" in _ad46 and "setting_grid_corner" in _ad46, "P-46 外观弹窗必须有宫格模式与宫格圆角行（与间距同组）")
 
+# P-47（P-46 验收修正）：第一条无形态信息时不得用默认合成样式冲掉站点样式/用户模式
+_tf47 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java")
+ck("first.hasStyle()" in _tf47 and "first.getLand() == 1" in _tf47, "P-47 addVideo 必须仅在第一条带形态信息时才由它定形态（hasStyle/land/circle/ratio 门禁）")
+_vod47 = rd("app/src/main/java/com/fongmi/android/tv/bean/Vod.java")
+ck("public boolean hasStyle()" in _vod47, "P-47 Vod 必须提供 hasStyle() 原始样式判定")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

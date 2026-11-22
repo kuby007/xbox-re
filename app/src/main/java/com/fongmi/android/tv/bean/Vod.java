@@ -226,6 +226,11 @@ public class Vod implements Parcelable, Diffable<Vod> {
         return style != null ? style : Style.get(getLand(), getCircle(), getRatio());
     }
 
+    /** 数据里是否显式带了 style 对象（getStyle() 的合成结果不算）。 */
+    public boolean hasStyle() {
+        return style != null;
+    }
+
     public int getLand() {
         return land == null ? 0 : land;
     }

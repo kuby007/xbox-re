@@ -175,8 +175,14 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     }
 
     private void addVideo(Result result) {
-        Style vodStyle = result.getVod().getStyle();
-        Style style = vodStyle != null ? vodStyle : getStyle();
+        Style style = null;
+        if (!result.getList().isEmpty()) {
+            Vod first = result.getList().get(0);
+            // 第一条真带了形态信息（显式 style 或横/圆/比例标记）才由它定整页形态；
+            // 什么都没带时不能让 getStyle() 的默认合成样式冲掉站点样式与用户模式（P-47）。
+            if (first.hasStyle() || first.getLand() == 1 || first.getCircle() == 1 || first.getRatio() > 0) style = first.getStyle();
+        }
+        if (style == null) style = getStyle();
         if (!style.equals(mAdapter.getStyle())) setStyle(style);
         mAdapter.addAll(result.getList(), this::checkMore);
     }
