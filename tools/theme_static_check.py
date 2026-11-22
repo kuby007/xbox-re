@@ -1729,7 +1729,7 @@ ck("setting_home_chrome" in _ap75 and "putHomeChrome" in _ap75 and "recreate()" 
    "P-75 外观弹窗必须有「胶囊线条」行，切换写 pref 并重建当前页")
 _fv75 = rd("app/src/mobile/res/layout/fragment_vod.xml")
 ck('android:id="@+id/logoCapsule"' in _fv75,
-   "P-75 顶部左胶囊必须有 id 供关层撤除（两线自 P-80 起与分类数据绑定、不归开关）")
+   "P-75 顶部左胶囊必须有 id 供关层撤除（两线自 P-81 起归开关+分类数据双条件）")
 _vf75 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
 ck("applyHomeChrome" in _vf75 and "PlayerSetting.isHomeChrome() && menu.getBackground() == null" in _vf75,
    "P-75 VodFragment 关层须撤左胶囊、右胶囊套装须受开关门禁")
@@ -1748,8 +1748,8 @@ ck("CoordinatorLayout.Behavior<AppCompatImageButton>" in _cb78 and "FloatingActi
 _vf78 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
 ck("mBinding.filter.show()" not in _vf78 and "mBinding.link.show()" not in _vf78,
    "P-78 VodFragment 不得再调用 FAB 专属 show()")
-ck("updateChromeLines" in _vf78 and "getItemCount() > 0" in _vf78 and _fv78.count('android:visibility="gone"') >= 2 and 'android:id="@+id/lineTop"' in _fv78,
-   "P-80 两线必须与分类数据绑定显隐：布局默认 gone、VodFragment.updateChromeLines 按 itemCount>0 显示（无分类时两线不得先重叠出现）")
+ck("updateChromeLines" in _vf78 and "PlayerSetting.isHomeChrome() && mAdapter.getItemCount() > 0" in _vf78 and _fv78.count('android:visibility="gone"') >= 2 and 'android:id="@+id/lineTop"' in _fv78,
+   "P-80/P-81 两线双条件显隐：布局默认 gone、updateChromeLines 须同时满足悬浮胶囊开关开 + 分类数据已到达（itemCount>0）才显示（无分类时两线不得先重叠出现）")
 ck('android:radius="24dp"' in rd("app/src/mobile/res/drawable/shape_home_capsule_alpha.xml"),
    "P-78 底栏胶囊圆角 24dp（=48dp 高之半、全圆端头）")
 ck('<string name="setting_home_chrome">悬浮胶囊</string>' in rd("app/src/main/res/values/strings.xml"),
