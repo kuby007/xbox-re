@@ -31,7 +31,7 @@
                 android:layout_height="48dp"
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="4dp"
-                android:background="@drawable/shape_home_bullet_left"
+                android:background="@drawable/shape_home_capsule"
                 android:elevation="6dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"

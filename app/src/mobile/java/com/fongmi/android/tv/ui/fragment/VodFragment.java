@@ -699,10 +699,10 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 menuParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
                 menu.setLayoutParams(menuParams);
             }
-            // 顶部右子弹头（P-70/P-70R2）：与左子弹头成对——主题实底、右端半圆（向右）、左端 4dp 近平，
-            // 48dp 高、6dp 阴影，规格复制底部胶囊；按钮组自身即子弹头，右缘距屏边 12dp（contentInsetEnd）。
+            // 顶部右胶囊（P-70/P-70R6）：与左胶囊成对——主题实底全圆角、1dp 主题描边、48dp 高、6dp 阴影，
+            // 规格复制底部胶囊；按钮组自身即胶囊，右缘距屏边 12dp（contentInsetEnd），中间断开。
             if (menu.getBackground() == null) {
-                menu.setBackground(androidx.core.content.ContextCompat.getDrawable(menu.getContext(), R.drawable.shape_home_bullet_right));
+                menu.setBackground(androidx.core.content.ContextCompat.getDrawable(menu.getContext(), R.drawable.shape_home_capsule));
                 int capPad = ResUtil.dp2px(6);
                 menu.setPadding(capPad, 0, capPad, 0);
                 menu.setElevation(ResUtil.dp2px(6));
