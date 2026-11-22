@@ -326,6 +326,9 @@ public final class ScriptManageCardFragment extends Fragment {
         view.setIcon(ContextCompat.getDrawable(requireContext(), iconRes));
         view.setIconSize(dp(14));
         view.setIconPadding(0);
+        // 图标居中（P-37）：默认 ICON_GRAVITY_START 会把无文字钮的图标贴在左边，
+        // TEXT_START 让图标+文字成组居中，无文字时即图标本身居中
+        view.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
         view.setIconTint(ContextCompat.getColorStateList(requireContext(), R.color.dialog_text_button));
         view.setText("");
         view.setSingleLine(true);

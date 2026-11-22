@@ -114,6 +114,56 @@ public final class InterfaceRegistry {
         save();
     }
 
+    /** 批量注销（卡1 批量删/弃）：一次读、一次写；工作状态文件逐条清（各自独立文件）。 */
+    public static synchronized void removeAll(List<Entry> entries) {
+        if (entries == null || entries.isEmpty()) return;
+        load();
+        Set<String> urls = new HashSet<>();
+        for (Entry e : entries) if (e != null && !TextUtils.isEmpty(e.url)) urls.add(e.url);
+        if (urls.isEmpty()) return;
+        for (String url : urls) {
+            Entry e = findLocked(url);
+            if (e == null) continue;
+            if (e.reg) Config.delete(url, TYPE_VOD);
+            cache.remove(e);
+            InterfaceWorkState.delete(url);
+        }
+        save();
+    }
+
+    /**
+     * 批量互换分区（卡1 ⇄）：一次读、一次写，中途不做任何接口加载——旧逐条
+     * setOnline 每条都整表读+写+查一遍 Config，当前接口被下线还会整包加载接替者，
+     * 几十个条目连环触发就是严重卡顿（P-37）。全部落定后若当前接口已下线，
+     * 最多整包加载一次接替接口；一个上线接口都不剩时不强行加载，保留内存中的
+     * 当前配置（用户主动全下线的收尾，不反复加载空转）。
+     */
+    public static synchronized void swapOnline(Set<String> toOnline, Set<String> toOffline) {
+        if (toOnline.isEmpty() && toOffline.isEmpty()) return;
+        load();
+        String current = currentUrl();
+        boolean currentOffline = false;
+        for (Entry e : cache) {
+            if (toOnline.contains(e.url) && !e.reg) {
+                Config.find(e.url, e.name, TYPE_VOD);
+                e.reg = true;
+            } else if (toOffline.contains(e.url) && e.reg) {
+                Config.delete(e.url, TYPE_VOD);
+                e.reg = false;
+                if (e.url.equals(current)) currentOffline = true;
+            }
+        }
+        save();
+        if (currentOffline) {
+            for (Entry next : cache) {
+                if (next.reg) {
+                    VodConfig.load(Config.find(next.url, next.name, TYPE_VOD), new Callback());
+                    break;
+                }
+            }
+        }
+    }
+
     /**
      * 切换上线状态。上线 = 确保 Config 记录存在；下线 = 删除 Config 记录。
      * 若被下线的是当前正在用的接口，自动加载名册里下一个上线接口顶上。

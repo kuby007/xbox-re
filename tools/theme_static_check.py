@@ -1104,6 +1104,16 @@ ck("!zoneWork && local" in _c36c, "P-36 站点卡 删/弃 必须仅在回收站�
 ck("referencedFiles" in _c36c and "out.removeAll(keep)" in _c36c, "P-36 站点卡 删 必须删引用文件且保留仍被其他条目引用的共享文件")
 ck("addDiscards" in _c36c and "addDiscards" in _l36, "P-36 站点卡 弃 脚本文件夹条目必须记 discard 防扫描加回")
 
+# P-37（用户 2026-11-22 实测）：工具行图标居中 + 卡1 ⇄/批量删弃整批一次读写后台执行（防几十条卡顿）
+_r37 = rd("app/src/main/java/com/fongmi/android/tv/utils/localize/InterfaceRegistry.java")
+ck("swapOnline" in _r37 and "removeAll" in _r37, "P-37 InterfaceRegistry 必须有批量 swapOnline/removeAll（一次读一次写）")
+_c37 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java")
+ck("InterfaceRegistry.swapOnline(toOnline, toOffline)" in _c37, "P-37 卡1 ⇄ 必须走批量 swapOnline，不得逐条 setOnline")
+ck("InterfaceRegistry.removeAll(targets)" in _c37, "P-37 卡1 批量删/弃必须走 removeAll")
+for _f37 in ("InterfaceManageCardFragment", "ScriptManageCardFragment", "InterfaceLocalizeCardFragment"):
+    _s37 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java" % _f37)
+    ck("ICON_GRAVITY_TEXT_START" in _s37, "P-37 %s 的工具行图标钮必须设 ICON_GRAVITY_TEXT_START 居中" % _f37)
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

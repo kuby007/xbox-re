@@ -344,6 +344,9 @@ public final class InterfaceManageCardFragment extends Fragment {
         view.setIcon(ContextCompat.getDrawable(requireContext(), iconRes));
         view.setIconSize(dp(14));
         view.setIconPadding(0);
+        // 图标居中（P-37）：默认 ICON_GRAVITY_START 会把无文字钮的图标贴在左边，
+        // TEXT_START 让图标+文字成组居中，无文字时即图标本身居中
+        view.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
         view.setIconTint(ContextCompat.getColorStateList(requireContext(), R.color.dialog_text_button));
         view.setText("");
         view.setSingleLine(true);
@@ -444,20 +447,18 @@ public final class InterfaceManageCardFragment extends Fragment {
         adapter.notifyDataSetChanged();
     }
 
-    /** ⇄ 两列所选互换分区：先把回收站所选上线，再把工作区所选下线（保证当前接口有接替）。 */
+    /** ⇄ 两列所选互换分区：整批一次读一次写、后台执行（InterfaceRegistry.swapOnline，P-37）——
+     *  旧逐条 setOnline 在主线程做几十次整表读写，当前接口被下线时还反复整包加载，严重卡顿。 */
     private void swapZones() {
         if (keepSel.isEmpty() && bacSel.isEmpty()) return;
-        for (String url : new ArrayList<>(bacSel)) {
-            InterfaceRegistry.Entry e = byUrl(url);
-            if (e != null && !e.reg) InterfaceRegistry.setOnline(e, true);
-        }
-        for (String url : new ArrayList<>(keepSel)) {
-            InterfaceRegistry.Entry e = byUrl(url);
-            if (e != null && e.reg) InterfaceRegistry.setOnline(e, false);
-        }
+        final Set<String> toOnline = new LinkedHashSet<>(bacSel);
+        final Set<String> toOffline = new LinkedHashSet<>(keepSel);
         keepSel.clear();
         bacSel.clear();
-        reload();
+        Task.execute(() -> {
+            InterfaceRegistry.swapOnline(toOnline, toOffline);
+            App.post(this::reload);
+        });
     }
 
     /** ↑↓ 当前显示区所选在其可见序列内一步交换，整表次序即时写回名册。 */
@@ -590,6 +591,8 @@ public final class InterfaceManageCardFragment extends Fragment {
     }
 
     private void deleteEntries(List<InterfaceRegistry.Entry> targets) {
+        // 整批后台执行 + 名册一次读一次写（removeAll，P-37）：几十个条目逐条删同样会卡
+        Task.execute(() -> {
         switchAwayIfCurrent(targets);
         for (InterfaceRegistry.Entry e : targets) {
             // 真删本地文件：有本地化包删整包（按源地址或按包内 json 路径反查）；接口本身是
@@ -599,13 +602,18 @@ public final class InterfaceManageCardFragment extends Fragment {
             if (info == null && local != null) info = packagesByFile.get(local.getAbsolutePath());
             if (info != null && info.dir != null) deleteTree(info.dir);
             else if (local != null && local.isFile() && !LocalScriptSource.isStoreUrl(e.url)) local.delete();
-            InterfaceRegistry.remove(e);
-            keepSel.remove(e.url);
-            bacSel.remove(e.url);
-            if (e.url.equals(focusUrl)) focusUrl = null;
         }
-        Notify.show(getString(R.string.um_deleted, targets.size()));
-        reload();
+        InterfaceRegistry.removeAll(targets);
+        App.post(() -> {
+            for (InterfaceRegistry.Entry e : targets) {
+                keepSel.remove(e.url);
+                bacSel.remove(e.url);
+                if (e.url.equals(focusUrl)) focusUrl = null;
+            }
+            Notify.show(getString(R.string.um_deleted, targets.size()));
+            reload();
+        });
+        });
     }
 
     // ---------------------------------------------------------------- 回收站批量 删 / 弃（P-36）
@@ -648,15 +656,19 @@ public final class InterfaceManageCardFragment extends Fragment {
     }
 
     private void discardEntries(List<InterfaceRegistry.Entry> targets) {
-        switchAwayIfCurrent(targets);
-        for (InterfaceRegistry.Entry e : targets) {
-            InterfaceRegistry.remove(e);
-            keepSel.remove(e.url);
-            bacSel.remove(e.url);
-            if (e.url.equals(focusUrl)) focusUrl = null;
-        }
-        Notify.show(getString(R.string.um_discarded, targets.size()));
-        reload();
+        Task.execute(() -> {
+            switchAwayIfCurrent(targets);
+            InterfaceRegistry.removeAll(targets);
+            App.post(() -> {
+                for (InterfaceRegistry.Entry e : targets) {
+                    keepSel.remove(e.url);
+                    bacSel.remove(e.url);
+                    if (e.url.equals(focusUrl)) focusUrl = null;
+                }
+                Notify.show(getString(R.string.um_discarded, targets.size()));
+                reload();
+            });
+        });
     }
 
     private static void deleteTree(File file) {
