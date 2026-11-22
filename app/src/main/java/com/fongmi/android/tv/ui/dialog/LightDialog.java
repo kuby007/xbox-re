@@ -43,6 +43,12 @@ public final class LightDialog {
         if (lp == null) return;
         lp.height = (int) (ResUtil.getScreenHeight(codeView.getContext()) * 0.55f);
         codeView.setLayoutParams(lp);
+        // 打开必须从第一行开始：setText 后光标默认落在文末，弹窗聚焦又会把文本往下滚，
+        // 首行被顶出可视区（四个查看代码调用点同病）。等首轮布局（聚焦滚动已发生）后再归零。
+        codeView.post(() -> {
+            if (codeView instanceof android.widget.EditText) ((android.widget.EditText) codeView).setSelection(0);
+            codeView.scrollTo(0, 0);
+        });
     }
 
     public static void apply(AlertDialog dialog) {

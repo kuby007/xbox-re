@@ -1653,6 +1653,11 @@ ck("applyWidthFactor" in _bad67 and "window.setLayout(params.width, params.heigh
 ck("super.onStart(); // DialogFragment.onStart() 内部会 dialog.show()\n        if (dialog != null) applyWidthFactor(dialog.getWindow());" in _bad67,
    "P-67 BaseAlertDialog.onStart 必须在 super.onStart()（dialog.show()）之后重申宽度，与 ChoiceDialog 的 onStart 兜底同口径")
 
+print('\n== P-68: 代码框打开从第一行显示 ==')
+_ld68 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java")
+ck("setSelection(0)" in _ld68 and "scrollTo(0, 0)" in _ld68 and "codeView.post(" in _ld68,
+   "P-68 fitCodeArea 必须在布局后把代码框光标与滚动归零，否则 setText 的文末光标+聚焦滚动会把首行顶出可视区")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
