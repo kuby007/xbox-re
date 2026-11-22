@@ -48,9 +48,7 @@ public class Product {
         return switch (mode) {
             case 3 -> new Style("rect", 1.78f);
             case 4, 5 -> Style.list();
-            // 模式 1/2 竖版海报比例（P-52，用户真机定）：0.75→0.85，容器矮约 12%，
-            // 一屏多露一行卡片。只改模式兜底，Style.rect() 全局默认与接口自带样式不动。
-            default -> new Style("rect", 0.85f);
+            default -> Style.rect();
         };
     }
 
