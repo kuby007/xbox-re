@@ -1274,7 +1274,9 @@ _tm59 = rd("app/src/mobile/res/drawable/ic_action_type_more.xml")
 ck('android:tint="?attr/webhtvOnWallpaper"' in _tm59 and "#03FFFC" not in _tm59, "P-59/P-60 新图标必须是主题 tint 单色线条图（与顶部按钮同色源 webhtvOnWallpaper），不得带写死彩色")
 _vf60 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
 ck("mBinding.typeMore.setImageTintList(onWallpaper)" in _vf60, "P-60 typeMore 必须在 updateToolbarMenu 里与顶部按钮同 pass 染色（真联动）")
-ck('android:background="@android:color/transparent"' in _fv59.split('android:id="@+id/typeMore"')[1].split('/>')[0], "P-59 typeMore 背景必须保持透明（透明不透点击靠按钮本体承接）")
+ck('android:background="@drawable/shape_type_more_bg"' in _fv59.split('android:id="@+id/typeMore"')[1].split('/>')[0], "P-61 typeMore 必须恢复色块打底（用户纠正：透明会与滚动分类文字重叠），不得透明")
+_tm61 = rd("app/src/mobile/res/drawable/shape_type_more_bg.xml")
+ck('android:color="?attr/colorSurface"' in _tm61, "P-61 色块必须用主题 colorSurface（多主题自动跟随），不得写死颜色")
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

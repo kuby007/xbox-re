@@ -71,7 +71,7 @@
                 android:layout_height="40dp"
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="2dp"
-                android:background="@android:color/transparent"
+                android:background="@drawable/shape_type_more_bg"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:padding="8dp"

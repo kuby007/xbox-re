@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Type-more button color block: opaque theme surface behind the icon so the scrolling
+     type chips never show through or collide with the icon (restored block scheme, P-61). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+
+    <corners android:radius="8dp" />
+
+    <solid android:color="?attr/colorSurface" />
+
+</shape>
