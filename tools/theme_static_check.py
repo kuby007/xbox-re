@@ -1772,6 +1772,24 @@ ck(_lc82.count("unescapeSlashes") >= 5 and "unescapeSlashes(out.toString())" in 
 ck("unescapeSlashes" in rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java") and "unescapeSlashes" in rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java"),
    "P-82 卡1 查看整份配置、卡2 查看条目代码同样必须去斜杠转义")
 
+
+print('\n== P-82R: Java 源码非法 unicode 转义扫描 ==')
+# javac 在分词前先做 unicode 转义预处理，连注释里的裸 \uXXXX 都会报 illegal unicode escape（P-82 注释中招、构建 45021902865 失败）。
+# 规则与 javac 一致：紧邻 u 的反斜杠若其前反斜杠数为偶数则该转义生效，后 4 位必须全是十六进制。
+import re as _re82
+_bad82 = []
+for _base82 in ("app/src/main/java", "app/src/mobile/java", "app/src/leanback/java"):
+    for _dp82, _dn82, _fn82 in os.walk(os.path.join(root, _base82)):
+        for _f82 in _fn82:
+            if not _f82.endswith(".java"): continue
+            _src82 = open(os.path.join(_dp82, _f82), encoding="utf-8", errors="replace").read()
+            for _m82 in _re82.finditer(r"\\+u", _src82):
+                if (_m82.end() - _m82.start() - 1) % 2 == 1:
+                    _nx82 = _src82[_m82.end():_m82.end() + 4]
+                    if len(_nx82) < 4 or any(_c82 not in "0123456789abcdefABCDEF" for _c82 in _nx82):
+                        _bad82.append(os.path.join(_dp82, _f82))
+ck(not _bad82, "P-82R Java 源码不得有非法 unicode 转义（注释里写裸的反斜杠-u 同样致命）: " + ", ".join(_bad82[:3]))
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
