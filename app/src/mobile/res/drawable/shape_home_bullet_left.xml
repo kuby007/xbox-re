@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 首页顶栏左子弹头：左端半圆（向左）、右端 4dp 近平；与右子弹头一对，中间断开。底色走主题实色。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/colorSurface" />
+    <corners
+        android:bottomLeftRadius="24dp"
+        android:bottomRightRadius="4dp"
+        android:topLeftRadius="24dp"
+        android:topRightRadius="4dp" />
+</shape>

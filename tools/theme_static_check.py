@@ -1666,11 +1666,15 @@ for _f69 in ("InterfaceManageCardFragment", "ScriptManageCardFragment", "Interfa
 
 print('\n== P-70: 首页胶囊与分区双线 ==')
 _fv70 = rd("app/src/mobile/res/layout/fragment_vod.xml")
-ck("shape_home_capsule" in _fv70 and 'android:background="?attr/colorOutlineVariant"' in _fv70,
-   "P-70 首页顶栏左胶囊（logo+标题包入 shape_home_capsule）与分类行下贯通发丝线（colorOutlineVariant）必须在位")
+ck("shape_home_bullet_left" in _fv70 and 'android:background="?attr/colorOutlineVariant"' in _fv70,
+   "P-70 首页顶栏左子弹头（logo+标题包入 shape_home_bullet_left）与分类行下贯通发丝线（colorOutlineVariant）必须在位")
 _vf70 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
-ck("R.drawable.shape_home_capsule" in _vf70 and "toolbarParams.height = ResUtil.dp2px(48)" in _vf70 and "menu.setElevation(ResUtil.dp2px(6))" in _vf70,
-   "P-70R 右胶囊由 compactToolbar 给 ActionMenuView 套 shape_home_capsule+48dp 居中+6dp 阴影（复制底部胶囊同款，与左胶囊断开成两颗）")
+ck("R.drawable.shape_home_bullet_right" in _vf70 and "toolbarParams.height = ResUtil.dp2px(48)" in _vf70 and "menu.setElevation(ResUtil.dp2px(6))" in _vf70,
+   "P-70R2 右子弹头由 compactToolbar 给 ActionMenuView 套 shape_home_bullet_right+48dp 居中+6dp 阴影（与左子弹头成对、中间断开）")
+_bl70 = rd("app/src/mobile/res/drawable/shape_home_bullet_left.xml")
+_br70 = rd("app/src/mobile/res/drawable/shape_home_bullet_right.xml")
+ck('android:topLeftRadius="24dp"' in _bl70 and 'android:topRightRadius="4dp"' in _bl70 and 'android:topLeftRadius="4dp"' in _br70 and 'android:topRightRadius="24dp"' in _br70,
+   "P-70R2 子弹头造型必须与三卡同款几何：外端 24dp 半圆、内端 4dp 近平（左头向左、右头向右）")
 ck('android:elevation="6dp"' in _fv70 and 'app:contentInsetEnd="12dp"' in _fv70 and 'app:contentInsetStart="8dp"' in _fv70,
    "P-70R 左胶囊同为 48dp+6dp 阴影，顶栏左右悬浮边距与底部胶囊对齐（insetStart 8+margin 4=12dp、insetEnd 12dp）")
 _at70 = rd("app/src/mobile/res/layout/adapter_type.xml")
