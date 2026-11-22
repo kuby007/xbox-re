@@ -1686,7 +1686,9 @@ _ah70 = rd("app/src/mobile/res/layout/activity_home.xml")
 ck("shape_home_capsule" in _ah70 and 'android:layout_marginBottom="12dp"' in _ah70,
    "P-70 底部导航必须为一颗悬浮胶囊（shape_home_capsule 实底+左右下 12dp 留白），不得回退整条贴边")
 _hc70 = rd("app/src/mobile/res/drawable/shape_home_capsule.xml")
-ck("?attr/colorSurface" in _hc70, "P-70 胶囊底色必须是主题 colorSurface 实色（用户定版：不要毛玻璃）")
+ck("?attr/webhtvNavCapsule" in _hc70, "P-72 三颗胶囊底色统一为主题色半透明 webhtvNavCapsule（colorSurface 的 85% alpha；用户定版方案一，不要毛玻璃）")
+ck('android:color="?attr/colorOutlineVariant"' in rd("app/src/mobile/res/drawable/shape_home_capsule_alpha.xml"),
+   "P-72 底栏半透明胶囊须与顶部两颗同款带 1dp 主题描边（三颗成套）")
 
 print('\n== P-71: 底栏覆盖式悬浮 + 半透明主题底 ==')
 _ah71 = rd("app/src/mobile/res/layout/activity_home.xml")
