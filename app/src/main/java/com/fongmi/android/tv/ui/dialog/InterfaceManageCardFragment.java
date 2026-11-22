@@ -80,12 +80,17 @@ public final class InterfaceManageCardFragment extends Fragment {
     private final Set<String> bacSel = new LinkedHashSet<>();
     private final List<MaterialButton> catChips = new ArrayList<>();
     private Map<String, LocalizeEngine.PackageInfo> packages = new HashMap<>();
+    private final Map<String, LocalizeEngine.PackageInfo> packagesByFile = new HashMap<>();
     private String cat = "all";
     private String focusUrl;
     private NameAdapter adapter;
     private boolean zoneWork = true;
     private MaterialButton zoneWorkBtn;
     private MaterialButton zoneBinBtn;
+    private MaterialButton upBtn;
+    private MaterialButton downBtn;
+    private MaterialButton delBtn;
+    private MaterialButton dropBtn;
 
     private final ActivityResultLauncher<Intent> fileLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -133,6 +138,9 @@ public final class InterfaceManageCardFragment extends Fragment {
         entries.clear();
         entries.addAll(InterfaceRegistry.load());
         packages = LocalizeEngine.scanPackages();
+        packagesByFile.clear();
+        for (LocalizeEngine.PackageInfo info : packages.values())
+            if (info.jsonFile != null) packagesByFile.put(info.jsonFile.getAbsolutePath(), info);
         Set<String> alive = new LinkedHashSet<>();
         for (InterfaceRegistry.Entry e : entries) alive.add(e.url);
         keepSel.retainAll(alive);
@@ -255,9 +263,20 @@ public final class InterfaceManageCardFragment extends Fragment {
         selectAllBtn.setCheckable(false);
         selectAllBtn.setOnClickListener(v -> onSelect(0));
         binding.actionRow.addView(selectAllBtn);
-        binding.actionRow.addView(makeToolIcon(R.drawable.ic_player_button_up, v -> reorder(true), 0));
+        upBtn = makeToolIcon(R.drawable.ic_player_button_up, v -> reorder(true), 0);
+        binding.actionRow.addView(upBtn);
+        // 删/弃只在回收站显示（P-36）：回收站里排序无意义，↑↓ 让位给批量删（真删）/弃（仅注销）
+        delBtn = makeChip(getString(R.string.um_batch_del), false, false);
+        delBtn.setCheckable(false);
+        delBtn.setOnClickListener(v -> batchDeleteBin());
+        binding.actionRow.addView(delBtn);
         binding.actionRow.addView(makeToolIcon(R.drawable.ic_script_swap, v -> swapZones(), 0));
-        binding.actionRow.addView(makeToolIcon(R.drawable.ic_player_button_down, v -> reorder(false), 0));
+        downBtn = makeToolIcon(R.drawable.ic_player_button_down, v -> reorder(false), 0);
+        binding.actionRow.addView(downBtn);
+        dropBtn = makeChip(getString(R.string.um_batch_drop), false, false);
+        dropBtn.setCheckable(false);
+        dropBtn.setOnClickListener(v -> batchDiscardBin());
+        binding.actionRow.addView(dropBtn);
         MaterialButton invertBtn = makeChip(getString(R.string.um_invert_sel), false, false);
         invertBtn.setCheckable(false);
         invertBtn.setOnClickListener(v -> onSelect(1));
@@ -311,6 +330,11 @@ public final class InterfaceManageCardFragment extends Fragment {
         if (zoneWorkBtn == null || zoneBinBtn == null) return;
         zoneWorkBtn.setChecked(zoneWork);
         zoneBinBtn.setChecked(!zoneWork);
+        // 工作区看 ↑↓（排序有用）、回收站看 删/弃（P-36）：两组钮互斥显隐，⇄/全/反 不变
+        if (upBtn != null) upBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
+        if (downBtn != null) downBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
+        if (delBtn != null) delBtn.setVisibility(zoneWork ? View.GONE : View.VISIBLE);
+        if (dropBtn != null) dropBtn.setVisibility(zoneWork ? View.GONE : View.VISIBLE);
     }
 
     /** 圈钮：与文字钮同套 chip 色表（底/描边），30dp 圆角成圈，图标居中。 */
@@ -551,26 +575,87 @@ public final class InterfaceManageCardFragment extends Fragment {
         LightDialog.apply(dialog);
     }
 
-    private void deleteEntries(List<InterfaceRegistry.Entry> targets) {
+    /** 目标里含当前接口时先切到下一个不在目标内的上线接口，避免当前指向悬空（删/弃共用）。 */
+    private void switchAwayIfCurrent(List<InterfaceRegistry.Entry> targets) {
         String current = VodConfig.getUrl();
-        for (InterfaceRegistry.Entry e : targets) {
-            if (e.url.equals(current)) {
-                // 删的正是当前接口：先切到下一个上线接口，避免当前指向悬空
-                for (InterfaceRegistry.Entry next : entries) {
-                    if (next != e && next.reg && !targets.contains(next)) {
-                        VodConfig.load(Config.find(next.url, next.name, 0), new Callback());
-                        break;
-                    }
-                }
+        boolean hit = false;
+        for (InterfaceRegistry.Entry e : targets) if (e.url.equals(current)) { hit = true; break; }
+        if (!hit) return;
+        for (InterfaceRegistry.Entry next : entries) {
+            if (next.reg && !targets.contains(next)) {
+                VodConfig.load(Config.find(next.url, next.name, 0), new Callback());
+                break;
             }
+        }
+    }
+
+    private void deleteEntries(List<InterfaceRegistry.Entry> targets) {
+        switchAwayIfCurrent(targets);
+        for (InterfaceRegistry.Entry e : targets) {
+            // 真删本地文件：有本地化包删整包（按源地址或按包内 json 路径反查）；接口本身是
+            // 本地 json 文件的删该文件；脚本仓地址是合成地址、不动脚本扫描.json（P-36 补齐）
             LocalizeEngine.PackageInfo info = packages.get(e.url);
+            File local = LocalizeEngine.localFile(e.url);
+            if (info == null && local != null) info = packagesByFile.get(local.getAbsolutePath());
             if (info != null && info.dir != null) deleteTree(info.dir);
+            else if (local != null && local.isFile() && !LocalScriptSource.isStoreUrl(e.url)) local.delete();
             InterfaceRegistry.remove(e);
             keepSel.remove(e.url);
             bacSel.remove(e.url);
             if (e.url.equals(focusUrl)) focusUrl = null;
         }
         Notify.show(getString(R.string.um_deleted, targets.size()));
+        reload();
+    }
+
+    // ---------------------------------------------------------------- 回收站批量 删 / 弃（P-36）
+
+    private List<InterfaceRegistry.Entry> selectedEntries(Set<String> sel) {
+        List<InterfaceRegistry.Entry> out = new ArrayList<>();
+        for (InterfaceRegistry.Entry e : entries) if (sel.contains(e.url)) out.add(e);
+        return out;
+    }
+
+    private void batchDeleteBin() {
+        List<InterfaceRegistry.Entry> targets = selectedEntries(bacSel);
+        if (targets.isEmpty()) {
+            Notify.show(R.string.um_select_first);
+            return;
+        }
+        confirmDelete(targets);
+    }
+
+    private void batchDiscardBin() {
+        List<InterfaceRegistry.Entry> targets = selectedEntries(bacSel);
+        if (targets.isEmpty()) {
+            Notify.show(R.string.um_select_first);
+            return;
+        }
+        confirmDiscard(targets);
+    }
+
+    /** 弃：只注销注册，不删除任何文件（本地化包、本地 json 原样保留，之后可重新添加）。 */
+    private void confirmDiscard(List<InterfaceRegistry.Entry> targets) {
+        if (targets.isEmpty()) return;
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+                .setTitle(R.string.um_discard)
+                .setMessage(R.string.um_discard_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.um_batch_drop, (d, w) -> discardEntries(targets))
+                .create();
+        dialog.show();
+        LightDialog.apply(dialog);
+    }
+
+    private void discardEntries(List<InterfaceRegistry.Entry> targets) {
+        switchAwayIfCurrent(targets);
+        for (InterfaceRegistry.Entry e : targets) {
+            InterfaceRegistry.remove(e);
+            keepSel.remove(e.url);
+            bacSel.remove(e.url);
+            if (e.url.equals(focusUrl)) focusUrl = null;
+        }
+        Notify.show(getString(R.string.um_discarded, targets.size()));
         reload();
     }
 

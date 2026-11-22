@@ -1077,6 +1077,17 @@ for _f35, _n35 in (("HistoryDialog", "订阅弹窗"), ("LiveSheetDialog", "直�
     _s35 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/%s.java" % _f35)
     ck("private boolean chrome;" in _s35, "P-35 %s 的 chrome 必须默认 false（编辑钮默认隐藏）" % _n35)
 
+# P-36（用户 2026-11-22 定版）：回收站批量 删（真删本地文件）/弃（仅注销），↑↓ 只在工作区
+_c36 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java")
+ck("batchDeleteBin" in _c36 and "batchDiscardBin" in _c36, "P-36 接口管理卡必须有回收站批量删/弃入口")
+ck("packagesByFile" in _c36 and "LocalScriptSource.isStoreUrl(e.url)" in _c36,
+   "P-36 删必须反查本地化包整包删除、且不误删脚本仓的脚本扫描.json")
+ck("upBtn.setVisibility(zoneWork" in _c36 and "delBtn.setVisibility(zoneWork" in _c36,
+   "P-36 ↑↓ 与 删/弃 必须按区互斥显隐（工作区 ↑↓、回收站 删/弃）")
+_d36 = _c36[_c36.index("private void discardEntries"):]
+_d36 = _d36[:_d36.index("\n    }\n")]
+ck("deleteTree" not in _d36 and ".delete()" not in _d36, "P-36 弃（discardEntries）不得删除任何文件")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
