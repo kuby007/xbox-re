@@ -699,13 +699,15 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 menuParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
                 menu.setLayoutParams(menuParams);
             }
-            // 顶部右胶囊（P-70）：按钮组自身即胶囊——主题实底、全圆角、40dp 高居中，与左站点胶囊断开成两颗。
+            // 顶部右胶囊（P-70/P-70R）：复制底部胶囊同款——主题实底、全圆角、48dp 高、6dp 阴影，
+            // 按钮组自身即胶囊，与左站点胶囊中间断开成两颗；右缘距屏边 12dp 与底部胶囊对齐（contentInsetEnd）。
             if (menu.getBackground() == null) {
                 menu.setBackground(androidx.core.content.ContextCompat.getDrawable(menu.getContext(), R.drawable.shape_home_capsule));
                 int capPad = ResUtil.dp2px(6);
                 menu.setPadding(capPad, 0, capPad, 0);
+                menu.setElevation(ResUtil.dp2px(6));
                 if (menuParams instanceof androidx.appcompat.widget.Toolbar.LayoutParams toolbarParams) {
-                    toolbarParams.height = ResUtil.dp2px(40);
+                    toolbarParams.height = ResUtil.dp2px(48);
                     toolbarParams.gravity = android.view.Gravity.CENTER_VERTICAL;
                     menu.setLayoutParams(toolbarParams);
                 }

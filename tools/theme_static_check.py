@@ -1669,8 +1669,10 @@ _fv70 = rd("app/src/mobile/res/layout/fragment_vod.xml")
 ck("shape_home_capsule" in _fv70 and 'android:background="?attr/colorOutlineVariant"' in _fv70,
    "P-70 首页顶栏左胶囊（logo+标题包入 shape_home_capsule）与分类行下贯通发丝线（colorOutlineVariant）必须在位")
 _vf70 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
-ck("R.drawable.shape_home_capsule" in _vf70 and "toolbarParams.height = ResUtil.dp2px(40)" in _vf70,
-   "P-70 右胶囊由 compactToolbar 给 ActionMenuView 套 shape_home_capsule+40dp 居中（与左胶囊断开成两颗）")
+ck("R.drawable.shape_home_capsule" in _vf70 and "toolbarParams.height = ResUtil.dp2px(48)" in _vf70 and "menu.setElevation(ResUtil.dp2px(6))" in _vf70,
+   "P-70R 右胶囊由 compactToolbar 给 ActionMenuView 套 shape_home_capsule+48dp 居中+6dp 阴影（复制底部胶囊同款，与左胶囊断开成两颗）")
+ck('android:elevation="6dp"' in _fv70 and 'app:contentInsetEnd="12dp"' in _fv70 and 'app:contentInsetStart="8dp"' in _fv70,
+   "P-70R 左胶囊同为 48dp+6dp 阴影，顶栏左右悬浮边距与底部胶囊对齐（insetStart 8+margin 4=12dp、insetEnd 12dp）")
 _at70 = rd("app/src/mobile/res/layout/adapter_type.xml")
 _ta70 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/TypeAdapter.java")
 ck('android:id="@+id/bar"' in _at70 and "shape_type_bar" in _at70 and "binding.bar.setVisibility" in _ta70,
