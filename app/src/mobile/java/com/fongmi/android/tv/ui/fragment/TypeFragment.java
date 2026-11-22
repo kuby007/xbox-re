@@ -129,8 +129,8 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     private void setRecyclerView() {
         mBinding.recycler.setTranslationY(-ResUtil.dp2px(getY()));
         mBinding.recycler.setHasFixedSize(true);
-        // 底部多留 64dp（P-71/P-73）：主壳底栏为覆盖式悬浮半透明细长胶囊，宫格滚入其下方；留白 = 胶囊 44 + 下边距 12 + 透气 8。
-        mBinding.recycler.setPadding(Product.gridEdgePx(), Product.gridTopPx(), Product.gridEdgePx(), Product.gridEdgePx() + ResUtil.dp2px(64));
+        // 底部多留 56dp（P-71/P-73R）：主壳底栏为覆盖式悬浮半透明细长胶囊，宫格滚入其下方；留白 = 胶囊 36 + 下边距 12 + 透气 8。
+        mBinding.recycler.setPadding(Product.gridEdgePx(), Product.gridTopPx(), Product.gridEdgePx(), Product.gridEdgePx() + ResUtil.dp2px(56));
         mBinding.recycler.setClipToPadding(false);
         setStyle(getStyle());
     }
