@@ -1675,8 +1675,8 @@ _bl70 = rd("app/src/mobile/res/drawable/shape_home_bullet_left.xml")
 _br70 = rd("app/src/mobile/res/drawable/shape_home_bullet_right.xml")
 ck('android:topLeftRadius="24dp"' in _bl70 and 'android:topRightRadius="4dp"' in _bl70 and 'android:topLeftRadius="4dp"' in _br70 and 'android:topRightRadius="24dp"' in _br70,
    "P-70R2 子弹头造型必须与三卡同款几何：外端 24dp 半圆、内端 4dp 近平（左头向左、右头向右）")
-ck(_fv70.count('android:background="?attr/colorOutlineVariant"') >= 2 and 'android:layout_height="2dp"' in _fv70,
-   "P-70R3 顶部子弹头下方必须有一条贯通横杠（2dp、colorOutlineVariant，工具栏与分类行之间），与分类行下发丝线共两处同色线")
+ck(_fv70.count('android:background="?attr/colorOutlineVariant"') >= 2 and 'android:layout_height="2dp"' not in _fv70,
+   "P-70R3/R4 顶部子弹头下方必须有一条贯通横杠（工具栏与分类行之间），且与分类行下发丝线同款效果（1dp、colorOutlineVariant，用户定版两杠统一）")
 ck('android:elevation="6dp"' in _fv70 and 'app:contentInsetEnd="12dp"' in _fv70 and 'app:contentInsetStart="8dp"' in _fv70,
    "P-70R 左胶囊同为 48dp+6dp 阴影，顶栏左右悬浮边距与底部胶囊对齐（insetStart 8+margin 4=12dp、insetEnd 12dp）")
 _at70 = rd("app/src/mobile/res/layout/adapter_type.xml")
