@@ -1927,6 +1927,21 @@ ck("?attr/webhtvMask" in rd("app/src/mobile/res/drawable/shape_vod_name.xml"),
 ck("webhtv_mask_strong" not in rd("app/src/leanback/res/color/bg_site.xml"),
    "P-92 leanback 角标不在本批范围（TV 单独定），不得被波及")
 
+
+print('\n== P-93: 直播玻璃样式选中归焦点色（白色/黑洗不作焦点） ==')
+_sl93 = rd("app/src/mobile/res/drawable/shape_live.xml")
+ck('android:state_selected="true"' in _sl93 and "colorSecondaryContainer" in _sl93,
+   "P-93 玻璃片子选中必须走主题焦点色 SecondaryContainer")
+ck("#5C000000" not in _sl93 and "#5C000000" not in rd("app/src/mobile/res/color/selector_live.xml"),
+   "P-93 原选中黑洗 #5C000000 必须清零（黑洗是蒙版层、不是焦点）")
+ck("colorSecondaryContainer" in rd("app/src/mobile/res/color/selector_live.xml"),
+   "P-93 selector_live 选中必须同步走焦点色")
+_lt93 = rd("app/src/mobile/res/color/selector_live_text.xml")
+ck("colorOnSecondaryContainer" in _lt93,
+   "P-93 玻璃选中字必须配 colorOnSecondaryContainer（与焦点底成对）")
+ck("#47000000" in rd("app/src/mobile/res/color/selector_live.xml"),
+   "P-93 玻璃未选黑洗 #47000000 保留（玻璃蒙版本色不动）")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
