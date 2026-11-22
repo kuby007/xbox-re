@@ -31,6 +31,7 @@ public final class AppearanceDialog extends DialogFragment {
     private String[] gridModes;
     private String[] gridCorners;
     private String[] gridTexts;
+    private String[] homeChromes;
     private MaterialTextView uiScaleValue;
     private MaterialTextView appThemeValue;
     private MaterialTextView imageSizeValue;
@@ -38,6 +39,7 @@ public final class AppearanceDialog extends DialogFragment {
     private MaterialTextView gridModeValue;
     private MaterialTextView gridCornerValue;
     private MaterialTextView gridTextValue;
+    private MaterialTextView homeChromeValue;
 
     public static void show(Fragment fragment) {
         new AppearanceDialog().show(fragment.getChildFragmentManager(), AppearanceDialog.class.getSimpleName());
@@ -52,6 +54,7 @@ public final class AppearanceDialog extends DialogFragment {
         gridModes = ResUtil.getStringArray(R.array.select_grid_mode);
         gridCorners = ResUtil.getStringArray(R.array.select_grid_corner);
         gridTexts = ResUtil.getStringArray(R.array.select_grid_text);
+        homeChromes = ResUtil.getStringArray(R.array.select_home_chrome);
         return LightDialog.create(requireContext(), getString(R.string.setting_appearance), createContent(), getString(R.string.dialog_close), null, null, null);
     }
 
@@ -65,6 +68,7 @@ public final class AppearanceDialog extends DialogFragment {
         gridTextValue = addRow(content, R.string.setting_grid_text, gridTexts[PlayerSetting.getGridText()], this::chooseGridText);
         gridGapValue = addRow(content, R.string.setting_grid_gap, gridGaps[gridGapIndex()], this::chooseGridGap);
         gridCornerValue = addRow(content, R.string.setting_grid_corner, gridCorners[PlayerSetting.getGridCorner()], this::chooseGridCorner);
+        homeChromeValue = addRow(content, R.string.setting_home_chrome, homeChromes[PlayerSetting.isHomeChrome() ? 0 : 1], this::chooseHomeChrome);
         addRow(content, R.string.setting_grid_reset, getString(R.string.grid_reset_hint), this::resetGrid);
         return content;
     }
@@ -166,6 +170,18 @@ public final class AppearanceDialog extends DialogFragment {
             gridTextValue.setText(gridTexts[which]);
             PlayerSetting.putGridText(which);
             RefreshEvent.size();
+        });
+    }
+
+    /** 胶囊线条图层开关（P-75）：胶囊与发丝线只是盖在首页上的一层，关掉即回到原版首页；切换后重建当前页生效（与主题切换同机制）。 */
+    private void chooseHomeChrome(View view) {
+        ChoiceDialog.showSingle(this, R.string.setting_home_chrome, homeChromes, PlayerSetting.isHomeChrome() ? 0 : 1, which -> {
+            boolean on = which == 0;
+            if (on == PlayerSetting.isHomeChrome()) return;
+            homeChromeValue.setText(homeChromes[which]);
+            PlayerSetting.putHomeChrome(on);
+            dismissAllowingStateLoss();
+            requireActivity().recreate();
         });
     }
 

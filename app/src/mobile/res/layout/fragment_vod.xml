@@ -27,6 +27,7 @@
             app:menu="@menu/menu_vod">
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/logoCapsule"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:layout_gravity="center_vertical"
@@ -61,6 +62,7 @@
         </com.google.android.material.appbar.MaterialToolbar>
 
         <View
+            android:id="@+id/lineTop"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="2dp"
@@ -123,6 +125,7 @@
         </FrameLayout>
 
         <View
+            android:id="@+id/lineBottom"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="?attr/colorOutlineVariant" />

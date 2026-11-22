@@ -8,9 +8,14 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.RelativeLayout;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.widget.NestedScrollView;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.core.content.pm.ShortcutInfoCompat;
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.drawable.IconCompat;
@@ -32,6 +37,8 @@ import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.event.ServerEvent;
 import com.fongmi.android.tv.event.StateEvent;
 import com.fongmi.android.tv.impl.Callback;
+import com.fongmi.android.tv.setting.PlayerSetting;
+import com.google.android.material.color.MaterialColors;
 import com.fongmi.android.tv.player.Source;
 import com.fongmi.android.tv.receiver.ShortcutReceiver;
 import com.fongmi.android.tv.server.Server;
@@ -103,9 +110,44 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         mChrome = new WebHomeChromeController(this, mBinding, this, savedInstanceState, WebHomeChromeStartup.restore(mStartupConfig));
         mBinding.getRoot().addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> checkWindowShape(right - left, bottom - top));
         mBinding.navigation.setOnItemSelectedListener(this);
+        applyHomeChrome();
         PermissionUtil.requestFile(this, allGranted -> PermissionUtil.requestNotify(this));
         initFragment(savedInstanceState);
         initConfig();
+    }
+
+    // 胶囊线条图层关闭时（P-75）：底栏撤悬浮——去四周留白、改主题实底通栏贴底，内容区改停靠其上方（高度仍 36dp，用户定版）；五个设置页的悬浮让位（布局内 56dp）经片段生命周期回调归零。开启时布局即现状、不做任何处理。
+    private void applyHomeChrome() {
+        if (PlayerSetting.isHomeChrome()) return;
+        RelativeLayout.LayoutParams navParams = (RelativeLayout.LayoutParams) mBinding.navigation.getLayoutParams();
+        navParams.setMarginStart(0);
+        navParams.setMarginEnd(0);
+        navParams.bottomMargin = 0;
+        mBinding.navigation.setLayoutParams(navParams);
+        mBinding.navigation.setBackgroundColor(MaterialColors.getColor(mBinding.navigation, com.google.android.material.R.attr.colorSurface, 0xFF000000));
+        RelativeLayout.LayoutParams containerParams = (RelativeLayout.LayoutParams) mBinding.container.getLayoutParams();
+        containerParams.addRule(RelativeLayout.ABOVE, R.id.navigation);
+        mBinding.container.setLayoutParams(containerParams);
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull View v, @Nullable Bundle savedInstanceState) {
+                if (f instanceof SettingFragment || f instanceof SettingPlayerFragment || f instanceof SettingEnhanceFragment || f instanceof SettingDanmakuFragment || f instanceof SettingPersonalFragment) {
+                    NestedScrollView scroll = findNestedScroll(v);
+                    if (scroll != null) scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(), scroll.getPaddingRight(), 0);
+                }
+            }
+        }, true);
+    }
+
+    private static NestedScrollView findNestedScroll(View view) {
+        if (view instanceof NestedScrollView scroll) return scroll;
+        if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                NestedScrollView found = findNestedScroll(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     @Override

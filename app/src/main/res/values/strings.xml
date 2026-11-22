@@ -673,6 +673,7 @@
     <string name="setting_grid_mode">宫格模式</string>
     <string name="setting_grid_corner">宫格圆角</string>
     <string name="setting_grid_text">宫格文字</string>
+    <string name="setting_home_chrome">胶囊线条</string>
     <string name="setting_grid_reset">重置宫格显示</string>
     <string name="grid_reset_hint">恢复默认</string>
     <string name="grid_reset_confirm">宫格模式、间距、圆角与图片尺寸将恢复默认，确定重置？</string>
@@ -1204,6 +1205,11 @@
         <item>正常</item>
         <item>大</item>
         <item>较大</item>
+    </string-array>
+
+    <string-array name="select_home_chrome">
+        <item>开启</item>
+        <item>关闭</item>
     </string-array>
 
     <string-array name="select_grid_gap">

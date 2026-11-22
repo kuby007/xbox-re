@@ -52,6 +52,7 @@ import com.fongmi.android.tv.impl.SiteListener;
 import com.fongmi.android.tv.model.SiteViewModel;
 import com.fongmi.android.tv.lab.LabActivity;
 import com.fongmi.android.tv.setting.HomeButtonSetting;
+import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.setting.SiteFeature;
 import com.fongmi.android.tv.setting.SiteTypeOrderStore;
@@ -136,6 +137,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     @Override
     protected void initView() {
         EventBus.getDefault().register(this);
+        applyHomeChrome();
         mBinding.title.setSelected(true);
         mHomeWebTopMargin = ((ViewGroup.MarginLayoutParams) mBinding.homeWeb.getLayoutParams()).topMargin;
         setRecyclerView();
@@ -708,7 +710,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
             }
             // 顶部右胶囊（P-70/P-70R6）：与左胶囊成对——主题实底全圆角、1dp 主题描边、48dp 高、6dp 阴影，
             // 规格复制底部胶囊；按钮组自身即胶囊，右缘距屏边 12dp（contentInsetEnd），中间断开。
-            if (menu.getBackground() == null) {
+            if (PlayerSetting.isHomeChrome() && menu.getBackground() == null) {
                 menu.setBackground(androidx.core.content.ContextCompat.getDrawable(menu.getContext(), R.drawable.shape_home_capsule));
                 int capPad = ResUtil.dp2px(6);
                 menu.setPadding(capPad, 0, capPad, 0);
@@ -905,6 +907,20 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         mBinding.pager.setCurrentItem(position);
         mAdapter.setSelected(position);
         mBinding.type.post(this::positionTypeMark);
+    }
+
+    // 胶囊线条图层关闭时（P-75）：撤左胶囊的底/描边/阴影/内距并隐藏两条发丝线，工具栏回到原版形态；右胶囊由 compactToolbar 的开关门禁负责不套装。短杠（P-74）是分类行的固定件，不属图层、照常显示。
+    private void applyHomeChrome() {
+        if (PlayerSetting.isHomeChrome()) return;
+        mBinding.lineTop.setVisibility(View.GONE);
+        mBinding.lineBottom.setVisibility(View.GONE);
+        mBinding.logoCapsule.setBackground(null);
+        mBinding.logoCapsule.setElevation(0);
+        mBinding.logoCapsule.setPadding(0, 0, 0, 0);
+        if (mBinding.logoCapsule.getLayoutParams() instanceof ViewGroup.MarginLayoutParams capsuleParams) {
+            capsuleParams.setMarginStart(0);
+            mBinding.logoCapsule.setLayoutParams(capsuleParams);
+        }
     }
 
     // 选中短杠为分类行下方的单根固定条（P-74）：位置随选中按钮对齐，按钮本体与行高不受影响；条本身不接收点击。

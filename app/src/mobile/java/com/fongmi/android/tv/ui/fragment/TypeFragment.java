@@ -129,8 +129,8 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     private void setRecyclerView() {
         mBinding.recycler.setTranslationY(-ResUtil.dp2px(getY()));
         mBinding.recycler.setHasFixedSize(true);
-        // 底部多留 56dp（P-71/P-73R）：主壳底栏为覆盖式悬浮半透明细长胶囊，宫格滚入其下方；留白 = 胶囊 36 + 下边距 12 + 透气 8。
-        mBinding.recycler.setPadding(Product.gridEdgePx(), Product.gridTopPx(), Product.gridEdgePx(), Product.gridEdgePx() + ResUtil.dp2px(56));
+        // 底部留白（P-71/P-73R/P-75）：图层开启时底栏为覆盖式悬浮半透明细长胶囊、宫格滚入其下方，留白 = 胶囊 36 + 下边距 12 + 透气 8 = 56dp；图层关闭时底栏通栏贴底、内容不入其下，不留白。
+        mBinding.recycler.setPadding(Product.gridEdgePx(), Product.gridTopPx(), Product.gridEdgePx(), Product.gridEdgePx() + (com.fongmi.android.tv.setting.PlayerSetting.isHomeChrome() ? ResUtil.dp2px(56) : 0));
         mBinding.recycler.setClipToPadding(false);
         setStyle(getStyle());
     }

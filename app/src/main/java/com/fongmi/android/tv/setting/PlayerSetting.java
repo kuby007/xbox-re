@@ -212,6 +212,15 @@ public class PlayerSetting {
         Prefers.put("grid_text", text == GRID_TEXT_SMALL || text == GRID_TEXT_LARGE || text == GRID_TEXT_XLARGE ? text : GRID_TEXT_NORMAL);
     }
 
+    /** 首页胶囊线条图层开关（P-75，用户定版：胶囊与线条只是一个可开关的图层）：默认开启；关闭后首页回到原版形态（顶部普通工具栏、无发丝线、底栏通栏贴底不悬浮，底栏高仍 36dp）。 */
+    public static boolean isHomeChrome() {
+        return Prefers.getBoolean("home_chrome", true);
+    }
+
+    public static void putHomeChrome(boolean on) {
+        Prefers.put("home_chrome", on);
+    }
+
     /** 卡片文字缩放倍数（以「大」=现状 1.0 为基准）：档差克制——较小档字号仍清晰，较大档不抢占海报。 */
     public static float getGridTextScale() {
         return switch (getGridText()) {

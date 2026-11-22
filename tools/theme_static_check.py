@@ -1713,6 +1713,27 @@ for _f71 in ("fragment_setting", "fragment_setting_player", "fragment_setting_en
 ck('android:layout_height="36dp"' in rd("app/src/mobile/res/layout/activity_home.xml"),
    "P-73R 底栏胶囊高 36dp（用户两度定版细长：56→44 仍嫌高，再收至 36、贴合导航按钮）")
 
+print('\n== P-75 胶囊线条图层开关 ==')
+_ps75 = rd("app/src/main/java/com/fongmi/android/tv/setting/PlayerSetting.java")
+ck("isHomeChrome" in _ps75 and 'getBoolean("home_chrome", true)' in _ps75,
+   "P-75 胶囊线条开关 home_chrome 必须在 PlayerSetting 且默认开启")
+ck('"home_chrome"' in rd("app/src/main/java/com/fongmi/android/tv/bean/Backup.java"),
+   "P-75 home_chrome 必须进 Backup 白名单（与宫格设置同等待遇）")
+_ap75 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java")
+ck("setting_home_chrome" in _ap75 and "putHomeChrome" in _ap75 and "recreate()" in _ap75,
+   "P-75 外观弹窗必须有「胶囊线条」行，切换写 pref 并重建当前页")
+_fv75 = rd("app/src/mobile/res/layout/fragment_vod.xml")
+ck('android:id="@+id/logoCapsule"' in _fv75 and 'android:id="@+id/lineTop"' in _fv75 and 'android:id="@+id/lineBottom"' in _fv75,
+   "P-75 顶部左胶囊与两条发丝线必须有 id 供关层时运行时撤除")
+_vf75 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
+ck("applyHomeChrome" in _vf75 and "PlayerSetting.isHomeChrome() && menu.getBackground() == null" in _vf75,
+   "P-75 VodFragment 关层须撤左胶囊与发丝线、右胶囊套装须受开关门禁")
+_ha75 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/activity/HomeActivity.java")
+ck("applyHomeChrome" in _ha75 and "RelativeLayout.ABOVE" in _ha75 and "SettingPersonalFragment" in _ha75,
+   "P-75 HomeActivity 关层须底栏通栏贴底+内容停靠其上，并归零五设置页悬浮让位")
+ck("PlayerSetting.isHomeChrome() ? ResUtil.dp2px(56) : 0" in rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java"),
+   "P-75 首页宫格悬浮让位 56dp 必须受图层开关门禁（关层归零）")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
