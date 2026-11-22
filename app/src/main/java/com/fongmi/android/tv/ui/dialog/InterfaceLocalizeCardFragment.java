@@ -102,6 +102,10 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     private boolean zoneWork = true;
     private MaterialButton zoneWorkBtn;
     private MaterialButton zoneBinBtn;
+    private MaterialButton upBtn;
+    private MaterialButton downBtn;
+    private MaterialButton delBtn;
+    private MaterialButton dropBtn;
     private String focusFragId;
     private MaterialButton managedChip;
 
@@ -187,9 +191,20 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         selectAllBtn.setCheckable(false);
         selectAllBtn.setOnClickListener(v -> selectVisible(zoneWork, true));
         binding.actionRow.addView(selectAllBtn);
-        binding.actionRow.addView(makeToolIcon(R.drawable.ic_player_button_up, v -> reorder(true), 0));
+        upBtn = makeToolIcon(R.drawable.ic_player_button_up, v -> reorder(true), 0);
+        binding.actionRow.addView(upBtn);
+        // 删/弃只在回收站且管理的是本地接口时显示（P-36）：与单个「删除站点」同口径（仅本地、spider 除外）
+        delBtn = makeChip(getString(R.string.um_batch_del), false, false);
+        delBtn.setCheckable(false);
+        delBtn.setOnClickListener(v -> batchDeleteBin());
+        binding.actionRow.addView(delBtn);
         binding.actionRow.addView(makeToolIcon(R.drawable.ic_script_swap, v -> swap(), 0));
-        binding.actionRow.addView(makeToolIcon(R.drawable.ic_player_button_down, v -> reorder(false), 0));
+        downBtn = makeToolIcon(R.drawable.ic_player_button_down, v -> reorder(false), 0);
+        binding.actionRow.addView(downBtn);
+        dropBtn = makeChip(getString(R.string.um_batch_drop), false, false);
+        dropBtn.setCheckable(false);
+        dropBtn.setOnClickListener(v -> batchDiscardBin());
+        binding.actionRow.addView(dropBtn);
         MaterialButton invertBtn = makeChip(getString(R.string.um_invert_sel), false, false);
         invertBtn.setCheckable(false);
         invertBtn.setOnClickListener(v -> selectVisible(zoneWork, false));
@@ -236,6 +251,12 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         if (zoneWorkBtn == null || zoneBinBtn == null) return;
         zoneWorkBtn.setChecked(zoneWork);
         zoneBinBtn.setChecked(!zoneWork);
+        // 工作区看 ↑↓、回收站看 删/弃（P-36）；删/弃仅本地接口有（在线接口无本地 json 与文件可删）
+        boolean local = focus != null && LocalizeEngine.isLocalUrl(focus.url);
+        if (upBtn != null) upBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
+        if (downBtn != null) downBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
+        if (delBtn != null) delBtn.setVisibility(!zoneWork && local ? View.VISIBLE : View.GONE);
+        if (dropBtn != null) dropBtn.setVisibility(!zoneWork && local ? View.VISIBLE : View.GONE);
     }
 
     /** 圈钮：与文字钮同套 chip 色表（底/描边），30dp 圆角成圈，图标居中。 */
@@ -1078,6 +1099,129 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             InterfaceRegistry.Entry current = focus;
             focus = null;
             setFocus(current);
+        }
+    }
+
+    // ---------------------------------------------------------------- 回收站批量 删 / 弃（P-36）
+
+    private List<InterfaceParser.Frag> selectedBinFrags() {
+        List<InterfaceParser.Frag> out = new ArrayList<>();
+        if (parsed == null) return out;
+        for (String id : recIds) {
+            if (!selRec.contains(id)) continue;
+            InterfaceParser.Frag frag = parsed.frag(id);
+            // spider 是包级引用不是条目，与单个删除站点的口径一致：不进批量删/弃
+            if (frag != null && !InterfaceParser.KIND_SPIDER.equals(frag.kind)) out.add(frag);
+        }
+        return out;
+    }
+
+    /** 弃：只删 json 中的条目代码，不动任何文件（与单个删除站点同口径，批量版）。 */
+    private void batchDiscardBin() {
+        List<InterfaceParser.Frag> targets = selectedBinFrags();
+        if (targets.isEmpty()) {
+            Notify.show(R.string.um_select_first);
+            return;
+        }
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+                .setTitle(R.string.um_discard)
+                .setMessage(R.string.um_site_discard_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.um_batch_drop, (d, w) -> discardFrags(targets))
+                .create();
+        dialog.show();
+        LightDialog.apply(dialog);
+    }
+
+    private void discardFrags(List<InterfaceParser.Frag> targets) {
+        // 脚本文件夹接口：条目来自文件夹扫描，光删 json 会被下次扫描加回——先记 discard（P-36）
+        if (focus != null && LocalScriptSource.isStoreUrl(focus.url)) {
+            Set<String> keys = new LinkedHashSet<>();
+            for (InterfaceParser.Frag frag : targets) if (frag.id.startsWith("site:")) keys.add(frag.id.substring(5));
+            LocalScriptSource.addDiscards(LocalScriptSource.dirOfUrl(focus.url), keys);
+        }
+        removeFrags(targets);
+        Notify.show(getString(R.string.um_sites_discarded, targets.size()));
+    }
+
+    /** 删：删条目代码 + 删代码引用的本地文件（仍被剩余条目引用的共享文件保留）。 */
+    private void batchDeleteBin() {
+        List<InterfaceParser.Frag> targets = selectedBinFrags();
+        if (targets.isEmpty()) {
+            Notify.show(R.string.um_select_first);
+            return;
+        }
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
+                .setTitle(R.string.um_menu_delete_site)
+                .setMessage(R.string.um_site_batch_delete_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.um_menu_delete_site, (d, w) -> deleteFragsWithFiles(targets))
+                .create();
+        dialog.show();
+        LightDialog.apply(dialog);
+    }
+
+    private void deleteFragsWithFiles(List<InterfaceParser.Frag> targets) {
+        Set<File> files = referencedFiles(targets);
+        removeFrags(targets);
+        for (File file : files) if (file.exists()) file.delete();
+        Notify.show(getString(R.string.um_sites_deleted, targets.size()));
+    }
+
+    /** 批量剔除条目：工作状态移除 + persist 写回 + 失效解析缓存重读（与单个 deleteFrag 同流程）。 */
+    private void removeFrags(List<InterfaceParser.Frag> targets) {
+        for (InterfaceParser.Frag frag : targets) {
+            workIds.remove(frag.id);
+            recIds.remove(frag.id);
+            selWork.remove(frag.id);
+            selRec.remove(frag.id);
+            if (workState != null) workState.edits.remove(frag.id);
+        }
+        persist();
+        if (focus != null) {
+            parsedCache.remove(focus.url);
+            InterfaceRegistry.Entry current = focus;
+            focus = null;
+            setFocus(current);
+        }
+    }
+
+    /** 条目代码引用的本地文件（api/ext/url 的相对或 file: 引用），限定在配置所在文件夹内；
+     *  再扣掉仍被未选条目引用的文件——共享文件不误删。仅本地包/脚本文件夹有此概念。 */
+    private Set<File> referencedFiles(List<InterfaceParser.Frag> targets) {
+        Set<File> out = new LinkedHashSet<>();
+        if (focus == null || parsed == null) return out;
+        if (!LocalizeEngine.isPackageFile(focus.url) && !LocalScriptSource.isStoreUrl(focus.url)) return out;
+        File config = LocalizeEngine.localFile(focus.url);
+        File base = config == null ? null : config.getParentFile();
+        if (base == null) return out;
+        for (InterfaceParser.Frag frag : targets) collectRefs(frag, base, out);
+        Set<File> keep = new LinkedHashSet<>();
+        for (InterfaceParser.Frag frag : parsed.frags) if (!targets.contains(frag)) collectRefs(frag, base, keep);
+        out.removeAll(keep);
+        return out;
+    }
+
+    private void collectRefs(InterfaceParser.Frag frag, File base, Set<File> out) {
+        JSONObject json = effJson(frag);
+        if (json == null) return;
+        addRef(json.optString("api"), base, out);
+        addRef(json.optString("ext"), base, out);
+        addRef(json.optString("url"), base, out);
+    }
+
+    private void addRef(String ref, File base, Set<File> out) {
+        if (TextUtils.isEmpty(ref)) return;
+        String value = ref.trim();
+        File file = null;
+        if (value.startsWith("./") || value.startsWith("../")) file = new File(base, value);
+        else if (value.startsWith("file://")) file = new File(value.substring(7));
+        else if (value.startsWith("/")) file = new File(value);
+        if (file == null) return;
+        try {
+            File canonical = file.getCanonicalFile();
+            if (canonical.getPath().startsWith(base.getCanonicalPath() + File.separator) && canonical.isFile()) out.add(canonical);
+        } catch (Exception ignored) {
         }
     }
 

@@ -459,6 +459,24 @@ public final class LocalScriptSource {
         }
     }
 
+    /** 只把 key 记入 sites_discard（站点管理卡「弃」脚本文件夹接口条目时用）：条目本身由调用方移除。 */
+    public static void addDiscards(String dir, Set<String> keys) {
+        if (TextUtils.isEmpty(dir) || keys == null || keys.isEmpty()) return;
+        JSONObject store = readStore(dir);
+        Set<String> discarded = new HashSet<>();
+        JSONArray discardArray = store.optJSONArray(DISCARD_KEY);
+        if (discardArray != null) for (int i = 0; i < discardArray.length(); i++) {
+            String k = discardArray.optString(i);
+            if (!k.isEmpty()) discarded.add(k);
+        }
+        if (!discarded.addAll(keys)) return;
+        try {
+            store.put(DISCARD_KEY, toKeyArray(discarded));
+            writeText(storeFile(dir), store.toString(2));
+        } catch (Exception ignored) {
+        }
+    }
+
     private static void purgeGone(List<JSONObject> list, Set<String> foundPaths) {
         list.removeIf(item -> {
             if (isRemoteItem(item)) return false;

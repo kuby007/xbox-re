@@ -1097,6 +1097,13 @@ ck("batchDeleteBin" in _s36 and "batchDiscardBin" in _s36, "P-36 脚本管理卡
 ck("upBtn.setVisibility(zoneWork" in _s36 and "delBtn.setVisibility(zoneWork" in _s36,
    "P-36 脚本卡 ↑↓ 与 删/弃 必须按区互斥显隐")
 
+# P-36c 站点管理卡回收站批量删/弃（仅本地接口、spider 除外；删连带引用文件、共享文件保留）
+_c36c = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java")
+ck("batchDeleteBin" in _c36c and "batchDiscardBin" in _c36c, "P-36 站点管理卡必须有回收站批量删/弃入口")
+ck("!zoneWork && local" in _c36c, "P-36 站点卡 删/弃 必须仅在回收站且本地接口时显示")
+ck("referencedFiles" in _c36c and "out.removeAll(keep)" in _c36c, "P-36 站点卡 删 必须删引用文件且保留仍被其他条目引用的共享文件")
+ck("addDiscards" in _c36c and "addDiscards" in _l36, "P-36 站点卡 弃 脚本文件夹条目必须记 discard 防扫描加回")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
