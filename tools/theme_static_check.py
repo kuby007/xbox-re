@@ -1088,6 +1088,15 @@ _d36 = _c36[_c36.index("private void discardEntries"):]
 _d36 = _d36[:_d36.index("\n    }\n")]
 ck("deleteTree" not in _d36 and ".delete()" not in _d36, "P-36 弃（discardEntries）不得删除任何文件")
 
+# P-36b 脚本管理卡回收站批量删/弃 + LocalScriptSource「弃」记录（sites_discard）
+_l36 = rd("app/src/main/java/com/fongmi/android/tv/utils/LocalScriptSource.java")
+ck("sites_discard" in _l36 and "removeEntries" in _l36, "P-36 LocalScriptSource 必须有 sites_discard 记录与 removeEntries 批量移除")
+ck("discarded.contains(key)" in _l36, "P-36 load 扫描加回时必须跳过被弃条目（否则弃了立刻被扫描加回）")
+_s36 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java")
+ck("batchDeleteBin" in _s36 and "batchDiscardBin" in _s36, "P-36 脚本管理卡必须有回收站批量删/弃入口")
+ck("upBtn.setVisibility(zoneWork" in _s36 and "delBtn.setVisibility(zoneWork" in _s36,
+   "P-36 脚本卡 ↑↓ 与 删/弃 必须按区互斥显隐")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

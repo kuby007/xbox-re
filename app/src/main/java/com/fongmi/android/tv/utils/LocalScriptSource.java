@@ -34,6 +34,8 @@ import java.util.Set;
 public final class LocalScriptSource {
 
     public static final String STORE_FILE = "脚本扫描.json";
+    /** 「弃」记录键：被弃条目的 key 列表（只删 json 代码、不删文件，扫描不再加回）。 */
+    private static final String DISCARD_KEY = "sites_discard";
     public static final String PROXY_KEY = "代理";
     public static final String PROXY_FLAG = "proxy";
     public static final String HTML_API = "Csp_Nostr";
@@ -279,6 +281,12 @@ public final class LocalScriptSource {
         return out;
     }
 
+    private static JSONArray toKeyArray(Set<String> keys) {
+        JSONArray array = new JSONArray();
+        for (String key : keys) array.put(key);
+        return array;
+    }
+
     private static JSONArray toArray(List<JSONObject> list) {
         JSONArray array = new JSONArray();
         for (JSONObject item : list) array.put(item);
@@ -370,6 +378,26 @@ public final class LocalScriptSource {
         purgeGone(bac, foundPaths);
         boolean purged = before != sites.size() + bac.size();
 
+        // 「弃」记录（P-36）：被弃的本地文件条目只删了 json 代码、文件还在文件夹里，
+        // 扫描时跳过不再加回；文件已被删掉的记录顺手清掉。重置会整表清掉本记录。
+        Set<String> discarded = new HashSet<>();
+        JSONArray discardArray = store.optJSONArray(DISCARD_KEY);
+        if (discardArray != null) for (int i = 0; i < discardArray.length(); i++) {
+            String k = discardArray.optString(i);
+            if (!k.isEmpty()) discarded.add(k);
+        }
+        Set<String> foundKeys = new HashSet<>();
+        for (File file : found) foundKeys.add(keyOf(root, file));
+        boolean discardChanged = discarded.retainAll(foundKeys);
+        discardChanged |= discarded.removeAll(liveKeys);
+        if (discardChanged) {
+            try {
+                store.put(DISCARD_KEY, toKeyArray(discarded));
+                writeText(storeFile(dir), store.toString(2));
+            } catch (Exception ignored) {
+            }
+        }
+
         // 旧版生成的 127.0.0.1/file 地址不被解析，加载时自动迁移并回写 json
         boolean migrated = false;
         for (JSONObject item : sites) migrated |= migrateHome(item);
@@ -380,7 +408,7 @@ public final class LocalScriptSource {
         boolean changed = false;
         for (File file : found) {
             String key = keyOf(root, file);
-            if (liveKeys.contains(key)) continue;
+            if (liveKeys.contains(key) || discarded.contains(key)) continue;
             JSONObject item = newItem(root, file);
             sites.add(insertPos(sites, item), item);
             liveKeys.add(key);
@@ -389,6 +417,46 @@ public final class LocalScriptSource {
         boolean first = !storeFile(dir).isFile();
         if (changed || purged || first || migrated) save(dir, sites, bac);
         return new Pair<>(sites, bac);
+    }
+
+    /**
+     * 批量移除条目（直接改存储 json，不走 load 的扫描合并）：
+     * discard=true 时把本地文件条目的 key 记入 sites_discard——文件还在文件夹里，
+     * 但之后 load 扫描不再自动加回（弃的口径：只删 json 代码、不删文件，重置可恢复）；
+     * discard=false 时顺带清掉这些 key 的 discard 记录（删的口径，文件由调用方删除）。
+     */
+    public static boolean removeEntries(String dir, Set<String> keys, boolean discard) {
+        if (TextUtils.isEmpty(dir) || keys == null || keys.isEmpty()) return false;
+        JSONObject store = readStore(dir);
+        List<JSONObject> sites = toList(store.optJSONArray("sites"));
+        List<JSONObject> bac = toList(store.optJSONArray("sites_bac"));
+        Set<String> removedLocal = new HashSet<>();
+        for (JSONObject item : sites) if (keys.contains(item.optString("key")) && !isRemoteItem(item)) removedLocal.add(item.optString("key"));
+        for (JSONObject item : bac) if (keys.contains(item.optString("key")) && !isRemoteItem(item)) removedLocal.add(item.optString("key"));
+        boolean changed = sites.removeIf(item -> keys.contains(item.optString("key")));
+        changed |= bac.removeIf(item -> keys.contains(item.optString("key")));
+        Set<String> discarded = new HashSet<>();
+        JSONArray discardArray = store.optJSONArray(DISCARD_KEY);
+        if (discardArray != null) for (int i = 0; i < discardArray.length(); i++) {
+            String k = discardArray.optString(i);
+            if (!k.isEmpty()) discarded.add(k);
+        }
+        boolean discardChanged = discard ? discarded.addAll(removedLocal) : discarded.removeAll(keys);
+        if (!changed && !discardChanged) return false;
+        try {
+            store.put("sites", toArray(sites));
+            store.put("sites_bac", toArray(bac));
+            store.put(DISCARD_KEY, toKeyArray(discarded));
+            if (!store.has("lives")) {
+                JSONArray lives = new JSONArray();
+                lives.put(new JSONObject());
+                store.put("lives", lives);
+            }
+            writeText(storeFile(dir), store.toString(2));
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private static void purgeGone(List<JSONObject> list, Set<String> foundPaths) {
@@ -641,6 +709,15 @@ public final class LocalScriptSource {
      * 已经不存在的本地脚本条目仍由 load() 的 purgeGone 清掉，不会在这里复活。
      */
     public static boolean reset(String dir) {
+        // 重置 = 全部恢复：先清「弃」记录，被弃条目随本次 load 扫描重新入列（P-36）
+        try {
+            JSONObject store = readStore(dir);
+            if (store.has(DISCARD_KEY)) {
+                store.remove(DISCARD_KEY);
+                writeText(storeFile(dir), store.toString(2));
+            }
+        } catch (Exception ignored) {
+        }
         Pair<List<JSONObject>, List<JSONObject>> pair = load(dir);
         List<JSONObject> all = new ArrayList<>(pair.first);
         all.addAll(pair.second); // 回收站全部移回工作区

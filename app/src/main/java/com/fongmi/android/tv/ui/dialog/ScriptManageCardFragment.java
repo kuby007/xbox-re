@@ -100,6 +100,10 @@ public final class ScriptManageCardFragment extends Fragment {
     private boolean zoneWork = true;
     private MaterialButton zoneWorkBtn;
     private MaterialButton zoneBinBtn;
+    private MaterialButton upBtn;
+    private MaterialButton downBtn;
+    private MaterialButton delBtn;
+    private MaterialButton dropBtn;
     private String focusKey;
 
     private final ActivityResultLauncher<Intent> folderLauncher = registerForActivityResult(
@@ -248,9 +252,20 @@ public final class ScriptManageCardFragment extends Fragment {
         selectAllBtn.setCheckable(false);
         selectAllBtn.setOnClickListener(v -> onSelect(0));
         binding.actionRow.addView(selectAllBtn);
-        binding.actionRow.addView(makeToolIcon(R.drawable.ic_player_button_up, v -> onTool(3), 0));
+        upBtn = makeToolIcon(R.drawable.ic_player_button_up, v -> onTool(3), 0);
+        binding.actionRow.addView(upBtn);
+        // 删/弃只在回收站显示（P-36）：回收站里排序无意义，↑↓ 让位给批量删（真删）/弃（仅删 json）
+        delBtn = makeChip(getString(R.string.um_batch_del), false, false);
+        delBtn.setCheckable(false);
+        delBtn.setOnClickListener(v -> batchDeleteBin());
+        binding.actionRow.addView(delBtn);
         binding.actionRow.addView(makeToolIcon(R.drawable.ic_script_swap, v -> onTool(2), 0));
-        binding.actionRow.addView(makeToolIcon(R.drawable.ic_player_button_down, v -> onTool(4), 0));
+        downBtn = makeToolIcon(R.drawable.ic_player_button_down, v -> onTool(4), 0);
+        binding.actionRow.addView(downBtn);
+        dropBtn = makeChip(getString(R.string.um_batch_drop), false, false);
+        dropBtn.setCheckable(false);
+        dropBtn.setOnClickListener(v -> batchDiscardBin());
+        binding.actionRow.addView(dropBtn);
         MaterialButton invertBtn = makeChip(getString(R.string.um_invert_sel), false, false);
         invertBtn.setCheckable(false);
         invertBtn.setOnClickListener(v -> onSelect(1));
@@ -297,6 +312,11 @@ public final class ScriptManageCardFragment extends Fragment {
         if (zoneWorkBtn == null || zoneBinBtn == null) return;
         zoneWorkBtn.setChecked(zoneWork);
         zoneBinBtn.setChecked(!zoneWork);
+        // 工作区看 ↑↓（排序有用）、回收站看 删/弃（P-36）：两组钮互斥显隐，⇄/全/反 不变
+        if (upBtn != null) upBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
+        if (downBtn != null) downBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
+        if (delBtn != null) delBtn.setVisibility(zoneWork ? View.GONE : View.VISIBLE);
+        if (dropBtn != null) dropBtn.setVisibility(zoneWork ? View.GONE : View.VISIBLE);
     }
 
     /** 圈钮：与文字钮同套 chip 色表（底/描边），30dp 圆角成圈，图标居中。 */
@@ -669,6 +689,72 @@ public final class ScriptManageCardFragment extends Fragment {
                 bindState();
             });
         });
+    }
+
+    // ---------------------------------------------------------------- 回收站批量 删 / 弃（P-36）
+
+    private List<JSONObject> selectedBinItems() {
+        List<JSONObject> out = new ArrayList<>();
+        for (JSONObject item : bac) if (bacSel.contains(item.optString("key"))) out.add(item);
+        return out;
+    }
+
+    /** 删：本地文件脚本删文件 + 删 json 条目；URL 脚本只删 json 条目。两边都不留。 */
+    private void batchDeleteBin() {
+        List<JSONObject> targets = selectedBinItems();
+        if (targets.isEmpty()) {
+            Notify.show(R.string.um_select_first);
+            return;
+        }
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                .setTitle(R.string.um_menu_delete)
+                .setMessage(R.string.um_script_delete_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.um_menu_delete, (d, w) -> {
+                    final String dir = currentDir;
+                    Task.execute(() -> {
+                        for (JSONObject item : targets) {
+                            File file = fileOf(item);
+                            if (file != null && file.exists()) file.delete();
+                        }
+                        LocalScriptSource.removeEntries(dir, keysOf(targets), false);
+                        App.post(() -> {
+                            dirty = true;
+                            Notify.show(getString(R.string.um_scripts_deleted, targets.size()));
+                            bindState();
+                        });
+                    });
+                })
+                .create();
+        dialog.show();
+        LightDialog.apply(dialog);
+    }
+
+    /** 弃：只删 json 条目，不删任何文件；本地文件条目记入 discard，扫描不再加回（重置可恢复）。 */
+    private void batchDiscardBin() {
+        List<JSONObject> targets = selectedBinItems();
+        if (targets.isEmpty()) {
+            Notify.show(R.string.um_select_first);
+            return;
+        }
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                .setTitle(R.string.um_discard)
+                .setMessage(R.string.um_script_discard_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.um_batch_drop, (d, w) -> {
+                    final String dir = currentDir;
+                    Task.execute(() -> {
+                        LocalScriptSource.removeEntries(dir, keysOf(targets), true);
+                        App.post(() -> {
+                            dirty = true;
+                            Notify.show(getString(R.string.um_scripts_discarded, targets.size()));
+                            bindState();
+                        });
+                    });
+                })
+                .create();
+        dialog.show();
+        LightDialog.apply(dialog);
     }
 
     private void moveScriptZone(JSONObject item, boolean inBac) {
