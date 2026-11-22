@@ -722,7 +722,7 @@ public final class InterfaceManageCardFragment extends Fragment {
         // 整份配置多为单行紧凑 JSON：能解析就先格式化再显示（保存写回格式化文本，语义不变）
         String pretty = text;
         try {
-            pretty = new JSONObject(text).toString(2);
+            pretty = LocalizeFiles.unescapeSlashes(new JSONObject(text).toString(2));
         } catch (Exception ignored) {
         }
         code.code.setText(pretty);

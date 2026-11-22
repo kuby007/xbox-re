@@ -753,7 +753,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             if (parsed.root.has("lives") || lives.length() > 0 || bacLives.length() > 0) out.put("lives", lives);
             if (bacSites.length() > 0) out.put("sites_bac", bacSites); else out.remove("sites_bac");
             if (bacLives.length() > 0) out.put("lives_bac", bacLives); else out.remove("lives_bac");
-            LocalizeFiles.write(file, out.toString());
+            LocalizeFiles.write(file, LocalizeFiles.unescapeSlashes(out.toString()));
             return true;
         } catch (Exception e) {
             return false;
@@ -956,9 +956,9 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
                 }
             }
             try {
-                initial = json == null ? "" : json.toString(2);
+                initial = json == null ? "" : LocalizeFiles.unescapeSlashes(json.toString(2));
             } catch (Exception e) {
-                initial = json == null ? "" : json.toString();
+                initial = json == null ? "" : LocalizeFiles.unescapeSlashes(json.toString());
             }
         }
         code.code.setText(initial);
@@ -1106,9 +1106,9 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         } else {
             JSONObject json = effJson(frag);
             try {
-                text = json == null ? "" : json.toString(2);
+                text = json == null ? "" : LocalizeFiles.unescapeSlashes(json.toString(2));
             } catch (Exception e) {
-                text = json == null ? "" : json.toString();
+                text = json == null ? "" : LocalizeFiles.unescapeSlashes(json.toString());
             }
         }
         copy(text, R.string.um_site_copied);

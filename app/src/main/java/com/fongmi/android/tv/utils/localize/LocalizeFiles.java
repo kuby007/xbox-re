@@ -77,4 +77,35 @@ public final class LocalizeFiles {
         if (file.exists() && !file.delete()) return false;
         return tmp.renameTo(file);
     }
+
+    /**
+     * Android 内置 org.json 序列化会把每个 '/' 写成 '\/'（合法 JSON、解析无异，但用户可见的生成文件与代码视图里满是反斜杠）。
+     * 本方法按转义单元逐个扫描、只把 '\/' 还原为 '/'，其余转义（\\、\"、\uXXXX 等）整段原样保留——解析语义逐字不变：
+     * 数据里真实的「反斜杠+斜杠」序列化为 '\\/'，会被当作 '\\' 单元 + '/' 处理、回读仍是原文，不会丢字。
+     */
+    public static String unescapeSlashes(String text) {
+        if (text == null || text.indexOf('\\') < 0) return text;
+        StringBuilder out = new StringBuilder(text.length());
+        int i = 0;
+        while (i < text.length()) {
+            char c = text.charAt(i);
+            if (c != '\\' || i + 1 >= text.length()) {
+                out.append(c);
+                i++;
+                continue;
+            }
+            char next = text.charAt(i + 1);
+            if (next == '/') {
+                out.append('/');
+                i += 2;
+            } else if (next == 'u' && i + 5 < text.length()) {
+                out.append(text, i, i + 6);
+                i += 6;
+            } else {
+                out.append(text, i, i + 2);
+                i += 2;
+            }
+        }
+        return out.toString();
+    }
 }

@@ -1758,6 +1758,20 @@ _ah79 = rd("app/src/mobile/res/layout/activity_home.xml")
 ck('android:layout_marginStart="12dp"' in _ah79 and 'android:layout_marginEnd="12dp"' in _ah79 and 'android:layout_marginStart="4dp"' not in _fv78.split('android:id="@+id/logoCapsule"')[1].split('>')[0],
    "P-79 四边对齐：底部胶囊左右 margin 12dp、顶部两胶囊外缘同为 12dp（左=insetStart 12、右=insetEnd 12），三颗胶囊左右成一条线")
 
+
+print('\n== P-82: 生成 JSON 去斜杠转义 ==')
+_lf82 = rd("app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeFiles.java")
+_le82 = rd("app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeEngine.java")
+ck("unescapeSlashes" in _lf82 and "next == '/'" in _lf82,
+   "P-82 LocalizeFiles 必须有 unescapeSlashes（按转义单元扫描、只还原 \\/ 为 /，其余转义原样保留）")
+ck("unescapeSlashes(product.toString())" in _le82 and "unescapeSlashes(manifest.toString())" in _le82,
+   "P-82 本地包 JSON 与 manifest.json 写盘必须过 unescapeSlashes（Android org.json 默认把 / 写成 \\/）")
+_lc82 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java")
+ck(_lc82.count("unescapeSlashes") >= 5 and "unescapeSlashes(out.toString())" in _lc82,
+   "P-82 卡3 写回包文件与查看代码/分享站点文本必须过 unescapeSlashes")
+ck("unescapeSlashes" in rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java") and "unescapeSlashes" in rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java"),
+   "P-82 卡1 查看整份配置、卡2 查看条目代码同样必须去斜杠转义")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:

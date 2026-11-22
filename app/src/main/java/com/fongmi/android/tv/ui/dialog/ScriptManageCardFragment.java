@@ -826,9 +826,9 @@ public final class ScriptManageCardFragment extends Fragment {
         LightDialog.fitCodeArea(code.code);
         String initial;
         try {
-            initial = item.toString(2);
+            initial = LocalizeFiles.unescapeSlashes(item.toString(2));
         } catch (Exception e) {
-            initial = item.toString();
+            initial = LocalizeFiles.unescapeSlashes(item.toString());
         }
         code.code.setText(initial);
         androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())

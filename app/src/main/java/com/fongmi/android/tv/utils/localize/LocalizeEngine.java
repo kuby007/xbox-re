@@ -298,7 +298,7 @@ public final class LocalizeEngine {
             // 防重名（用户定版）：包内 JSON 名为 {名称}|本.json，在线原接口保持 {名称}；
             // 后缀在 sanitize 之后拼接（sanitize 会把 | 替成 _，不能走它）。
             String jsonName = baseName + LOCAL_SUFFIX + ".json";
-            LocalizeFiles.write(new File(staging, jsonName), product.toString());
+            LocalizeFiles.write(new File(staging, jsonName), LocalizeFiles.unescapeSlashes(product.toString()));
             writeManifest(entry, jsonName);
             if (!validate(product)) return fail("产物校验失败：存在指向缺失文件的相对引用");
 
@@ -834,7 +834,7 @@ public final class LocalizeEngine {
         JSONArray refs = new JSONArray();
         for (String ref : remoteRefs) refs.put(ref);
         manifest.put("remoteRefs", refs);
-        LocalizeFiles.write(new File(staging, "manifest.json"), manifest.toString());
+        LocalizeFiles.write(new File(staging, "manifest.json"), LocalizeFiles.unescapeSlashes(manifest.toString()));
     }
 
     private File publish(String baseName, String sourceUrl) throws Exception {
