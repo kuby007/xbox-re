@@ -26,6 +26,16 @@ public final class ThemeRuntime {
         return theme().id;
     }
 
+    /** 焦点色板下标（P-90）：0 跟随主题，1..4 见 theme_focus.xml。Setting 读时已做白名单校验。 */
+    public static int focusPalette() {
+        return Setting.getFocusPalette();
+    }
+
+    /** 皮肤标记键：主题 id 与色板下标合成，任一变化都触发旧页 recreate（ThemeEngine 已套用标记用）。 */
+    public static int skinKey() {
+        return id() * 100 + focusPalette();
+    }
+
     public static void invalidate() {
         cachedId = Integer.MIN_VALUE;
     }

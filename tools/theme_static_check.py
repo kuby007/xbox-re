@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Step 2 静态门禁：三套主题、静态完整链、无 applyStyle / 无 framework textColor 字面、
+"""Step 2 静态门禁：三套主题、静态完整链、applyStyle 仅限焦点色板叠加（P-90） / 无 framework textColor 字面、
 对比度从 theme_colors.xml 真实令牌解析（不写死色值）、Phase B 收尾项（一次性迁移 /
 getter 纯读 / Lab 与 Crash 豁免 / leanback 入口）。
 只读源码，不依赖 Android SDK。本地跑：python3 tools/theme_static_check.py <repo_root>
@@ -42,7 +42,10 @@ styles = re.findall(r'<style name="([^"]+)" parent="([^"]*)"', tg)
 ck(len(styles) == 4, '恰好 4 个非默认静态 style，实际 %s' % (styles,))
 ck(all(parent == 'Theme.App' for _, parent in styles), 'parent 均为 Theme.App 完整链，不是 parent=""')
 engine = rd('app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java')
-ck('applyStyle' not in engine, 'ThemeEngine 不再 applyStyle')
+# D-5 禁令的本意是禁运行时重绘（遍历视图树染色），不是禁主题套用期叠加静态 overlay。
+# P-90 起唯一豁免：applyTheme 内对焦点色板 overlay 的一次 applyStyle 调用，其余出现一律 FAIL。
+ck(engine.count('applyStyle') == 1 and 'applyStyle(FOCUS_OVERLAYS[palette], true)' in engine,
+   'ThemeEngine 的 applyStyle 只许焦点色板叠加这一处（P-90 豁免），不得新增运行时重绘')
 ck('setTheme(STATIC_THEMES[id])' in engine, 'ThemeEngine 改用 setTheme')
 ck('overlayWall' not in engine, '不再往 content 插覆盖 View（重影根因）')
 for pat in ['android:textColorPrimary', 'android:textColorSecondary', 'android:textColorHint']:
@@ -1869,6 +1872,31 @@ ck("webhtvMask" in _lc89,
    "P-89 直播未选片子必须走甲类蒙版 webhtvMask（取代原 onSurface 0.14 游离洗）")
 ck("colorSecondaryContainer" in _lc89 and "android:alpha" not in _lc89,
    "P-89 直播选中片子必须与首页同规：足量 SecondaryContainer、不得带 alpha 稀释（U-2 收尾）")
+
+
+print('\n== P-90: 焦点色板 overlay（焦点/蒙版二分） ==')
+import re as _re90
+_tf90 = rd("app/src/main/res/values/theme_focus.xml")
+_FOCUS_GROUP = {"colorPrimary", "colorOnPrimary", "colorPrimaryContainer",
+                "colorOnPrimaryContainer", "colorSecondaryContainer",
+                "colorOnSecondaryContainer", "colorControlActivated"}
+_styles90 = _re90.findall(r'<style name="(ThemeOverlay\.WebHTV\.Focus\.[A-Za-z]+)">(.*?)</style>', _tf90, _re90.S)
+ck(len(_styles90) == 4, "P-90 焦点色板必须为 4 组（海蓝/琥珀/葡萄紫/玫瑰），实得 %d" % len(_styles90))
+for _nm90, _body90 in _styles90:
+    _items90 = set(_re90.findall(r'<item name="([A-Za-z]+)">', _body90))
+    ck(_items90 == _FOCUS_GROUP,
+       "P-90 色板 %s 必须恰好定义焦点组 7 个 attr（不多不少），实得 %s" % (_nm90, sorted(_items90)))
+_te90 = rd("app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeEngine.java")
+ck("applyStyle(FOCUS_OVERLAYS[palette], true)" in _te90 and "ThemeRuntime.skinKey()" in _te90,
+   "P-90 ThemeEngine 必须在静态主题之上叠加色板 overlay，且已套用标记走 skinKey（主题+色板合成）")
+_tr90 = rd("app/src/main/java/com/fongmi/android/tv/ui/theme/ThemeRuntime.java")
+ck("focusPalette()" in _tr90 and "skinKey()" in _tr90,
+   "P-90 ThemeRuntime 必须提供 focusPalette()/skinKey()")
+_st90 = rd("app/src/main/java/com/fongmi/android/tv/setting/Setting.java")
+ck("getFocusPalette" in _st90 and "id >= 0 && id < 5 ? id : 0" in _st90,
+   "P-90 Setting.getFocusPalette 必须白名单校验、越界回落 0（跟随主题）")
+ck('focus_palette' in rd("app/src/main/java/com/fongmi/android/tv/bean/Backup.java"),
+   "P-90 focus_palette 必须进 Backup APP_PREFS 白名单")
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

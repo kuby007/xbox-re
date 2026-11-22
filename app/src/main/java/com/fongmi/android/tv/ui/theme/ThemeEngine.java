@@ -33,6 +33,19 @@ public final class ThemeEngine {
             R.style.Theme_Global_MuseDark
     };
 
+    /**
+     * 焦点色板 overlay（P-90），下标与 Setting.getFocusPalette 一致：0 跟随主题（不叠加），
+     * 1 海蓝 / 2 琥珀 / 3 葡萄紫 / 4 玫瑰。overlay 只重定义焦点组 attr（theme_focus.xml，
+     * 门禁白名单），在静态主题之上叠加——底色组与蒙版不受影响，切换只需 recreate。
+     */
+    private static final int[] FOCUS_OVERLAYS = {
+            0,
+            R.style.ThemeOverlay_WebHTV_Focus_Ocean,
+            R.style.ThemeOverlay_WebHTV_Focus_Amber,
+            R.style.ThemeOverlay_WebHTV_Focus_Grape,
+            R.style.ThemeOverlay_WebHTV_Focus_Rose
+    };
+
     private static boolean installed;
 
     private ThemeEngine() {
@@ -54,6 +67,10 @@ public final class ThemeEngine {
         if (id < 1 || id >= STATIC_THEMES.length) id = 1;
         try {
             activity.setTheme(STATIC_THEMES[id]);
+            int palette = ThemeRuntime.focusPalette();
+            if (palette >= 1 && palette < FOCUS_OVERLAYS.length) {
+                activity.getTheme().applyStyle(FOCUS_OVERLAYS[palette], true);
+            }
         } catch (Throwable ignored) {
         }
     }
@@ -81,14 +98,14 @@ public final class ThemeEngine {
             clearApplied(activity);
             return;
         }
-        markApplied(activity, ThemeRuntime.id());
+        markApplied(activity, ThemeRuntime.skinKey());
     }
 
-    /** 主题换过（含切回默认）但这一页还是旧主题建的 → 重建，让静态主题重新套用。 */
+    /** 主题或焦点色板换过（含切回默认）但这一页还是旧皮肤建的 → 重建，让静态主题与色板重新套用。 */
     static void onResumed(Activity activity) {
         if (isPlayerScreen(activity)) return;
         int applied = appliedOf(activity);
-        if (applied != Integer.MIN_VALUE && applied != ThemeRuntime.id()) {
+        if (applied != Integer.MIN_VALUE && applied != ThemeRuntime.skinKey()) {
             try {
                 activity.recreate();
             } catch (Throwable ignored) {

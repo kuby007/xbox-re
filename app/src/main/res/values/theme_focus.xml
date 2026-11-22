@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  焦点色板 overlay（P-90，焦点/蒙版二分）：主题 = 焦点色组 + 底色组，蒙版为全局常量。
+  本文件是全 app 唯一的「焦点色组」槽位：每个 overlay 只许重定义焦点组 attr
+  （colorPrimary 家族 / colorSecondaryContainer 对 / colorControlActivated，门禁白名单强制），
+  由 ThemeEngine 在静态主题之上 applyStyle 叠加。色板全部静态预置、成对验过对比度
+  （primary/onPrimary、两组 container/on 均 ≥4.5，2026-11-22 计算），运行时只存下标：
+  0 跟随主题（不叠加）/ 1 海蓝 / 2 琥珀 / 3 葡萄紫 / 4 玫瑰。禁止往 overlay 里加底色组 attr。
+-->
+<resources>
+
+    <style name="ThemeOverlay.WebHTV.Focus.Ocean">
+        <item name="colorPrimary">#2563EB</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#BFDBFE</item>
+        <item name="colorOnPrimaryContainer">#1E3A8A</item>
+        <item name="colorSecondaryContainer">#93C5FD</item>
+        <item name="colorOnSecondaryContainer">#172554</item>
+        <item name="colorControlActivated">#2563EB</item>
+    </style>
+
+    <style name="ThemeOverlay.WebHTV.Focus.Amber">
+        <item name="colorPrimary">#B45309</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FDE68A</item>
+        <item name="colorOnPrimaryContainer">#92400E</item>
+        <item name="colorSecondaryContainer">#FCD34D</item>
+        <item name="colorOnSecondaryContainer">#451A03</item>
+        <item name="colorControlActivated">#B45309</item>
+    </style>
+
+    <style name="ThemeOverlay.WebHTV.Focus.Grape">
+        <item name="colorPrimary">#7C3AED</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#DDD6FE</item>
+        <item name="colorOnPrimaryContainer">#4C1D95</item>
+        <item name="colorSecondaryContainer">#C4B5FD</item>
+        <item name="colorOnSecondaryContainer">#2E1065</item>
+        <item name="colorControlActivated">#7C3AED</item>
+    </style>
+
+    <style name="ThemeOverlay.WebHTV.Focus.Rose">
+        <item name="colorPrimary">#E11D48</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#FECDD3</item>
+        <item name="colorOnPrimaryContainer">#881337</item>
+        <item name="colorSecondaryContainer">#FDA4AF</item>
+        <item name="colorOnSecondaryContainer">#4C0519</item>
+        <item name="colorControlActivated">#E11D48</item>
+    </style>
+
+</resources>

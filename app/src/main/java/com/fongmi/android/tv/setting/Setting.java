@@ -318,6 +318,16 @@ public class Setting {
         Prefers.put("app_theme", id);
     }
 
+    /** 焦点色板下标（P-90）：0 跟随主题 / 1 海蓝 / 2 琥珀 / 3 葡萄紫 / 4 玫瑰。白名单校验，越界回落 0（跟随主题）。 */
+    public static int getFocusPalette() {
+        int id = Prefers.getInt("focus_palette", 0);
+        return id >= 0 && id < 5 ? id : 0;
+    }
+
+    public static void putFocusPalette(int id) {
+        Prefers.put("focus_palette", id >= 0 && id < 5 ? id : 0);
+    }
+
     public static int getSiteColumn() {
         return Prefers.getInt("site_column", 2);
     }
