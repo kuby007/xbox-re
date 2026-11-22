@@ -72,20 +72,22 @@ public class Product {
         image.setShapeAppearanceModel(builder.build());
     }
 
-    /** 宫格卡片角标/条纹文字缩放（P-55）：按「宫格文字」档位同步缩放字号与容器内距（现状基准由调用方给：角标字 12sp/内距 4dp）。 */
+    /** 宫格卡片角标/条纹文字缩放（P-55）：按「宫格文字」档位同步缩放字号与容器内距（现状基准由调用方给：角标字 12sp/横向内距 4dp）。内距与字号同倍率——任何档位下底色块（阴影）与文字的比例恒定；纵向内距只取横向之半（P-58，用户定：阴影不得过大，底色贴合文字）。 */
     public static void applyGridLabel(android.widget.TextView view, float textSp, float padDp) {
         float scale = PlayerSetting.getGridTextScale();
         view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, textSp * scale);
-        int pad = ResUtil.dp2px(Math.round(padDp * scale));
-        view.setPadding(pad, pad, pad, pad);
+        int padH = ResUtil.dp2px(Math.round(padDp * scale));
+        int padV = ResUtil.dp2px(Math.round(padDp / 2 * scale));
+        view.setPadding(padH, padV, padH, padV);
     }
 
-    /** 宫格卡片片名条缩放（P-55）：autoSize 区间（现状 12–14sp）与容器内距（现状 6dp）随「宫格文字」档位缩放。 */
+    /** 宫格卡片片名条缩放（P-55）：autoSize 区间（现状 12–14sp）随「宫格文字」档位缩放；容器内距横向 6dp、纵向 4dp（P-58：原四边 6dp 纵向过厚），同样与字号同倍率，阴影与文字比例恒定。 */
     public static void applyGridName(android.widget.TextView view) {
         float scale = PlayerSetting.getGridTextScale();
         view.setAutoSizeTextTypeUniformWithConfiguration(Math.round(12 * scale), Math.round(14 * scale), 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-        int pad = ResUtil.dp2px(Math.round(6 * scale));
-        view.setPadding(pad, pad, pad, pad);
+        int padH = ResUtil.dp2px(Math.round(6 * scale));
+        int padV = ResUtil.dp2px(Math.round(4 * scale));
+        view.setPadding(padH, padV, padH, padV);
     }
 
     /** 片名底条背景（下圆角与圆角档位对应）。 */

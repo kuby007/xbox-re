@@ -1263,6 +1263,9 @@ _ca57 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/CacheAdapter.ja
 ck("historyProgress.setText(context.getString(R.string.cache_grid_done" in _ca57 and "remark.setText(context.getString(R.string.cache_grid_total" in _ca57, "P-57 缓存页上行必须是「已缓」进度、下行必须是「共N集」，不得与历史页上下关系颠倒")
 ck('siteName.isEmpty() ? View.GONE : View.VISIBLE' in _ca57, "P-57 缓存页站点角标必须按数据显隐，无站点名不得显示空角标")
 
+# P-58（用户定）：文字与阴影（底色块）的关系直接收紧——容器纵向内距只取横向之半/片名条纵向 4dp，且内距与字号同倍率缩放，任何档位比例恒定
+ck("padDp / 2 * scale" in _pr54 and "Math.round(4 * scale)" in _pr54, "P-58 角标纵向内距必须为横向之半、片名条纵向内距必须为 4dp 基准，阴影不得随档位失衡")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
