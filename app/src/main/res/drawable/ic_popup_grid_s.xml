@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grid mode switch (toolbar size): four separate rounded squares with gaps (四宫格). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:tint="?attr/colorOnSurface"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M5.6,4h4a1.6,1.6 0 0,1 1.6,1.6v4A1.6,1.6 0 0,1 9.6,11.2h-4A1.6,1.6 0 0,1 4,9.6v-4A1.6,1.6 0 0,1 5.6,4z"
+        android:strokeWidth="1.4"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M14.4,4h4a1.6,1.6 0 0,1 1.6,1.6v4a1.6,1.6 0 0,1 -1.6,1.6h-4A1.6,1.6 0 0,1 12.8,9.6v-4A1.6,1.6 0 0,1 14.4,4z"
+        android:strokeWidth="1.4"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M5.6,12.8h4a1.6,1.6 0 0,1 1.6,1.6v4a1.6,1.6 0 0,1 -1.6,1.6h-4A1.6,1.6 0 0,1 4,18.4v-4a1.6,1.6 0 0,1 1.6,-1.6z"
+        android:strokeWidth="1.4"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M14.4,12.8h4a1.6,1.6 0 0,1 1.6,1.6v4a1.6,1.6 0 0,1 -1.6,1.6h-4a1.6,1.6 0 0,1 -1.6,-1.6v-4a1.6,1.6 0 0,1 1.6,-1.6z"
+        android:strokeWidth="1.4"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

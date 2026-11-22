@@ -103,6 +103,12 @@
                 android:icon="@drawable/ic_popup_iface"
                 android:title="@string/iface_manage"
                 app:iconTint="?attr/colorOnSurface" />
+
+            <item
+                android:id="@+id/menu_grid"
+                android:icon="@drawable/ic_popup_grid"
+                android:title="@string/grid_switch"
+                app:iconTint="?attr/colorOnSurface" />
         </menu>
     </item>
 

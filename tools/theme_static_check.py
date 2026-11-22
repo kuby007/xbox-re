@@ -1214,6 +1214,15 @@ ck("public boolean hasStyle()" in _vod47, "P-47 Vod 必须提供 hasStyle() 原�
 _s48 = rd("app/src/main/res/values/strings.xml")
 ck("工作区" not in _s48 and "回收站" not in _s48 and "启用区" in _s48 and "停用区" in _s48, "P-48 基础字符串必须用启用区/停用区，不得残留工作区/回收站")
 
+# P-49（用户定）：首页按钮加「宫格切换」（四宫格图标、点按循环切模式），默认 ⋮ 区、主题 tint 同其余按钮
+_hb49 = rd("app/src/main/java/com/fongmi/android/tv/setting/HomeButtonSetting.java")
+ck('String GRID = "grid"' in _hb49 and "IFACE, GRID" in _hb49, "P-49 HomeButtonSetting 必须注册 GRID 按钮并纳入 ALL")
+_vf49 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
+ck("onGridCycle" in _vf49 and "R.id.menu_grid" in _vf49 and "getGridMode() % 5 + 1" in _vf49, "P-49 VodFragment 必须有宫格循环切换处理（menu_grid → onGridCycle 五档循环）")
+ck(os.path.exists(os.path.join(root, "app/src/main/res/drawable/ic_popup_grid.xml")) and os.path.exists(os.path.join(root, "app/src/main/res/drawable/ic_popup_grid_s.xml")), "P-49 四宫格图标（24dp 与 20dp 两档）必须存在")
+_s49 = rd("app/src/main/res/values/strings.xml")
+ck('name="grid_switch">宫格切换<' in _s49, "P-49 按钮名必须为「宫格切换」")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

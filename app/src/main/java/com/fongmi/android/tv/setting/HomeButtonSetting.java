@@ -20,8 +20,8 @@ import java.util.Set;
  * 二轮改版模型：显隐不再是独立维度，**位置即显隐**——按钮在顶部显示区/底部导航
  * 即显示，在顶部隐藏区（⋮ 子菜单）即隐藏态。定制界面是一条连续列表，排序只靠
  * 上移/下移，移动贯穿三区：移出区域边界即变更区域归属（move() 在扁平列表上操作）。
- * 模型只保存 14 个可动按钮：history/keep/refresh/proxy/ext/cache/sync/push_apk/
- * push_play/enhance/script/hiker/lab/iface。固定按钮不进模型：search 隐含顶部显示区首位，
+ * 模型只保存 15 个可动按钮：history/keep/refresh/proxy/ext/cache/sync/push_apk/
+ * push_play/enhance/script/hiker/lab/iface/grid。固定按钮不进模型：search 隐含顶部显示区首位，
  * vod/live 隐含底部导航头部，setting 隐含底部导航尾部（渲染层拼装）。
  * <p>
  * 硬约束在 move() 边界拦截：顶部显示区可动数 ≤ MAX_TOP_SHOW（搜索恒在首位）；
@@ -55,6 +55,7 @@ public final class HomeButtonSetting {
     public static final String HIKER = "hiker";
     public static final String LAB = "lab";
     public static final String IFACE = "iface";
+    public static final String GRID = "grid";
 
     public static final int AREA_TOP_SHOW = 0;
     public static final int AREA_TOP_HIDE = 1;
@@ -89,14 +90,14 @@ public final class HomeButtonSetting {
 
     /** 全部可动按钮（校验/计数用）。 */
     public static final List<String> ALL = Arrays.asList(
-            HISTORY, KEEP, REFRESH, PROXY, EXT, CACHE, SYNC, PUSH_APK, PUSH_PLAY, ENHANCE, SCRIPT, HIKER, LAB, IFACE);
+            HISTORY, KEEP, REFRESH, PROXY, EXT, CACHE, SYNC, PUSH_APK, PUSH_PLAY, ENHANCE, SCRIPT, HIKER, LAB, IFACE, GRID);
 
     /** 允许进入底部导航的可动按钮；其余一律禁止移入。 */
     private static final Set<String> BOTTOM_ALLOWED = new HashSet<>(Arrays.asList(HISTORY, KEEP, CACHE, HIKER, LAB));
 
     /** 出厂默认布局（2026-11-21 用户定版）：顶显 代理/脚本/缓存/接口管理，底导 小程序/收藏/历史，余者进 ⋮ 区。 */
     private static final List<String> DEFAULT_TOP_SHOW = Arrays.asList(PROXY, SCRIPT, CACHE, IFACE);
-    private static final List<String> DEFAULT_TOP_HIDE = Arrays.asList(REFRESH, EXT, SYNC, ENHANCE, PUSH_APK, PUSH_PLAY, LAB);
+    private static final List<String> DEFAULT_TOP_HIDE = Arrays.asList(REFRESH, EXT, SYNC, ENHANCE, PUSH_APK, PUSH_PLAY, LAB, GRID);
     private static final List<String> DEFAULT_BOTTOM = Arrays.asList(HIKER, KEEP, HISTORY);
 
     private static List<String> sTopShow;

@@ -137,6 +137,8 @@ public class HomeButtonConfigDialog extends BaseAlertDialog {
                 return R.string.script_import;
             case HomeButtonSetting.IFACE:
                 return R.string.iface_manage;
+            case HomeButtonSetting.GRID:
+                return R.string.grid_switch;
             case HomeButtonSetting.HIKER:
                 return R.string.nav_hiker;
             case HomeButtonSetting.LAB:

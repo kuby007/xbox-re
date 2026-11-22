@@ -410,6 +410,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         else if (item.getItemId() == R.id.enhance && homeActivity() != null) homeActivity().openEnhanceFromVod();
         else if (item.getItemId() == R.id.menu_import_script) UnifiedManageDialog.show(requireActivity(), UnifiedManageDialog.CARD_SCRIPT, null);
         else if (item.getItemId() == R.id.menu_interface) UnifiedManageDialog.show(requireActivity(), UnifiedManageDialog.CARD_INTERFACE, this::homeContent);
+        else if (item.getItemId() == R.id.menu_grid) onGridCycle();
         else if (item.getItemId() == R.id.proxy) onProxyToggle();
         else if (item.getItemId() == R.id.menu_ext) SiteFeatureDialog.ext(requireActivity(), VodConfig.get().getHome(), this::homeContent);
         else if (item.getItemId() == R.id.hiker) HkPageActivity.start(requireActivity());
@@ -550,6 +551,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 return R.id.menu_import_script;
             case HomeButtonSetting.IFACE:
                 return R.id.menu_interface;
+            case HomeButtonSetting.GRID:
+                return R.id.menu_grid;
             case HomeButtonSetting.HIKER:
                 return R.id.hiker;
             case HomeButtonSetting.LAB:
@@ -586,6 +589,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 return R.drawable.ic_popup_script_s;
             case HomeButtonSetting.IFACE:
                 return R.drawable.ic_popup_iface_s;
+            case HomeButtonSetting.GRID:
+                return R.drawable.ic_popup_grid_s;
             case HomeButtonSetting.HIKER:
                 return R.drawable.ic_popup_hiker_s;
             case HomeButtonSetting.LAB:
@@ -622,6 +627,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 return R.drawable.ic_popup_script;
             case HomeButtonSetting.IFACE:
                 return R.drawable.ic_popup_iface;
+            case HomeButtonSetting.GRID:
+                return R.drawable.ic_popup_grid;
             case HomeButtonSetting.HIKER:
                 return R.drawable.ic_popup_hiker;
             case HomeButtonSetting.LAB:
@@ -657,6 +664,8 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
                 return R.string.script_import;
             case HomeButtonSetting.IFACE:
                 return R.string.iface_manage;
+            case HomeButtonSetting.GRID:
+                return R.string.grid_switch;
             case HomeButtonSetting.HIKER:
                 return R.string.nav_hiker;
             case HomeButtonSetting.LAB:
@@ -706,6 +715,15 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     }
 
     /** 首页代理按钮：循环开关，明暗按当前站点配置翻转并写回，立即生效。 */
+    /** 宫格切换按钮：点按循环切换宫格模式（1→2→3→4→5→1），即时刷新首页宫格并提示当前模式（P-49）。 */
+    private void onGridCycle() {
+        int next = com.fongmi.android.tv.setting.PlayerSetting.getGridMode() % 5 + 1;
+        com.fongmi.android.tv.setting.PlayerSetting.putGridMode(next);
+        com.fongmi.android.tv.event.RefreshEvent.size();
+        String[] modes = com.fongmi.android.tv.utils.ResUtil.getStringArray(R.array.select_grid_mode);
+        Notify.show(getString(R.string.setting_grid_mode) + "：" + modes[next - 1]);
+    }
+
     private void onProxyToggle() {
         SiteFeature.toggle(VodConfig.get().getHome());
         updateToolbarMenu();
