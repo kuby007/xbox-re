@@ -7,8 +7,7 @@
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/container"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_above="@+id/navigation" />
+        android:layout_height="match_parent" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/navigation"
@@ -18,7 +17,7 @@
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/shape_home_capsule"
+        android:background="@drawable/shape_home_capsule_alpha"
         app:elevation="6dp"
         app:itemIconTint="@color/selector_nav"
         app:itemTextColor="@color/selector_nav"

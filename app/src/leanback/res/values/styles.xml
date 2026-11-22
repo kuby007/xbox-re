@@ -17,6 +17,7 @@
         <!-- 弹窗面板默认白色（弹窗浅色设计）；全局静态主题各自覆盖为其 surface -->
         <item name="webhtvDialogPanel">@color/white</item>
         <item name="webhtvOnWallpaper">@color/white</item>
+        <item name="webhtvNavCapsule">@color/zk2_colorSurfaceAlpha</item>
         <item name="webhtvDetailTextShadow">@color/black_90</item>
         <item name="webhtvOnWallpaperShadow">#80000000</item>
         <item name="webhtvDetailScrim">@color/transparent</item>

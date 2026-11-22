@@ -26,6 +26,7 @@
         <item name="colorSecondary">@color/zk2_colorSecondary</item>
         <item name="colorOnSecondary">@color/zk2_colorOnSecondary</item>
         <item name="colorSurface">@color/zk2_colorSurface</item>
+        <item name="webhtvNavCapsule">@color/zk2_colorSurfaceAlpha</item>
         <item name="webhtvDialogPanel">@color/zk2_colorSurface</item>
         <item name="colorOnSurface">@color/zk2_colorOnSurface</item>
         <item name="webhtvOnWallpaper">@color/zk2_colorOnSurface</item>
@@ -72,6 +73,7 @@
         <item name="colorSecondary">@color/zkg_colorSecondary</item>
         <item name="colorOnSecondary">@color/zkg_colorOnSecondary</item>
         <item name="colorSurface">@color/zkg_colorSurface</item>
+        <item name="webhtvNavCapsule">@color/zkg_colorSurfaceAlpha</item>
         <item name="webhtvDialogPanel">@color/zkg_colorSurface</item>
         <item name="colorOnSurface">@color/zkg_colorOnSurface</item>
         <item name="colorSurfaceVariant">@color/zkg_colorSurfaceVariant</item>
@@ -115,6 +117,7 @@
         <item name="colorSecondary">@color/zkm_colorSecondary</item>
         <item name="colorOnSecondary">@color/zkm_colorOnSecondary</item>
         <item name="colorSurface">@color/zkm_colorSurface</item>
+        <item name="webhtvNavCapsule">@color/zkm_colorSurfaceAlpha</item>
         <item name="webhtvDialogPanel">@color/zkm_colorSurface</item>
         <item name="colorOnSurface">@color/zkm_colorOnSurface</item>
         <item name="webhtvOnWallpaper">@color/zkm_colorOnSurface</item>
@@ -162,6 +165,7 @@
         <item name="colorSecondary">@color/zkmd_colorSecondary</item>
         <item name="colorOnSecondary">@color/zkmd_colorOnSecondary</item>
         <item name="colorSurface">@color/zkmd_colorSurface</item>
+        <item name="webhtvNavCapsule">@color/zkmd_colorSurfaceAlpha</item>
         <item name="webhtvDialogPanel">@color/zkmd_colorSurface</item>
         <item name="colorOnSurface">@color/zkmd_colorOnSurface</item>
         <item name="colorSurfaceVariant">@color/zkmd_colorSurfaceVariant</item>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底部导航悬浮胶囊（半透明版）：底色 = 主题 colorSurface 的 85% alpha（webhtvNavCapsule，四主题各自定值），内容可从下方透出。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/webhtvNavCapsule" />
+    <corners android:radius="28dp" />
+</shape>

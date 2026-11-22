@@ -31,6 +31,7 @@
     <color name="zk2_colorSecondary">#3F7F6E</color>
     <color name="zk2_colorOnSecondary">#FFFFFF</color>
     <color name="zk2_colorSurface">#FAFCFE</color>
+    <color name="zk2_colorSurfaceAlpha">#D9FAFCFE</color>
     <color name="zk2_colorOnSurface">#1A242B</color>
     <color name="zk2_colorSurfaceVariant">#E9EEF4</color>
     <color name="zk2_colorOnSurfaceVariant">#525F69</color>
@@ -88,6 +89,7 @@
     <color name="zkg_colorSecondary">#7FB2FF</color>
     <color name="zkg_colorOnSecondary">#0A1A33</color>
     <color name="zkg_colorSurface">#161B21</color>
+    <color name="zkg_colorSurfaceAlpha">#D9161B21</color>
     <color name="zkg_colorOnSurface">#F2F6FF</color>
     <color name="zkg_colorSurfaceVariant">#1C2430</color>
     <color name="zkg_colorOnSurfaceVariant">#9FAAB8</color>
@@ -103,6 +105,7 @@
     <color name="zkm_colorSecondary">#8A7A6B</color>
     <color name="zkm_colorOnSecondary">#FFFFFF</color>
     <color name="zkm_colorSurface">#FFFEFB</color>
+    <color name="zkm_colorSurfaceAlpha">#D9FFFEFB</color>
     <color name="zkm_colorOnSurface">#211A15</color>
     <color name="zkm_colorSurfaceVariant">#F1EAE0</color>
     <color name="zkm_colorOnSurfaceVariant">#6E6259</color>
@@ -120,6 +123,7 @@
     <color name="zkmd_colorSecondary">#B7B5A9</color>
     <color name="zkmd_colorOnSecondary">#1B1B19</color>
     <color name="zkmd_colorSurface">#30302E</color>
+    <color name="zkmd_colorSurfaceAlpha">#D930302E</color>
     <color name="zkmd_colorOnSurface">#C3C0B6</color>
     <color name="zkmd_colorSurfaceVariant">#1B1B19</color>
     <color name="zkmd_colorOnSurfaceVariant">#B7B5A9</color>

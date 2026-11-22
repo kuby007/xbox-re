@@ -1689,6 +1689,25 @@ ck("shape_home_capsule" in _ah70 and 'android:layout_marginBottom="12dp"' in _ah
 _hc70 = rd("app/src/mobile/res/drawable/shape_home_capsule.xml")
 ck("?attr/colorSurface" in _hc70, "P-70 胶囊底色必须是主题 colorSurface 实色（用户定版：不要毛玻璃）")
 
+print('\n== P-71: 底栏覆盖式悬浮 + 半透明主题底 ==')
+_ah71 = rd("app/src/mobile/res/layout/activity_home.xml")
+ck('layout_above' not in _ah71 and "shape_home_capsule_alpha" in _ah71,
+   "P-71 底栏必须覆盖式悬浮（容器不得 layout_above）且底板为半透明版 shape_home_capsule_alpha")
+_ca71 = rd("app/src/mobile/res/drawable/shape_home_capsule_alpha.xml")
+_at71 = rd("app/src/main/res/values/attrs.xml")
+_tg71 = rd("app/src/main/res/values/theme_global.xml")
+_tc71 = rd("app/src/main/res/values/theme_colors.xml")
+ck("?attr/webhtvNavCapsule" in _ca71 and 'name="webhtvNavCapsule"' in _at71 and _tg71.count('name="webhtvNavCapsule"') >= 4,
+   "P-71 半透明底色必须走主题 attr webhtvNavCapsule（attrs 声明 + 四主题各自定值），不得写死颜色")
+ck("#D9FAFCFE" in _tc71 and "#D9161B21" in _tc71 and "#D9FFFEFB" in _tc71 and "#D930302E" in _tc71,
+   "P-71 四主题半透明底 = 各自 colorSurface 的 85% alpha（D9 前缀），与实色一一对应")
+_tf71 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java")
+ck("ResUtil.dp2px(76)" in _tf71 and "setClipToPadding(false)" in _tf71,
+   "P-71 首页宫格底部必须留 76dp 悬浮让位且 clipToPadding=false（内容可滚入胶囊下方、末行不被遮）")
+for _f71 in ("fragment_setting", "fragment_setting_player", "fragment_setting_enhance", "fragment_setting_danmaku", "fragment_setting_personal"):
+    ck('android:paddingBottom="76dp"' in rd("app/src/mobile/res/layout/%s.xml" % _f71),
+       "P-71 设置页 %s 的滚动区必须留 76dp 悬浮让位" % _f71)
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
