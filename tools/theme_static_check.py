@@ -1790,6 +1790,20 @@ for _base82 in ("app/src/main/java", "app/src/mobile/java", "app/src/leanback/ja
                         _bad82.append(os.path.join(_dp82, _f82))
 ck(not _bad82, "P-82R Java 源码不得有非法 unicode 转义（注释里写裸的反斜杠-u 同样致命）: " + ", ".join(_bad82[:3]))
 
+
+print('\n== P-84: 胶囊格内容嵌套（背景必须有内距逻辑） ==')
+# 教训（用户图证）：adapter_restore 在 P-65 只换了胶囊背景、没给内距，文字贴着圆弧外沿——胶囊只是画了个背景、内容没嵌进去。
+# 规则：凡用 selector_bullet_* 作背景的行布局，根容器必须声明 paddingStart（内容嵌进弧内的逻辑），一个都不许漏。
+for _bp84 in ("app/src/main/res/layout/adapter_bullet_cell.xml", "app/src/main/res/layout/adapter_batch_cell.xml",
+              "app/src/mobile/res/layout/adapter_config.xml", "app/src/mobile/res/layout/adapter_site.xml",
+              "app/src/mobile/res/layout/adapter_restore.xml"):
+    _bx84 = rd(_bp84)
+    ck("selector_bullet" in _bx84 and "paddingStart" in _bx84,
+       "P-84 用子弹头/胶囊背景的行必须带 paddingStart 把内容嵌进弧内: " + _bp84)
+_rs84 = rd("app/src/mobile/res/layout/adapter_restore.xml")
+ck('android:paddingStart="20dp"' in _rs84 and 'android:paddingEnd="14dp"' in _rs84 and 'android:ellipsize="end"' in _rs84,
+   "P-84 备份行内距定版：左 20dp（让过 24dp 圆弧在文字上下沿的内收）/右 14dp（删除图标落在圆头区）/名称末尾省略")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
