@@ -185,7 +185,7 @@ upd = rd('app/src/main/res/layout/dialog_update_settings.xml')
 ck('tabIndicatorColor="?attr/colorPrimary"' in upd and 'tabTextColor="?attr/colorOnSurfaceVariant"' in upd,
    'D-2 更新设置 TabLayout 已 attr 化')
 vod = rd('app/src/mobile/res/layout/fragment_vod.xml')
-ck('backgroundTint="?attr/colorSecondaryContainer"' in vod, 'D-2 首页 FAB 已 attr 化（核对存档）')
+ck('backgroundTint="@android:color/transparent"' in vod, 'D-2/P-76 首页 FAB 无底色（用户改定参照顶部图标；原 colorSecondaryContainer 色块口径已被 P-76 取代）')
 nav = rd('app/src/mobile/res/color/selector_nav.xml') or rd('app/src/main/res/color/selector_nav.xml')
 ck('?attr/colorPrimary' in nav, 'D-2 底部导航选中态走 colorPrimary（未选白字为压壁纸的 B 类设计，存档）')
 _d3 = ''.join(rd(p) for p in (
@@ -1268,9 +1268,12 @@ ck('android:tint="?attr/webhtvOnWallpaper"' in _tm59 and "#03FFFC" not in _tm59,
 ck("M4,6.5 L20,6.5 M6.5,12 L17.5,12 M9,17.5 L15,17.5" in _tm59, "P-62 新图标造型必须是倒三角三横（长/中/短三线居中递减），不得画成调谐滑块式")
 _vf60 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
 ck("mBinding.typeMore.setImageTintList(onWallpaper)" in _vf60, "P-60 typeMore 必须在 updateToolbarMenu 里与顶部按钮同 pass 染色（真联动）")
-ck('android:background="@drawable/shape_type_more_bg"' in _fv59.split('android:id="@+id/typeMore"')[1].split('/>')[0], "P-61 typeMore 必须恢复色块打底（用户纠正：透明会与滚动分类文字重叠），不得透明")
-_tm61 = rd("app/src/mobile/res/drawable/shape_type_more_bg.xml")
-ck('android:color="?attr/colorSurface"' in _tm61, "P-61 色块必须用主题 colorSurface（多主题自动跟随），不得写死颜色")
+ck("shape_type_more_bg" not in _fv59 and "selectableItemBackgroundBorderless" in _fv59.split('android:id="@+id/typeMore"')[1].split('/>')[0],
+   "P-76 typeMore 必须无底色（用户改定：参照顶部图标按钮；仅留无边框水波纹按压反馈），P-61 色块方案已被用户本人推翻、不得恢复")
+ck(not os.path.exists(os.path.join(root, "app/src/mobile/res/drawable/shape_type_more_bg.xml")),
+   "P-76 shape_type_more_bg 色块资源必须已删除（无引用）")
+ck(_fv59.count('app:backgroundTint="@android:color/transparent"') == 3 and _fv59.count('app:tint="?attr/webhtvOnWallpaper"') == 3,
+   "P-76 三个悬浮按钮（筛选/推送链条/回顶）必须无底色：backgroundTint 透明、图标 tint 走 webhtvOnWallpaper 与顶部图标一致")
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
