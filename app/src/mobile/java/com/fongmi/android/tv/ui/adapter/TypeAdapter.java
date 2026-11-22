@@ -84,6 +84,7 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
         Class item = mItems.get(position);
         holder.binding.text.setText(NameCleaner.clean(item.getTypeName()));
         holder.binding.text.setSelected(item.isSelected());
+        holder.binding.bar.setVisibility(item.isSelected() ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
         holder.binding.text.setOnClickListener(v -> listener.onItemClick(position, item));
         holder.binding.text.setOnLongClickListener(v -> listener.onItemLongClick(holder));
     }

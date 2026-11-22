@@ -1664,6 +1664,23 @@ for _f69 in ("InterfaceManageCardFragment", "ScriptManageCardFragment", "Interfa
     ck(".setItems(labels.toArray" not in _s69 and ".setItems(items," not in _s69 and "ChoiceDialog.showSingle" in _s69,
        "P-69 %s 的长按/动作菜单必须走 ChoiceDialog（选项行底板+取消钮，与外观单选同款），不得回退系统裸列表 setItems" % _f69)
 
+print('\n== P-70: 首页胶囊与分区双线 ==')
+_fv70 = rd("app/src/mobile/res/layout/fragment_vod.xml")
+ck("shape_home_capsule" in _fv70 and 'android:background="?attr/colorOutlineVariant"' in _fv70,
+   "P-70 首页顶栏左胶囊（logo+标题包入 shape_home_capsule）与分类行下贯通发丝线（colorOutlineVariant）必须在位")
+_vf70 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
+ck("R.drawable.shape_home_capsule" in _vf70 and "toolbarParams.height = ResUtil.dp2px(40)" in _vf70,
+   "P-70 右胶囊由 compactToolbar 给 ActionMenuView 套 shape_home_capsule+40dp 居中（与左胶囊断开成两颗）")
+_at70 = rd("app/src/mobile/res/layout/adapter_type.xml")
+_ta70 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/TypeAdapter.java")
+ck('android:id="@+id/bar"' in _at70 and "shape_type_bar" in _at70 and "binding.bar.setVisibility" in _ta70,
+   "P-70 分类选中项下方主题色短杠（shape_type_bar）必须在位且随选中态显隐（未选中 INVISIBLE 保持行高一致）")
+_ah70 = rd("app/src/mobile/res/layout/activity_home.xml")
+ck("shape_home_capsule" in _ah70 and 'android:layout_marginBottom="12dp"' in _ah70,
+   "P-70 底部导航必须为一颗悬浮胶囊（shape_home_capsule 实底+左右下 12dp 留白），不得回退整条贴边")
+_hc70 = rd("app/src/mobile/res/drawable/shape_home_capsule.xml")
+ck("?attr/colorSurface" in _hc70, "P-70 胶囊底色必须是主题 colorSurface 实色（用户定版：不要毛玻璃）")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
