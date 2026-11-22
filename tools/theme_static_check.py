@@ -1857,6 +1857,14 @@ for _cap88 in ("app/src/mobile/res/drawable/shape_home_capsule.xml",
     ck("webhtvMask" in _c88 and "webhtvNavCapsule" not in _c88,
        "P-88 胶囊底色必须并入蒙版体系（webhtvMask），取代 P-72 的主题色半透明")
 
+
+print('\n== P-89: 直播片子迁蒙版 ==')
+_lc89 = rd("app/src/mobile/res/color/selector_live_classic.xml")
+ck("webhtvMask" in _lc89,
+   "P-89 直播未选片子必须走甲类蒙版 webhtvMask（取代原 onSurface 0.14 游离洗）")
+ck("colorSecondaryContainer" in _lc89 and "android:alpha" not in _lc89,
+   "P-89 直播选中片子必须与首页同规：足量 SecondaryContainer、不得带 alpha 稀释（U-2 收尾）")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:

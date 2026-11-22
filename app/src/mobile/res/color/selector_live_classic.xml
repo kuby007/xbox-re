@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 直播页分组/频道片（P-89 迁蒙版）：未选走甲类蒙版 webhtvMask，选中与首页同规足量 SecondaryContainer（原 0.85 稀释为 U-2 遗留，本批对齐）。 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:alpha="0.85" android:color="?attr/colorSecondaryContainer" android:state_selected="true" />
-    <item android:alpha="0.14" android:color="?attr/colorOnSurface" />
+    <item android:color="?attr/colorSecondaryContainer" android:state_selected="true" />
+    <item android:color="?attr/webhtvMask" />
 </selector>
