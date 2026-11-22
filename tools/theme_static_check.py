@@ -1272,6 +1272,7 @@ ck('srcCompat="@drawable/ic_action_type_more"' in _fv59 and "ic_action_menu" not
 ck(not os.path.exists(os.path.join(root, "app/src/mobile/res/drawable/ic_action_menu.xml")), "P-59 旧猫头图标文件必须删除")
 _tm59 = rd("app/src/mobile/res/drawable/ic_action_type_more.xml")
 ck('android:tint="?attr/webhtvOnWallpaper"' in _tm59 and "#03FFFC" not in _tm59, "P-59/P-60 新图标必须是主题 tint 单色线条图（与顶部按钮同色源 webhtvOnWallpaper），不得带写死彩色")
+ck("M4,6.5 L20,6.5 M6.5,12 L17.5,12 M9,17.5 L15,17.5" in _tm59, "P-62 新图标造型必须是倒三角三横（长/中/短三线居中递减），不得画成调谐滑块式")
 _vf60 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
 ck("mBinding.typeMore.setImageTintList(onWallpaper)" in _vf60, "P-60 typeMore 必须在 updateToolbarMenu 里与顶部按钮同 pass 染色（真联动）")
 ck('android:background="@drawable/shape_type_more_bg"' in _fv59.split('android:id="@+id/typeMore"')[1].split('/>')[0], "P-61 typeMore 必须恢复色块打底（用户纠正：透明会与滚动分类文字重叠），不得透明")
