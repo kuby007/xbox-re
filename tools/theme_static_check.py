@@ -1127,6 +1127,12 @@ _x39 = rd("app/src/main/res/layout/dialog_interface_batch.xml")
 ck(_x39.count('android:textColor="@color/dialog_outlined_button_text"') >= 2 and 'app:tint="@color/dialog_outlined_button_text"' in _x39, "P-39 批量本地化标题行：标题、设置、列钮必须同为 dialog_outlined_button_text 色")
 ck('android:textColor="@color/dialog_text_button"' not in _x39, "P-39 设置钮不得再用 dialog_text_button 异色")
 
+# P-40（用户 2026-11-22 定：进入站点管理再用焦点加载）：卡3 隐藏时不抓取不解析，进卡才加载；解析缓存只留当前+上一焦点
+_c40 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java")
+ck("pendingLoad" in _c40 and "if (isHidden())" in _c40, "P-40 卡3 不可见时必须推迟焦点加载（pendingLoad + isHidden 门）")
+ck("loadParsed(focus)" in _c40, "P-40 进卡（onHiddenChanged）必须补执行被推迟的焦点加载")
+ck("trimParsedCache" in _c40, "P-40 解析缓存必须裁剪，只留当前与上一个焦点")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

@@ -97,6 +97,8 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     private String cat = "全部";
     private boolean loadingFocus;
     private boolean loadFailed;
+    /** 隐藏期间被推迟的焦点加载（P-40）：只记待加载，进卡可见时才真正抓取解析。 */
+    private boolean pendingLoad;
     private Map<String, LocalizeEngine.PackageInfo> packages = new HashMap<>();
     private ItemAdapter adapter;
     private boolean zoneWork = true;
@@ -483,6 +485,9 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         adoptShellFocus();
         renderSourceRow();
         renderDetail();
+        // 隐藏期间推迟的焦点加载，进卡这一刻才真正执行（P-40）；焦点已被 adoptShellFocus
+        // 换掉时新焦点在 setFocus 里已直接加载，这里只补同焦点未加载的情况
+        if (pendingLoad && focus != null && parsed == null && !loadingFocus) loadParsed(focus);
     }
 
     /** 卡1 传来的焦点优先：宿主焦点指向别的接口时，本卡管理对象跟着换。 */
@@ -593,6 +598,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
     }
 
     private void setFocus(InterfaceRegistry.Entry entry) {
+        String prevUrl = focus == null ? null : focus.url;
         persist();
         focus = entry;
         cat = "全部";
@@ -603,31 +609,52 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         workState = LocalScriptSource.isStoreUrl(entry.url) ? new InterfaceWorkState() : InterfaceWorkState.load(entry.url);
         parsed = parsedCache.get(entry.url);
         loadFailed = false;
+        trimParsedCache(entry.url, prevUrl);
         reconcile();
         renderAll();
         if (parsed == null) {
-            loadingFocus = true;
-            renderGrid();
-            Task.execute(() -> {
-                try {
-                    InterfaceParser.Parsed p = InterfaceParser.parse(InterfaceParser.fetchText(entry.url));
-                    parsedCache.put(entry.url, p);
-                    post(() -> {
-                        if (focus != entry) return;
-                        loadingFocus = false;
-                        parsed = p;
-                        reconcile();
-                        renderAll();
-                    });
-                } catch (Exception e) {
-                    post(() -> {
-                        if (focus != entry) return;
-                        loadingFocus = false;
-                        loadFailed = true;
-                        renderGrid();
-                    });
-                }
-            });
+            // 进入站点管理卡再加载（P-40）：本卡不可见时只记待加载，不抓取（在线接口要下整份
+            // 配置）、不解析（整份解析结果占内存）；进卡时由 onHiddenChanged 补上。
+            if (isHidden()) {
+                pendingLoad = true;
+                renderGrid();
+            } else {
+                loadParsed(entry);
+            }
+        }
+    }
+
+    /** 真正抓取+解析焦点接口（只在本卡可见时调用）。 */
+    private void loadParsed(InterfaceRegistry.Entry entry) {
+        pendingLoad = false;
+        loadingFocus = true;
+        renderGrid();
+        Task.execute(() -> {
+            try {
+                InterfaceParser.Parsed p = InterfaceParser.parse(InterfaceParser.fetchText(entry.url));
+                parsedCache.put(entry.url, p);
+                post(() -> {
+                    if (focus != entry) return;
+                    loadingFocus = false;
+                    parsed = p;
+                    reconcile();
+                    renderAll();
+                });
+            } catch (Exception e) {
+                post(() -> {
+                    if (focus != entry) return;
+                    loadingFocus = false;
+                    loadFailed = true;
+                    renderGrid();
+                });
+            }
+        });
+    }
+
+    /** 解析缓存只留当前与上一个焦点：整份配置的解析结果很占内存，旧焦点的不再囤积（P-40）。 */
+    private void trimParsedCache(String keepUrl, String prevUrl) {
+        for (String url : new ArrayList<>(parsedCache.keySet())) {
+            if (!url.equals(keepUrl) && !url.equals(prevUrl)) parsedCache.remove(url);
         }
     }
 
