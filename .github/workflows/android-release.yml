@@ -1,15 +1,15 @@
 name: Android Release
 # SHELL VARIANT (xbox-re build shell): this repo holds only the workflow + signing secrets.
-# Source is checked out cross-repo from the private kuby007/xbox-re2 via secrets.SOURCE_PAT.
+# Source is checked out cross-repo from the private kuby007/MuseTV via secrets.SOURCE_PAT.
 # Releases, manifests and tags stay in THIS repo (github.repository), as before.
 
 on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: "Source branch or SHA in kuby007/xbox-re2 to build"
+        description: "Source branch or SHA in kuby007/MuseTV to build"
         required: true
-        default: oktvpro-unified-manager
+        default: main
         type: string
       release_tag:
         description: "Release tag, blank = v<versionName>-yyyyMMddHHmm or v<versionName>-beta-yyyyMMddHHmm"
@@ -69,10 +69,10 @@ jobs:
       packages: write
 
     steps:
-      - name: Checkout source (kuby007/xbox-re2, private)
+      - name: Checkout source (kuby007/MuseTV, private)
         uses: actions/checkout@v4
         with:
-          repository: kuby007/xbox-re2
+          repository: kuby007/MuseTV
           token: ${{ secrets.SOURCE_PAT }}
           ref: ${{ inputs.source_ref }}
           fetch-depth: 0
