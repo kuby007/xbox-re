@@ -1266,6 +1266,14 @@ ck('siteName.isEmpty() ? View.GONE : View.VISIBLE' in _ca57, "P-57 缓存页站�
 # P-58（用户定）：文字与阴影（底色块）的关系直接收紧——容器纵向内距只取横向之半/片名条纵向 4dp，且内距与字号同倍率缩放，任何档位比例恒定
 ck("padDp / 2 * scale" in _pr54 and "Math.round(4 * scale)" in _pr54, "P-58 角标纵向内距必须为横向之半、片名条纵向内距必须为 4dp 基准，阴影不得随档位失衡")
 
+# P-59（用户定）：首页分类行末按钮弃用彩色猫头图标（写死颜色、不跟主题），换单色调谐线条图标并删除旧图；按钮背景保持透明
+_fv59 = rd("app/src/mobile/res/layout/fragment_vod.xml")
+ck('srcCompat="@drawable/ic_action_type_more"' in _fv59 and "ic_action_menu" not in _fv59, "P-59 typeMore 必须用新线条图标，不得再引用猫头图")
+ck(not os.path.exists(os.path.join(root, "app/src/mobile/res/drawable/ic_action_menu.xml")), "P-59 旧猫头图标文件必须删除")
+_tm59 = rd("app/src/mobile/res/drawable/ic_action_type_more.xml")
+ck('android:tint="?attr/colorOnSurface"' in _tm59 and "#03FFFC" not in _tm59, "P-59 新图标必须是主题 tint 单色线条图，不得带写死彩色")
+ck('android:background="@android:color/transparent"' in _fv59.split('android:id="@+id/typeMore"')[1].split('/>')[0], "P-59 typeMore 背景必须保持透明（透明不透点击靠按钮本体承接）")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

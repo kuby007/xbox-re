@@ -78,7 +78,7 @@
                 android:scaleType="center"
                 android:translationY="-4dp"
                 android:visibility="gone"
-                app:srcCompat="@drawable/ic_action_menu"
+                app:srcCompat="@drawable/ic_action_type_more"
                 tools:visibility="visible" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
