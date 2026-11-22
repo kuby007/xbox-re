@@ -674,6 +674,7 @@
     <string name="setting_grid_corner">宫格圆角</string>
     <string name="setting_grid_text">宫格文字</string>
     <string name="setting_home_chrome">悬浮胶囊</string>
+    <string name="setting_focus_palette">焦点色</string>
     <string name="setting_grid_reset">重置宫格显示</string>
     <string name="grid_reset_hint">恢复默认</string>
     <string name="grid_reset_confirm">宫格模式、间距、圆角与图片尺寸将恢复默认，确定重置？</string>
@@ -1210,6 +1211,14 @@
     <string-array name="select_home_chrome">
         <item>开启</item>
         <item>关闭</item>
+    </string-array>
+
+    <string-array name="select_focus_palette">
+        <item>跟随主题</item>
+        <item>海蓝</item>
+        <item>琥珀</item>
+        <item>葡萄紫</item>
+        <item>玫瑰</item>
     </string-array>
 
     <string-array name="select_grid_gap">

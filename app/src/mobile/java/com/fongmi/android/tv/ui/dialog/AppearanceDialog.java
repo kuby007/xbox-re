@@ -32,8 +32,10 @@ public final class AppearanceDialog extends DialogFragment {
     private String[] gridCorners;
     private String[] gridTexts;
     private String[] homeChromes;
+    private String[] focusPalettes;
     private MaterialTextView uiScaleValue;
     private MaterialTextView appThemeValue;
+    private MaterialTextView focusPaletteValue;
     private MaterialTextView imageSizeValue;
     private MaterialTextView gridGapValue;
     private MaterialTextView gridModeValue;
@@ -55,6 +57,7 @@ public final class AppearanceDialog extends DialogFragment {
         gridCorners = ResUtil.getStringArray(R.array.select_grid_corner);
         gridTexts = ResUtil.getStringArray(R.array.select_grid_text);
         homeChromes = ResUtil.getStringArray(R.array.select_home_chrome);
+        focusPalettes = ResUtil.getStringArray(R.array.select_focus_palette);
         return LightDialog.create(requireContext(), getString(R.string.setting_appearance), createContent(), getString(R.string.dialog_close), null, null, null);
     }
 
@@ -62,6 +65,7 @@ public final class AppearanceDialog extends DialogFragment {
         LinearLayout content = new LinearLayout(dialogContext());
         content.setOrientation(LinearLayout.VERTICAL);
         appThemeValue = addRow(content, R.string.setting_app_theme, getAppThemeText(), this::chooseAppTheme);
+        focusPaletteValue = addRow(content, R.string.setting_focus_palette, focusPalettes[Setting.getFocusPalette()], this::chooseFocusPalette);
         uiScaleValue = addRow(content, R.string.setting_ui_scale, uiScales[Setting.getUiScaleIndex()], this::chooseUiScale);
         imageSizeValue = addRow(content, R.string.setting_size, imageSizes[PlayerSetting.getSize()], this::chooseImageSize);
         gridModeValue = addRow(content, R.string.setting_grid_mode, gridModes[PlayerSetting.getGridMode() - 1], this::chooseGridMode);
@@ -128,6 +132,17 @@ public final class AppearanceDialog extends DialogFragment {
 
     private String getAppThemeText() {
         return AppTheme.of(Setting.getAppTheme()).label;
+    }
+
+    /** 焦点色（P-91）：色板只换焦点组（选中/激活/主按钮），底色与蒙版不动；选后写 pref 并重建当前页，其它页回前台按 skinKey 自动重建。0=跟随主题即重置回主题自带焦点色。 */
+    private void chooseFocusPalette(View view) {
+        ChoiceDialog.showSingle(this, R.string.setting_focus_palette, focusPalettes, Setting.getFocusPalette(), which -> {
+            if (which == Setting.getFocusPalette()) return;
+            Setting.putFocusPalette(which);
+            focusPaletteValue.setText(focusPalettes[which]);
+            dismissAllowingStateLoss();
+            requireActivity().recreate();
+        });
     }
 
     private void chooseUiScale(View view) {

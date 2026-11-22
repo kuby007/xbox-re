@@ -1898,6 +1898,17 @@ ck("getFocusPalette" in _st90 and "id >= 0 && id < 5 ? id : 0" in _st90,
 ck('focus_palette' in rd("app/src/main/java/com/fongmi/android/tv/bean/Backup.java"),
    "P-90 focus_palette 必须进 Backup APP_PREFS 白名单")
 
+
+print('\n== P-91: 焦点色入口（外观弹窗） ==')
+_ad91 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java")
+ck("R.string.setting_focus_palette" in _ad91 and "Setting.getFocusPalette()" in _ad91
+   and "Setting.putFocusPalette(which)" in _ad91,
+   "P-91 外观弹窗必须有焦点色行：读 Setting.getFocusPalette、选后 putFocusPalette")
+_ss91 = rd("app/src/main/res/values/strings.xml")
+ck('name="setting_focus_palette"' in _ss91 and 'name="select_focus_palette"' in _ss91
+   and _ss91.count("<item>") > 0 and "跟随主题" in _ss91,
+   "P-91 strings 必须含 setting_focus_palette 与 select_focus_palette（首项=跟随主题）")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
