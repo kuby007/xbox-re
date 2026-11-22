@@ -1825,6 +1825,21 @@ ck("colorSecondaryContainer" in _si86 and "android:alpha" not in _si86,
 ck("colorOnSecondaryContainer" in rd("app/src/mobile/res/color/selector_text.xml"),
    "P-86 选中片文字保持 colorOnSecondaryContainer（与足量底色成对）")
 
+
+print('\n== P-87: 甲乙分家与写死色清理 ==')
+_ck_chip = rd("app/src/mobile/res/color/selector_chip.xml")
+ck("colorSecondaryContainer" in _ck_chip and "colorSurfaceContainer" in _ck_chip and "android:alpha" not in _ck_chip,
+   "P-87 甲类片子选择器 selector_chip 必须与原 selector_item 同值同浓度（选中 SecondaryContainer/未选 SurfaceContainer、无 alpha）")
+ck("@color/selector_chip" in rd("app/src/mobile/res/drawable/shape_item_round.xml"),
+   "P-87 分类/搜索片（甲类）必须走 selector_chip")
+ck("@color/selector_chip" in rd("app/src/mobile/res/drawable/shape_search_hot_word.xml"),
+   "P-87 热词片（甲类）必须走 selector_chip")
+ck("@color/selector_item" in rd("app/src/mobile/res/drawable/shape_item.xml"),
+   "P-87 设置行（乙类）必须保留在 selector_item 上，不得被甲类改造污染")
+_ldi87 = rd("app/src/mobile/res/drawable/shape_light_dialog_item.xml")
+ck("#1F0B57D0" not in _ldi87 and "colorControlHighlight" in _ldi87,
+   "P-87 shape_light_dialog_item 的水波纹不得再写死蓝色，必须走套件标准 colorControlHighlight")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
