@@ -1084,12 +1084,8 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
             labels.add(getString(R.string.um_menu_delete_site));
             actions.add(() -> confirmDeleteFrag(frag));
         }
-        androidx.appcompat.app.AlertDialog menu = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
-                .setTitle(frag.label)
-                .setItems(labels.toArray(new CharSequence[0]), (d, w) -> actions.get(w).run())
-                .create();
-        menu.show();
-        LightDialog.apply(menu);
+        ChoiceDialog.showSingle(requireActivity().getSupportFragmentManager(), frag.label,
+                labels.toArray(new CharSequence[0]), -1, which -> actions.get(which).run());
     }
 
     private void moveFragZone(InterfaceParser.Frag frag) {

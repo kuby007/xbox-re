@@ -560,12 +560,8 @@ public final class InterfaceManageCardFragment extends Fragment {
         });
         labels.add(getString(R.string.um_menu_code));
         actions.add(() -> openConfigCode(e));
-        androidx.appcompat.app.AlertDialog menu = new MaterialAlertDialogBuilder(requireActivity(), ThemeEngine.dialogOverlayRes())
-                .setTitle(e.name)
-                .setItems(labels.toArray(new CharSequence[0]), (d, which) -> actions.get(which).run())
-                .create();
-        menu.show();
-        LightDialog.apply(menu);
+        ChoiceDialog.showSingle(requireActivity().getSupportFragmentManager(), e.name,
+                labels.toArray(new CharSequence[0]), -1, which -> actions.get(which).run());
     }
 
     /** 设为当前：上线（如在停用区）+ 加载该接口 + 关卡回首页。 */

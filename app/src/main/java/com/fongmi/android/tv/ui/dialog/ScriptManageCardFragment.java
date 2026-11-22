@@ -632,12 +632,8 @@ public final class ScriptManageCardFragment extends Fragment {
         }
         labels.add(getString(R.string.um_menu_load_script));
         actions.add(() -> loadScript(item, inBac));
-        androidx.appcompat.app.AlertDialog menu = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
-                .setTitle(item.optString("name"))
-                .setItems(labels.toArray(new CharSequence[0]), (d, w) -> actions.get(w).run())
-                .create();
-        menu.show();
-        LightDialog.apply(menu);
+        ChoiceDialog.showSingle(requireActivity().getSupportFragmentManager(), item.optString("name"),
+                labels.toArray(new CharSequence[0]), -1, which -> actions.get(which).run());
     }
 
     /** 条目对应的本地文件：py/js 看 api、html 看 homePage（都是 file:// 绝对路径）；解析不到返回 null。 */
@@ -1013,17 +1009,15 @@ public final class ScriptManageCardFragment extends Fragment {
                 getString(R.string.script_import_local_script),
                 getString(R.string.script_import_local_zip),
                 getString(R.string.script_import_remote_zip)};
-        androidx.appcompat.app.AlertDialog menu = new MaterialAlertDialogBuilder(requireActivity(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
-                .setItems(items, (d, which) -> {
+        ChoiceDialog.showSingle(requireActivity().getSupportFragmentManager(), getString(R.string.script_import),
+                items, -1, which -> {
                     switch (which) {
                         case 0 -> showRemoteImportDialog(false);
                         case 1 -> FileChooser.from(scriptFileLauncher).show();
                         case 2 -> FileChooser.from(zipFileLauncher).show();
                         case 3 -> showRemoteImportDialog(true);
                     }
-                }).create();
-        menu.show();
-        LightDialog.apply(menu);
+                });
     }
 
     /** 远程导入输入面：与 +url 共用 dialog_script_url，只用地址一栏（名称从地址取，代理不适用） */

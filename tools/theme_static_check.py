@@ -386,8 +386,8 @@ for _f in ('app/src/mobile/java/com/fongmi/android/tv/ui/dialog/CacheSettingDial
 _dbg2 = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/DebugLogDialog.java')
 ck('androidx.appcompat.app.AlertDialog.Builder' not in _dbg2 and 'new android.widget.Button' not in _dbg2,
    'U DebugLogDialog 子弹窗与按钮已主题化构建')
-ck('LightDialog.apply(menu)' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java'),
-   'U 脚本导入菜单 show 后 apply 主题面板')
+ck('ChoiceDialog.showSingle' in rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java'),
+   'U 脚本导入菜单主题面板（P-69 起改走 ChoiceDialog 自带主题，取代原 LightDialog.apply(menu) 口径）')
 # U-4: 单面写死面板/借壁纸页面（RC-2 布局版 + RC-7）
 ck('?attr/webhtvDialogPanel' in rd('app/src/main/res/drawable/shape_one_key_sync_dialog.xml'),
    'U 一键同步 sheet 面板走主题')
@@ -1657,6 +1657,12 @@ print('\n== P-68: 代码框打开从第一行显示 ==')
 _ld68 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/LightDialog.java")
 ck("setSelection(0)" in _ld68 and "scrollTo(0, 0)" in _ld68 and "codeView.post(" in _ld68,
    "P-68 fitCodeArea 必须在布局后把代码框光标与滚动归零，否则 setText 的文末光标+聚焦滚动会把首行顶出可视区")
+
+print('\n== P-69: 三卡菜单统一 ChoiceDialog 款式 ==')
+for _f69 in ("InterfaceManageCardFragment", "ScriptManageCardFragment", "InterfaceLocalizeCardFragment"):
+    _s69 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java" % _f69)
+    ck(".setItems(labels.toArray" not in _s69 and ".setItems(items," not in _s69 and "ChoiceDialog.showSingle" in _s69,
+       "P-69 %s 的长按/动作菜单必须走 ChoiceDialog（选项行底板+取消钮，与外观单选同款），不得回退系统裸列表 setItems" % _f69)
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
