@@ -206,6 +206,12 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         mBinding.type.setHasFixedSize(true);
         mBinding.type.setItemAnimator(null);
         mBinding.type.setAdapter(mAdapter = new TypeAdapter(this));
+        mBinding.type.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                positionTypeMark();
+            }
+        });
         mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
         attachTypeTouchHelper();
     }
@@ -285,6 +291,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         setFabVisible(0);
         mBinding.typeMore.setVisibility(View.GONE);
         mBinding.type.post(this::updateTypeMoreVisible);
+        mBinding.type.post(this::positionTypeMark);
         updateToolbarMenu();
         hideProgress();
         showContent();
@@ -897,6 +904,22 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     public void onItemClick(int position, Class item) {
         mBinding.pager.setCurrentItem(position);
         mAdapter.setSelected(position);
+        mBinding.type.post(this::positionTypeMark);
+    }
+
+    // 选中短杠为分类行下方的单根固定条（P-74）：位置随选中按钮对齐，按钮本体与行高不受影响；条本身不接收点击。
+    private void positionTypeMark() {
+        if (mAdapter == null || mBinding == null) return;
+        int position = mAdapter.getSelectedPosition();
+        RecyclerView.LayoutManager manager = mBinding.type.getLayoutManager();
+        View child = position < 0 || manager == null ? null : manager.findViewByPosition(position);
+        if (child == null) {
+            mBinding.typeMark.setVisibility(View.INVISIBLE);
+            return;
+        }
+        int barWidth = mBinding.typeMark.getLayoutParams().width;
+        mBinding.typeMark.setTranslationX(child.getLeft() + (child.getWidth() - barWidth) / 2f);
+        mBinding.typeMark.setVisibility(View.VISIBLE);
     }
 
     @Override

@@ -1,30 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.textview.MaterialTextView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/text"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_marginStart="8dp"
     android:layout_marginEnd="8dp"
-    android:gravity="center_horizontal"
-    android:orientation="vertical">
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/shape_item_round"
-        android:gravity="center"
-        android:textColor="@color/selector_text"
-        android:textSize="14sp"
-        tools:text="電影" />
-
-    <View
-        android:id="@+id/bar"
-        android:layout_width="18dp"
-        android:layout_height="3dp"
-        android:layout_marginTop="3dp"
-        android:background="@drawable/shape_type_bar"
-        android:visibility="invisible"
-        tools:visibility="visible" />
-
-</androidx.appcompat.widget.LinearLayoutCompat>
+    android:background="@drawable/shape_item_round"
+    android:gravity="center"
+    android:textColor="@color/selector_text"
+    android:textSize="14sp"
+    tools:text="電影" />

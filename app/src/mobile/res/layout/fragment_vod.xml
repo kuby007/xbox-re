@@ -86,7 +86,7 @@
                 android:paddingStart="4dp"
                 android:paddingTop="0dp"
                 android:paddingEnd="0dp"
-                android:paddingBottom="8dp"
+                android:paddingBottom="5dp"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 tools:listitem="@layout/adapter_type" />
 
@@ -107,6 +107,20 @@
                 tools:visibility="visible" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <FrameLayout
+            android:id="@+id/typeMarkStrip"
+            android:layout_width="match_parent"
+            android:layout_height="3dp">
+
+            <View
+                android:id="@+id/typeMark"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:background="@drawable/shape_type_bar"
+                android:visibility="invisible" />
+
+        </FrameLayout>
 
         <View
             android:layout_width="match_parent"

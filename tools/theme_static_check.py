@@ -1680,8 +1680,10 @@ ck('android:elevation="6dp"' in _fv70 and 'app:contentInsetEnd="12dp"' in _fv70 
    "P-70R 左胶囊同为 48dp+6dp 阴影，顶栏左右悬浮边距与底部胶囊对齐（insetStart 8+margin 4=12dp、insetEnd 12dp）")
 _at70 = rd("app/src/mobile/res/layout/adapter_type.xml")
 _ta70 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/TypeAdapter.java")
-ck('android:id="@+id/bar"' in _at70 and "shape_type_bar" in _at70 and "binding.bar.setVisibility" in _ta70,
-   "P-70 分类选中项下方主题色短杠（shape_type_bar）必须在位且随选中态显隐（未选中 INVISIBLE 保持行高一致）")
+ck("@+id/bar" not in _at70 and "binding.bar" not in _ta70 and "MaterialTextView" in _at70,
+   "P-74 分类条目必须是 1610 原样单按钮（短杠不得再进条目、不撑行高）")
+ck('android:id="@+id/typeMark"' in _fv70 and "getSelectedPosition" in _ta70 and "positionTypeMark" in rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java"),
+   "P-74 短杠为分类行下方单根固定条（typeMark），由 VodFragment 按选中按钮对齐、随滚动跟随")
 _ah70 = rd("app/src/mobile/res/layout/activity_home.xml")
 ck("shape_home_capsule" in _ah70 and 'android:layout_marginBottom="12dp"' in _ah70,
    "P-70 底部导航必须为一颗悬浮胶囊（shape_home_capsule 实底+左右下 12dp 留白），不得回退整条贴边")
