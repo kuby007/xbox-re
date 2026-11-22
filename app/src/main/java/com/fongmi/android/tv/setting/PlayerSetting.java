@@ -164,10 +164,36 @@ public class PlayerSetting {
         Prefers.put("grid_gap", gap == 4 || gap == 16 ? gap : 8);
     }
 
-    /** 宫格显示重置：间距回标准 8、图片尺寸（列数）回默认档 2。 */
+    /** 宫格显示重置：模式/间距/圆角/图片尺寸全部回默认。 */
     public static void resetGridDisplay() {
         Prefers.put("grid_gap", 8);
+        Prefers.put("grid_mode", 1);
+        Prefers.put("grid_corner", 0);
         putSize(2);
+    }
+
+    /** 首页宫格模式（接口未自带样式时的默认形态）：1 三列竖版 / 2 二列竖版 / 3 一列横版 / 4 横版列表 / 5 文字列表，白名单外回落 1（P-46）。 */
+    public static int getGridMode() {
+        int mode = Prefers.getInt("grid_mode", 1);
+        return mode >= 2 && mode <= 5 ? mode : 1;
+    }
+
+    public static void putGridMode(int mode) {
+        Prefers.put("grid_mode", mode >= 2 && mode <= 5 ? mode : 1);
+    }
+
+    public static final int GRID_CORNER_SMALL = 0;
+    public static final int GRID_CORNER_LARGE = 1;
+    public static final int GRID_CORNER_SQUARE = 2;
+
+    /** 宫格卡片圆角：0 小（8dp，现状）/ 1 大（16dp）/ 2 方形（0），白名单外回落小（P-46）。 */
+    public static int getGridCorner() {
+        int corner = Prefers.getInt("grid_corner", GRID_CORNER_SMALL);
+        return corner == GRID_CORNER_LARGE || corner == GRID_CORNER_SQUARE ? corner : GRID_CORNER_SMALL;
+    }
+
+    public static void putGridCorner(int corner) {
+        Prefers.put("grid_corner", corner == GRID_CORNER_LARGE || corner == GRID_CORNER_SQUARE ? corner : GRID_CORNER_SMALL);
     }
 
     public static int getScale() {

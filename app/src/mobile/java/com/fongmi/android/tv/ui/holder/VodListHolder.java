@@ -18,14 +18,19 @@ public class VodListHolder extends BaseVodHolder {
         super(binding.getRoot());
         this.binding = binding;
         this.listener = listener;
+        com.fongmi.android.tv.Product.applyGridCorners(binding.image, false);
     }
 
     @Override
     public void initView(Vod item) {
         binding.name.setText(item.getName());
         binding.remark.setText(item.getRemarks());
+        binding.year.setText(item.getYear());
+        binding.site.setText(item.getSiteName());
         binding.name.setVisibility(item.getNameVisible());
         binding.remark.setVisibility(item.getRemarkVisible());
+        binding.year.setVisibility(item.getYearVisible());
+        binding.site.setVisibility(item.getSiteVisible());
         binding.getRoot().setOnClickListener(v -> listener.onItemClick(item));
         binding.getRoot().setOnLongClickListener(v -> listener.onLongClick(item));
         ImgUtil.load(item.getName(), item.getPic(), binding.image);

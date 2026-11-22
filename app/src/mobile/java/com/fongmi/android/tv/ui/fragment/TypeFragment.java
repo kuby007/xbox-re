@@ -60,8 +60,25 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
         return getArguments().getString("typeId");
     }
 
+    private Style modeStyle;
+
+    /** 接口自带的样式（站点样式优先于分类样式）；都没有返回 null。 */
+    private Style rawStyle() {
+        if (isFolder()) return Style.list();
+        Style site = getSite().getStyle();
+        return site != null ? site : getArguments().getParcelable("style");
+    }
+
+    /** 生效样式：接口已设置按接口设置，没设置才按用户选的宫格模式（P-46）。 */
     private Style getStyle() {
-        return isFolder() ? Style.list() : getSite().getStyle(getArguments().getParcelable("style"));
+        Style raw = rawStyle();
+        if (raw != null) return raw;
+        if (modeStyle == null) modeStyle = Product.gridModeStyle(com.fongmi.android.tv.setting.PlayerSetting.getGridMode());
+        return modeStyle;
+    }
+
+    private boolean isModeStyle(Style style) {
+        return modeStyle != null && style == modeStyle;
     }
 
     private HashMap<String, String> getExtend() {
@@ -117,8 +134,12 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     }
 
     private void setStyle(Style style) {
-        mBinding.recycler.setAdapter(mAdapter = new VodAdapter(this, style, Product.getSpec(requireActivity(), style)));
-        mBinding.recycler.setLayoutManager(style.isList() ? new LinearLayoutManager(requireActivity()) : new GridLayoutManager(getContext(), Product.getColumn(requireActivity(), style)));
+        int mode = isModeStyle(style) ? com.fongmi.android.tv.setting.PlayerSetting.getGridMode() : 0;
+        int columns = Product.gridModeColumns(mode);
+        int[] spec = columns > 0 ? Product.getSpec(requireActivity(), columns, style) : Product.getSpec(requireActivity(), style);
+        mBinding.recycler.setAdapter(mAdapter = new VodAdapter(this, style, spec));
+        mAdapter.setTextMode(mode == 5);
+        mBinding.recycler.setLayoutManager(style.isList() ? new LinearLayoutManager(requireActivity()) : new GridLayoutManager(getContext(), columns > 0 ? columns : Product.getColumn(requireActivity(), style)));
     }
 
     private void setViewModel() {
@@ -154,7 +175,8 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     }
 
     private void addVideo(Result result) {
-        Style style = result.getVod().getStyle(getStyle());
+        Style vodStyle = result.getVod().getStyle();
+        Style style = vodStyle != null ? vodStyle : getStyle();
         if (!style.equals(mAdapter.getStyle())) setStyle(style);
         mAdapter.addAll(result.getList(), this::checkMore);
     }

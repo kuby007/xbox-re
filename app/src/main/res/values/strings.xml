@@ -670,9 +670,11 @@
     <string name="setting_size">Image size</string>
     <string name="player_play_ready">播放提示</string>
     <string name="setting_grid_gap">宫格间距</string>
+    <string name="setting_grid_mode">宫格模式</string>
+    <string name="setting_grid_corner">宫格圆角</string>
     <string name="setting_grid_reset">重置宫格显示</string>
     <string name="grid_reset_hint">恢复默认</string>
-    <string name="grid_reset_confirm">宫格间距与图片尺寸将恢复默认，确定重置？</string>
+    <string name="grid_reset_confirm">宫格模式、间距、圆角与图片尺寸将恢复默认，确定重置？</string>
     <string name="grid_reset_done">宫格显示已重置</string>
     <string name="setting_ui_scale">Interface size</string>
     <string name="dialog_close">Close</string>
@@ -1180,6 +1182,20 @@
         <item>关闭</item>
         <item>顶部</item>
         <item>底部</item>
+    </string-array>
+
+    <string-array name="select_grid_mode">
+        <item>三列竖版</item>
+        <item>二列竖版</item>
+        <item>一列横版</item>
+        <item>横版列表</item>
+        <item>文字列表</item>
+    </string-array>
+
+    <string-array name="select_grid_corner">
+        <item>小</item>
+        <item>大</item>
+        <item>方形</item>
     </string-array>
 
     <string-array name="select_grid_gap">

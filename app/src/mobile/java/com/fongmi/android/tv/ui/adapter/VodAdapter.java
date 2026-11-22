@@ -39,9 +39,16 @@ public class VodAdapter extends BaseDiffAdapter<Vod, BaseVodHolder> {
         return style;
     }
 
+    private boolean textMode;
+
+    /** 宫格模式五（文字列表）时由 TypeFragment 打开：条目走文字持有者（P-46）。 */
+    public void setTextMode(boolean textMode) {
+        this.textMode = textMode;
+    }
+
     @Override
     public int getItemViewType(int position) {
-        return style.getViewType();
+        return textMode ? ViewType.TEXT : style.getViewType();
     }
 
     @Override
@@ -58,6 +65,7 @@ public class VodAdapter extends BaseDiffAdapter<Vod, BaseVodHolder> {
     @Override
     public BaseVodHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return switch (viewType) {
+            case ViewType.TEXT -> new com.fongmi.android.tv.ui.holder.VodTextHolder(com.fongmi.android.tv.databinding.AdapterVodTextBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener);
             case ViewType.LIST -> new VodListHolder(AdapterVodListBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener);
             case ViewType.OVAL -> new VodOvalHolder(AdapterVodOvalBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);
             default -> new VodRectHolder(AdapterVodRectBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false), listener).size(size);

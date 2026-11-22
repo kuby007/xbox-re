@@ -59,6 +59,8 @@ public class KeepAdapter extends BaseDiffAdapter<Keep, KeepAdapter.ViewHolder> {
         holder.binding.getRoot().getLayoutParams().width = width;
         holder.binding.image.getLayoutParams().height = height;
         com.fongmi.android.tv.Product.applyGridMargins(holder.binding.getRoot());
+        com.fongmi.android.tv.Product.applyGridCorners(holder.binding.image, true);
+        holder.binding.name.setBackgroundResource(com.fongmi.android.tv.Product.gridNameBgRes());
         return holder;
     }
 

@@ -33,9 +33,51 @@ public class Product {
     }
 
     public static int[] getSpec(Context context, int column) {
-        Style style = Style.rect();
+        return getSpec(context, column, Style.rect());
+    }
+
+    /** 按指定列数与样式算宫格尺寸（首页宫格模式专用；现有调用方行为不变）。 */
+    public static int[] getSpec(Context context, int column, Style style) {
         int space = ResUtil.dp2px(32) + ResUtil.dp2px(PlayerSetting.getGridGap() * (column - 1)) + getCutout(context);
+        if (style.isOval()) space += ResUtil.dp2px(column * 16);
         return getSpec(context, space, column, style);
+    }
+
+    /** 首页宫格模式对应的样式（接口未自带样式时用）：1/2 竖版、3 横版 16:9、4/5 列表（P-46）。 */
+    public static Style gridModeStyle(int mode) {
+        return switch (mode) {
+            case 3 -> new Style("rect", 1.78f);
+            case 4, 5 -> Style.list();
+            default -> Style.rect();
+        };
+    }
+
+    /** 首页宫格模式的列数（列表模式返回 0 表示走线性布局）。 */
+    public static int gridModeColumns(int mode) {
+        return mode == 1 ? 3 : mode == 2 ? 2 : mode == 3 ? 1 : 0;
+    }
+
+    /** 宫格圆角半径（dp）：大 16 / 小 8 / 方 0。 */
+    public static int gridCornerDp() {
+        int corner = PlayerSetting.getGridCorner();
+        return corner == PlayerSetting.GRID_CORNER_LARGE ? 16 : corner == PlayerSetting.GRID_CORNER_SQUARE ? 0 : 8;
+    }
+
+    /** 把宫格圆角应用到海报图：topOnly 时只有上两角（下方接片名底条），否则四角一致。 */
+    public static void applyGridCorners(com.google.android.material.imageview.ShapeableImageView image, boolean topOnly) {
+        float radius = ResUtil.dp2px(gridCornerDp());
+        com.google.android.material.shape.ShapeAppearanceModel.Builder builder = image.getShapeAppearanceModel().toBuilder();
+        if (topOnly) builder.setTopLeftCornerSize(radius).setTopRightCornerSize(radius).setBottomLeftCornerSize(0f).setBottomRightCornerSize(0f);
+        else builder.setAllCornerSizes(radius);
+        image.setShapeAppearanceModel(builder.build());
+    }
+
+    /** 片名底条背景（下圆角与圆角档位对应）。 */
+    public static int gridNameBgRes() {
+        int corner = PlayerSetting.getGridCorner();
+        return corner == PlayerSetting.GRID_CORNER_LARGE ? com.fongmi.android.tv.R.drawable.shape_vod_name_l
+                : corner == PlayerSetting.GRID_CORNER_SQUARE ? com.fongmi.android.tv.R.drawable.shape_vod_name_s
+                : com.fongmi.android.tv.R.drawable.shape_vod_name;
     }
 
     public static int[] getSpec(Context context, Style style) {

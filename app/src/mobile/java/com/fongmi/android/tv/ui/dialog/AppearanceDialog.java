@@ -28,10 +28,14 @@ public final class AppearanceDialog extends DialogFragment {
     private String[] uiScales;
     private String[] imageSizes;
     private String[] gridGaps;
+    private String[] gridModes;
+    private String[] gridCorners;
     private MaterialTextView uiScaleValue;
     private MaterialTextView appThemeValue;
     private MaterialTextView imageSizeValue;
     private MaterialTextView gridGapValue;
+    private MaterialTextView gridModeValue;
+    private MaterialTextView gridCornerValue;
 
     public static void show(Fragment fragment) {
         new AppearanceDialog().show(fragment.getChildFragmentManager(), AppearanceDialog.class.getSimpleName());
@@ -43,6 +47,8 @@ public final class AppearanceDialog extends DialogFragment {
         uiScales = ResUtil.getStringArray(R.array.select_ui_scale);
         imageSizes = ResUtil.getStringArray(R.array.select_size);
         gridGaps = ResUtil.getStringArray(R.array.select_grid_gap);
+        gridModes = ResUtil.getStringArray(R.array.select_grid_mode);
+        gridCorners = ResUtil.getStringArray(R.array.select_grid_corner);
         return LightDialog.create(requireContext(), getString(R.string.setting_appearance), createContent(), getString(R.string.dialog_close), null, null, null);
     }
 
@@ -52,7 +58,9 @@ public final class AppearanceDialog extends DialogFragment {
         appThemeValue = addRow(content, R.string.setting_app_theme, getAppThemeText(), this::chooseAppTheme);
         uiScaleValue = addRow(content, R.string.setting_ui_scale, uiScales[Setting.getUiScaleIndex()], this::chooseUiScale);
         imageSizeValue = addRow(content, R.string.setting_size, imageSizes[PlayerSetting.getSize()], this::chooseImageSize);
+        gridModeValue = addRow(content, R.string.setting_grid_mode, gridModes[PlayerSetting.getGridMode() - 1], this::chooseGridMode);
         gridGapValue = addRow(content, R.string.setting_grid_gap, gridGaps[gridGapIndex()], this::chooseGridGap);
+        gridCornerValue = addRow(content, R.string.setting_grid_corner, gridCorners[PlayerSetting.getGridCorner()], this::chooseGridCorner);
         addRow(content, R.string.setting_grid_reset, getString(R.string.grid_reset_hint), this::resetGrid);
         return content;
     }
@@ -139,6 +147,24 @@ public final class AppearanceDialog extends DialogFragment {
         return gap == 4 ? 0 : gap == 16 ? 2 : 1;
     }
 
+    private void chooseGridMode(View view) {
+        ChoiceDialog.showSingle(this, R.string.setting_grid_mode, gridModes, PlayerSetting.getGridMode() - 1, which -> {
+            if (which == PlayerSetting.getGridMode() - 1) return;
+            gridModeValue.setText(gridModes[which]);
+            PlayerSetting.putGridMode(which + 1);
+            RefreshEvent.size();
+        });
+    }
+
+    private void chooseGridCorner(View view) {
+        ChoiceDialog.showSingle(this, R.string.setting_grid_corner, gridCorners, PlayerSetting.getGridCorner(), which -> {
+            if (which == PlayerSetting.getGridCorner()) return;
+            gridCornerValue.setText(gridCorners[which]);
+            PlayerSetting.putGridCorner(which);
+            RefreshEvent.size();
+        });
+    }
+
     private void chooseGridGap(View view) {
         ChoiceDialog.showSingle(this, R.string.setting_grid_gap, gridGaps, gridGapIndex(), which -> {
             if (which == gridGapIndex()) return;
@@ -156,6 +182,8 @@ public final class AppearanceDialog extends DialogFragment {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     PlayerSetting.resetGridDisplay();
+                    gridModeValue.setText(gridModes[PlayerSetting.getGridMode() - 1]);
+                    gridCornerValue.setText(gridCorners[PlayerSetting.getGridCorner()]);
                     gridGapValue.setText(gridGaps[gridGapIndex()]);
                     imageSizeValue.setText(imageSizes[PlayerSetting.getSize()]);
                     RefreshEvent.size();

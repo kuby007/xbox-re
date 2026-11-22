@@ -1189,6 +1189,21 @@ ck('"grid_gap", "play_ready"' in _b45, "P-45 grid_gap/play_ready 必须在备份
 for _f45 in ("HistoryActivity", "KeepActivity", "CacheActivity"):
     ck("appliedGap" in rd("app/src/mobile/java/com/fongmi/android/tv/ui/activity/%s.java" % _f45), "P-45 %s 必须在回前台时间距变化则重算宫格" % _f45)
 
+# P-46（首页宫格五模式 + 圆角，按钮圆角经用户取消不做）：模式是接口无样式时的回落、圆角三档白名单、仅首页 VodAdapter/TypeFragment
+_ps46 = rd("app/src/main/java/com/fongmi/android/tv/setting/PlayerSetting.java")
+ck("getGridMode" in _ps46 and "mode >= 2 && mode <= 5 ? mode : 1" in _ps46, "P-46 宫格模式必须白名单 1..5，异常回落模式一")
+ck("getGridCorner" in _ps46 and "GRID_CORNER_SQUARE" in _ps46, "P-46 宫格圆角必须三档白名单（小/大/方形）")
+_tf46 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java")
+ck("rawStyle" in _tf46 and "gridModeStyle" in _tf46 and "isModeStyle" in _tf46, "P-46 TypeFragment 必须接口样式优先、模式仅作回落（rawStyle/gridModeStyle/isModeStyle）")
+_va46 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/VodAdapter.java")
+ck("setTextMode" in _va46 and "ViewType.TEXT" in _va46, "P-46 VodAdapter 必须支持文字模式视图类型")
+ck(os.path.exists(os.path.join(root, "app/src/mobile/java/com/fongmi/android/tv/ui/holder/VodTextHolder.java")), "P-46 文字列表持有者 VodTextHolder 必须存在")
+ck(os.path.exists(os.path.join(root, "app/src/mobile/res/layout/adapter_vod_text.xml")), "P-46 文字列表条目布局 adapter_vod_text 必须存在")
+_p46 = rd("app/src/mobile/java/com/fongmi/android/tv/Product.java")
+ck("gridModeStyle" in _p46 and "gridModeColumns" in _p46 and "applyGridCorners" in _p46, "P-46 Product 必须提供模式样式/列数与圆角应用助手")
+_ad46 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java")
+ck("setting_grid_mode" in _ad46 and "setting_grid_corner" in _ad46, "P-46 外观弹窗必须有宫格模式与宫格圆角行（与间距同组）")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

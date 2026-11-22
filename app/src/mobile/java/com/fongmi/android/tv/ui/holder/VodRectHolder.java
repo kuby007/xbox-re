@@ -24,6 +24,8 @@ public class VodRectHolder extends BaseVodHolder {
         binding.image.getLayoutParams().height = size[1];
         binding.getRoot().getLayoutParams().width = size[0];
         com.fongmi.android.tv.Product.applyGridMargins(binding.getRoot());
+        com.fongmi.android.tv.Product.applyGridCorners(binding.image, true);
+        binding.name.setBackgroundResource(com.fongmi.android.tv.Product.gridNameBgRes());
         return this;
     }
 
