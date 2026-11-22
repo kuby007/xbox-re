@@ -1641,6 +1641,11 @@ _rs65 = rd("app/src/mobile/res/layout/adapter_restore.xml")
 ck('android:background="@drawable/selector_bullet_cell_full"' in _rs65 and "selector_git_cloud_card" not in _rs65,
    "P-65 选择备份条目必须套用与点播订阅相同的子弹头全胶囊主题（selector_bullet_cell_full），不得用 Git 云盘卡片样式")
 
+print('\n== P-66: 宫格卡文字层锚点 ==')
+_av66 = rd("app/src/mobile/res/layout/adapter_vod.xml")
+ck('android:layout_alignBottom="@+id/image"' in _av66 and 'layout_above="@+id/progress"' not in _av66,
+   "P-66 adapter_vod 文字层（已看/备注）必须直锚海报底部（alignBottom image），不得锚在进度条上方——缓存页进度条 GONE 时锚点塌陷、文字会被拽到顶部压住站点角标")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
