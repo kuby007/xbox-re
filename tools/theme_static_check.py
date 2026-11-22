@@ -763,7 +763,7 @@ ck(_mani.count('android.intent.action.SEND') == 1, 'FIX-SHARE 手机清单 SEND 
 ck('UrlUtil.convert(raw)' in _si, 'FIX-SHARE findSite 同时比对 convert 改写后的站点地址（分享脚本能切到新站点）')
 ck('VideoActivity.push' in _ia and 'Sniffer.getUrl' in _ia, 'FIX-SHARE 总门接管文本分诊（网址推送播放/其余转交海阔）')
 _cwv = rd('app/src/main/java/com/fongmi/android/tv/ui/custom/CustomWallView.java')
-ck('applyWindowBackdrop' in _cwv and 'setBackgroundDrawable' in _cwv, 'FIX-WALL 窗口底色按壁纸代表色兜底（手势区不再露主题白条）')
+ck('applyWindowBackdrop' not in _cwv and 'setBackgroundDrawable' not in _cwv, 'P-33 壁纸逻辑恢复 1207：CustomWallView 不刷宿主窗口（FIX-WALL/P-12 整套撤销，用户定版——刷窗口修底部连带把顶部状态栏条刷成预设色）')
 ck('scheme="magnet"' not in _mani.split('HkPageActivity')[1].split('</activity>')[0], 'FIX-SHARE 海阔页摘除 magnet/ed2k 外部入口（与首页重复申报，只留首页推送播放一个门）')
 
 print('\n== 阶段P 本轮修改点（短剧规则/本地地址/壁纸条） ==')
@@ -779,8 +779,7 @@ ck('LocalizeEngine.isLocalUrl(url)' in _wc11 and 'LocalizeEngine.localFile(url)'
 _reg10 = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/InterfaceRegistry.java')
 ck('LOCAL_SUFFIX = "|本"' in _le2 and 'baseName + LOCAL_SUFFIX + ".json"' in _le2 and 'localName(entry.name)' in _le2, 'P-10 本地化产物命名 {名称}|本 / {名称}|本.json（清单名同步），在线原名不变')
 ck('isPackageFile(url)' in _reg10 and 'LOCAL_SUFFIX' in _reg10, 'P-10 名册对存量本地化包显示名补 |本 后缀（文件不动）')
-ck('setBackgroundColor(color)' in _cwv, 'P-12 壁纸视图自身底色同步刷代表色（与窗口底色双层兜底）')
-ck(_cwv.count('applyWindowBackdrop();') >= 4, 'P-12 兜底刷色覆盖占位/加载/刷新/回到前台全部调用点（切换壁纸、切后台返回不再复现色条）')
+ck('setBackgroundColor(color)' not in _cwv, 'P-33 壁纸视图自身底色同步刷（P-12）已随整套撤销，不得回潮')
 
 # P-2（修改点2）：内置 Eclipse 资产必须存在（theme.json + 两页 + 脚本）；本地皮肤四件套
 ck(os.path.isfile(os.path.join(root, "app/src/main/assets/webhome/theme.json"))
