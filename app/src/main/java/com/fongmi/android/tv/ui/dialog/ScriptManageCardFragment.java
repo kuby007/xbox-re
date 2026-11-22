@@ -263,15 +263,23 @@ public final class ScriptManageCardFragment extends Fragment {
 
     /** 等权均分一行：每钮 0dp+weight=1、间距统一 6dp（首钮无左距）——任意屏宽恰好铺满，不溢出不变形。 */
     private void equalizeRow(LinearLayoutCompat row) {
+        // 一行铺满 + 间距统一的前提下，宽度按内容比例分（P-34）：P-23 的等权均分把
+        // 「工作区/回收站」这类长标签挤到只剩「工…/回…」、来源行「+在线接口」也被截。
+        // 权重 = 文字长度（图标钮/无字钮 1.2，上限 8），长标签拿大份、短钮不浪费。
         for (int i = 0; i < row.getChildCount(); i++) {
             View child = row.getChildAt(i);
             ViewGroup.LayoutParams raw = child.getLayoutParams();
             int height = raw != null ? raw.height : ViewGroup.LayoutParams.WRAP_CONTENT;
-            LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(0, height, 1f);
+            float weight = 1.2f;
+            if (child instanceof android.widget.TextView) {
+                CharSequence text = ((android.widget.TextView) child).getText();
+                if (text != null && text.length() > 0) weight = Math.min(8f, Math.max(1.2f, text.length()));
+                ((android.widget.TextView) child).setMaxWidth(Integer.MAX_VALUE);
+            }
+            child.setMinimumWidth(0);
+            LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(0, height, weight);
             lp.setMarginStart(i == 0 ? 0 : dp(6));
             child.setLayoutParams(lp);
-            if (child instanceof android.widget.TextView)
-                ((android.widget.TextView) child).setMaxWidth(Integer.MAX_VALUE);
         }
     }
 

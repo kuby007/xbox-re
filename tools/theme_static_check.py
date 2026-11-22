@@ -1057,6 +1057,13 @@ _p29 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.jav
 ck("HistoryDialog.create().vod().show(this)" in _p29, "P-29 首页 logo 的点播订阅必须与设置页同款完整弹窗")
 ck("HistoryDialog.create().vod().readOnly()" not in _p29, "P-29 首页 logo 不得再开 readOnly 点播订阅")
 
+# P-34（用户 2026-11-22 截图）：均分行按内容比例配权，长标签不得再被截成「工…/回…」
+for _f34 in ("InterfaceManageCardFragment", "ScriptManageCardFragment", "InterfaceLocalizeCardFragment"):
+    _s34 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java" % _f34)
+    ck("text.length()" in _s34 and "Math.min(8f" in _s34, "P-34 %s 的 equalizeRow 必须按文字长度配权（长标签拿大份）" % _f34)
+_s34c = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java")
+ck("managed ? 0 : ViewGroup.LayoutParams.WRAP_CONTENT" in _s34c, "P-34 卡3 来源行添加钮自然宽、接口名 chip 吃剩余宽（不走均分）")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

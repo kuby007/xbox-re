@@ -202,15 +202,23 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
     /** 等权均分一行：每钮 0dp+weight=1、间距统一 6dp（首钮无左距）——任意屏宽恰好铺满，不溢出不变形。 */
     private void equalizeRow(LinearLayoutCompat row) {
+        // 一行铺满 + 间距统一的前提下，宽度按内容比例分（P-34）：P-23 的等权均分把
+        // 「工作区/回收站」这类长标签挤到只剩「工…/回…」、来源行「+在线接口」也被截。
+        // 权重 = 文字长度（图标钮/无字钮 1.2，上限 8），长标签拿大份、短钮不浪费。
         for (int i = 0; i < row.getChildCount(); i++) {
             View child = row.getChildAt(i);
             ViewGroup.LayoutParams raw = child.getLayoutParams();
             int height = raw != null ? raw.height : ViewGroup.LayoutParams.WRAP_CONTENT;
-            LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(0, height, 1f);
+            float weight = 1.2f;
+            if (child instanceof android.widget.TextView) {
+                CharSequence text = ((android.widget.TextView) child).getText();
+                if (text != null && text.length() > 0) weight = Math.min(8f, Math.max(1.2f, text.length()));
+                ((android.widget.TextView) child).setMaxWidth(Integer.MAX_VALUE);
+            }
+            child.setMinimumWidth(0);
+            LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(0, height, weight);
             lp.setMarginStart(i == 0 ? 0 : dp(6));
             child.setLayoutParams(lp);
-            if (child instanceof android.widget.TextView)
-                ((android.widget.TextView) child).setMaxWidth(Integer.MAX_VALUE);
         }
     }
 
@@ -302,7 +310,17 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         managedChip = makeChip(getString(R.string.um_add_please), false, false);
         managedChip.setCheckable(false);
         binding.sourceRow.addView(managedChip);
-        equalizeRow(binding.sourceRow);
+        // 来源行不走均分（P-34）：三个添加钮用自然宽（永不截断），当前接口名 chip 吃掉剩余宽度，
+        // 名字超长时只在它自己格里省略——均分时「+在线接口」被截、接口名也只露半截。
+        for (int i = 1; i < binding.sourceRow.getChildCount(); i++) {
+            View child = binding.sourceRow.getChildAt(i);
+            ViewGroup.LayoutParams raw = child.getLayoutParams();
+            int height = raw != null ? raw.height : ViewGroup.LayoutParams.WRAP_CONTENT;
+            boolean managed = child == managedChip;
+            LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(managed ? 0 : ViewGroup.LayoutParams.WRAP_CONTENT, height, managed ? 1f : 0f);
+            lp.setMarginStart(dp(6));
+            child.setLayoutParams(lp);
+        }
     }
 
     /** 添加已注册接口：弹窗列出名册，选中即成为本卡的管理对象（显示在后面的当前接口 chip 上）。 */
