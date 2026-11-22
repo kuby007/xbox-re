@@ -1258,6 +1258,11 @@ ck("Product.applyGridMargins" in _vl56, "P-56 横版列表（模式4）条目边
 _vo56 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/holder/VodOvalHolder.java")
 ck("getGridTextScale()" in _vo56, "P-56 圆形卡片名必须随宫格文字档位缩放")
 
+# P-57（用户定）：下载（缓存）页宫格三处文字与历史页统一——上行进度（已缓）、下行备注位（共N集）、站点角标按数据显隐
+_ca57 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/CacheAdapter.java")
+ck("historyProgress.setText(context.getString(R.string.cache_grid_done" in _ca57 and "remark.setText(context.getString(R.string.cache_grid_total" in _ca57, "P-57 缓存页上行必须是「已缓」进度、下行必须是「共N集」，不得与历史页上下关系颠倒")
+ck('siteName.isEmpty() ? View.GONE : View.VISIBLE' in _ca57, "P-57 缓存页站点角标必须按数据显隐，无站点名不得显示空角标")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

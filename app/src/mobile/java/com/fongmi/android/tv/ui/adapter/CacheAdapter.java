@@ -90,14 +90,15 @@ public class CacheAdapter extends RecyclerView.Adapter<CacheAdapter.ViewHolder> 
         com.fongmi.android.tv.Product.applyGridLabel(holder.binding.remark, 12, 4);
         com.fongmi.android.tv.Product.applyGridName(holder.binding.name);
         holder.binding.name.setText(item.title());
-        // 宫格文字照历史页规格：上部站点名、下部上行「共N集」、下行「已缓M集」
-        holder.binding.site.setVisibility(View.VISIBLE);
-        holder.binding.site.setText(item.meta.getOrDefault("siteName", ""));
+        // 宫格三处文字照历史页规格统一（P-57）：顶部站点角标（无站点名不显空角标）、海报底部上行=进度（已缓M集）、下行=备注位（共N集）
+        String siteName = item.meta.getOrDefault("siteName", "");
+        holder.binding.site.setVisibility(siteName.isEmpty() ? View.GONE : View.VISIBLE);
+        holder.binding.site.setText(siteName);
         android.content.Context context = holder.binding.getRoot().getContext();
         holder.binding.historyProgress.setVisibility(View.VISIBLE);
-        holder.binding.historyProgress.setText(context.getString(R.string.cache_grid_total, item.totalCount));
+        holder.binding.historyProgress.setText(context.getString(R.string.cache_grid_done, item.doneCount));
         holder.binding.remark.setVisibility(View.VISIBLE);
-        holder.binding.remark.setText(context.getString(R.string.cache_grid_done, item.doneCount));
+        holder.binding.remark.setText(context.getString(R.string.cache_grid_total, item.totalCount));
         holder.binding.progress.setVisibility(View.GONE);
         holder.binding.delete.setVisibility(!delete ? View.GONE : View.VISIBLE);
         if (item.coverFile().exists()) ImgUtil.load(item.title(), "file://" + item.coverFile().getAbsolutePath(), holder.binding.image);
