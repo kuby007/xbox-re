@@ -475,6 +475,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         Menu menu = mBinding.toolbar.getMenu();
         menu.clear();
         ColorStateList onWallpaper = ColorStateList.valueOf(MaterialColors.getColor(requireContext(), R.attr.webhtvOnWallpaper, Color.WHITE));
+        mBinding.typeMore.setImageTintList(onWallpaper);
         int order = 0;
         MenuItemCompat.setIconTintList(addTopItem(menu, R.id.search, order++, R.drawable.ic_action_search_s, R.string.menu_search), onWallpaper);
         for (String id : HomeButtonSetting.getVisibleList(HomeButtonSetting.AREA_TOP_SHOW)) {

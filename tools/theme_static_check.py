@@ -1271,7 +1271,9 @@ _fv59 = rd("app/src/mobile/res/layout/fragment_vod.xml")
 ck('srcCompat="@drawable/ic_action_type_more"' in _fv59 and "ic_action_menu" not in _fv59, "P-59 typeMore 必须用新线条图标，不得再引用猫头图")
 ck(not os.path.exists(os.path.join(root, "app/src/mobile/res/drawable/ic_action_menu.xml")), "P-59 旧猫头图标文件必须删除")
 _tm59 = rd("app/src/mobile/res/drawable/ic_action_type_more.xml")
-ck('android:tint="?attr/colorOnSurface"' in _tm59 and "#03FFFC" not in _tm59, "P-59 新图标必须是主题 tint 单色线条图，不得带写死彩色")
+ck('android:tint="?attr/webhtvOnWallpaper"' in _tm59 and "#03FFFC" not in _tm59, "P-59/P-60 新图标必须是主题 tint 单色线条图（与顶部按钮同色源 webhtvOnWallpaper），不得带写死彩色")
+_vf60 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
+ck("mBinding.typeMore.setImageTintList(onWallpaper)" in _vf60, "P-60 typeMore 必须在 updateToolbarMenu 里与顶部按钮同 pass 染色（真联动）")
 ck('android:background="@android:color/transparent"' in _fv59.split('android:id="@+id/typeMore"')[1].split('/>')[0], "P-59 typeMore 背景必须保持透明（透明不透点击靠按钮本体承接）")
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
