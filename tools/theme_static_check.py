@@ -1140,6 +1140,18 @@ ck(_c41a.count("final String doneMsg") >= 2, "P-41 卡1 批量完成提示语必
 _c41b = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java")
 ck(_c41b.count("if (!isAdded()) return;") >= 2 and _c41b.count("final String doneMsg") >= 2, "P-41 卡2 批量删/弃的 post 回调必须有 isAdded 守卫且提示语预取")
 
+# P-42（用户 2026-11-22 定：宫格内部缝减半、外沿不变、图片变大、文字不动）：条目边距/尺寸公式/列表内边距三处必须同步
+for _lay42 in ("adapter_vod", "adapter_vod_rect", "adapter_vod_oval"):
+    _x42 = rd("app/src/mobile/res/layout/%s.xml" % _lay42)
+    ck('android:layout_margin="4dp"' in _x42, "P-42 %s 条目根边距必须 4dp（内部缝 16→8）" % _lay42)
+_x42o = rd("app/src/mobile/res/layout/adapter_vod_oval.xml")
+ck('android:layout_margin="8dp"' in _x42o, "P-42 oval 条目内层图片边距保持 8dp 不动（公式的 +16/列补偿与之对应）")
+_p42 = rd("app/src/mobile/java/com/fongmi/android/tv/Product.java")
+ck(_p42.count("8 * (column - 1)") == 2 and "column * 16" in _p42, "P-42 Product 尺寸公式每列间距必须 8dp（两个重载），oval 内缩补偿 16/列保持")
+for _lay42 in ("fragment_type", "activity_history", "activity_keep", "activity_cache"):
+    _x42 = rd("app/src/mobile/res/layout/%s.xml" % _lay42)
+    ck('android:paddingStart="12dp"' in _x42 and 'android:paddingEnd="12dp"' in _x42, "P-42 %s 列表左右内边距必须补偿到 12dp（外沿保持 16）" % _lay42)
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
