@@ -1817,6 +1817,14 @@ ck('android:shape="oval"' in _dn85 and "colorSecondaryContainer" in _dn85,
 ck("BottomNavigationView" in rd("app/src/mobile/res/layout/activity_live.xml"),
    "P-85 直播页自有底栏不在本批范围，必须保持原 BottomNavigationView 不动")
 
+
+print('\n== P-86: 选中色调全页统一 ==')
+_si86 = rd("app/src/mobile/res/color/selector_item.xml")
+ck("colorSecondaryContainer" in _si86 and "android:alpha" not in _si86,
+   "P-86 分类/热词等选中片底色必须与底部圆盘同为足量 colorSecondaryContainer，不得再用 alpha 0.65 稀释（一页一个色调）")
+ck("colorOnSecondaryContainer" in rd("app/src/mobile/res/color/selector_text.xml"),
+   "P-86 选中片文字保持 colorOnSecondaryContainer（与足量底色成对）")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
