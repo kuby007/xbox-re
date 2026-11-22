@@ -631,9 +631,9 @@ _ws = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/InterfaceWorkSt
 ck('SESSION' in _ws and 'isLocalUrl' in _ws, 'UM-3 在线接口工作状态只存会话内存，本地数据落盘')
 _ip = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/InterfaceParser.java')
 _le2 = rd('app/src/main/java/com/fongmi/android/tv/utils/localize/LocalizeEngine.java')
-ck('sites_bac' in _ip and 'lives_bac' in _ip and 'frag.bac' in _le2, 'LB 解析器识别 sites_bac/lives_bac 且引擎工作区排除黑名单')
+ck('sites_bac' in _ip and 'lives_bac' in _ip and 'frag.bac' in _le2, 'LB 解析器识别 sites_bac/lives_bac 且引擎启用区排除黑名单')
 ck('sites_bac' in _le2 and 'lives_bac' in _le2 and 'bacEntry' in _le2 and 'isPackageFile' in _le2, 'LB 产物保留黑名单（原文+相对引用展开），且能识别本地化产物文件')
-ck('rewritePackageInPlace' in _umf and 'iface_reloaded' in _umf, 'LB 本地包工作区变更即时写回包内 JSON，关卡时在用则重载')
+ck('rewritePackageInPlace' in _umf and 'iface_reloaded' in _umf, 'LB 本地包启用区变更即时写回包内 JSON，关卡时在用则重载')
 _bad_inset = [p for p in _glob.glob(os.path.join(root, 'app/src/**/layout/*.xml'), recursive=True) if 'app:insetTop' in rd(os.path.relpath(p, root)) or 'app:insetBottom' in rd(os.path.relpath(p, root))]
 ck(not _bad_inset, 'FIX 布局禁止 app:insetTop/insetBottom（MaterialButton 只认 android: 命名空间，app: 会 AAPT 链接失败）')
 _um = rd('app/src/main/java/com/fongmi/android/tv/ui/dialog/UnifiedManageDialog.java')
@@ -986,9 +986,9 @@ ck("listener.setSite(item)" in _sd22[_i22:_i22 + 400], "P-22 单击必须切换�
 _j22 = _sd22.index("public boolean onTextLongClick")
 ck("SiteBlockSetting.toggle" in _sd22[_j22:_j22 + 700], "P-22 屏蔽/解除屏蔽必须保留在长按（闭眼态）")
 
-# P-23（用户 2026-11-22 令）：三卡工具行改一行七钮等权均分（工作区｜全｜↑｜⇄｜↓｜反｜回收站），上方两行同逻辑
+# P-23（用户 2026-11-22 令）：三卡工具行改一行七钮等权均分（启用区｜全｜↑｜⇄｜↓｜反｜停用区），上方两行同逻辑
 _p23_str = rd("app/src/main/res/values/strings.xml")
-for _k, _v in (("um_load_work", "工作区"), ("um_enter_bin", "回收站"), ("um_select_all", "全"), ("um_invert_sel", "反")):
+for _k, _v in (("um_load_work", "启用区"), ("um_enter_bin", "停用区"), ("um_select_all", "全"), ("um_invert_sel", "反")):
     ck(f'<string name="{_k}">{_v}</string>' in _p23_str, f"P-23 工具行标签 {_k} 必须为「{_v}」")
 for _lay in ("dialog_interface_card.xml", "dialog_script_manage.xml", "dialog_interface_manage.xml"):
     _lx = rd(f"app/src/main/res/layout/{_lay}")
@@ -1077,30 +1077,30 @@ for _f35, _n35 in (("HistoryDialog", "订阅弹窗"), ("LiveSheetDialog", "直�
     _s35 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/%s.java" % _f35)
     ck("private boolean chrome;" in _s35, "P-35 %s 的 chrome 必须默认 false（编辑钮默认隐藏）" % _n35)
 
-# P-36（用户 2026-11-22 定版）：回收站批量 删（真删本地文件）/弃（仅注销），↑↓ 只在工作区
+# P-36（用户 2026-11-22 定版）：停用区批量 删（真删本地文件）/弃（仅注销），↑↓ 只在启用区
 _c36 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java")
-ck("batchDeleteBin" in _c36 and "batchDiscardBin" in _c36, "P-36 接口管理卡必须有回收站批量删/弃入口")
+ck("batchDeleteBin" in _c36 and "batchDiscardBin" in _c36, "P-36 接口管理卡必须有停用区批量删/弃入口")
 ck("packagesByFile" in _c36 and "LocalScriptSource.isStoreUrl(e.url)" in _c36,
    "P-36 删必须反查本地化包整包删除、且不误删脚本仓的脚本扫描.json")
 ck("upBtn.setVisibility(zoneWork" in _c36 and "delBtn.setVisibility(zoneWork" in _c36,
-   "P-36 ↑↓ 与 删/弃 必须按区互斥显隐（工作区 ↑↓、回收站 删/弃）")
+   "P-36 ↑↓ 与 删/弃 必须按区互斥显隐（启用区 ↑↓、停用区 删/弃）")
 _d36 = _c36[_c36.index("private void discardEntries"):]
 _d36 = _d36[:_d36.index("\n    }\n")]
 ck("deleteTree" not in _d36 and ".delete()" not in _d36, "P-36 弃（discardEntries）不得删除任何文件")
 
-# P-36b 脚本管理卡回收站批量删/弃 + LocalScriptSource「弃」记录（sites_discard）
+# P-36b 脚本管理卡停用区批量删/弃 + LocalScriptSource「弃」记录（sites_discard）
 _l36 = rd("app/src/main/java/com/fongmi/android/tv/utils/LocalScriptSource.java")
 ck("sites_discard" in _l36 and "removeEntries" in _l36, "P-36 LocalScriptSource 必须有 sites_discard 记录与 removeEntries 批量移除")
 ck("discarded.contains(key)" in _l36, "P-36 load 扫描加回时必须跳过被弃条目（否则弃了立刻被扫描加回）")
 _s36 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java")
-ck("batchDeleteBin" in _s36 and "batchDiscardBin" in _s36, "P-36 脚本管理卡必须有回收站批量删/弃入口")
+ck("batchDeleteBin" in _s36 and "batchDiscardBin" in _s36, "P-36 脚本管理卡必须有停用区批量删/弃入口")
 ck("upBtn.setVisibility(zoneWork" in _s36 and "delBtn.setVisibility(zoneWork" in _s36,
    "P-36 脚本卡 ↑↓ 与 删/弃 必须按区互斥显隐")
 
-# P-36c 站点管理卡回收站批量删/弃（仅本地接口、spider 除外；删连带引用文件、共享文件保留）
+# P-36c 站点管理卡停用区批量删/弃（仅本地接口、spider 除外；删连带引用文件、共享文件保留）
 _c36c = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java")
-ck("batchDeleteBin" in _c36c and "batchDiscardBin" in _c36c, "P-36 站点管理卡必须有回收站批量删/弃入口")
-ck("!zoneWork && local" in _c36c, "P-36 站点卡 删/弃 必须仅在回收站且本地接口时显示")
+ck("batchDeleteBin" in _c36c and "batchDiscardBin" in _c36c, "P-36 站点管理卡必须有停用区批量删/弃入口")
+ck("!zoneWork && local" in _c36c, "P-36 站点卡 删/弃 必须仅在停用区且本地接口时显示")
 ck("referencedFiles" in _c36c and "out.removeAll(keep)" in _c36c, "P-36 站点卡 删 必须删引用文件且保留仍被其他条目引用的共享文件")
 ck("addDiscards" in _c36c and "addDiscards" in _l36, "P-36 站点卡 弃 脚本文件夹条目必须记 discard 防扫描加回")
 
@@ -1209,6 +1209,10 @@ _tf47 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.j
 ck("first.hasStyle()" in _tf47 and "first.getLand() == 1" in _tf47, "P-47 addVideo 必须仅在第一条带形态信息时才由它定形态（hasStyle/land/circle/ratio 门禁）")
 _vod47 = rd("app/src/main/java/com/fongmi/android/tv/bean/Vod.java")
 ck("public boolean hasStyle()" in _vod47, "P-47 Vod 必须提供 hasStyle() 原始样式判定")
+
+# P-48（用户定名）：统一管理两区改名 启用区/停用区（原启用区/停用区语义误导），Git 云盘启用区是另一概念不动
+_s48 = rd("app/src/main/res/values/strings.xml")
+ck("工作区" not in _s48 and "回收站" not in _s48 and "启用区" in _s48 and "停用区" in _s48, "P-48 基础字符串必须用启用区/停用区，不得残留工作区/回收站")
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

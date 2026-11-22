@@ -72,8 +72,8 @@ import java.util.Set;
 /**
  * 站点管理卡（统一管理卡的卡3）：只管一个接口——行1 标题 + 本地化/切换本地化
  * + 关闭；行2 +新增本地包 / +新增在线接口（仅单仓）/ 添加已注册接口 / 当前管理
- * 接口 chip；行3 地址；行4 分类 chips；行5 工具行与行6 左右双列（左工作区、
- * 右回收站）整体同脚本管理。spider/sites/lives 解析结果在两区之间管理，
+ * 接口 chip；行3 地址；行4 分类 chips；行5 工具行与行6 左右双列（左启用区、
+ * 右停用区）整体同脚本管理。spider/sites/lives 解析结果在两区之间管理，
  * 本地化以分区结果为准（产物带 sites_bac/lives_bac）。在线接口的工作状态
  * 只存会话内存（InterfaceWorkState 口径），本地包即时写回包内 JSON。
  */
@@ -183,9 +183,9 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         else renderAll();
     }
 
-    /** 工具行照脚本管理代码构建：单区操作——全/反与 ↑↓ 作用于当前显示区，工作区/回收站是页签，⇄ 跨区交换。 */
+    /** 工具行照脚本管理代码构建：单区操作——全/反与 ↑↓ 作用于当前显示区，启用区/停用区是页签，⇄ 跨区交换。 */
     private void buildToolbar() {
-        // 工具行（用户定版：一行七钮等权均分）：工作区｜全｜上移｜交换｜下移｜反｜回收站——间距统一、恒在屏内不变形
+        // 工具行（用户定版：一行七钮等权均分）：启用区｜全｜上移｜交换｜下移｜反｜停用区——间距统一、恒在屏内不变形
         zoneWorkBtn = makeChip(getString(R.string.um_load_work), zoneWork, false);
         zoneWorkBtn.setOnClickListener(v -> switchZone(true));
         binding.actionRow.addView(zoneWorkBtn);
@@ -195,7 +195,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         binding.actionRow.addView(selectAllBtn);
         upBtn = makeToolIcon(R.drawable.ic_player_button_up, v -> reorder(true), 0);
         binding.actionRow.addView(upBtn);
-        // 删/弃只在回收站且管理的是本地接口时显示（P-36）：与单个「删除站点」同口径（仅本地、spider 除外）
+        // 删/弃只在停用区且管理的是本地接口时显示（P-36）：与单个「删除站点」同口径（仅本地、spider 除外）
         delBtn = makeChip(getString(R.string.um_batch_del), false, false);
         delBtn.setCheckable(false);
         delBtn.setOnClickListener(v -> batchDeleteBin());
@@ -233,7 +233,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
     private void equalizeRow(LinearLayoutCompat row) {
         // 一行铺满 + 间距统一的前提下，宽度按内容比例分（P-34）：P-23 的等权均分把
-        // 「工作区/回收站」这类长标签挤到只剩「工…/回…」、来源行「+在线接口」也被截。
+        // 「启用区/停用区」这类长标签挤到只剩「工…/回…」、来源行「+在线接口」也被截。
         // 权重 = 文字长度（图标钮/无字钮 1.2，上限 8），长标签拿大份、短钮不浪费。
         for (int i = 0; i < row.getChildCount(); i++) {
             View child = row.getChildAt(i);
@@ -266,7 +266,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         if (zoneWorkBtn == null || zoneBinBtn == null) return;
         zoneWorkBtn.setChecked(zoneWork);
         zoneBinBtn.setChecked(!zoneWork);
-        // 工作区看 ↑↓、回收站看 删/弃（P-36）；删/弃仅本地接口有（在线接口无本地 json 与文件可删）
+        // 启用区看 ↑↓、停用区看 删/弃（P-36）；删/弃仅本地接口有（在线接口无本地 json 与文件可删）
         boolean local = focus != null && LocalizeEngine.isLocalUrl(focus.url);
         if (upBtn != null) upBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
         if (downBtn != null) downBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
@@ -658,7 +658,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         }
     }
 
-    /** 工作状态与最新解析结果对账：已知次序保留，新条目进工作区尾，消失条目剔除。 */
+    /** 工作状态与最新解析结果对账：已知次序保留，新条目进启用区尾，消失条目剔除。 */
     private void reconcile() {
         workIds.clear();
         recIds.clear();
@@ -691,7 +691,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         workState.rec = new ArrayList<>(recIds);
         workState.initialized = true;
         workState.save(focus.url);
-        // 本地包同脚本口径：工作区/回收站划分与编辑即时写回包内 JSON（黑名单进 sites_bac/lives_bac）
+        // 本地包同脚本口径：启用区/停用区划分与编辑即时写回包内 JSON（黑名单进 sites_bac/lives_bac）
         if (LocalizeEngine.isPackageFile(focus.url) && rewritePackageInPlace()) rewrittenPackageUrl = focus.url;
     }
 
@@ -725,7 +725,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         return frag.json;
     }
 
-    /** 把当前工作区/回收站划分与编辑态写回本地包 JSON 本身；其他顶层参数原文保留。 */
+    /** 把当前启用区/停用区划分与编辑态写回本地包 JSON 本身；其他顶层参数原文保留。 */
     private boolean rewritePackageInPlace() {
         try {
             File file = LocalizeEngine.localFile(focus.url);
@@ -810,7 +810,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         naturalRow(binding.catsList);
     }
 
-    /** 单区渲染：只提交当前显示区（工作区/回收站页签切换），空位格补足阵列。 */
+    /** 单区渲染：只提交当前显示区（启用区/停用区页签切换），空位格补足阵列。 */
     private void renderGrid() {
         adapter.submit(visibleFrags(zoneWork), zoneWork);
         renderZoneTabs();
@@ -998,7 +998,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
     private void showLocalizeDialog() {
         // 与批量本地化共用同一设置弹窗（LocalizeSettingDialog），值落在 LocalizeSetting 全局键、两边互通；
-        // 设置与执行放一起：保存后立即按当前工作区/回收站划分执行本地化
+        // 设置与执行放一起：保存后立即按当前启用区/停用区划分执行本地化
         LocalizeSettingDialog.show(requireActivity(), R.string.um_execute_localize, () -> {
             packages = LocalizeEngine.scanPackages();
             renderDetail();
@@ -1061,7 +1061,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
 
     /**
      * 单站点菜单：加载站点（仅站点条目）/ 查看代码（本地可编辑、在线只看）/
-     * 转回收站或转工作区 / 分享站点（复制条目代码）/ 删除站点（仅本地接口，
+     * 转停用区或转启用区 / 分享站点（复制条目代码）/ 删除站点（仅本地接口，
      * spider 不出删除——它是包级引用不是条目）。在线接口没有拉黑：分区与查看
      * 都是会话态、只服务本地化，远程重拉即冲掉。
      */
@@ -1145,7 +1145,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         }
     }
 
-    // ---------------------------------------------------------------- 回收站批量 删 / 弃（P-36）
+    // ---------------------------------------------------------------- 停用区批量 删 / 弃（P-36）
 
     private List<InterfaceParser.Frag> selectedBinFrags() {
         List<InterfaceParser.Frag> out = new ArrayList<>();
@@ -1268,7 +1268,7 @@ public final class InterfaceLocalizeCardFragment extends Fragment {
         }
     }
 
-    /** 加载站点：回收站先转回工作区 → 切当前接口到本接口 → setHome + 待开标记 → 关卡回首页补开数据。 */
+    /** 加载站点：停用区先转回启用区 → 切当前接口到本接口 → setHome + 待开标记 → 关卡回首页补开数据。 */
     private void loadSite(InterfaceParser.Frag frag) {
         if (focus == null) return;
         if (recIds.contains(frag.id)) {

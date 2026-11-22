@@ -83,7 +83,7 @@
             android:orientation="horizontal" />
     </HorizontalScrollView>
 
-    <!-- 行4：工具行（代码构建：一行七钮 工作区｜全｜↑｜⇄｜↓｜反｜回收站，等权均分、等间距、恒在屏内） -->
+    <!-- 行4：工具行（代码构建：一行七钮 启用区｜全｜↑｜⇄｜↓｜反｜停用区，等权均分、等间距、恒在屏内） -->
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/actionRow"
         android:layout_width="match_parent"
@@ -92,7 +92,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal" />
 
-    <!-- 行5：单区格子（双列子弹头），工作区（上线）/回收站（下线）由工具行页签切换 -->
+    <!-- 行5：单区格子（双列子弹头），启用区（上线）/停用区（下线）由工具行页签切换 -->
     <com.fongmi.android.tv.ui.custom.CustomRecyclerView
         android:id="@+id/grid"
         android:layout_width="match_parent"

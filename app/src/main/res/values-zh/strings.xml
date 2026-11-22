@@ -1279,8 +1279,8 @@
     <string name="script_invert_keep">反选[工]</string>
     <string name="script_select_bac">全选[回]</string>
     <string name="script_invert_bac">反选[回]</string>
-    <string name="script_keep">工作区 (%1$d)</string>
-    <string name="script_bac">回收站 (%1$d)</string>
+    <string name="script_keep">启用区 (%1$d)</string>
+    <string name="script_bac">停用区 (%1$d)</string>
     <string name="script_empty">还没有脚本文件夹，点「添加文件夹」选择一个目录</string>
     <string name="script_folder_added">已添加文件夹，扫描到 %1$d 个脚本</string>
     <string name="script_folder_exists">该文件夹已添加</string>
@@ -1294,8 +1294,8 @@
     <string name="script_delete">删除</string>
     <string name="script_deleted">已删除</string>
     <string name="script_add_url_chip">+URL</string>
-    <string name="script_work_label">工作区</string>
-    <string name="script_bin_label">回收站</string>
+    <string name="script_work_label">启用区</string>
+    <string name="script_bin_label">停用区</string>
     <string name="script_name_required">请输入名称</string>
     <string name="script_url_duplicate">名称或 url 已存在</string>
     <string name="script_import">导入脚本</string>

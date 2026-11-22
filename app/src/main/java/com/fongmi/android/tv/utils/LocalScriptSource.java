@@ -24,7 +24,7 @@ import java.util.Set;
 /**
  * 本地脚本目录当点播订阅源。
  *
- * 目录根生成「脚本扫描.json」：sites（生效）、sites_bac（回收站）、lives（占位）。
+ * 目录根生成「脚本扫描.json」：sites（生效）、sites_bac（停用区）、lives（占位）。
  * 递归扫描 .py / .js / .html；路径或文件名含「代理」→ "proxy":"proxy"。
  * 配置地址就是该 json 文件（file:/...），VodConfig.load 前会重扫并回写，
  * 因此手动更新、重启、切换接口都会按目录内容刷新。
@@ -514,12 +514,12 @@ public final class LocalScriptSource {
      * 解析用副本：磁盘上的 json 一个字节不改（key / name / 次序 / sites_bac 都保持现状），
      * 只保证每条都能被 VodConfig 解析、并且一定留在站点切换列表里。
      *   - key 为空 / 重复 → 补唯一副本 key：Site.equals 按 key 去重，空 key 会让多条
-     *     解析失败的站点被 .distinct() 吞成一条，表现为「工作区有、站点列表没有」。
+     *     解析失败的站点被 .distinct() 吞成一条，表现为「启用区有、站点列表没有」。
      *   - name 为空 → 用 key 兜底：否则列表项空白、搜索也匹配不到。
      *   - hide 强制 0：旧数据里残留 hide=1 时 SiteBlockSetting.filter 会直接丢掉该站点。
      *   - ext / proxy / api / homePage 等统一成字符串：非 primitive 会让 ExtAdapter /
      *     Gson 解析抛异常，objectFrom 的 catch 返回空 Site，同样被去重吞掉。
-     * 输出条数记入 proxy 日志，便于实机对照「工作区条数 vs 站点列表条数」。
+     * 输出条数记入 proxy 日志，便于实机对照「启用区条数 vs 站点列表条数」。
      */
     private static JSONArray parseSites(List<JSONObject> sites) {
         JSONArray out = new JSONArray();
@@ -716,7 +716,7 @@ public final class LocalScriptSource {
 
     /**
      * 重置 = 回到「初始扫描的状态」，三件事一起做：
-     *  1. sites_bac 里所有条目移回 sites，回收站清空（脚本文件一个字节不动）；
+     *  1. sites_bac 里所有条目移回 sites，停用区清空（脚本文件一个字节不动）；
      *  2. 所有条目的 proxy 按扫描规则重算：本地脚本看路径 / 文件名 / 父目录
      *     是否含关键字「代理」，远程 URL 看 url 尾部（如 #代理）是否含「代理」；
      *     撤销手动勾选/取消过的代理状态；
@@ -738,7 +738,7 @@ public final class LocalScriptSource {
         }
         Pair<List<JSONObject>, List<JSONObject>> pair = load(dir);
         List<JSONObject> all = new ArrayList<>(pair.first);
-        all.addAll(pair.second); // 回收站全部移回工作区
+        all.addAll(pair.second); // 停用区全部移回启用区
         if (all.isEmpty()) return false;
         File root = new File(dir);
         for (JSONObject item : all) {

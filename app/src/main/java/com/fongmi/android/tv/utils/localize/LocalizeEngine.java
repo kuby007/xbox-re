@@ -44,13 +44,13 @@ import java.util.regex.Pattern;
 import okhttp3.Response;
 
 /**
- * 本地化引擎：把一个在线接口按其编辑结果（工作区次序 / 回收站 / 代码编辑）转成本地包。
+ * 本地化引擎：把一个在线接口按其编辑结果（启用区次序 / 停用区 / 代码编辑）转成本地包。
  *
  * 流水线：拉取 JSON → API 层模拟搜索预热（逐站实例化 spider + 一次搜索，请求形状与
  * 真实搜索一致，防触发接口的防下载）→ 逐站即时收割（jar 按 md5 对号 cache、py 主脚本
  * 与依赖按目录差分、js 按双引擎内存快照差分、直播列表原文快照并用 App 解析器校验）→
  * 改写引用为相对路径 → 暂存组装、校验、写清单 → 整包改名发布。
- * 没收到的文件与非文件引用一律保留远程全路径，产物不留悬空引用；回收站条目不进产物。
+ * 没收到的文件与非文件引用一律保留远程全路径，产物不留悬空引用；停用区条目不进产物。
  * 全部方法为阻塞式，调用方须在后台线程执行。
  */
 public final class LocalizeEngine {
@@ -126,7 +126,7 @@ public final class LocalizeEngine {
     private String baseUrl = "";
     private ExecutorService warmPool;
 
-    /** pristine = 不读工作状态（批量本地化口径：不考虑单接口的工作区/回收站划分，整接口出包）。 */
+    /** pristine = 不读工作状态（批量本地化口径：不考虑单接口的启用区/停用区划分，整接口出包）。 */
     private final boolean pristine;
 
     private LocalizeEngine(Control control, Listener listener) {
@@ -211,7 +211,7 @@ public final class LocalizeEngine {
         return new LocalizeEngine(control, listener).localize(entry);
     }
 
-    /** 批量专用：忽略该接口在站点管理卡里的工作区/回收站划分与条目编辑，整接口本地化。 */
+    /** 批量专用：忽略该接口在站点管理卡里的启用区/停用区划分与条目编辑，整接口本地化。 */
     public static Result runPristine(InterfaceRegistry.Entry entry, Control control, Listener listener) {
         return new LocalizeEngine(control, listener, true).localize(entry);
     }
@@ -238,7 +238,7 @@ public final class LocalizeEngine {
             List<InterfaceParser.Frag> work = workFrags(parsed, state);
             Set<String> workIds = new HashSet<>();
             for (InterfaceParser.Frag frag : work) workIds.add(frag.id);
-            // 黑名单口径同脚本：回收站条目保留进产物 sites_bac/lives_bac，不进生效区。
+            // 黑名单口径同脚本：停用区条目保留进产物 sites_bac/lives_bac，不进生效区。
             // 已初始化状态以状态为准；源自带的 bac 条目（本地包再本地化）默认续进黑名单。
             List<String> recOrder = new ArrayList<>();
             if (state.initialized) for (String id : state.rec) if (parsed.frag(id) != null && !workIds.contains(id)) recOrder.add(id);

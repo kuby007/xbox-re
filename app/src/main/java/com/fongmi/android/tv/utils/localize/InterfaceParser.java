@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 接口 JSON 的工作区解析：只有 spider / sites / lives 三个参数进入工作区，
+ * 接口 JSON 的启用区解析：只有 spider / sites / lives 三个参数进入启用区，
  * 其余参数（parses/rules/headers/proxy 等）不建模，产物里原文透传。
  * 片段分类与脚本管理的类型口径一致：结构名用 JSON 键名，类型用 PY/JS/CSP/HTML。
  */

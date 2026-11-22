@@ -83,7 +83,7 @@
             android:orientation="horizontal" />
     </HorizontalScrollView>
 
-    <!-- 第 5 行：工具行（代码构建：一行七钮 工作区｜全｜↑｜⇄｜↓｜反｜回收站，等权均分、等间距、恒在屏内） -->
+    <!-- 第 5 行：工具行（代码构建：一行七钮 启用区｜全｜↑｜⇄｜↓｜反｜停用区，等权均分、等间距、恒在屏内） -->
     <androidx.appcompat.widget.LinearLayoutCompat
         android:id="@+id/actionRow"
         android:layout_width="match_parent"
@@ -92,7 +92,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal" />
 
-    <!-- 第 6 行：单区格子（双列子弹头，工作区/回收站由工具行页签切换） + 加载状态提示 -->
+    <!-- 第 6 行：单区格子（双列子弹头，启用区/停用区由工具行页签切换） + 加载状态提示 -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

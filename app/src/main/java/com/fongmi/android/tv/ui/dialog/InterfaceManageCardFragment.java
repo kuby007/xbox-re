@@ -59,7 +59,7 @@ import java.util.Set;
 /**
  * 接口管理卡（统一管理卡卡1）：布局与操作全套照原版脚本管理——标题行（标题 /
  * 批量本地化 / 关闭）、来源动作行、地址行、分类行、工具行、左右双列。
- * 双列即两区：左列工作区 = 上线（在 Config 名册），右列回收站 = 下线（仅名册
+ * 双列即两区：左列启用区 = 上线（在 Config 名册），右列停用区 = 下线（仅名册
  * 保留）；工具行 全/反 按列选择、↑↓ 在各列可见序列内一步交换（次序即时写回
  * 名册）、⇄ 两列所选互换分区。排序与分区都落名册（可见即可得）。
  * 来源行是添加动作：+本地包选本地 json 登记（名称 = 文件名）、+在线接口走添加
@@ -67,7 +67,7 @@ import java.util.Set;
  * 本地源 / 影视源 / 猫源，种类按来源实时判定、本地源按本地化包与地址形态判定。
  * 单击条目 = 设焦点（地址行同步 + 焦点经宿主带给其它卡）并弹菜单：站点管理
  * （脚本类跳脚本卡、猫源不出、其余跳站点管理卡）/ 设为当前 / 分享接口（复制
- * 地址）/ 删除接口（真注销 + 删本地化包，删当前接口先切换）/ 转回收站或工作区
+ * 地址）/ 删除接口（真注销 + 删本地化包，删当前接口先切换）/ 转停用区或启用区
  * / 查看代码（整份配置：本地文件可编辑保存，在线只看）。
  */
 public final class InterfaceManageCardFragment extends Fragment {
@@ -254,7 +254,7 @@ public final class InterfaceManageCardFragment extends Fragment {
         equalizeRow(binding.sourceRow);
         naturalRow(binding.filterRow);
 
-        // 工具行（用户定版：一行七钮等权均分）：工作区｜全｜上移｜交换｜下移｜反｜回收站——间距统一、恒在屏内不变形
+        // 工具行（用户定版：一行七钮等权均分）：启用区｜全｜上移｜交换｜下移｜反｜停用区——间距统一、恒在屏内不变形
         // 文字钮照上方 chip 行样式（makeChip），图标钮同套色表加圆角；两端区切换钮以 checked 标当前区。
         zoneWorkBtn = makeChip(getString(R.string.um_load_work), zoneWork, false);
         zoneWorkBtn.setOnClickListener(v -> switchZone(true));
@@ -265,7 +265,7 @@ public final class InterfaceManageCardFragment extends Fragment {
         binding.actionRow.addView(selectAllBtn);
         upBtn = makeToolIcon(R.drawable.ic_player_button_up, v -> reorder(true), 0);
         binding.actionRow.addView(upBtn);
-        // 删/弃只在回收站显示（P-36）：回收站里排序无意义，↑↓ 让位给批量删（真删）/弃（仅注销）
+        // 删/弃只在停用区显示（P-36）：停用区里排序无意义，↑↓ 让位给批量删（真删）/弃（仅注销）
         delBtn = makeChip(getString(R.string.um_batch_del), false, false);
         delBtn.setCheckable(false);
         delBtn.setOnClickListener(v -> batchDeleteBin());
@@ -303,7 +303,7 @@ public final class InterfaceManageCardFragment extends Fragment {
 
     private void equalizeRow(LinearLayoutCompat row) {
         // 一行铺满 + 间距统一的前提下，宽度按内容比例分（P-34）：P-23 的等权均分把
-        // 「工作区/回收站」这类长标签挤到只剩「工…/回…」、来源行「+在线接口」也被截。
+        // 「启用区/停用区」这类长标签挤到只剩「工…/回…」、来源行「+在线接口」也被截。
         // 权重 = 文字长度（图标钮/无字钮 1.2，上限 8），长标签拿大份、短钮不浪费。
         for (int i = 0; i < row.getChildCount(); i++) {
             View child = row.getChildAt(i);
@@ -343,7 +343,7 @@ public final class InterfaceManageCardFragment extends Fragment {
         if (zoneWorkBtn == null || zoneBinBtn == null) return;
         zoneWorkBtn.setChecked(zoneWork);
         zoneBinBtn.setChecked(!zoneWork);
-        // 工作区看 ↑↓（排序有用）、回收站看 删/弃（P-36）：两组钮互斥显隐，⇄/全/反 不变
+        // 启用区看 ↑↓（排序有用）、停用区看 删/弃（P-36）：两组钮互斥显隐，⇄/全/反 不变
         if (upBtn != null) upBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
         if (downBtn != null) downBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
         if (delBtn != null) delBtn.setVisibility(zoneWork ? View.GONE : View.VISIBLE);
@@ -568,7 +568,7 @@ public final class InterfaceManageCardFragment extends Fragment {
         LightDialog.apply(menu);
     }
 
-    /** 设为当前：上线（如在回收站）+ 加载该接口 + 关卡回首页。 */
+    /** 设为当前：上线（如在停用区）+ 加载该接口 + 关卡回首页。 */
     private void setCurrent(InterfaceRegistry.Entry e) {
         if (!e.reg) InterfaceRegistry.setOnline(e, true);
         VodConfig.load(Config.find(e.url, e.name, 0), new Callback());
@@ -634,7 +634,7 @@ public final class InterfaceManageCardFragment extends Fragment {
         });
     }
 
-    // ---------------------------------------------------------------- 回收站批量 删 / 弃（P-36）
+    // ---------------------------------------------------------------- 停用区批量 删 / 弃（P-36）
 
     private List<InterfaceRegistry.Entry> selectedEntries(Set<String> sel) {
         List<InterfaceRegistry.Entry> out = new ArrayList<>();

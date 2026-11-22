@@ -243,8 +243,8 @@ public final class ScriptManageCardFragment extends Fragment {
 
         naturalRow(binding.filterRow);
 
-        // 第 5 行：单区操作行——「全/反」与 ↑⇄↓ 都作用于当前显示区，工作区/回收站是页签
-        // 工具行（用户定版：一行七钮等权均分）：工作区｜全｜上移｜交换｜下移｜反｜回收站——间距统一、恒在屏内不变形
+        // 第 5 行：单区操作行——「全/反」与 ↑⇄↓ 都作用于当前显示区，启用区/停用区是页签
+        // 工具行（用户定版：一行七钮等权均分）：启用区｜全｜上移｜交换｜下移｜反｜停用区——间距统一、恒在屏内不变形
         zoneWorkBtn = makeChip(getString(R.string.um_load_work), zoneWork, false);
         zoneWorkBtn.setOnClickListener(v -> switchZone(true));
         binding.actionRow.addView(zoneWorkBtn);
@@ -254,7 +254,7 @@ public final class ScriptManageCardFragment extends Fragment {
         binding.actionRow.addView(selectAllBtn);
         upBtn = makeToolIcon(R.drawable.ic_player_button_up, v -> onTool(3), 0);
         binding.actionRow.addView(upBtn);
-        // 删/弃只在回收站显示（P-36）：回收站里排序无意义，↑↓ 让位给批量删（真删）/弃（仅删 json）
+        // 删/弃只在停用区显示（P-36）：停用区里排序无意义，↑↓ 让位给批量删（真删）/弃（仅删 json）
         delBtn = makeChip(getString(R.string.um_batch_del), false, false);
         delBtn.setCheckable(false);
         delBtn.setOnClickListener(v -> batchDeleteBin());
@@ -292,7 +292,7 @@ public final class ScriptManageCardFragment extends Fragment {
 
     private void equalizeRow(LinearLayoutCompat row) {
         // 一行铺满 + 间距统一的前提下，宽度按内容比例分（P-34）：P-23 的等权均分把
-        // 「工作区/回收站」这类长标签挤到只剩「工…/回…」、来源行「+在线接口」也被截。
+        // 「启用区/停用区」这类长标签挤到只剩「工…/回…」、来源行「+在线接口」也被截。
         // 权重 = 文字长度（图标钮/无字钮 1.2，上限 8），长标签拿大份、短钮不浪费。
         for (int i = 0; i < row.getChildCount(); i++) {
             View child = row.getChildAt(i);
@@ -325,7 +325,7 @@ public final class ScriptManageCardFragment extends Fragment {
         if (zoneWorkBtn == null || zoneBinBtn == null) return;
         zoneWorkBtn.setChecked(zoneWork);
         zoneBinBtn.setChecked(!zoneWork);
-        // 工作区看 ↑↓（排序有用）、回收站看 删/弃（P-36）：两组钮互斥显隐，⇄/全/反 不变
+        // 启用区看 ↑↓（排序有用）、停用区看 删/弃（P-36）：两组钮互斥显隐，⇄/全/反 不变
         if (upBtn != null) upBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
         if (downBtn != null) downBtn.setVisibility(zoneWork ? View.VISIBLE : View.GONE);
         if (delBtn != null) delBtn.setVisibility(zoneWork ? View.GONE : View.VISIBLE);
@@ -610,7 +610,7 @@ public final class ScriptManageCardFragment extends Fragment {
      * - 本地文件脚本（py/js/html）：分享 = 文件分享；删除 = 删文件 + 删注册；
      *   查看代码 = 文件本体可编辑保存。
      * - URL 脚本：没有文件——分享 = 复制 URL；删除 = 只删注册；查看代码不支持（不出菜单项）。
-     * 两形态共有：编辑条目（store JSON 条目，key 不许改）、转回收站/转工作区、加载脚本。 */
+     * 两形态共有：编辑条目（store JSON 条目，key 不许改）、转停用区/转启用区、加载脚本。 */
 
     private void showScriptMenu(JSONObject item, boolean inBac) {
         if (TextUtils.isEmpty(currentDir)) return;
@@ -690,7 +690,7 @@ public final class ScriptManageCardFragment extends Fragment {
         LightDialog.apply(dialog);
     }
 
-    /** 真删除：文件脚本删文件后 refresh 让存储扫描剪枝；URL 脚本只删注册。两边回收站都不留。 */
+    /** 真删除：文件脚本删文件后 refresh 让存储扫描剪枝；URL 脚本只删注册。两边停用区都不留。 */
     private void deleteScript(JSONObject item, File file) {
         final String dir = currentDir;
         final String key = item.optString("key");
@@ -707,7 +707,7 @@ public final class ScriptManageCardFragment extends Fragment {
         });
     }
 
-    // ---------------------------------------------------------------- 回收站批量 删 / 弃（P-36）
+    // ---------------------------------------------------------------- 停用区批量 删 / 弃（P-36）
 
     private List<JSONObject> selectedBinItems() {
         List<JSONObject> out = new ArrayList<>();
@@ -870,7 +870,7 @@ public final class ScriptManageCardFragment extends Fragment {
     }
 
     /**
-     * 加载脚本：把这个脚本变成正在用的站点——在回收站先转回工作区 → 切当前
+     * 加载脚本：把这个脚本变成正在用的站点——在停用区先转回启用区 → 切当前
      * 接口到该文件夹的 JSON 接口（未登记先登记）→ 在新接口里找到这个脚本站点
      * setHome + 登记待开标记 → 关卡回首页，首页自查待开补开数据。
      */

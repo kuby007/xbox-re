@@ -1331,8 +1331,8 @@
     <string name="script_invert_keep">反选[工]</string>
     <string name="script_select_bac">全选[回]</string>
     <string name="script_invert_bac">反选[回]</string>
-    <string name="script_keep">工作区 (%1$d)</string>
-    <string name="script_bac">回收站 (%1$d)</string>
+    <string name="script_keep">启用区 (%1$d)</string>
+    <string name="script_bac">停用区 (%1$d)</string>
     <string name="script_empty">还没有脚本文件夹，点「添加文件夹」选择一个目录</string>
     <string name="script_folder_added">已添加文件夹，扫描到 %1$d 个脚本</string>
     <string name="script_folder_exists">该文件夹已添加</string>
@@ -1359,8 +1359,8 @@
         <item>繁体中文</item>
     </string-array>
     <string name="script_add_url_chip">+URL</string>
-    <string name="script_work_label">工作区</string>
-    <string name="script_bin_label">回收站</string>
+    <string name="script_work_label">启用区</string>
+    <string name="script_bin_label">停用区</string>
     <string name="script_name_required">请输入名称</string>
     <string name="script_url_duplicate">名称或 url 已存在</string>
     <string name="script_import">导入脚本</string>
@@ -1669,8 +1669,8 @@
     <string name="um_add_online_new">+在线接口</string>
     <string name="um_add_registered">+已订阅</string>
     <string name="um_registered_title">已订阅接口</string>
-    <string name="um_load_work">工作区</string>
-    <string name="um_enter_bin">回收站</string>
+    <string name="um_load_work">启用区</string>
+    <string name="um_enter_bin">停用区</string>
     <string name="um_select_all">全</string>
     <string name="um_invert_sel">反</string>
     <string name="um_add_script">+本地脚本</string>
@@ -1678,8 +1678,8 @@
     <string name="um_menu_current">设为当前</string>
     <string name="um_menu_share">分享接口</string>
     <string name="um_menu_delete">删除接口</string>
-    <string name="um_menu_to_rec">转回收站</string>
-    <string name="um_menu_to_work">转工作区</string>
+    <string name="um_menu_to_rec">转停用区</string>
+    <string name="um_menu_to_work">转启用区</string>
     <string name="um_menu_code">查看代码</string>
     <string name="um_switched">已切换到 %s</string>
     <string name="um_share_copied">接口地址已复制</string>
@@ -1689,7 +1689,7 @@
     <string name="um_menu_share_script">分享脚本</string>
     <string name="um_menu_edit_entry">编辑条目</string>
     <string name="um_menu_load_script">加载脚本</string>
-    <string name="um_script_delete_confirm">删除后文件与注册一并清除，回收站里也不会保留。</string>
+    <string name="um_script_delete_confirm">删除后文件与注册一并清除，停用区里也不会保留。</string>
     <string name="um_script_load_failed">脚本加载失败</string>
     <string name="um_url_copied">地址已复制</string>
     <string name="um_share_failed">分享失败</string>
@@ -1740,8 +1740,8 @@
     <string name="iface_add">添加接口</string>
     <string name="iface_online">上线</string>
     <string name="iface_offline">下线</string>
-    <string name="iface_work">工作区</string>
-    <string name="iface_recycle">回收站</string>
+    <string name="iface_work">启用区</string>
+    <string name="iface_recycle">停用区</string>
     <string name="iface_batch">批量本地化</string>
     <string name="iface_localize">本地化</string>
     <string name="iface_localized_path">本地路径</string>
@@ -1777,7 +1777,7 @@
     <string name="iface_resume">继续</string>
     <string name="iface_stop">终止</string>
     <string name="iface_start">开始本地化</string>
-    <string name="iface_empty_recycle">回收站是空的，互换后才有数据</string>
+    <string name="iface_empty_recycle">停用区是空的，互换后才有数据</string>
     <string name="iface_empty_cat">该分类下暂无内容</string>
     <string name="iface_loading">加载中…</string>
     <string name="iface_load_failed">接口加载失败</string>
