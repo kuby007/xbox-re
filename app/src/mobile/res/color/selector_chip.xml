@@ -2,5 +2,5 @@
 <!-- 甲类片子专用（飘在壁纸上：分类片/搜索记录片/搜索词片/热词片）。与乙类设置行的 selector_item 分家（P-87/U-1），浓度定度前先照旧搬。 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:color="?attr/colorSecondaryContainer" android:state_selected="true" />
-    <item android:color="?attr/colorSurfaceContainer" />
+    <item android:color="?attr/webhtvMask" />
 </selector>

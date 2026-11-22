@@ -32,6 +32,7 @@
     <color name="zk2_colorOnSecondary">#FFFFFF</color>
     <color name="zk2_colorSurface">#FAFCFE</color>
     <color name="zk2_colorSurfaceAlpha">#D9FAFCFE</color>
+    <color name="webhtv_mask">#80C0C0C0</color>
     <color name="zk2_colorOnSurface">#1A242B</color>
     <color name="zk2_colorSurfaceVariant">#E9EEF4</color>
     <color name="zk2_colorOnSurfaceVariant">#525F69</color>

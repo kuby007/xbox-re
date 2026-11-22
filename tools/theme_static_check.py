@@ -1693,7 +1693,7 @@ _ah70 = rd("app/src/mobile/res/layout/activity_home.xml")
 ck("shape_home_capsule_alpha" in _ah70 and 'android:layout_marginBottom="12dp"' in _ah70,
    "P-70/P-71 底部导航必须为一颗悬浮胶囊（shape_home_capsule_alpha 主题色半透明+左右下 12dp 留白），不得回退整条贴边")
 _hc70 = rd("app/src/mobile/res/drawable/shape_home_capsule.xml")
-ck("?attr/webhtvNavCapsule" in _hc70, "P-72 三颗胶囊底色统一为主题色半透明 webhtvNavCapsule（colorSurface 的 85% alpha；用户定版方案一，不要毛玻璃）")
+ck("?attr/webhtvMask" in _hc70, "P-72/P-88 三颗胶囊底色统一（P-72 方案一的主题色半透明已被 P-88 蒙版定版取代：现走 webhtvMask 浅灰透50%，不要毛玻璃）")
 ck('android:color="?attr/colorOutlineVariant"' in rd("app/src/mobile/res/drawable/shape_home_capsule_alpha.xml"),
    "P-72 底栏半透明胶囊须与顶部两颗同款带 1dp 主题描边（三颗成套）")
 
@@ -1705,8 +1705,8 @@ _ca71 = rd("app/src/mobile/res/drawable/shape_home_capsule_alpha.xml")
 _at71 = rd("app/src/main/res/values/attrs.xml")
 _tg71 = rd("app/src/main/res/values/theme_global.xml")
 _tc71 = rd("app/src/main/res/values/theme_colors.xml")
-ck("?attr/webhtvNavCapsule" in _ca71 and 'name="webhtvNavCapsule"' in _at71 and _tg71.count('name="webhtvNavCapsule"') >= 4,
-   "P-71 半透明底色必须走主题 attr webhtvNavCapsule（attrs 声明 + 四主题各自定值），不得写死颜色")
+ck('name="webhtvNavCapsule"' in _at71 and _tg71.count('name="webhtvNavCapsule"') >= 4 and "?attr/webhtvMask" in _ca71,
+   "P-71/P-88 半透明底必须走主题 attr 体系（webhtvNavCapsule 管线保留在册；胶囊填充已由 P-88 改归 webhtvMask 蒙版），不得写死颜色")
 ck("#D9FAFCFE" in _tc71 and "#D9161B21" in _tc71 and "#D9FFFEFB" in _tc71 and "#D930302E" in _tc71,
    "P-71 四主题半透明底 = 各自 colorSurface 的 85% alpha（D9 前缀），与实色一一对应")
 _tf71 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java")
@@ -1828,8 +1828,8 @@ ck("colorOnSecondaryContainer" in rd("app/src/mobile/res/color/selector_text.xml
 
 print('\n== P-87: 甲乙分家与写死色清理 ==')
 _ck_chip = rd("app/src/mobile/res/color/selector_chip.xml")
-ck("colorSecondaryContainer" in _ck_chip and "colorSurfaceContainer" in _ck_chip and "android:alpha" not in _ck_chip,
-   "P-87 甲类片子选择器 selector_chip 必须与原 selector_item 同值同浓度（选中 SecondaryContainer/未选 SurfaceContainer、无 alpha）")
+ck("colorSecondaryContainer" in _ck_chip and "android:alpha" not in _ck_chip,
+   "P-87/P-88 甲类片子选择器 selector_chip 选中保持足量 SecondaryContainer、无 alpha 稀释")
 ck("@color/selector_chip" in rd("app/src/mobile/res/drawable/shape_item_round.xml"),
    "P-87 分类/搜索片（甲类）必须走 selector_chip")
 ck("@color/selector_chip" in rd("app/src/mobile/res/drawable/shape_search_hot_word.xml"),
@@ -1839,6 +1839,23 @@ ck("@color/selector_item" in rd("app/src/mobile/res/drawable/shape_item.xml"),
 _ldi87 = rd("app/src/mobile/res/drawable/shape_light_dialog_item.xml")
 ck("#1F0B57D0" not in _ldi87 and "colorControlHighlight" in _ldi87,
    "P-87 shape_light_dialog_item 的水波纹不得再写死蓝色，必须走套件标准 colorControlHighlight")
+
+
+print('\n== P-88: 甲类蒙版定版（浅灰 #C0C0C0 透50%） ==')
+ck('name="webhtvMask"' in rd("app/src/main/res/values/attrs.xml"),
+   "P-88 attrs 必须声明 webhtvMask")
+ck("#80C0C0C0" in rd("app/src/main/res/values/theme_colors.xml"),
+   "P-88 蒙版色必须为浅灰 #C0C0C0 透50%（#80C0C0C0，用户定案）")
+_tg88 = rd("app/src/main/res/values/theme_global.xml")
+ck(_tg88.count('name="webhtvMask"') == 4 and _tg88.count('webhtvMask">@color/webhtv_mask') == 4,
+   "P-88 四主题必须全部把 webhtvMask 指向同一蒙版色（一种灰、四主题通用）")
+ck("webhtvMask" in _ck_chip,
+   "P-88 甲类片子未选底必须走 webhtvMask 蒙版")
+for _cap88 in ("app/src/mobile/res/drawable/shape_home_capsule.xml",
+               "app/src/mobile/res/drawable/shape_home_capsule_alpha.xml"):
+    _c88 = rd(_cap88)
+    ck("webhtvMask" in _c88 and "webhtvNavCapsule" not in _c88,
+       "P-88 胶囊底色必须并入蒙版体系（webhtvMask），取代 P-72 的主题色半透明")
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')

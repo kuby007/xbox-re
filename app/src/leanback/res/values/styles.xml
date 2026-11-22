@@ -18,6 +18,7 @@
         <item name="webhtvDialogPanel">@color/white</item>
         <item name="webhtvOnWallpaper">@color/white</item>
         <item name="webhtvNavCapsule">@color/zk2_colorSurfaceAlpha</item>
+        <item name="webhtvMask">@color/webhtv_mask</item>
         <item name="webhtvDetailTextShadow">@color/black_90</item>
         <item name="webhtvOnWallpaperShadow">#80000000</item>
         <item name="webhtvDetailScrim">@color/transparent</item>
