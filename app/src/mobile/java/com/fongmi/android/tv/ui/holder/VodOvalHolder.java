@@ -23,6 +23,7 @@ public class VodOvalHolder extends BaseVodHolder {
     public VodOvalHolder size(int[] size) {
         binding.image.getLayoutParams().width = size[0];
         binding.image.getLayoutParams().height = size[1];
+        com.fongmi.android.tv.Product.applyGridMargins(binding.getRoot());
         return this;
     }
 

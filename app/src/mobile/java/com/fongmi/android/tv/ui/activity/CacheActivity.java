@@ -63,6 +63,7 @@ public class CacheActivity extends BaseActivity implements CacheAdapter.OnClickL
         }
         setSupportActionBar(mBinding.toolbar);
         mBinding.recycler.setHasFixedSize(true);
+        Product.applyGridInsets(mBinding.recycler);
         mBinding.recycler.setLayoutManager(new GridLayoutManager(this, Product.getColumn(this)));
         mBinding.recycler.setAdapter(mAdapter = new CacheAdapter(this));
         mAdapter.setSize(Product.getSpec(this));

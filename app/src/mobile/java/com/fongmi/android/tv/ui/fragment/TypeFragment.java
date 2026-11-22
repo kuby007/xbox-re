@@ -112,6 +112,7 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     private void setRecyclerView() {
         mBinding.recycler.setTranslationY(-ResUtil.dp2px(getY()));
         mBinding.recycler.setHasFixedSize(true);
+        mBinding.recycler.setPadding(Product.gridEdgePx(), Product.gridTopPx(), Product.gridEdgePx(), Product.gridEdgePx());
         setStyle(getStyle());
     }
 

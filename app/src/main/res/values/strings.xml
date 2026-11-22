@@ -668,6 +668,11 @@
     <string name="setting_auto">Auto</string>
     <string name="setting_custom">Custom</string>
     <string name="setting_size">Image size</string>
+    <string name="setting_grid_gap">宫格间距</string>
+    <string name="setting_grid_reset">重置宫格显示</string>
+    <string name="grid_reset_hint">恢复默认</string>
+    <string name="grid_reset_confirm">宫格间距与图片尺寸将恢复默认，确定重置？</string>
+    <string name="grid_reset_done">宫格显示已重置</string>
     <string name="setting_ui_scale">Interface size</string>
     <string name="dialog_close">Close</string>
     <string name="setting_doh">DoH</string>
@@ -1168,6 +1173,12 @@
         <item>Medium</item>
         <item>Large</item>
         <item>Extra</item>
+    </string-array>
+
+    <string-array name="select_grid_gap">
+        <item>紧凑</item>
+        <item>标准</item>
+        <item>宽松</item>
     </string-array>
 
     <string-array name="select_ui_scale">

@@ -145,6 +145,11 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
         mBinding.collect.setHasFixedSize(true);
         mBinding.collect.setAdapter(mCollectAdapter = new CollectAdapter(this));
         mBinding.recycler.setHasFixedSize(true);
+        mBinding.recycler.setPadding(0, mBinding.recycler.getPaddingTop(), Product.gridEdgePx(), Product.gridEdgePx());
+        if (mBinding.recycler.getLayoutParams() instanceof ViewGroup.MarginLayoutParams marginParams) {
+            marginParams.topMargin = -Product.gridMarginPx();
+            mBinding.recycler.setLayoutParams(marginParams);
+        }
         mBinding.recycler.addOnScrollListener(mScroller);
         mBinding.recycler.setAdapter(mSearchAdapter = new SearchAdapter(this));
         setResultLayout(false);

@@ -140,6 +140,22 @@ public class PlayerSetting {
         Prefers.put("size", size);
     }
 
+    /** 宫格内部间距（dp）：只允许 4/8/16 三个白名单值，任何异常存值一律回落标准 8——用户改不出非法几何（P-43）。 */
+    public static int getGridGap() {
+        int gap = Prefers.getInt("grid_gap", 8);
+        return gap == 4 || gap == 16 ? gap : 8;
+    }
+
+    public static void putGridGap(int gap) {
+        Prefers.put("grid_gap", gap == 4 || gap == 16 ? gap : 8);
+    }
+
+    /** 宫格显示重置：间距回标准 8、图片尺寸（列数）回默认档 2。 */
+    public static void resetGridDisplay() {
+        Prefers.put("grid_gap", 8);
+        putSize(2);
+    }
+
     public static int getScale() {
         return Prefers.getInt("scale");
     }

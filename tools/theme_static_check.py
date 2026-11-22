@@ -1147,10 +1147,26 @@ for _lay42 in ("adapter_vod", "adapter_vod_rect", "adapter_vod_oval"):
 _x42o = rd("app/src/mobile/res/layout/adapter_vod_oval.xml")
 ck('android:layout_margin="8dp"' in _x42o, "P-42 oval 条目内层图片边距保持 8dp 不动（公式的 +16/列补偿与之对应）")
 _p42 = rd("app/src/mobile/java/com/fongmi/android/tv/Product.java")
-ck(_p42.count("8 * (column - 1)") == 2 and "column * 16" in _p42, "P-42 Product 尺寸公式每列间距必须 8dp（两个重载），oval 内缩补偿 16/列保持")
+ck("column * 16" in _p42 and "8 * (column - 1)" not in _p42, "P-42/P-43 Product 公式：oval 内缩补偿 16/列保持，固定 8dp 已被用户间距推导取代（见 P-43 断言）")
 for _lay42 in ("fragment_type", "activity_history", "activity_keep", "activity_cache"):
     _x42 = rd("app/src/mobile/res/layout/%s.xml" % _lay42)
     ck('android:paddingStart="12dp"' in _x42 and 'android:paddingEnd="12dp"' in _x42, "P-42 %s 列表左右内边距必须补偿到 12dp（外沿保持 16）" % _lay42)
+
+# P-43（外观·宫格间距用户可调 + 重置）：值走白名单、几何由 Product 统一推导、各宫格面运行时应用
+_ps43 = rd("app/src/main/java/com/fongmi/android/tv/setting/PlayerSetting.java")
+ck("gap == 4 || gap == 16 ? gap : 8" in _ps43 and "resetGridDisplay" in _ps43, "P-43 宫格间距必须白名单校验（4/8/16 外一律回落 8）且提供 resetGridDisplay")
+_p43 = rd("app/src/mobile/java/com/fongmi/android/tv/Product.java")
+ck(_p43.count("PlayerSetting.getGridGap() * (column - 1)") == 2, "P-43 Product 两个 getSpec 重载必须按用户间距推导尺寸")
+ck("applyGridMargins" in _p43 and "applyGridInsets" in _p43 and "gridEdgePx" in _p43, "P-43 Product 必须提供宫格边距/内边距运行时应用助手（外沿恒定推导）")
+_ad43 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java")
+ck("setting_grid_gap" in _ad43 and "resetGridDisplay" in _ad43, "P-43 外观弹窗必须有宫格间距行与宫格显示重置入口")
+_tf43 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java")
+ck("Product.gridEdgePx()" in _tf43, "P-43 首页/分类宫格列表内边距必须按当前间距运行时应用")
+_h43 = 0
+for _f43 in ("ui/holder/VodRectHolder.java", "ui/holder/VodOvalHolder.java", "ui/adapter/HistoryAdapter.java", "ui/adapter/KeepAdapter.java", "ui/adapter/CacheAdapter.java"):
+    if "applyGridMargins" in rd("app/src/mobile/java/com/fongmi/android/tv/" + _f43):
+        _h43 += 1
+ck(_h43 == 5, "P-43 五个宫格条目持有者必须应用运行时边距（rect/oval/历史/收藏/缓存）")
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')

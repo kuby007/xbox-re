@@ -27,9 +27,11 @@ public final class AppearanceDialog extends DialogFragment {
 
     private String[] uiScales;
     private String[] imageSizes;
+    private String[] gridGaps;
     private MaterialTextView uiScaleValue;
     private MaterialTextView appThemeValue;
     private MaterialTextView imageSizeValue;
+    private MaterialTextView gridGapValue;
 
     public static void show(Fragment fragment) {
         new AppearanceDialog().show(fragment.getChildFragmentManager(), AppearanceDialog.class.getSimpleName());
@@ -40,6 +42,7 @@ public final class AppearanceDialog extends DialogFragment {
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         uiScales = ResUtil.getStringArray(R.array.select_ui_scale);
         imageSizes = ResUtil.getStringArray(R.array.select_size);
+        gridGaps = ResUtil.getStringArray(R.array.select_grid_gap);
         return LightDialog.create(requireContext(), getString(R.string.setting_appearance), createContent(), getString(R.string.dialog_close), null, null, null);
     }
 
@@ -49,6 +52,8 @@ public final class AppearanceDialog extends DialogFragment {
         appThemeValue = addRow(content, R.string.setting_app_theme, getAppThemeText(), this::chooseAppTheme);
         uiScaleValue = addRow(content, R.string.setting_ui_scale, uiScales[Setting.getUiScaleIndex()], this::chooseUiScale);
         imageSizeValue = addRow(content, R.string.setting_size, imageSizes[PlayerSetting.getSize()], this::chooseImageSize);
+        gridGapValue = addRow(content, R.string.setting_grid_gap, gridGaps[gridGapIndex()], this::chooseGridGap);
+        addRow(content, R.string.setting_grid_reset, getString(R.string.grid_reset_hint), this::resetGrid);
         return content;
     }
 
@@ -125,6 +130,40 @@ public final class AppearanceDialog extends DialogFragment {
             PlayerSetting.putSize(which);
             RefreshEvent.size();
         });
+    }
+
+    private static final int[] GRID_GAP_VALUES = {4, 8, 16};
+
+    private int gridGapIndex() {
+        int gap = PlayerSetting.getGridGap();
+        return gap == 4 ? 0 : gap == 16 ? 2 : 1;
+    }
+
+    private void chooseGridGap(View view) {
+        ChoiceDialog.showSingle(this, R.string.setting_grid_gap, gridGaps, gridGapIndex(), which -> {
+            if (which == gridGapIndex()) return;
+            gridGapValue.setText(gridGaps[which]);
+            PlayerSetting.putGridGap(GRID_GAP_VALUES[which]);
+            RefreshEvent.size();
+        });
+    }
+
+    /** 宫格显示重置：间距与图片尺寸（列数）一并回默认，确认后立即按新几何刷新首页宫格。 */
+    private void resetGrid(View view) {
+        androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), com.fongmi.android.tv.ui.theme.ThemeEngine.dialogOverlayRes())
+                .setTitle(R.string.setting_grid_reset)
+                .setMessage(R.string.grid_reset_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    PlayerSetting.resetGridDisplay();
+                    gridGapValue.setText(gridGaps[gridGapIndex()]);
+                    imageSizeValue.setText(imageSizes[PlayerSetting.getSize()]);
+                    RefreshEvent.size();
+                    com.fongmi.android.tv.utils.Notify.show(R.string.grid_reset_done);
+                })
+                .create();
+        dialog.show();
+        LightDialog.apply(dialog);
     }
 
     private android.content.Context dialogCtx;

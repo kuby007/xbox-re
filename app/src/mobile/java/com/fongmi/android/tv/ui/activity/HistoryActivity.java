@@ -56,6 +56,7 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
     private void setRecyclerView() {
         int column = MobileWindow.isWide(this) ? Product.getColumn(this) : 3;
         mBinding.recycler.setHasFixedSize(true);
+        Product.applyGridInsets(mBinding.recycler);
         mBinding.recycler.setLayoutManager(new GridLayoutManager(this, column));
         mBinding.recycler.setAdapter(mAdapter = new HistoryAdapter(this));
         mAdapter.setSize(Product.getSpec(this, column));

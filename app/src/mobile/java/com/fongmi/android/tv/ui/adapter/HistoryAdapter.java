@@ -64,6 +64,7 @@ public class HistoryAdapter extends BaseDiffAdapter<History, HistoryAdapter.View
         ViewHolder holder = new ViewHolder(AdapterVodBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
         holder.binding.getRoot().getLayoutParams().width = width;
         holder.binding.image.getLayoutParams().height = height;
+        com.fongmi.android.tv.Product.applyGridMargins(holder.binding.getRoot());
         return holder;
     }
 
