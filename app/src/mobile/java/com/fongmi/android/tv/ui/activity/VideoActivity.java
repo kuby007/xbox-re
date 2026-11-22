@@ -239,6 +239,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private long mLastBadgeScan;
     private final CacheEngine.Listener mCacheListener = () -> refreshCacheBadges(false);
     private Result mPendingPlayerResult;
+    // 阅读改道防回弹（P-50）：已改道的「详情键|章节址」；同键的重复播放结果只吞不重开
+    // 阅读器，用户点选集/切线路时清除（新的明确意图）。openReadingSession 注释里
+    // 「防回弹的一次性抑制由调用方负责」此前无任何实现，重复投递即回弹成环。
+    private String mReaderDivertKey;
     private int mAudioArtworkColor = Color.rgb(55, 45, 68);
     private final Map<String, String> mAudioQueueFlags = new HashMap<>();
     private final Map<String, String> mAudioQueueTitles = new HashMap<>();
@@ -1686,7 +1690,31 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
             return false;
         }
         if (rs == null) return false;
-        return openReadingSession(rs, false);
+        // 防回弹一次性抑制（P-50）：同一详情+同一章节已改道过时，后续重复投递的
+        // 播放结果（observeForever 重投、补发/重解析、错误重解析等）只吞不重开
+        // 阅读器——否则从阅读器按返回落回详情会被瞬间弹回阅读器，表现为
+        // 「返回无效、只能杀 app」。用户点选集/切线路时在点击处清键重新放行。
+        String key = readerDivertKey(rs);
+        if (key != null && key.equals(mReaderDivertKey)) {
+            SpiderDebug.log("video-flow", "reading divert suppressed (rebound guard) key=%s", key);
+            return true;
+        }
+        boolean opened = openReadingSession(rs, false);
+        // 打开失败不留键：后续结果可重试改道，不被误吞。
+        mReaderDivertKey = opened ? key : null;
+        return opened;
+    }
+
+    /** 改道抑制键：详情历史键 + 当前章节址；取不到可靠键时返回 null（不抑制，照旧改道）。 */
+    private String readerDivertKey(ReadingSession rs) {
+        try {
+            String url = !TextUtils.isEmpty(rs.chapterUrl) ? rs.chapterUrl
+                    : rs.currentChapter().url;
+            if (TextUtils.isEmpty(url)) return null;
+            return getHistoryKey() + "|" + url;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /**
@@ -1829,6 +1857,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     @Override
     public void onItemClick(Flag item) {
         if (item.isSelected()) return;
+        mReaderDivertKey = null; // 切线路＝新的明确意图：清阅读改道抑制键，重新放行（P-50）
         mFlagAdapter.setSelected(item);
         scrollToPosition(mBinding.flag, mFlagAdapter.getPosition());
         setEpisodeAdapter(item.getEpisodes());
@@ -1839,6 +1868,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     @Override
     public void onItemClick(Episode item) {
+        mReaderDivertKey = null; // 点选集＝新的明确意图：清阅读改道抑制键，重新放行（P-50）
         if (blockUnfinished(item)) return;
         if (shouldEnterFullscreen(item)) return;
         syncCurrentAudioPlaylistMetadata();
