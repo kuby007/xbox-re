@@ -1703,11 +1703,13 @@ ck("?attr/webhtvNavCapsule" in _ca71 and 'name="webhtvNavCapsule"' in _at71 and 
 ck("#D9FAFCFE" in _tc71 and "#D9161B21" in _tc71 and "#D9FFFEFB" in _tc71 and "#D930302E" in _tc71,
    "P-71 四主题半透明底 = 各自 colorSurface 的 85% alpha（D9 前缀），与实色一一对应")
 _tf71 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/TypeFragment.java")
-ck("ResUtil.dp2px(76)" in _tf71 and "setClipToPadding(false)" in _tf71,
-   "P-71 首页宫格底部必须留 76dp 悬浮让位且 clipToPadding=false（内容可滚入胶囊下方、末行不被遮）")
+ck("ResUtil.dp2px(64)" in _tf71 and "setClipToPadding(false)" in _tf71,
+   "P-71 首页宫格底部必须留 64dp 悬浮让位（P-73 细长胶囊 44+12+8）且 clipToPadding=false（内容可滚入胶囊下方、末行不被遮）")
 for _f71 in ("fragment_setting", "fragment_setting_player", "fragment_setting_enhance", "fragment_setting_danmaku", "fragment_setting_personal"):
-    ck('android:paddingBottom="76dp"' in rd("app/src/mobile/res/layout/%s.xml" % _f71),
-       "P-71 设置页 %s 的滚动区必须留 76dp 悬浮让位" % _f71)
+    ck('android:paddingBottom="64dp"' in rd("app/src/mobile/res/layout/%s.xml" % _f71),
+       "P-71/P-73 设置页 %s 的滚动区必须留 64dp 悬浮让位" % _f71)
+ck('android:layout_height="44dp"' in rd("app/src/mobile/res/layout/activity_home.xml"),
+   "P-73 底栏胶囊高 44dp（用户定版细长贴合导航按钮，非 56dp 标准高）")
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
