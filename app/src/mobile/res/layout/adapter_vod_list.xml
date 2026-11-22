@@ -43,9 +43,19 @@
             android:orientation="horizontal">
 
             <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/remark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="12sp"
+                tools:text="1080p" />
+
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/year"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
                 android:singleLine="true"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="12sp"
@@ -62,16 +72,6 @@
                 tools:text="瓜子" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/remark"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:singleLine="true"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="12sp"
-            tools:text="1080p" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 </androidx.appcompat.widget.LinearLayoutCompat>
