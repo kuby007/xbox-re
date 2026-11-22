@@ -1114,6 +1114,14 @@ for _f37 in ("InterfaceManageCardFragment", "ScriptManageCardFragment", "Interfa
     _s37 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java" % _f37)
     ck("ICON_GRAVITY_TEXT_START" in _s37, "P-37 %s 的工具行图标钮必须设 ICON_GRAVITY_TEXT_START 居中" % _f37)
 
+# P-38（用户 2026-11-22 定版）：分类 chips 行文字不压缩——自然宽 + 横向滚动，三卡一致
+for _lay38, _id38 in (("dialog_interface_card", "filterRow"), ("dialog_script_manage", "filterRow"), ("dialog_interface_manage", "catsList")):
+    _x38 = rd("app/src/main/res/layout/%s.xml" % _lay38)
+    ck("HorizontalScrollView" in _x38 and ('android:id="@+id/%s"' % _id38) in _x38, "P-38 %s 的分类行必须在 HorizontalScrollView 内" % _lay38)
+for _f38, _row38 in (("InterfaceManageCardFragment", "filterRow"), ("ScriptManageCardFragment", "filterRow"), ("InterfaceLocalizeCardFragment", "catsList")):
+    _s38 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java" % _f38)
+    ck(("naturalRow(binding.%s)" % _row38) in _s38 and ("equalizeRow(binding.%s)" % _row38) not in _s38, "P-38 %s 的分类行必须 naturalRow 自然宽、不得再 equalizeRow 压缩" % _f38)
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

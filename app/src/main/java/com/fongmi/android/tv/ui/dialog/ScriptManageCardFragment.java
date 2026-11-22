@@ -241,7 +241,7 @@ public final class ScriptManageCardFragment extends Fragment {
         imp.setOnClickListener(v -> showImportMenu());
         binding.filterRow.addView(imp);
 
-        equalizeRow(binding.filterRow);
+        naturalRow(binding.filterRow);
 
         // 第 5 行：单区操作行——「全/反」与 ↑⇄↓ 都作用于当前显示区，工作区/回收站是页签
         // 工具行（用户定版：一行七钮等权均分）：工作区｜全｜上移｜交换｜下移｜反｜回收站——间距统一、恒在屏内不变形
@@ -277,6 +277,19 @@ public final class ScriptManageCardFragment extends Fragment {
     }
 
     /** 等权均分一行：每钮 0dp+weight=1、间距统一 6dp（首钮无左距）——任意屏宽恰好铺满，不溢出不变形。 */
+/** 自然宽一行（P-38）：chips 按文字本宽排布、统一 6dp 间距，外层横向滚动——不压缩文字。 */
+    private void naturalRow(LinearLayoutCompat row) {
+        for (int i = 0; i < row.getChildCount(); i++) {
+            View child = row.getChildAt(i);
+            ViewGroup.LayoutParams raw = child.getLayoutParams();
+            int height = raw != null ? raw.height : ViewGroup.LayoutParams.WRAP_CONTENT;
+            LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, height);
+            lp.setMarginStart(i == 0 ? 0 : dp(6));
+            child.setLayoutParams(lp);
+        }
+    }
+
     private void equalizeRow(LinearLayoutCompat row) {
         // 一行铺满 + 间距统一的前提下，宽度按内容比例分（P-34）：P-23 的等权均分把
         // 「工作区/回收站」这类长标签挤到只剩「工…/回…」、来源行「+在线接口」也被截。

@@ -69,13 +69,19 @@
         android:textSize="12sp"
         tools:text="https://example.com/config.json" />
 
-    <!-- 第 4 行：分类 chips（解析到才出现；等权均分整行，不滚动不溢出） -->
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:id="@+id/catsList"
+    <!-- 第 4 行：分类 chips（解析到才出现；P-38：横向滚动容器——chips 自然宽、文字不压缩，装不下滑动看 -->
+    <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:orientation="horizontal" />
+        android:scrollbars="none">
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/catsList"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
 
     <!-- 第 5 行：工具行（代码构建：一行七钮 工作区｜全｜↑｜⇄｜↓｜反｜回收站，等权均分、等间距、恒在屏内） -->
     <androidx.appcompat.widget.LinearLayoutCompat
