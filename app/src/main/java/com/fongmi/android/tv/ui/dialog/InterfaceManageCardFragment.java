@@ -470,7 +470,9 @@ public final class InterfaceManageCardFragment extends Fragment {
         bacSel.clear();
         Task.execute(() -> {
             InterfaceRegistry.swapOnline(toOnline, toOffline);
-            App.post(this::reload);
+            App.post(() -> {
+                if (isAdded()) reload();
+            });
         });
     }
 
@@ -605,6 +607,8 @@ public final class InterfaceManageCardFragment extends Fragment {
 
     private void deleteEntries(List<InterfaceRegistry.Entry> targets) {
         // 整批后台执行 + 名册一次读一次写（removeAll，P-37）：几十个条目逐条删同样会卡
+        // 提示语先取好：后台完成时用户可能已关卡，detach 后 getString 会抛异常（P-41）
+        final String doneMsg = getString(R.string.um_deleted, targets.size());
         Task.execute(() -> {
         switchAwayIfCurrent(targets);
         for (InterfaceRegistry.Entry e : targets) {
@@ -618,12 +622,13 @@ public final class InterfaceManageCardFragment extends Fragment {
         }
         InterfaceRegistry.removeAll(targets);
         App.post(() -> {
+            if (!isAdded()) return;
             for (InterfaceRegistry.Entry e : targets) {
                 keepSel.remove(e.url);
                 bacSel.remove(e.url);
                 if (e.url.equals(focusUrl)) focusUrl = null;
             }
-            Notify.show(getString(R.string.um_deleted, targets.size()));
+            Notify.show(doneMsg);
             reload();
         });
         });
@@ -669,16 +674,18 @@ public final class InterfaceManageCardFragment extends Fragment {
     }
 
     private void discardEntries(List<InterfaceRegistry.Entry> targets) {
+        final String doneMsg = getString(R.string.um_discarded, targets.size());
         Task.execute(() -> {
             switchAwayIfCurrent(targets);
             InterfaceRegistry.removeAll(targets);
             App.post(() -> {
+                if (!isAdded()) return;
                 for (InterfaceRegistry.Entry e : targets) {
                     keepSel.remove(e.url);
                     bacSel.remove(e.url);
                     if (e.url.equals(focusUrl)) focusUrl = null;
                 }
-                Notify.show(getString(R.string.um_discarded, targets.size()));
+                Notify.show(doneMsg);
                 reload();
             });
         });

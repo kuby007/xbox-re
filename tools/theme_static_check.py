@@ -1133,6 +1133,13 @@ ck("pendingLoad" in _c40 and "if (isHidden())" in _c40, "P-40 卡3 不可见时�
 ck("loadParsed(focus)" in _c40, "P-40 进卡（onHiddenChanged）必须补执行被推迟的焦点加载")
 ck("trimParsedCache" in _c40, "P-40 解析缓存必须裁剪，只留当前与上一个焦点")
 
+# P-41（冒烟审计发现）：批量后台操作的 App.post 回调必须防 detach——提示语预取 + isAdded 守卫
+_c41a = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceManageCardFragment.java")
+ck(_c41a.count("if (!isAdded()) return;") >= 2 and "if (isAdded()) reload();" in _c41a, "P-41 卡1 批量删/弃/互换的 post 回调必须有 isAdded 守卫")
+ck(_c41a.count("final String doneMsg") >= 2, "P-41 卡1 批量完成提示语必须在后台执行前预取（detach 后 getString 抛异常）")
+_c41b = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/ScriptManageCardFragment.java")
+ck(_c41b.count("if (!isAdded()) return;") >= 2 and _c41b.count("final String doneMsg") >= 2, "P-41 卡2 批量删/弃的 post 回调必须有 isAdded 守卫且提示语预取")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

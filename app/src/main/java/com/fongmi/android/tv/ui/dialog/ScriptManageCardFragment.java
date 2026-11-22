@@ -728,6 +728,8 @@ public final class ScriptManageCardFragment extends Fragment {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.um_menu_delete, (d, w) -> {
                     final String dir = currentDir;
+                    // 提示语先取好：后台完成时用户可能已关卡，detach 后 getString 会抛异常（P-41）
+                    final String doneMsg = getString(R.string.um_scripts_deleted, targets.size());
                     Task.execute(() -> {
                         for (JSONObject item : targets) {
                             File file = fileOf(item);
@@ -735,8 +737,9 @@ public final class ScriptManageCardFragment extends Fragment {
                         }
                         LocalScriptSource.removeEntries(dir, keysOf(targets), false);
                         App.post(() -> {
+                            if (!isAdded()) return;
                             dirty = true;
-                            Notify.show(getString(R.string.um_scripts_deleted, targets.size()));
+                            Notify.show(doneMsg);
                             bindState();
                         });
                     });
@@ -759,11 +762,13 @@ public final class ScriptManageCardFragment extends Fragment {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.um_batch_drop, (d, w) -> {
                     final String dir = currentDir;
+                    final String doneMsg = getString(R.string.um_scripts_discarded, targets.size());
                     Task.execute(() -> {
                         LocalScriptSource.removeEntries(dir, keysOf(targets), true);
                         App.post(() -> {
+                            if (!isAdded()) return;
                             dirty = true;
-                            Notify.show(getString(R.string.um_scripts_discarded, targets.size()));
+                            Notify.show(doneMsg);
                             bindState();
                         });
                     });
