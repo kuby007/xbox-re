@@ -150,6 +150,11 @@ public class PlayerButtonSetting {
     private static Set<String> getHidden() {
         Set<String> hidden = new HashSet<>();
         for (String id : split(Prefers.getString(HIDDEN))) if (contains(id)) hidden.add(id);
+        // 默认隐藏上集/下集（用户定版）：仅在从未保存过显隐配置时兜底，用户改过即以保存值为准
+        if (!Prefers.getPrefers().contains(HIDDEN)) {
+            hidden.add(PREV);
+            hidden.add(NEXT);
+        }
         return hidden;
     }
 

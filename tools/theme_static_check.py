@@ -1631,6 +1631,11 @@ for _p63 in ("app/src/mobile/res/layout/dialog_live.xml", "app/src/mobile/res/la
     ck('textColor="@color/white' not in _s63 and 'tint="@color/white' not in _s63 and 'textColorHint="@color/white' not in _s63,
        "P-63 弹层布局 %s 不得再写死白色文字/图标色（浅色主题下不可见）" % _p63)
 
+print('\n== P-64: 播放器按钮默认隐藏 ==')
+_pb64 = rd("app/src/main/java/com/fongmi/android/tv/setting/PlayerButtonSetting.java")
+ck("!Prefers.getPrefers().contains(HIDDEN)" in _pb64 and "hidden.add(PREV)" in _pb64 and "hidden.add(NEXT)" in _pb64,
+   "P-64 未保存过显隐配置时必须默认隐藏上集/下集（prev/next），保存过以用户值为准")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
