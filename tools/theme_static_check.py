@@ -1679,8 +1679,8 @@ ck('android:color="?attr/colorOutlineVariant"' in _hc70b and 'android:radius="28
    "P-70R5/R6 顶部胶囊必须带 1dp 主题描边（colorOutlineVariant 随主题：浅色蓝灰/米灰、深色深灰）且全圆角，不得写死颜色")
 ck('lineTop' not in _fv70 and 'lineBottom' not in _fv70 and 'android:background="?attr/colorOutlineVariant"' not in _fv70,
    "P-78 两条发丝线（lineTop/lineBottom）已按用户令拆除：视图与横线背景不得回潮")
-ck('android:elevation="6dp"' in _fv70 and 'app:contentInsetEnd="12dp"' in _fv70 and 'app:contentInsetStart="8dp"' in _fv70,
-   "P-70R 左胶囊同为 48dp+6dp 阴影，顶栏左右悬浮边距与底部胶囊对齐（insetStart 8+margin 4=12dp、insetEnd 12dp）")
+ck('android:elevation="6dp"' in _fv70 and 'app:contentInsetEnd="12dp"' in _fv70 and 'app:contentInsetStart="12dp"' in _fv70,
+   "P-70R/P-79 左胶囊同为 48dp+6dp 阴影，顶栏左右边距单值 12dp（P-79 起 insetStart 直给 12、左胶囊不再叠 marginStart），与底部胶囊对齐")
 _at70 = rd("app/src/mobile/res/layout/adapter_type.xml")
 _ta70 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/TypeAdapter.java")
 ck("@+id/bar" not in _at70 and "binding.bar" not in _ta70 and "MaterialTextView" in _at70,
@@ -1752,6 +1752,9 @@ ck('android:radius="24dp"' in rd("app/src/mobile/res/drawable/shape_home_capsule
    "P-78 底栏胶囊圆角 24dp（=48dp 高之半、全圆端头）")
 ck('<string name="setting_home_chrome">悬浮胶囊</string>' in rd("app/src/main/res/values/strings.xml"),
    "P-78 图层开关改名「悬浮胶囊」（两线已拆、开关只管三颗胶囊）")
+_ah79 = rd("app/src/mobile/res/layout/activity_home.xml")
+ck('android:layout_marginStart="12dp"' in _ah79 and 'android:layout_marginEnd="12dp"' in _ah79 and 'android:layout_marginStart="4dp"' not in _fv78.split('android:id="@+id/logoCapsule"')[1].split('>')[0],
+   "P-79 四边对齐：底部胶囊左右 margin 12dp、顶部两胶囊外缘同为 12dp（左=insetStart 12、右=insetEnd 12），三颗胶囊左右成一条线")
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
