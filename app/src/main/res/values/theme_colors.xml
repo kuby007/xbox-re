@@ -33,6 +33,8 @@
     <color name="zk2_colorSurface">#FAFCFE</color>
     <color name="zk2_colorSurfaceAlpha">#D9FAFCFE</color>
     <color name="webhtv_mask">#80C0C0C0</color>
+    <!-- 蒙版浓版（P-92）：同灰 #C0C0C0 盖 80%，给压海报的小字角标用——50% 浓度下 12sp 字在极端海报上保不住对比度，浓版配深字全域 ≥6.19（2026-11-22 计算）。 -->
+    <color name="webhtv_mask_strong">#CCC0C0C0</color>
     <color name="zk2_colorOnSurface">#1A242B</color>
     <color name="zk2_colorSurfaceVariant">#E9EEF4</color>
     <color name="zk2_colorOnSurfaceVariant">#525F69</color>

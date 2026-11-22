@@ -1909,6 +1909,24 @@ ck('name="setting_focus_palette"' in _ss91 and 'name="select_focus_palette"' in 
    and _ss91.count("<item>") > 0 and "跟随主题" in _ss91,
    "P-91 strings 必须含 setting_focus_palette 与 select_focus_palette（首项=跟随主题）")
 
+
+print('\n== P-92: 海报卡片家族归蒙版（B1） ==')
+_tc92 = rd("app/src/main/res/values/theme_colors.xml")
+ck('name="webhtv_mask_strong">#CCC0C0C0<' in _tc92,
+   "P-92 蒙版浓版 webhtv_mask_strong 必须为 #CCC0C0C0（同灰盖80%，角标小字专用）")
+for _bf92 in ("bg_year", "bg_site", "bg_remark"):
+    _bt92 = rd("app/src/mobile/res/color/%s.xml" % _bf92)
+    ck("webhtv_mask_strong" in _bt92 and "?attr" not in _bt92,
+       "P-92 角标底 %s 必须走蒙版浓版、不得再挂主题语义色" % _bf92)
+for _tf92 in ("text_year", "text_site", "text_remark"):
+    _tt92 = rd("app/src/mobile/res/color/%s.xml" % _tf92)
+    ck("@color/black_90" in _tt92 and "?attr" not in _tt92,
+       "P-92 角标字 %s 必须固定深字 black_90（浅蒙版底禁用主题 on 色，深色主题下会同化）" % _tf92)
+ck("?attr/webhtvMask" in rd("app/src/mobile/res/drawable/shape_vod_name.xml"),
+   "P-92 片名条底必须走 webhtvMask（取代 black_20 黑洗）")
+ck("webhtv_mask_strong" not in rd("app/src/leanback/res/color/bg_site.xml"),
+   "P-92 leanback 角标不在本批范围（TV 单独定），不得被波及")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 海报角标字（P-92）：底已改固定浅灰蒙版，字必须固定深色——原主题 on 色在深色主题下是浅字，会与浅蒙版同化。 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="?attr/colorOnSecondaryContainer" />
+    <item android:color="@color/black_90" />
 </selector>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 海报角标底（P-92 归蒙版）：原 ErrorContainer@0.8 语义色（站点偏红区分随之取消，大片显示不带语义色），改走蒙版浓版，文字配固定深字 black_90。 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:alpha="0.8" android:color="?attr/colorErrorContainer" />
+    <item android:color="@color/webhtv_mask_strong" />
 </selector>
