@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底部胶囊选中圆盘（P-85，用户定版）：着色只在圆盘内——主题次级容器色作底色垫在图标背后，图标本身不着色、不被覆盖。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="?attr/colorSecondaryContainer" />
+</shape>

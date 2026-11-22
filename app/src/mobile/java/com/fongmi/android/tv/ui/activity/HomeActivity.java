@@ -6,9 +6,12 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.MenuItem;
+import android.content.res.ColorStateList;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
 
 import androidx.annotation.NonNull;
@@ -63,13 +66,17 @@ import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.web.WebHomeChromeStartup;
 import com.fongmi.android.tv.web.WebHomeViewport;
 import com.github.catvod.net.OkHttp;
-import com.google.android.material.navigation.NavigationBarView;
+import androidx.appcompat.widget.AppCompatImageView;
+import androidx.appcompat.widget.LinearLayoutCompat;
+import androidx.core.widget.ImageViewCompat;
+
+import com.fongmi.android.tv.utils.ResUtil;
 import com.google.gson.JsonObject;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-public class HomeActivity extends BaseActivity implements NavigationBarView.OnItemSelectedListener, WebHomeChromeController.Host {
+public class HomeActivity extends BaseActivity implements WebHomeChromeController.Host {
 
     public static final String EXTRA_NAV_POSITION = "nav_position";
     private static final String STATE_RETURN_VOD_FROM_ENHANCE = "returnVodFromEnhance";
@@ -109,21 +116,22 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         mStartupConfig = Config.vod();
         mChrome = new WebHomeChromeController(this, mBinding, this, savedInstanceState, WebHomeChromeStartup.restore(mStartupConfig));
         mBinding.getRoot().addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> checkWindowShape(right - left, bottom - top));
-        mBinding.navigation.setOnItemSelectedListener(this);
         applyHomeChrome();
         PermissionUtil.requestFile(this, allGranted -> PermissionUtil.requestNotify(this));
         initFragment(savedInstanceState);
         initConfig();
     }
 
-    // 胶囊线条图层关闭时（P-75）：底栏撤悬浮——去四周留白、改主题实底通栏贴底，内容区改停靠其上方（高度仍 36dp，用户定版）；五个设置页的悬浮让位（布局内 56dp）经片段生命周期回调归零。开启时布局即现状、不做任何处理。
+    // 悬浮胶囊图层关闭时（P-75，P-85 改自绘行）：底栏撤悬浮——宽度拉回通栏、去四周留白与内距、改主题实底贴底，内容区改停靠其上方（高度仍 48dp）；格子在 setNavigation 里按关层态 weight 均分。五个设置页的悬浮让位经片段生命周期回调归零。开启时布局即现状、不做任何处理。
     private void applyHomeChrome() {
         if (PlayerSetting.isHomeChrome()) return;
         RelativeLayout.LayoutParams navParams = (RelativeLayout.LayoutParams) mBinding.navigation.getLayoutParams();
+        navParams.width = ViewGroup.LayoutParams.MATCH_PARENT;
         navParams.setMarginStart(0);
         navParams.setMarginEnd(0);
         navParams.bottomMargin = 0;
         mBinding.navigation.setLayoutParams(navParams);
+        mBinding.navigation.setPadding(0, 0, 0, 0);
         mBinding.navigation.setBackgroundColor(MaterialColors.getColor(mBinding.navigation, com.google.android.material.R.attr.colorSurface, 0xFF000000));
         RelativeLayout.LayoutParams containerParams = (RelativeLayout.LayoutParams) mBinding.container.getLayoutParams();
         containerParams.addRule(RelativeLayout.ABOVE, R.id.navigation);
@@ -164,11 +172,6 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         outState.putInt(STATE_CURRENT_POSITION, currentPosition);
         if (mChrome != null) mChrome.save(outState);
         super.onSaveInstanceState(outState);
-    }
-
-    @Override
-    protected void initEvent() {
-        mBinding.navigation.findViewById(R.id.live).setOnLongClickListener(this::addShortcut);
     }
 
     private void checkAction(Intent intent) {
@@ -253,32 +256,64 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
      * （三者位置/顺序/显隐不可定制，直播仍按 LiveConfig.hasUrl() 业务显隐），中间是
      * 底部区里可见的可动按钮（历史/收藏/缓存/小程序/实验室）。缓存总开关关时缓存
      * 按钮强制隐藏（渲染层门）。重建后重挂直播长按快捷方式监听。
-     * 拼装总数硬钳制在 HomeButtonSetting.MAX_BOTTOM_ITEMS 内（BottomNavigationView
-     * 上限 6，超限 add 会抛 IllegalArgumentException）：模型层已做容量约束与存量
-     * 自愈，这里是渲染兜底——任何异常配置都只少渲染尾部可动项，永不崩溃。
+     * 拼装总数硬钳制在 HomeButtonSetting.MAX_BOTTOM_ITEMS 内（上限 6：胶囊收拢宽度的
+     * 合理边界，计数口径与旧菜单时代一致——直播无论是否渲染都占一个计数位）：
+     * 模型层已做容量约束与存量自愈，这里是渲染兜底——异常配置只少渲染尾部可动项。
      */
     private void setNavigation() {
-        android.view.Menu menu = mBinding.navigation.getMenu();
-        menu.clear();
-        int order = 0;
+        mBinding.navigation.removeAllViews();
         int count = 0;
-        menu.add(0, R.id.vod, order++, R.string.nav_vod).setIcon(R.drawable.ic_nav_vod);
+        addNavCell(R.id.vod, R.drawable.ic_nav_vod, R.string.nav_vod);
         count++;
-        menu.add(0, R.id.live, order++, R.string.nav_live).setIcon(R.drawable.ic_nav_live).setVisible(LiveConfig.hasUrl());
+        if (LiveConfig.hasUrl()) addNavCell(R.id.live, R.drawable.ic_nav_live, R.string.nav_live);
         count++;
         for (String id : HomeButtonSetting.getVisibleList(HomeButtonSetting.AREA_BOTTOM)) {
             if (HomeButtonSetting.CACHE.equals(id) && !CacheConfig.get().isEnabled()) continue;
             if (count >= HomeButtonSetting.MAX_BOTTOM_ITEMS - 1) break;
-            menu.add(0, navMenuId(id), order++, navTitle(id)).setIcon(navIcon(id));
+            int itemId = navMenuId(id);
+            if (itemId == 0) continue;
+            addNavCell(itemId, navIcon(id), navTitle(id));
             count++;
         }
-        menu.add(0, R.id.setting, order++, R.string.nav_setting).setIcon(R.drawable.ic_nav_setting);
+        addNavCell(R.id.setting, R.drawable.ic_nav_setting, R.string.nav_setting);
         mNavRevision = HomeButtonSetting.revision();
         syncNavigationSelection();
-        mBinding.navigation.post(() -> {
-            View live = mBinding.navigation.findViewById(R.id.live);
-            if (live != null) live.setOnLongClickListener(this::addShortcut);
-        });
+        View live = mBinding.navigation.findViewById(R.id.live);
+        if (live != null) live.setOnLongClickListener(this::addShortcut);
+    }
+
+    private static final int NAV_ICON_DP = 24;
+
+    /**
+     * 底部胶囊的格子（P-85，与顶部胶囊同构）：开启图层时固定 44dp 紧凑宽、胶囊按内容收拢；
+     * 关闭图层时 weight 均分通栏。着色只在圆盘内（用户定版）：图标统一 colorOnSurface 不着色，
+     * 选中格在图标背后垫一个圆盘（shape_nav_disc，主题既有色调 colorSecondaryContainer、随四主题自动调配），
+     * 圆盘直径 = 图标边长 + 12dp——图标规格变、圆盘跟着变。按压反馈用无边框水波纹（背景层，不覆盖圆盘与图标）。
+     */
+    private void addNavCell(int itemId, int iconRes, int titleRes) {
+        FrameLayout cell = new FrameLayout(this);
+        cell.setId(itemId);
+        TypedValue ripple = new TypedValue();
+        if (getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)) cell.setBackgroundResource(ripple.resourceId);
+        int discPx = ResUtil.dp2px(NAV_ICON_DP + 12);
+        View disc = new View(this);
+        disc.setBackgroundResource(R.drawable.shape_nav_disc);
+        disc.setLayoutParams(new FrameLayout.LayoutParams(discPx, discPx, Gravity.CENTER));
+        disc.setVisibility(View.GONE);
+        cell.addView(disc);
+        AppCompatImageView icon = new AppCompatImageView(this);
+        icon.setImageResource(iconRes);
+        icon.setContentDescription(getString(titleRes));
+        ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(MaterialColors.getColor(icon, com.google.android.material.R.attr.colorOnSurface, 0xFF000000)));
+        int iconPx = ResUtil.dp2px(NAV_ICON_DP);
+        icon.setLayoutParams(new FrameLayout.LayoutParams(iconPx, iconPx, Gravity.CENTER));
+        cell.addView(icon);
+        LinearLayoutCompat.LayoutParams params = PlayerSetting.isHomeChrome()
+                ? new LinearLayoutCompat.LayoutParams(ResUtil.dp2px(44), ViewGroup.LayoutParams.MATCH_PARENT)
+                : new LinearLayoutCompat.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        cell.setLayoutParams(params);
+        cell.setOnClickListener(v -> onNavCellClick(itemId));
+        mBinding.navigation.addView(cell);
     }
 
     private static int navMenuId(String id) {
@@ -385,33 +420,41 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         if (event.type() == ServerEvent.Type.SEARCH) SearchActivity.start(this, event.text());
     }
 
-    @Override
-    public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+    // 格子点击路由（P-85 前身为 BottomNavigationView 的 onNavigationItemSelected，去向逐条不变）：
+    // 点播/设置切片段，直播与其余可动项开独立页（圆盘不跟随，仍停在当前片段对应的固定格上）。
+    private boolean onNavCellClick(int itemId) {
         returnVodFromEnhance = false;
         setNavigationVisible(true);
-        if (item.getItemId() == R.id.setting) return changeFragment(1);
-        if (item.getItemId() == R.id.vod) return changeFragment(0);
-        if (item.getItemId() == R.id.live) return openLive();
-        if (item.getItemId() == R.id.lab) { LabActivity.start(this); return false; }
-        if (item.getItemId() == R.id.hiker) { HkPageActivity.start(this); return false; }
-        if (item.getItemId() == R.id.history) { HistoryActivity.start(this); return false; }
-        if (item.getItemId() == R.id.keep) { KeepActivity.start(this); return false; }
-        if (item.getItemId() == R.id.cache) { CacheActivity.start(this); return false; }
-        return false;
+        boolean result;
+        if (itemId == R.id.setting) result = changeFragment(1);
+        else if (itemId == R.id.vod) result = changeFragment(0);
+        else if (itemId == R.id.live) result = openLive();
+        else if (itemId == R.id.lab) { LabActivity.start(this); result = false; }
+        else if (itemId == R.id.hiker) { HkPageActivity.start(this); result = false; }
+        else if (itemId == R.id.history) { HistoryActivity.start(this); result = false; }
+        else if (itemId == R.id.keep) { KeepActivity.start(this); result = false; }
+        else if (itemId == R.id.cache) { CacheActivity.start(this); result = false; }
+        else result = false;
+        syncNavigationSelection();
+        return result;
     }
 
     private void selectNavigation(int position) {
         int itemId = position == 0 ? R.id.vod : R.id.setting;
-        if (mBinding.navigation.getSelectedItemId() == itemId) changeFragment(position);
-        else mBinding.navigation.setSelectedItemId(itemId);
+        int selectedId = currentPosition == 0 ? R.id.vod : R.id.setting;
+        if (selectedId == itemId) changeFragment(position);
+        else onNavCellClick(itemId);
     }
 
+    // 圆盘只跟随当前片段：点播片段 → 点播格，设置家族 → 设置格（与旧 BottomNavigationView 的选中同步同义）。
     private void syncNavigationSelection() {
-        int itemId = currentPosition == 0 ? R.id.vod : R.id.setting;
-        if (mBinding.navigation.getSelectedItemId() == itemId) return;
-        mBinding.navigation.setOnItemSelectedListener(null);
-        mBinding.navigation.setSelectedItemId(itemId);
-        mBinding.navigation.setOnItemSelectedListener(this);
+        int selectedId = currentPosition == 0 ? R.id.vod : R.id.setting;
+        for (int i = 0; i < mBinding.navigation.getChildCount(); i++) {
+            View cell = mBinding.navigation.getChildAt(i);
+            if (cell instanceof ViewGroup group && group.getChildCount() > 0) {
+                group.getChildAt(0).setVisibility(cell.getId() == selectedId ? View.VISIBLE : View.GONE);
+            }
+        }
     }
 
     private boolean changeFragment(int position) {
@@ -483,7 +526,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     public void openVod() {
         resetVodChrome();
         setNavigationVisible(true);
-        mBinding.navigation.setSelectedItemId(R.id.vod);
+        onNavCellClick(R.id.vod);
         VodFragment fragment = (VodFragment) mManager.getFragment(0);
         if (fragment != null) fragment.openVodHome();
     }
@@ -551,7 +594,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     protected void onBackInvoked() {
         if (mChrome != null && mChrome.consumeBack()) {
             return;
-        } else if (!mBinding.navigation.getMenu().findItem(R.id.vod).isVisible()) {
+        } else if (mBinding.navigation.getChildCount() == 0) {
             setNavigation();
         } else if (returnVodFromEnhance && mManager.isVisible(3)) {
             returnVodFromEnhance = false;

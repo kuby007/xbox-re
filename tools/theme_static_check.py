@@ -1754,9 +1754,8 @@ ck('android:radius="24dp"' in rd("app/src/mobile/res/drawable/shape_home_capsule
    "P-78 底栏胶囊圆角 24dp（=48dp 高之半、全圆端头）")
 ck('<string name="setting_home_chrome">悬浮胶囊</string>' in rd("app/src/main/res/values/strings.xml"),
    "P-78 图层开关改名「悬浮胶囊」（两线已拆、开关只管三颗胶囊）")
-_ah79 = rd("app/src/mobile/res/layout/activity_home.xml")
-ck('android:layout_marginStart="12dp"' in _ah79 and 'android:layout_marginEnd="12dp"' in _ah79 and 'android:layout_marginStart="4dp"' not in _fv78.split('android:id="@+id/logoCapsule"')[1].split('>')[0],
-   "P-79 四边对齐：底部胶囊左右 margin 12dp、顶部两胶囊外缘同为 12dp（左=insetStart 12、右=insetEnd 12），三颗胶囊左右成一条线")
+ck('android:layout_marginStart="4dp"' not in _fv78.split('android:id="@+id/logoCapsule"')[1].split('>')[0],
+   "P-79 顶部两胶囊外缘对齐：左胶囊不得再用 marginStart 4dp 与 inset 叠加合成 12dp（底栏一侧的对齐要求已由 P-85 收拢居中取代）")
 
 
 print('\n== P-82: 生成 JSON 去斜杠转义 ==')
@@ -1803,6 +1802,20 @@ for _bp84 in ("app/src/main/res/layout/adapter_bullet_cell.xml", "app/src/main/r
 _rs84 = rd("app/src/mobile/res/layout/adapter_restore.xml")
 ck('android:paddingStart="20dp"' in _rs84 and 'android:paddingEnd="14dp"' in _rs84 and 'android:ellipsize="end"' in _rs84,
    "P-84 备份行内距定版：左 20dp（让过 24dp 圆弧在文字上下沿的内收）/右 14dp（删除图标落在圆头区）/名称末尾省略")
+
+
+print('\n== P-85: 底部胶囊与顶部同构（收拢+圆盘） ==')
+_hx85 = rd("app/src/mobile/res/layout/activity_home.xml")
+_hj85 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/activity/HomeActivity.java")
+ck("BottomNavigationView" not in _hx85 and "LinearLayoutCompat" in _hx85 and 'android:layout_width="wrap_content"' in _hx85 and 'android:layout_centerHorizontal="true"' in _hx85,
+   "P-85 首页底栏必须是与顶部胶囊同构的收拢行（wrap_content+居中），不得再用整屏宽 BottomNavigationView")
+ck("navigation.getMenu()" not in _hj85 and "getSelectedItemId" not in _hj85 and "addNavCell" in _hj85 and "onNavCellClick" in _hj85 and "NAV_ICON_DP + 12" in _hj85,
+   "P-85 HomeActivity 必须以 addNavCell/onNavCellClick 自绘格子，圆盘直径由图标边长 +12 推出；不得残留菜单式导航调用")
+_dn85 = rd("app/src/mobile/res/drawable/shape_nav_disc.xml")
+ck('android:shape="oval"' in _dn85 and "colorSecondaryContainer" in _dn85,
+   "P-85 选中圆盘必须是正圆 + 主题既有色调 colorSecondaryContainer 作底色（随四主题调配、只垫底不盖图标)")
+ck("BottomNavigationView" in rd("app/src/mobile/res/layout/activity_live.xml"),
+   "P-85 直播页自有底栏不在本批范围，必须保持原 BottomNavigationView 不动")
 
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
