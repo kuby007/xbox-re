@@ -16,13 +16,16 @@ public class Product {
     }
 
     public static int getColumn(Context context) {
-        int count = MobileWindow.isWide(context) ? 7 : 5;
-        count = count + (ResUtil.isPad() ? 1 : 0);
-        return Math.abs(PlayerSetting.getSize() - count);
+        return clampColumn(Math.abs(PlayerSetting.getSize() - (MobileWindow.isWide(context) ? 7 : 5) - (ResUtil.isPad() ? 1 : 0)));
     }
 
     public static int getColumn(Context context, Style style) {
-        return style.isLand() ? getColumn(context) - 1 : getColumn(context);
+        return clampColumn(style.isLand() ? getColumn(context) - 1 : getColumn(context));
+    }
+
+    /** 列数恒在 [1,8]：存值被改坏也算不出非法列数（P-45）。 */
+    private static int clampColumn(int column) {
+        return Math.max(1, Math.min(8, column));
     }
 
     public static int[] getSpec(Context context) {
@@ -95,6 +98,6 @@ public class Product {
         if (cutout == null) return 0;
         int left = cutout.getSafeInsetLeft();
         int right = cutout.getSafeInsetRight();
-        return left | right;
+        return left + right;
     }
 }

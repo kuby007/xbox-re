@@ -56,12 +56,27 @@ public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickLis
         getKeep();
     }
 
+    private int appliedGap = -1;
+
     private void setRecyclerView() {
+        appliedGap = com.fongmi.android.tv.setting.PlayerSetting.getGridGap();
         mBinding.recycler.setHasFixedSize(true);
         Product.applyGridInsets(mBinding.recycler);
         mBinding.recycler.setLayoutManager(new GridLayoutManager(this, Product.getColumn(this)));
         mBinding.recycler.setAdapter(mAdapter = new KeepAdapter(this));
         mAdapter.setSize(Product.getSpec(this));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        int gap = com.fongmi.android.tv.setting.PlayerSetting.getGridGap();
+        if (appliedGap != -1 && gap != appliedGap && mAdapter != null) {
+            appliedGap = gap;
+            mAdapter.setSize(Product.getSpec(this));
+            Product.applyGridInsets(mBinding.recycler);
+            mBinding.recycler.setAdapter(mAdapter);
+        }
     }
 
     private void getKeep() {

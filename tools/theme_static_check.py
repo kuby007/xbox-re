@@ -1178,6 +1178,17 @@ for _f44 in ("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivit
 _sp44 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingPlayerFragment.java")
 ck("onPlayReady" in _sp44 and "select_play_ready" in _sp44, "P-44 播放器设置页必须有播放提示行与三档选择")
 
+# P-45（宫格稳定性五条）：比例下限/列数钳制/挖孔相加/新键入备份/独立页回前台重算
+_st45 = rd("app/src/main/java/com/fongmi/android/tv/bean/Style.java")
+ck("!(ratio >= 0.2f)" in _st45, "P-45 Style.getRatio 必须把 NaN 与 <0.2 的异常比例回落默认（站点远程数据不可信）")
+_p45 = rd("app/src/mobile/java/com/fongmi/android/tv/Product.java")
+ck("clampColumn" in _p45 and "Math.max(1, Math.min(8, column))" in _p45, "P-45 列数出口必须钳制 [1,8]，防非法列数崩溃")
+ck("return left + right;" in _p45, "P-45 挖孔左右宽必须相加（位或少算）")
+_b45 = rd("app/src/main/java/com/fongmi/android/tv/bean/Backup.java")
+ck('"grid_gap", "play_ready"' in _b45, "P-45 grid_gap/play_ready 必须在备份偏好白名单内")
+for _f45 in ("HistoryActivity", "KeepActivity", "CacheActivity"):
+    ck("appliedGap" in rd("app/src/mobile/java/com/fongmi/android/tv/ui/activity/%s.java" % _f45), "P-45 %s 必须在回前台时间距变化则重算宫格" % _f45)
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

@@ -49,7 +49,8 @@ public class Style implements Parcelable {
     }
 
     public float getRatio() {
-        return ratio <= 0 ? (isOval() ? 1.0f : 0.75f) : Math.min(4, ratio);
+        // 站点自带比例是远程不可信数据：非正/NaN/异常小（<0.2）一律回落类型默认，>4 截顶（P-45）
+        return !(ratio >= 0.2f) ? (isOval() ? 1.0f : 0.75f) : Math.min(4, ratio);
     }
 
     public boolean isRect() {

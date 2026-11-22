@@ -36,6 +36,8 @@ import java.util.List;
  */
 public class CacheActivity extends BaseActivity implements CacheAdapter.OnClickListener {
 
+    private int appliedGap = -1;
+
     private ActivityCacheBinding mBinding;
     private CacheAdapter mAdapter;
     private final CacheEngine.Listener mEngineListener = this::getCache;
@@ -67,6 +69,7 @@ public class CacheActivity extends BaseActivity implements CacheAdapter.OnClickL
         mBinding.recycler.setLayoutManager(new GridLayoutManager(this, Product.getColumn(this)));
         mBinding.recycler.setAdapter(mAdapter = new CacheAdapter(this));
         mAdapter.setSize(Product.getSpec(this));
+        appliedGap = com.fongmi.android.tv.setting.PlayerSetting.getGridGap();
         CacheEngine.get().addListener(mEngineListener);
         getCache();
     }
@@ -152,4 +155,16 @@ public class CacheActivity extends BaseActivity implements CacheAdapter.OnClickL
         CacheEngine.get().removeListener(mEngineListener);
         super.onDestroy();
     }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        int gap = com.fongmi.android.tv.setting.PlayerSetting.getGridGap();
+        if (appliedGap != -1 && gap != appliedGap && mAdapter != null) {
+            appliedGap = gap;
+            mAdapter.setSize(Product.getSpec(this));
+            Product.applyGridInsets(mBinding.recycler);
+            mBinding.recycler.setAdapter(mAdapter);
+        }
+    }
+
 }
