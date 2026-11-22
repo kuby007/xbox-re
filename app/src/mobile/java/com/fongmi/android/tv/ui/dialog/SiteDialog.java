@@ -110,6 +110,9 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
     @Override
     protected void initView() {
         adapter = new SiteAdapter(this);
+        // 编辑钮默认隐藏（P-35，用户定版）：弹窗打开即闭眼，搜索/换源钮不显示、站名全宽；
+        // 眼睛手动点开才进管理态。三个带眼睛的弹窗（站点/订阅/直播源）口径一致。
+        binding.block.setImageResource(R.drawable.ic_site_hidden);
         groups = getGroups();
         binding.recycler.setAdapter(adapter);
         adapter.search(search).change(change);
@@ -219,9 +222,11 @@ public class SiteDialog extends BaseAlertDialog implements SiteAdapter.OnClickLi
         Util.hideKeyboard(binding.keyword);
         block = !block;
         binding.block.setSelected(block);
-        // 图标与行内按钮显隐同向（用户定版）：睁眼=搜索/换源钮可见（block 关），闭眼=钮隐藏（block 开）
-        binding.block.setImageResource(block ? R.drawable.ic_site_hidden : R.drawable.ic_site_visible);
+        // 眼睛与行内钮显隐同向（P-21 口径）：睁眼=管理态（搜索/换源钮显示 + 被屏蔽站入列 + 长按切屏蔽），
+        // 闭眼=纯切站态（钮隐藏、站名全宽、被屏蔽站不入列）。钮显隐由 adapter.chrome 决定（P-35 解耦）。
+        binding.block.setImageResource(block ? R.drawable.ic_site_visible : R.drawable.ic_site_hidden);
         adapter.block(block);
+        adapter.chrome(block);
         groups = getGroups();
         setGroupView();
         filter();

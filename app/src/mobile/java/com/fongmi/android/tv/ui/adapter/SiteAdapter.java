@@ -34,6 +34,7 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
     private boolean search;
     private boolean change;
     private boolean block;
+    private boolean chrome;
     private int column = 1;
 
     public SiteAdapter(OnClickListener listener) {
@@ -72,6 +73,15 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         if (this.block == block) return this;
         this.block = block;
         reload();
+        return this;
+    }
+
+    /** 行内编辑钮（搜索/换源）显隐：与 block（屏蔽站入列/长按管理）解耦（P-35）——
+     *  默认隐藏（站名全宽），眼睛手动开启后才显示。 */
+    public SiteAdapter chrome(boolean chrome) {
+        if (this.chrome == chrome) return this;
+        this.chrome = chrome;
+        notifyDataSetChanged();
         return this;
     }
 
@@ -209,8 +219,8 @@ public class SiteAdapter extends RecyclerView.Adapter<SiteAdapter.ViewHolder> {
         holder.binding.health.setAlpha(block && blocked ? 0.55f : 1.0f);
         holder.binding.search.setImageResource(getSearchIcon(item));
         holder.binding.change.setImageResource(getChangeIcon(item));
-        holder.binding.search.setVisibility(!block && search ? View.VISIBLE : View.GONE);
-        holder.binding.change.setVisibility(!block && change ? View.VISIBLE : View.GONE);
+        holder.binding.search.setVisibility(chrome && search ? View.VISIBLE : View.GONE);
+        holder.binding.change.setVisibility(chrome && change ? View.VISIBLE : View.GONE);
         holder.binding.text.setOnClickListener(v -> listener.onTextClick(item));
         root.setOnClickListener(v -> listener.onTextClick(item));
         holder.binding.search.setOnClickListener(v -> listener.onSearchClick(position, item));

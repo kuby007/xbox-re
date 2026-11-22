@@ -970,8 +970,8 @@ ck('android:id="@+id/title"' in _hd20 and 'android:layout_weight="1"' in _hd20
 ck("ring.setVisibility(View.GONE)" in _sa3, "P-21 站点行圆环必须恒 GONE")
 ck("isSelected() ? View.VISIBLE" not in _sa3, "P-21 当前站点不得再画圆环")
 _sd21 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java")
-ck("block ? R.drawable.ic_site_hidden : R.drawable.ic_site_visible" in _sd21,
-   "P-21 眼睛图标须与行内按钮显隐同向（睁眼=钮可见、闭眼=钮隐藏）")
+ck("block ? R.drawable.ic_site_visible : R.drawable.ic_site_hidden" in _sd21,
+   "P-21 眼睛图标须与行内按钮显隐同向（睁眼=钮可见、闭眼=钮隐藏；P-35 起 block=管理态、图标映射随之翻转）")
 ck("setTextSize(13)" in _sd21, "P-21 分类 chip 字体须 13sp（加大一号）")
 _sdl21 = rd("app/src/mobile/res/layout/dialog_site.xml")
 ck(_sdl21.index('android:id="@+id/block"') < _sdl21.index('android:id="@+id/keyword"')
@@ -1063,6 +1063,19 @@ for _f34 in ("InterfaceManageCardFragment", "ScriptManageCardFragment", "Interfa
     ck("text.length()" in _s34 and "Math.min(8f" in _s34, "P-34 %s 的 equalizeRow 必须按文字长度配权（长标签拿大份）" % _f34)
 _s34c = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/InterfaceLocalizeCardFragment.java")
 ck("managed ? 0 : ViewGroup.LayoutParams.WRAP_CONTENT" in _s34c, "P-34 卡3 来源行添加钮自然宽、接口名 chip 吃剩余宽（不走均分）")
+
+# P-35（用户 2026-11-22 定版）：所有眼睛管的编辑钮默认隐藏，必须手动开启，不得默认开启
+_sa35 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SiteAdapter.java")
+ck("private boolean chrome;" in _sa35 and "chrome && search" in _sa35 and "chrome && change" in _sa35,
+   "P-35 站点行搜索/换源钮显隐必须由 chrome 决定（与 block 解耦）")
+ck("!block && search" not in _sa35, "P-35 钮显隐不得再挂 block（旧耦合：默认 block=false 即默认显示）")
+_sd35 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/SiteDialog.java")
+ck("adapter.chrome(block)" in _sd35, "P-35 站点弹窗眼睛开关必须同步驱动 adapter.chrome")
+_sdl35 = rd("app/src/mobile/res/layout/dialog_site.xml")
+ck('android:src="@drawable/ic_site_hidden"' in _sdl35, "P-35 站点弹窗眼睛布局默认必须是闭眼图标")
+for _f35, _n35 in (("HistoryDialog", "订阅弹窗"), ("LiveSheetDialog", "直播源弹窗")):
+    _s35 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/%s.java" % _f35)
+    ck("private boolean chrome;" in _s35, "P-35 %s 的 chrome 必须默认 false（编辑钮默认隐藏）" % _n35)
 
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
