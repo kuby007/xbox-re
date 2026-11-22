@@ -1613,6 +1613,31 @@ for _flavor in ('mobile', 'leanback'):
        'N %s 全部被引用的 webhtv* attr（%d 个）在 Theme.App 有默认值，缺：%s'
        % (_flavor, len(_refs), sorted(_refs - set(_d))))
 
+print('\n== P-63: 播放器弹层随主题 ==')
+for _p63 in ("app/src/mobile/res/drawable/shape_dialog_control_glass_panel.xml",
+             "app/src/mobile/res/drawable/shape_danmaku_setting_panel.xml",
+             "app/src/mobile/res/drawable/shape_player_child_sheet_panel.xml"):
+    _s63 = rd(_p63)
+    ck('android:color="?attr/colorSurface"' in _s63 and "2F315E" not in _s63 and "303463" not in _s63,
+       "P-63 面板 %s 必须用主题 colorSurface 实底，禁止写死靛蓝渐变" % _p63)
+for _p63 in ("app/src/mobile/res/drawable/selector_control_sheet_button.xml",
+             "app/src/mobile/res/drawable/selector_player_child_sheet_button.xml",
+             "app/src/mobile/res/color/selector_control_sheet_text.xml",
+             "app/src/main/res/color/selector_dialog_glass_button_tint.xml"):
+    _s63 = rd(_p63)
+    ck("?attr/color" in _s63 and "FFFFFF" not in _s63 and "C4BCFF" not in _s63 and "9B9FD0" not in _s63,
+       "P-63 选择器 %s 必须主题 attr 驱动，禁止写死深色玻璃色" % _p63)
+_s63 = rd("app/src/mobile/res/values/styles.xml")
+ck('?attr/colorOnSurfaceVariant' in _s63.split('name="ControlSheetTitle"')[1].split('</style>')[0],
+   "P-63 ControlSheetTitle 文字色必须走主题 colorOnSurfaceVariant")
+for _p63 in ("app/src/mobile/res/layout/dialog_live.xml", "app/src/mobile/res/layout/dialog_live_epg.xml",
+             "app/src/mobile/res/layout/dialog_danmaku_setting.xml", "app/src/mobile/res/layout/dialog_timer.xml",
+             "app/src/mobile/res/layout/dialog_title.xml", "app/src/mobile/res/layout/dialog_track.xml",
+             "app/src/mobile/res/layout/dialog_offset.xml"):
+    _s63 = rd(_p63)
+    ck('textColor="@color/white' not in _s63 and 'tint="@color/white' not in _s63 and 'textColorHint="@color/white' not in _s63,
+       "P-63 弹层布局 %s 不得再写死白色文字/图标色（浅色主题下不可见）" % _p63)
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:

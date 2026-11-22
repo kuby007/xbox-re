@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Control sheet chip text: theme-driven (was white-based for dark glass only, P-63). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:alpha="0.45" android:color="@color/white" android:state_enabled="false" />
-    <item android:color="#FFD8FAFF" android:state_selected="true" />
-    <item android:color="#FFFFFFFF" android:state_focused="true" />
-    <item android:color="@color/white_90" />
+    <item android:alpha="0.45" android:color="?attr/colorOnSurface" android:state_enabled="false" />
+    <item android:color="?attr/colorPrimary" android:state_selected="true" />
+    <item android:color="?attr/colorOnSurface" android:state_focused="true" />
+    <item android:color="?attr/colorOnSurface" />
 </selector>

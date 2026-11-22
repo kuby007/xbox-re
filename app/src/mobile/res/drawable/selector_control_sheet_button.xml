@@ -1,33 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Control sheet chips: theme-driven fills (was white-translucent on dark glass only, P-63). -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#33FFFFFF">
+    android:color="#33808080">
     <item>
         <selector>
             <item android:state_pressed="true">
                 <shape android:shape="rectangle">
                     <corners android:radius="7dp" />
-                    <solid android:color="#66FFFFFF" />
+                    <solid android:color="?attr/colorSurfaceContainerHigh" />
                     <stroke
                         android:width="2dp"
-                        android:color="#D9FFFFFF" />
+                        android:color="?attr/colorPrimary" />
                 </shape>
             </item>
             <item android:state_selected="true">
                 <shape android:shape="rectangle">
                     <corners android:radius="7dp" />
-                    <solid android:color="#5CFFFFFF" />
+                    <solid android:color="?attr/colorSecondaryContainer" />
                     <stroke
                         android:width="2dp"
-                        android:color="#BFFFFFFF" />
+                        android:color="?attr/colorPrimary" />
                 </shape>
             </item>
             <item>
                 <shape android:shape="rectangle">
                     <corners android:radius="7dp" />
-                    <solid android:color="#1FFFFFFF" />
+                    <solid android:color="?attr/colorSurfaceContainer" />
                     <stroke
                         android:width="1dp"
-                        android:color="#14FFFFFF" />
+                        android:color="?attr/colorOutlineVariant" />
                 </shape>
             </item>
         </selector>
