@@ -46,7 +46,6 @@ import java.util.List;
 
 public class CollectFragment extends BaseFragment implements MenuProvider, CollectAdapter.OnClickListener, SearchAdapter.OnClickListener, CustomScroller.Callback {
 
-    private static final int GRID_ITEM_MARGIN_DP = 4;
     private static final int GRID_TOP_PADDING_DP = 8;
 
     private FragmentCollectBinding mBinding;
@@ -233,7 +232,7 @@ public class CollectFragment extends BaseFragment implements MenuProvider, Colle
 
     private int[] getGridSize() {
         int span = getSpanCount();
-        int margin = ResUtil.dp2px(GRID_ITEM_MARGIN_DP);
+        int margin = Product.gridMarginPx();
         int space = getResultPadding() + margin * 2 * span;
         int width = (getResultWidth() - space) / span;
         width = Math.max(ResUtil.dp2px(96), width);

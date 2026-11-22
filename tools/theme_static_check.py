@@ -1248,6 +1248,16 @@ ck('name="setting_grid_text">宫格文字<' in _s55 and 'name="select_grid_text"
 _bk55 = rd("app/src/main/java/com/fongmi/android/tv/bean/Backup.java")
 ck('"grid_text"' in _bk55, "P-55 grid_text 必须进备份/同步白名单（与 grid_gap 同类）")
 
+# P-56（用户定）：宫格间距/圆角/文字三设置必须覆盖全部宫格面——搜索宫格、模式4、圆形卡不得漏
+_sa56 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/SearchAdapter.java")
+ck("Product.applyGridCorners" in _sa56 and "Product.applyGridName" in _sa56 and "Product.applyGridLabel" in _sa56, "P-56 搜索结果宫格（SearchAdapter.GridHolder）必须应用圆角与文字缩放")
+_cf56 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/CollectFragment.java")
+ck("int margin = Product.gridMarginPx();" in _cf56 and "GRID_ITEM_MARGIN_DP" not in _cf56, "P-56 搜索宫格条目间距必须来自宫格间距设置，不得写死 4dp")
+_vl56 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/holder/VodListHolder.java")
+ck("Product.applyGridMargins" in _vl56, "P-56 横版列表（模式4）条目边距必须应用宫格间距")
+_vo56 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/holder/VodOvalHolder.java")
+ck("getGridTextScale()" in _vo56, "P-56 圆形卡片名必须随宫格文字档位缩放")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

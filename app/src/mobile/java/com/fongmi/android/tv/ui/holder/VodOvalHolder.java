@@ -29,6 +29,7 @@ public class VodOvalHolder extends BaseVodHolder {
 
     @Override
     public void initView(Vod item) {
+        binding.name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14 * com.fongmi.android.tv.setting.PlayerSetting.getGridTextScale());
         binding.name.setText(item.getName());
         binding.name.setVisibility(item.getNameVisible());
         binding.getRoot().setOnClickListener(v -> listener.onItemClick(item));

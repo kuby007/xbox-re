@@ -120,6 +120,11 @@ public class SearchAdapter extends BaseDiffAdapter<Vod, RecyclerView.ViewHolder>
 
         private void initView(Vod item) {
             applySize();
+            com.fongmi.android.tv.Product.applyGridCorners(binding.image, true);
+            binding.name.setBackgroundResource(com.fongmi.android.tv.Product.gridNameBgRes());
+            com.fongmi.android.tv.Product.applyGridLabel(binding.site, 12, 4);
+            com.fongmi.android.tv.Product.applyGridLabel(binding.remark, 12, 4);
+            com.fongmi.android.tv.Product.applyGridName(binding.name);
             binding.name.setText(item.getName());
             setMarquee(binding.getRoot().hasFocus());
             binding.site.setText(item.getSiteName());

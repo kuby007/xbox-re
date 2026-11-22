@@ -19,6 +19,7 @@ public class VodListHolder extends BaseVodHolder {
         this.binding = binding;
         this.listener = listener;
         com.fongmi.android.tv.Product.applyGridCorners(binding.image, false);
+        com.fongmi.android.tv.Product.applyGridMargins(binding.getRoot());
     }
 
     @Override
