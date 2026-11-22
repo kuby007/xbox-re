@@ -37,7 +37,7 @@
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
             android:text="@string/nav_setting"
-            android:textColor="@color/dialog_text_button" />
+            android:textColor="@color/dialog_outlined_button_text" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/columnBtn"

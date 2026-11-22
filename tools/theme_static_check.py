@@ -1122,6 +1122,11 @@ for _f38, _row38 in (("InterfaceManageCardFragment", "filterRow"), ("ScriptManag
     _s38 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/%s.java" % _f38)
     ck(("naturalRow(binding.%s)" % _row38) in _s38 and ("equalizeRow(binding.%s)" % _row38) not in _s38, "P-38 %s 的分类行必须 naturalRow 自然宽、不得再 equalizeRow 压缩" % _f38)
 
+# P-39（用户 2026-11-22 定）：批量本地化标题行三者同色——标题/设置/列钮统一 dialog_outlined_button_text
+_x39 = rd("app/src/main/res/layout/dialog_interface_batch.xml")
+ck(_x39.count('android:textColor="@color/dialog_outlined_button_text"') >= 2 and 'app:tint="@color/dialog_outlined_button_text"' in _x39, "P-39 批量本地化标题行：标题、设置、列钮必须同为 dialog_outlined_button_text 色")
+ck('android:textColor="@color/dialog_text_button"' not in _x39, "P-39 设置钮不得再用 dialog_text_button 异色")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
