@@ -89,6 +89,7 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
         mBinding.videoDecodeText.setText(getSwitch(PlayerSetting.isVideoPrefer()));
         mBinding.caption.setVisibility(PlayerSetting.hasCaption() ? View.VISIBLE : View.GONE);
         mBinding.osdText.setText(getOsdText(osd = ResUtil.getStringArray(R.array.select_player_osd)));
+        mBinding.playReadyText.setText(ResUtil.getStringArray(R.array.select_play_ready)[PlayerSetting.getPlayReady()]);
         mBinding.kernelText.setText((kernel = ResUtil.getStringArray(R.array.select_player_kernel))[PlayerSetting.kernelIndex(PlayerSetting.getPlayer())]);
         mBinding.scaleText.setText((scale = ResUtil.getStringArray(R.array.select_scale))[PlayerSetting.getScale()]);
         mBinding.renderText.setText((render = ResUtil.getStringArray(R.array.select_render))[PlayerSetting.getRender()]);
@@ -103,6 +104,7 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
         mBinding.kernel.setOnClickListener(this::onKernel);
         mBinding.scale.setOnClickListener(this::onScale);
         mBinding.osd.setOnClickListener(this::onOsd);
+        mBinding.playReady.setOnClickListener(this::onPlayReady);
         mBinding.playerButtons.setOnClickListener(view -> PlayerButtonConfigDialog.show(this, this::setPlayerButtonsText));
         mBinding.padLive.setOnClickListener(this::setPadLiveMode);
         mBinding.speed.setOnClickListener(this::onSpeed);
@@ -163,6 +165,14 @@ public class SettingPlayerFragment extends BaseFragment implements UaListener, B
         ChoiceDialog.showSingle(this, R.string.player_scale, scale, PlayerSetting.getScale(), which -> {
             mBinding.scaleText.setText(scale[which]);
             PlayerSetting.putScale(which);
+        });
+    }
+
+    private void onPlayReady(View view) {
+        String[] items = ResUtil.getStringArray(R.array.select_play_ready);
+        com.fongmi.android.tv.ui.dialog.ChoiceDialog.showSingle(this, R.string.player_play_ready, items, PlayerSetting.getPlayReady(), which -> {
+            PlayerSetting.putPlayReady(which);
+            mBinding.playReadyText.setText(items[which]);
         });
     }
 

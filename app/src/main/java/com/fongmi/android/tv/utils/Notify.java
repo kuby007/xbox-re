@@ -5,6 +5,7 @@ import android.app.Notification;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.widget.Toast;
 
@@ -15,6 +16,8 @@ import androidx.core.content.ContextCompat;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.databinding.ViewProgressBinding;
+import com.fongmi.android.tv.setting.PlayerSetting;
+import com.fongmi.android.tv.utils.ResUtil;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class Notify {
@@ -53,6 +56,17 @@ public class Notify {
 
     public static void show(String text) {
         if (!TextUtils.isEmpty(text)) get().makeText(text);
+    }
+
+    /** 「准备播放」专用提示：按播放设置决定关闭/顶部/底部，不影响其它任何 toast（P-44）。 */
+    public static void showPlayReady(String text) {
+        int mode = PlayerSetting.getPlayReady();
+        if (mode == PlayerSetting.PLAY_READY_OFF || TextUtils.isEmpty(text)) return;
+        if (get().mToast != null) get().mToast.cancel();
+        get().mToast = Toast.makeText(App.get(), text, Toast.LENGTH_LONG);
+        if (mode == PlayerSetting.PLAY_READY_TOP)
+            get().mToast.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, ResUtil.dp2px(24));
+        get().mToast.show();
     }
 
     public static void progress(Context context) {

@@ -1133,7 +1133,7 @@ public class VideoActivity extends PlaybackActivity implements CustomKeyDownVod.
         mEpisodeAdapter.notifySelectionChanged(oldPosition, newPosition);
         SpiderDebug.log("video-episode", "select old=%s new=%s focus=%s scroll=%s name=%s", oldPosition, newPosition, mBinding.episode.hasFocus(), scrollToEpisode, item.getName());
         if (scrollToEpisode && !mBinding.episode.hasFocus()) scrollToEpisode(newPosition);
-        if (isFullscreen()) Notify.show(getString(R.string.play_ready, item.getName()));
+        if (isFullscreen()) Notify.showPlayReady(getString(R.string.play_ready, item.getName()));
         onRefresh();
     }
 

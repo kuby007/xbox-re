@@ -668,6 +668,7 @@
     <string name="setting_auto">Auto</string>
     <string name="setting_custom">Custom</string>
     <string name="setting_size">Image size</string>
+    <string name="player_play_ready">播放提示</string>
     <string name="setting_grid_gap">宫格间距</string>
     <string name="setting_grid_reset">重置宫格显示</string>
     <string name="grid_reset_hint">恢复默认</string>
@@ -1173,6 +1174,12 @@
         <item>Medium</item>
         <item>Large</item>
         <item>Extra</item>
+    </string-array>
+
+    <string-array name="select_play_ready">
+        <item>关闭</item>
+        <item>顶部</item>
+        <item>底部</item>
     </string-array>
 
     <string-array name="select_grid_gap">

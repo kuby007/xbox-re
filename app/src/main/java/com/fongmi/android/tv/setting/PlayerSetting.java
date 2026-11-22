@@ -132,6 +132,20 @@ public class PlayerSetting {
         return getPadLiveMode() == PAD_LIVE_FULLSCREEN;
     }
 
+    public static final int PLAY_READY_OFF = 0;
+    public static final int PLAY_READY_TOP = 1;
+    public static final int PLAY_READY_BOTTOM = 2;
+
+    /** 「准备播放」提示：关闭/顶部/底部三档白名单，异常存值回落顶部（不挡字幕，P-44）。 */
+    public static int getPlayReady() {
+        int mode = Prefers.getInt("play_ready", PLAY_READY_TOP);
+        return mode == PLAY_READY_OFF || mode == PLAY_READY_BOTTOM ? mode : PLAY_READY_TOP;
+    }
+
+    public static void putPlayReady(int mode) {
+        Prefers.put("play_ready", mode == PLAY_READY_OFF || mode == PLAY_READY_BOTTOM ? mode : PLAY_READY_TOP);
+    }
+
     public static int getSize() {
         return Prefers.getInt("size", 2);
     }

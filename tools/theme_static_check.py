@@ -1168,6 +1168,16 @@ for _f43 in ("ui/holder/VodRectHolder.java", "ui/holder/VodOvalHolder.java", "ui
         _h43 += 1
 ck(_h43 == 5, "P-43 五个宫格条目持有者必须应用运行时边距（rect/oval/历史/收藏/缓存）")
 
+# P-44（用户定：「准备播放」提示可开关、可移顶部不挡字幕）：三档白名单 + Notify 专用入口 + 四个调用点统一
+_ps44 = rd("app/src/main/java/com/fongmi/android/tv/setting/PlayerSetting.java")
+ck("PLAY_READY_OFF" in _ps44 and "getPlayReady" in _ps44 and "mode == PLAY_READY_OFF || mode == PLAY_READY_BOTTOM" in _ps44, "P-44 播放提示必须三档白名单（关/顶部/底部），异常值回落顶部")
+_n44 = rd("app/src/main/java/com/fongmi/android/tv/utils/Notify.java")
+ck("showPlayReady" in _n44 and "Gravity.TOP" in _n44, "P-44 Notify 必须有 showPlayReady 专用入口且顶部档设 Gravity.TOP")
+for _f44 in ("app/src/mobile/java/com/fongmi/android/tv/ui/activity/VideoActivity.java", "app/src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java", "app/src/leanback/java/com/fongmi/android/tv/ui/activity/VideoActivity.java", "app/src/leanback/java/com/fongmi/android/tv/ui/activity/LiveActivity.java"):
+    ck("Notify.showPlayReady(getString(R.string.play_ready" in rd(_f44), "P-44 四个 play_ready 调用点必须走 showPlayReady：%s" % _f44)
+_sp44 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/SettingPlayerFragment.java")
+ck("onPlayReady" in _sp44 and "select_play_ready" in _sp44, "P-44 播放器设置页必须有播放提示行与三档选择")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,
