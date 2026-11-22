@@ -45,10 +45,21 @@ public abstract class BaseAlertDialog extends DialogFragment {
      * 这里用传入的 dialog，不依赖 getDialog()（此时 DialogFragment 还没赋值）。
      */
     protected void setupWindowBeforeShow(Dialog dialog) {
-        if (dialog == null || dialog.getWindow() == null || widthFactor <= 0f) return;
-        WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+        if (dialog == null) return;
+        applyWidthFactor(dialog.getWindow());
+    }
+
+    /**
+     * 把 setWidth() 记录的宽度落到窗口上。AlertDialog 显示时会按内容重排窗口，
+     * 只在 show 前写属性会被覆盖（添加接口弹窗曾被挤成窄条）；故 onStart()（show 之后）
+     * 必须再幂等重申一次——与 ChoiceDialog 的 applyWindow 同口径。
+     */
+    private void applyWidthFactor(Window window) {
+        if (window == null || widthFactor <= 0f) return;
+        WindowManager.LayoutParams params = window.getAttributes();
         params.width = (int) (ResUtil.getScreenWidth() * widthFactor);
-        dialog.getWindow().setAttributes(params);
+        window.setAttributes(params);
+        window.setLayout(params.width, params.height);
     }
 
     @Override
@@ -60,6 +71,7 @@ public abstract class BaseAlertDialog extends DialogFragment {
                 ? null : dialog.getWindow().getDecorView();
         if (decor != null && decor.getAlpha() != 0f) decor.setAlpha(0f);
         super.onStart(); // DialogFragment.onStart() 内部会 dialog.show()
+        if (dialog != null) applyWidthFactor(dialog.getWindow());
         // post 排在消息队列里；子类 onStart() 中 super.onStart() 之后的窗口配置
         // 是同步代码，一定先跑完，所以恢复可见时窗口已是最终尺寸。
         if (decor != null) decor.post(() -> decor.setAlpha(1f));
@@ -77,9 +89,7 @@ public abstract class BaseAlertDialog extends DialogFragment {
 
     protected void setWidth(float factor) {
         widthFactor = factor;
-        if (getDialog() == null || getDialog().getWindow() == null) return;
-        WindowManager.LayoutParams params = getDialog().getWindow().getAttributes();
-        params.width = (int) (ResUtil.getScreenWidth() * factor);
-        getDialog().getWindow().setAttributes(params);
+        if (getDialog() == null) return;
+        applyWidthFactor(getDialog().getWindow());
     }
 }

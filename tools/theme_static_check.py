@@ -1646,6 +1646,13 @@ _av66 = rd("app/src/mobile/res/layout/adapter_vod.xml")
 ck('android:layout_alignBottom="@+id/image"' in _av66 and 'layout_above="@+id/progress"' not in _av66,
    "P-66 adapter_vod 文字层（已看/备注）必须直锚海报底部（alignBottom image），不得锚在进度条上方——缓存页进度条 GONE 时锚点塌陷、文字会被拽到顶部压住站点角标")
 
+print('\n== P-67: 弹窗宽度 show 后重申 ==')
+_bad67 = rd("app/src/main/java/com/fongmi/android/tv/ui/dialog/BaseAlertDialog.java")
+ck("applyWidthFactor" in _bad67 and "window.setLayout(params.width, params.height)" in _bad67,
+   "P-67 BaseAlertDialog 必须有 applyWidthFactor（属性+setLayout 双写），只在 show 前写宽度会被 AlertDialog 显示流程覆盖（添加接口弹窗挤窄实证）")
+ck("super.onStart(); // DialogFragment.onStart() 内部会 dialog.show()\n        if (dialog != null) applyWidthFactor(dialog.getWindow());" in _bad67,
+   "P-67 BaseAlertDialog.onStart 必须在 super.onStart()（dialog.show()）之后重申宽度，与 ChoiceDialog 的 onStart 兜底同口径")
+
 print('\n== 签名链未被改动 ==')
 wf = rd('.github/workflows/android-release.yml')
 if wf:
