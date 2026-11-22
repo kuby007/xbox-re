@@ -1677,16 +1677,16 @@ ck("R.drawable.shape_home_capsule" in _vf70 and "toolbarParams.height = ResUtil.
 _hc70b = rd("app/src/mobile/res/drawable/shape_home_capsule.xml")
 ck('android:color="?attr/colorOutlineVariant"' in _hc70b and 'android:radius="28dp"' in _hc70b,
    "P-70R5/R6 顶部胶囊必须带 1dp 主题描边（colorOutlineVariant 随主题：浅色蓝灰/米灰、深色深灰）且全圆角，不得写死颜色")
-ck('lineTop' not in _fv70 and 'lineBottom' not in _fv70 and 'android:background="?attr/colorOutlineVariant"' not in _fv70,
-   "P-78 两条发丝线（lineTop/lineBottom）已按用户令拆除：视图与横线背景不得回潮")
+ck('android:id="@+id/lineTop"' in _fv70 and 'android:id="@+id/lineBottom"' in _fv70 and _fv70.count('android:background="?attr/colorOutlineVariant"') == 2,
+   "P-80 两条横线回归（用户定版：去掉短杠后两线围分类带才有感觉）：lineTop/lineBottom 必须在位、同款 1dp colorOutlineVariant")
 ck('android:elevation="6dp"' in _fv70 and 'app:contentInsetEnd="12dp"' in _fv70 and 'app:contentInsetStart="12dp"' in _fv70,
    "P-70R/P-79 左胶囊同为 48dp+6dp 阴影，顶栏左右边距单值 12dp（P-79 起 insetStart 直给 12、左胶囊不再叠 marginStart），与底部胶囊对齐")
 _at70 = rd("app/src/mobile/res/layout/adapter_type.xml")
 _ta70 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/TypeAdapter.java")
 ck("@+id/bar" not in _at70 and "binding.bar" not in _ta70 and "MaterialTextView" in _at70,
    "P-74 分类条目必须是 1610 原样单按钮（短杠不得再进条目、不撑行高）")
-ck('android:id="@+id/typeMark"' in _fv70 and "getSelectedPosition" in _ta70 and "positionTypeMark" in rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java"),
-   "P-74 短杠为分类行下方单根固定条（typeMark），由 VodFragment 按选中按钮对齐、随滚动跟随")
+ck('typeMark' not in _fv70 and "getSelectedPosition" not in _ta70 and "positionTypeMark" not in rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java") and not os.path.exists(os.path.join(root, 'app/src/mobile/res/drawable/shape_type_bar.xml')),
+   "P-80 短杠已按用户令拆除：条带/对齐逻辑/TypeAdapter.getSelectedPosition/shape_type_bar 不得回潮；选中态只靠按钮自身胶囊底色")
 ck('android:paddingBottom="0dp"' in _fv70.split('android:id="@+id/type"')[1].split('/>')[0],
    "P-77/P-78 分类列表底部内距保持 0dp（短杠条带紧贴分类行；两线已拆、此间距保留）")
 _ah70 = rd("app/src/mobile/res/layout/activity_home.xml")
@@ -1728,8 +1728,8 @@ _ap75 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog
 ck("setting_home_chrome" in _ap75 and "putHomeChrome" in _ap75 and "recreate()" in _ap75,
    "P-75 外观弹窗必须有「胶囊线条」行，切换写 pref 并重建当前页")
 _fv75 = rd("app/src/mobile/res/layout/fragment_vod.xml")
-ck('android:id="@+id/logoCapsule"' in _fv75 and 'lineTop' not in _fv75 and 'lineBottom' not in _fv75,
-   "P-75/P-78 顶部左胶囊必须有 id 供关层撤除；两条发丝线已拆除、不得回潮")
+ck('android:id="@+id/logoCapsule"' in _fv75,
+   "P-75 顶部左胶囊必须有 id 供关层撤除（两线自 P-80 起与分类数据绑定、不归开关）")
 _vf75 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
 ck("applyHomeChrome" in _vf75 and "PlayerSetting.isHomeChrome() && menu.getBackground() == null" in _vf75,
    "P-75 VodFragment 关层须撤左胶囊、右胶囊套装须受开关门禁")
@@ -1746,8 +1746,10 @@ _cb78 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/custom/CustomFabBehavio
 ck("CoordinatorLayout.Behavior<AppCompatImageButton>" in _cb78 and "FloatingActionButton" not in _cb78,
    "P-78 CustomFabBehavior 必须随悬浮钮换型为 AppCompatImageButton 泛型（滚动显隐逻辑与原 FAB 版一致）")
 _vf78 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/fragment/VodFragment.java")
-ck("mBinding.filter.show()" not in _vf78 and "mBinding.link.show()" not in _vf78 and "lineTop" not in _vf78 and "lineBottom" not in _vf78,
-   "P-78 VodFragment 不得再调用 FAB 专属 show()，且两线引用必须清零")
+ck("mBinding.filter.show()" not in _vf78 and "mBinding.link.show()" not in _vf78,
+   "P-78 VodFragment 不得再调用 FAB 专属 show()")
+ck("updateChromeLines" in _vf78 and "getItemCount() > 0" in _vf78 and _fv78.count('android:visibility="gone"') >= 2 and 'android:id="@+id/lineTop"' in _fv78,
+   "P-80 两线必须与分类数据绑定显隐：布局默认 gone、VodFragment.updateChromeLines 按 itemCount>0 显示（无分类时两线不得先重叠出现）")
 ck('android:radius="24dp"' in rd("app/src/mobile/res/drawable/shape_home_capsule_alpha.xml"),
    "P-78 底栏胶囊圆角 24dp（=48dp 高之半、全圆端头）")
 ck('<string name="setting_home_chrome">悬浮胶囊</string>' in rd("app/src/main/res/values/strings.xml"),

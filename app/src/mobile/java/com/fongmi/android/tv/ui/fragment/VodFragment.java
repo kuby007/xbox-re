@@ -208,12 +208,6 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         mBinding.type.setHasFixedSize(true);
         mBinding.type.setItemAnimator(null);
         mBinding.type.setAdapter(mAdapter = new TypeAdapter(this));
-        mBinding.type.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                positionTypeMark();
-            }
-        });
         mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
         attachTypeTouchHelper();
     }
@@ -293,7 +287,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         setFabVisible(0);
         mBinding.typeMore.setVisibility(View.GONE);
         mBinding.type.post(this::updateTypeMoreVisible);
-        mBinding.type.post(this::positionTypeMark);
+        updateChromeLines();
         updateToolbarMenu();
         hideProgress();
         showContent();
@@ -809,6 +803,7 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
 
     private void clearPagerTypes() {
         mAdapter.clear();
+        updateChromeLines();
         mBinding.typeMore.setVisibility(View.GONE);
         notifyPagerAdapter();
     }
@@ -906,10 +901,9 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
     public void onItemClick(int position, Class item) {
         mBinding.pager.setCurrentItem(position);
         mAdapter.setSelected(position);
-        mBinding.type.post(this::positionTypeMark);
     }
 
-    // 悬浮胶囊图层关闭时（P-75，两线已于 P-78 拆除）：撤左胶囊的底/描边/阴影/内距，工具栏回到原版形态；右胶囊由 compactToolbar 的开关门禁负责不套装。短杠（P-74）是分类行的固定件，不属图层、照常显示。
+    // 悬浮胶囊图层关闭时（P-75）：撤左胶囊的底/描边/阴影/内距，工具栏回到原版形态；右胶囊由 compactToolbar 的开关门禁负责不套装。两条横线（P-80）与分类数据绑定显隐、不归此开关。
     private void applyHomeChrome() {
         if (PlayerSetting.isHomeChrome()) return;
         mBinding.logoCapsule.setBackground(null);
@@ -921,19 +915,12 @@ public class VodFragment extends BaseFragment implements ConfigListener, SiteLis
         }
     }
 
-    // 选中短杠为分类行下方的单根固定条（P-74）：位置随选中按钮对齐，按钮本体与行高不受影响；条本身不接收点击。
-    private void positionTypeMark() {
+    // 两条横线与分类数据同生共死（P-80，用户定版）：无分类时隐藏——否则两线先重叠成一条、再被加载出的分类撑开，观感差；分类到达时与分类同时出现（上贴分类带上界、下贴下界）。短杠已按用户令拆除，选中态只靠按钮自身的胶囊底色。
+    private void updateChromeLines() {
         if (mAdapter == null || mBinding == null) return;
-        int position = mAdapter.getSelectedPosition();
-        RecyclerView.LayoutManager manager = mBinding.type.getLayoutManager();
-        View child = position < 0 || manager == null ? null : manager.findViewByPosition(position);
-        if (child == null) {
-            mBinding.typeMark.setVisibility(View.INVISIBLE);
-            return;
-        }
-        int barWidth = mBinding.typeMark.getLayoutParams().width;
-        mBinding.typeMark.setTranslationX(child.getLeft() + (child.getWidth() - barWidth) / 2f);
-        mBinding.typeMark.setVisibility(View.VISIBLE);
+        int visibility = mAdapter.getItemCount() > 0 ? View.VISIBLE : View.GONE;
+        mBinding.lineTop.setVisibility(visibility);
+        mBinding.lineBottom.setVisibility(visibility);
     }
 
     @Override

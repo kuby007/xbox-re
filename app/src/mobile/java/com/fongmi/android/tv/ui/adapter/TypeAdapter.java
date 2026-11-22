@@ -64,11 +64,6 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
         return mItems.get(position);
     }
 
-    public int getSelectedPosition() {
-        for (int i = 0; i < mItems.size(); i++) if (mItems.get(i).isSelected()) return i;
-        return -1;
-    }
-
     public List<Class> getItems() {
         return mItems;
     }

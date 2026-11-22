@@ -60,6 +60,14 @@
 
         </com.google.android.material.appbar.MaterialToolbar>
 
+        <View
+            android:id="@+id/lineTop"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="2dp"
+            android:background="?attr/colorOutlineVariant"
+            android:visibility="gone" />
+
         <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/typeBar"
             android:layout_width="match_parent"
@@ -102,19 +110,12 @@
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
-        <FrameLayout
-            android:id="@+id/typeMarkStrip"
+        <View
+            android:id="@+id/lineBottom"
             android:layout_width="match_parent"
-            android:layout_height="3dp">
-
-            <View
-                android:id="@+id/typeMark"
-                android:layout_width="18dp"
-                android:layout_height="3dp"
-                android:background="@drawable/shape_type_bar"
-                android:visibility="invisible" />
-
-        </FrameLayout>
+            android:layout_height="1dp"
+            android:background="?attr/colorOutlineVariant"
+            android:visibility="gone" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
