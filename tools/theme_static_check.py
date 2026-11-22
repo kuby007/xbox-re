@@ -322,10 +322,15 @@ print('\n== 阶段S 直播经典列表样式跟随主题（2026-11-20 真机反�
 # 背板变白，白底白字整片消失（玻璃样式是深底白字，不受影响）。已改走
 # colorOnSurface（深色主题下即近白色，观感不变），信息卡文字由
 # LiveActivity.applyLiveListStyle 按样式在运行时切换（经典=主题色/玻璃=白色系）。
-for _cf in ('selector_live_classic.xml', 'selector_live_text_classic.xml'):
-    _ct = rd('app/src/mobile/res/color/' + _cf)
-    ck('@color/white' not in _ct and '?attr/colorOnSurface' in _ct,
-       'S 直播经典样式走 colorOnSurface：%s' % _cf)
+# 2026-11-22 P-89 演进：片子填充已改归甲类百搭蒙版 webhtvMask（浅灰透50%，
+# 在黑白背板上均显形，不再复现白底消失）；防消失职责改由文字选择器承担——
+# selector_live_text_classic 必须继续跟随 colorOnSurface、不得回退固定白色。
+_ct = rd('app/src/mobile/res/color/selector_live_text_classic.xml')
+ck('@color/white' not in _ct and '?attr/colorOnSurface' in _ct,
+   'S 直播经典样式文字走 colorOnSurface：selector_live_text_classic.xml')
+_ct = rd('app/src/mobile/res/color/selector_live_classic.xml')
+ck('@color/white' not in _ct and 'webhtvMask' in _ct,
+   'S/P-89 直播经典片子填充走百搭蒙版 webhtvMask：selector_live_classic.xml')
 _la = rd('app/src/mobile/java/com/fongmi/android/tv/ui/activity/LiveActivity.java')
 _als = _la.find('void applyLiveListStyle')
 ck(_als > 0 and 'R.attr.colorOnSurface' in _la[_als:_als + 4000] and 'liveLogoFallback' in _la[_als:_als + 4000],
