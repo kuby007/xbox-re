@@ -31,6 +31,10 @@ public class VodRectHolder extends BaseVodHolder {
 
     @Override
     public void initView(Vod item) {
+        com.fongmi.android.tv.Product.applyGridLabel(binding.year, 12, 4);
+        com.fongmi.android.tv.Product.applyGridLabel(binding.site, 12, 4);
+        com.fongmi.android.tv.Product.applyGridLabel(binding.remark, 12, 4);
+        com.fongmi.android.tv.Product.applyGridName(binding.name);
         binding.name.setText(item.getName());
         binding.year.setText(item.getYear());
         binding.site.setText(item.getSiteName());

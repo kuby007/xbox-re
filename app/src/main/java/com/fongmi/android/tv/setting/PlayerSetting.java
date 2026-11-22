@@ -164,11 +164,12 @@ public class PlayerSetting {
         Prefers.put("grid_gap", gap == 4 || gap == 16 ? gap : 8);
     }
 
-    /** 宫格显示重置：模式/间距/圆角/图片尺寸全部回默认。 */
+    /** 宫格显示重置：模式/间距/圆角/文字/图片尺寸全部回默认。 */
     public static void resetGridDisplay() {
         Prefers.put("grid_gap", 8);
         Prefers.put("grid_mode", 1);
         Prefers.put("grid_corner", 0);
+        Prefers.put("grid_text", GRID_TEXT_NORMAL);
         putSize(2);
     }
 
@@ -194,6 +195,31 @@ public class PlayerSetting {
 
     public static void putGridCorner(int corner) {
         Prefers.put("grid_corner", corner == GRID_CORNER_LARGE || corner == GRID_CORNER_SQUARE ? corner : GRID_CORNER_SMALL);
+    }
+
+    public static final int GRID_TEXT_SMALL = 0;
+    public static final int GRID_TEXT_NORMAL = 1;
+    public static final int GRID_TEXT_LARGE = 2;
+    public static final int GRID_TEXT_XLARGE = 3;
+
+    /** 宫格卡片文字大小：0 较小 / 1 正常（默认）/ 2 大（本设置引入前的现状）/ 3 较大，白名单外回落正常（P-55，用户定：以现状为「大」档、默认「正常」，一档关联卡片三处文字及其容器）。 */
+    public static int getGridText() {
+        int text = Prefers.getInt("grid_text", GRID_TEXT_NORMAL);
+        return text == GRID_TEXT_SMALL || text == GRID_TEXT_LARGE || text == GRID_TEXT_XLARGE ? text : GRID_TEXT_NORMAL;
+    }
+
+    public static void putGridText(int text) {
+        Prefers.put("grid_text", text == GRID_TEXT_SMALL || text == GRID_TEXT_LARGE || text == GRID_TEXT_XLARGE ? text : GRID_TEXT_NORMAL);
+    }
+
+    /** 卡片文字缩放倍数（以「大」=现状 1.0 为基准）：档差克制——较小档字号仍清晰，较大档不抢占海报。 */
+    public static float getGridTextScale() {
+        return switch (getGridText()) {
+            case GRID_TEXT_SMALL -> 0.85f;
+            case GRID_TEXT_LARGE -> 1.0f;
+            case GRID_TEXT_XLARGE -> 1.10f;
+            default -> 0.92f;
+        };
     }
 
     public static int getScale() {

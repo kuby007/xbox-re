@@ -74,6 +74,10 @@ public class HistoryAdapter extends BaseDiffAdapter<History, HistoryAdapter.View
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         History item = getItem(position);
         boolean same = item.getVodName().equals(item.getVodRemarks());
+        com.fongmi.android.tv.Product.applyGridLabel(holder.binding.site, 12, 4);
+        com.fongmi.android.tv.Product.applyGridLabel(holder.binding.remark, 12, 4);
+        com.fongmi.android.tv.Product.applyGridLabel(holder.binding.historyProgress, 12, 4);
+        com.fongmi.android.tv.Product.applyGridName(holder.binding.name);
         holder.binding.name.setText(item.getVodName());
         holder.binding.site.setText(NameCleaner.clean(item.getSiteName()));
         holder.binding.remark.setText(item.getVodRemarks());

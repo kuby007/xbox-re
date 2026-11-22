@@ -72,6 +72,22 @@ public class Product {
         image.setShapeAppearanceModel(builder.build());
     }
 
+    /** 宫格卡片角标/条纹文字缩放（P-55）：按「宫格文字」档位同步缩放字号与容器内距（现状基准由调用方给：角标字 12sp/内距 4dp）。 */
+    public static void applyGridLabel(android.widget.TextView view, float textSp, float padDp) {
+        float scale = PlayerSetting.getGridTextScale();
+        view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, textSp * scale);
+        int pad = ResUtil.dp2px(Math.round(padDp * scale));
+        view.setPadding(pad, pad, pad, pad);
+    }
+
+    /** 宫格卡片片名条缩放（P-55）：autoSize 区间（现状 12–14sp）与容器内距（现状 6dp）随「宫格文字」档位缩放。 */
+    public static void applyGridName(android.widget.TextView view) {
+        float scale = PlayerSetting.getGridTextScale();
+        view.setAutoSizeTextTypeUniformWithConfiguration(Math.round(12 * scale), Math.round(14 * scale), 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        int pad = ResUtil.dp2px(Math.round(6 * scale));
+        view.setPadding(pad, pad, pad, pad);
+    }
+
     /** 片名底条背景（下圆角与圆角档位对应）。 */
     public static int gridNameBgRes() {
         int corner = PlayerSetting.getGridCorner();

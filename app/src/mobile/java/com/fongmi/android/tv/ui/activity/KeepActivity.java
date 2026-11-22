@@ -57,9 +57,11 @@ public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickLis
     }
 
     private int appliedGap = -1;
+    private int appliedText = -1;
 
     private void setRecyclerView() {
         appliedGap = com.fongmi.android.tv.setting.PlayerSetting.getGridGap();
+        appliedText = com.fongmi.android.tv.setting.PlayerSetting.getGridText();
         mBinding.recycler.setHasFixedSize(true);
         Product.applyGridInsets(mBinding.recycler);
         mBinding.recycler.setLayoutManager(new GridLayoutManager(this, Product.getColumn(this)));
@@ -71,8 +73,10 @@ public class KeepActivity extends BaseActivity implements KeepAdapter.OnClickLis
     protected void onResume() {
         super.onResume();
         int gap = com.fongmi.android.tv.setting.PlayerSetting.getGridGap();
-        if (appliedGap != -1 && gap != appliedGap && mAdapter != null) {
+        int text = com.fongmi.android.tv.setting.PlayerSetting.getGridText();
+        if (appliedGap != -1 && (gap != appliedGap || text != appliedText) && mAdapter != null) {
             appliedGap = gap;
+            appliedText = text;
             mAdapter.setSize(Product.getSpec(this));
             Product.applyGridInsets(mBinding.recycler);
             mBinding.recycler.setAdapter(mAdapter);

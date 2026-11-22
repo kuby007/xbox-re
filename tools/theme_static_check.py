@@ -1223,6 +1223,31 @@ ck(os.path.exists(os.path.join(root, "app/src/main/res/drawable/ic_popup_grid.xm
 _s49 = rd("app/src/main/res/values/strings.xml")
 ck('name="grid_switch">宫格切换<' in _s49, "P-49 按钮名必须为「宫格切换」")
 
+# P-54（用户纠正）：P-52 的海报比例改动系误读已撤销，模式 1/2 兜底恢复 Style.rect()，不得再出现 0.85f 写死比例
+_pr54 = rd("app/src/mobile/java/com/fongmi/android/tv/Product.java")
+ck("default -> Style.rect();" in _pr54 and 'new Style("rect", 0.85f)' not in _pr54, "P-54 gridModeStyle 默认支必须恢复 Style.rect()，海报比例不得写死 0.85")
+
+# P-55（用户定）：宫格文字四档（较小/正常/大/较大），以现状为「大」、默认「正常」，一档关联卡片三处文字及容器
+_ps55 = rd("app/src/main/java/com/fongmi/android/tv/setting/PlayerSetting.java")
+ck('Prefers.getInt("grid_text", GRID_TEXT_NORMAL)' in _ps55 and "GRID_TEXT_XLARGE = 3" in _ps55, "P-55 grid_text 必须白名单校验且默认正常档")
+ck("case GRID_TEXT_SMALL -> 0.85f" in _ps55 and "case GRID_TEXT_XLARGE -> 1.10f" in _ps55 and "default -> 0.92f" in _ps55, "P-55 文字缩放倍率必须为 较小 0.85 / 正常 0.92 / 大 1.0 / 较大 1.10")
+ck('Prefers.put("grid_text", GRID_TEXT_NORMAL)' in _ps55, "P-55 重置宫格显示必须把宫格文字复位到正常档")
+ck("applyGridLabel" in _pr54 and "applyGridName" in _pr54 and "getGridTextScale()" in _pr54, "P-55 Product 必须提供卡片文字/片名条缩放助手")
+_vr55 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/holder/VodRectHolder.java")
+ck(_vr55.count("Product.applyGridLabel") >= 3 and "Product.applyGridName" in _vr55, "P-55 首页竖版卡三处文字（年份/站点/备注）与片名条必须应用文字缩放")
+for _ad55, _nm55 in (("HistoryAdapter", "历史"), ("KeepAdapter", "收藏"), ("CacheAdapter", "缓存")):
+    _a55 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/adapter/" + _ad55 + ".java")
+    ck("Product.applyGridLabel" in _a55 and "Product.applyGridName" in _a55, "P-55 " + _nm55 + "卡必须与首页同样应用文字缩放（样式统一）")
+for _ac55, _nm55 in (("HistoryActivity", "历史"), ("KeepActivity", "收藏"), ("CacheActivity", "缓存")):
+    _a55 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/activity/" + _ac55 + ".java")
+    ck("appliedText" in _a55 and "text != appliedText" in _a55, "P-55 " + _nm55 + "页必须在 onResume 跟随宫格文字档位变化刷新")
+_ap55 = rd("app/src/mobile/java/com/fongmi/android/tv/ui/dialog/AppearanceDialog.java")
+ck("setting_grid_text" in _ap55 and "chooseGridText" in _ap55 and "putGridText" in _ap55, "P-55 外观宫格组必须有「宫格文字」行与四档选择")
+_s55 = rd("app/src/main/res/values/strings.xml")
+ck('name="setting_grid_text">宫格文字<' in _s55 and 'name="select_grid_text"' in _s55 and "<item>较大</item>" in _s55, "P-55 宫格文字字符串与四档数组必须存在")
+_bk55 = rd("app/src/main/java/com/fongmi/android/tv/bean/Backup.java")
+ck('"grid_text"' in _bk55, "P-55 grid_text 必须进备份/同步白名单（与 grid_gap 同类）")
+
 # 收-4: 导入进度前端与脚本弹窗同壳（shape 背景 + 主题 attr），深浅主题自适应
 _lp = rd('app/src/main/res/layout/dialog_import_progress.xml')
 ck('shape_shell_proxy_dialog' in _lp and '?attr/colorPrimary' in _lp and '?attr/colorOnSurface' in _lp,

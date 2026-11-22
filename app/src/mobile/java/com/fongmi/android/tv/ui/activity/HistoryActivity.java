@@ -54,11 +54,13 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
     }
 
     private int appliedGap = -1;
+    private int appliedText = -1;
     private int gridColumn = 3;
 
     private void setRecyclerView() {
         int column = gridColumn = MobileWindow.isWide(this) ? Product.getColumn(this) : 3;
         appliedGap = com.fongmi.android.tv.setting.PlayerSetting.getGridGap();
+        appliedText = com.fongmi.android.tv.setting.PlayerSetting.getGridText();
         mBinding.recycler.setHasFixedSize(true);
         Product.applyGridInsets(mBinding.recycler);
         mBinding.recycler.setLayoutManager(new GridLayoutManager(this, column));
@@ -70,8 +72,10 @@ public class HistoryActivity extends BaseActivity implements HistoryAdapter.OnCl
     protected void onResume() {
         super.onResume();
         int gap = com.fongmi.android.tv.setting.PlayerSetting.getGridGap();
-        if (appliedGap != -1 && gap != appliedGap && mAdapter != null) {
+        int text = com.fongmi.android.tv.setting.PlayerSetting.getGridText();
+        if (appliedGap != -1 && (gap != appliedGap || text != appliedText) && mAdapter != null) {
             appliedGap = gap;
+            appliedText = text;
             mAdapter.setSize(Product.getSpec(this, gridColumn));
             Product.applyGridInsets(mBinding.recycler);
             mBinding.recycler.setAdapter(mAdapter);

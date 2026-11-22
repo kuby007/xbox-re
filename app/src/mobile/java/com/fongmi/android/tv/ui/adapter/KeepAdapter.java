@@ -67,6 +67,8 @@ public class KeepAdapter extends BaseDiffAdapter<Keep, KeepAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Keep item = getItem(position);
+        com.fongmi.android.tv.Product.applyGridLabel(holder.binding.site, 12, 4);
+        com.fongmi.android.tv.Product.applyGridName(holder.binding.name);
         holder.binding.name.setText(item.getVodName());
         holder.binding.remark.setVisibility(View.GONE);
         holder.binding.site.setVisibility(View.VISIBLE);

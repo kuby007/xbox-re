@@ -85,6 +85,10 @@ public class CacheAdapter extends RecyclerView.Adapter<CacheAdapter.ViewHolder> 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         CacheStore.Drama item = mItems.get(position);
+        com.fongmi.android.tv.Product.applyGridLabel(holder.binding.site, 12, 4);
+        com.fongmi.android.tv.Product.applyGridLabel(holder.binding.historyProgress, 12, 4);
+        com.fongmi.android.tv.Product.applyGridLabel(holder.binding.remark, 12, 4);
+        com.fongmi.android.tv.Product.applyGridName(holder.binding.name);
         holder.binding.name.setText(item.title());
         // 宫格文字照历史页规格：上部站点名、下部上行「共N集」、下行「已缓M集」
         holder.binding.site.setVisibility(View.VISIBLE);
