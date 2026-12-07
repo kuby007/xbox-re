@@ -706,9 +706,35 @@ jobs:
               rel = body
               print("Release already exists, reuse:", tag)
           else:
-              status, rel = call("POST", api + "/repos/" + repo + "/releases", {
-                  "tag_name": tag, "target_commitish": os.environ["GITHUB_SHA"],
-                  "name": title, "body": notes, "draft": False, "prerelease": prerelease})
+              # Release 排序修复（liam 2026-12-08）：GitHub 按标签目标的日期给 Release 的
+              # created_at 排序；轻量标签取所指提交日期——build-shell 的 HEAD 提交是老提交，
+              # 所有 Release 都被排到同一老日期下、新包沉底。此处先建带当前 tagger 日期
+              # 的附注标签（annotated tag）再发 Release，使 created_at = 本次构建时间、
+              # 列表按构建次序排列。建标签失败则回落旧行为（target_commitish 直发）。
+              target = {"target_commitish": os.environ["GITHUB_SHA"]}
+              try:
+                  import datetime
+                  now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                  st, tagobj = call("POST", api + "/repos/" + repo + "/git/tags", {
+                      "tag": tag, "message": title, "object": os.environ["GITHUB_SHA"], "type": "commit",
+                      "tagger": {"name": "github-actions[bot]",
+                                 "email": "github-actions[bot]@users.noreply.github.com", "date": now}})
+                  if st in (200, 201):
+                      st2, _ref = call("POST", api + "/repos/" + repo + "/git/refs", {
+                          "ref": "refs/tags/" + tag, "sha": tagobj["sha"]})
+                      if st2 in (200, 201):
+                          target = {}
+                          print("Annotated tag created with tagger date:", now)
+                      else:
+                          print("Tag ref create failed, fallback to target_commitish:", st2)
+                  else:
+                      print("Tag object create failed, fallback to target_commitish:", st)
+              except Exception as exc:
+                  print("Annotated tag step error, fallback to target_commitish:", exc)
+              payload = {"tag_name": tag, "name": title, "body": notes,
+                         "draft": False, "prerelease": prerelease}
+              payload.update(target)
+              status, rel = call("POST", api + "/repos/" + repo + "/releases", payload)
               if status not in (200, 201):
                   print("::error title=Create release failed::HTTP %s %s" % (status, rel))
                   raise SystemExit(1)
