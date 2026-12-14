@@ -167,6 +167,15 @@ jobs:
           set -euo pipefail
           python3 tools/theme_unification_gate.py .
 
+      - name: Verify P2 recipe matrix gate
+        # P2 步骤2（tools/theme_recipe_matrix.py）：7 主旋钮 × 备份/导入/恢复
+        # = 21 格路径等价，2 配方 × 4 档 × (5+3) 槽位 = 32 格合法格。
+        # 校验「写入→序列化→读回→装载」封闭、validate 回填 10 项不缺、
+        # 契约层 sha256 与步骤1 冻结一致；脚本自带负对照与退出码。
+        run: |
+          set -euo pipefail
+          python3 tools/theme_recipe_matrix.py .
+
       # 构建提速（2026-11-16）：发布路径不再跑 danmaku 单元测试。该步每轮单独冷启一次
       # Gradle（--no-daemon）实测占 1分17秒～2分22秒，且只是发布门禁外的窄测试；
       # 发布路径只保留源码门禁 grep + 构建 + 验签硬断言。单测如需恢复，另开测试工作流。
