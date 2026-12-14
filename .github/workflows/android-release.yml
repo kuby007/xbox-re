@@ -151,6 +151,14 @@ jobs:
           set -euo pipefail
           python3 tools/theme_static_check.py .
 
+      - name: Verify parameter parity gate
+        # 参数态等价门禁（RF143，tools/theme_param_parity_check.py）：4 参数 × 3 态 × 4 链
+        # （即时生效 / 导入 / 备份 / 恢复）的治理令牌消费集对称、自定义色归一落预设包络、
+        # 导入基底与内置基底同口径、恢复不降级 custom；含 5 组负对照证明门禁能抓回归。
+        run: |
+          set -euo pipefail
+          python3 tools/theme_param_parity_check.py .
+
       # 构建提速（2026-11-16）：发布路径不再跑 danmaku 单元测试。该步每轮单独冷启一次
       # Gradle（--no-daemon）实测占 1分17秒～2分22秒，且只是发布门禁外的窄测试；
       # 发布路径只保留源码门禁 grep + 构建 + 验签硬断言。单测如需恢复，另开测试工作流。
