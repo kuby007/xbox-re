@@ -159,6 +159,14 @@ jobs:
           set -euo pipefail
           python3 tools/theme_param_parity_check.py .
 
+      - name: Verify theme unification gate
+        # P0 主题统一门禁（tools/theme_unification_gate.py）：四族可测基线只减不增、
+        # 双端同功能同令牌（§5/M-5）、豁免封闭清单（§6）、负对照自检（门禁哑火即 FAIL）。
+        # 只做度量与拦截，不动 UI、不动 inputs schema、不影响现有包。
+        run: |
+          set -euo pipefail
+          python3 tools/theme_unification_gate.py .
+
       # 构建提速（2026-11-16）：发布路径不再跑 danmaku 单元测试。该步每轮单独冷启一次
       # Gradle（--no-daemon）实测占 1分17秒～2分22秒，且只是发布门禁外的窄测试；
       # 发布路径只保留源码门禁 grep + 构建 + 验签硬断言。单测如需恢复，另开测试工作流。
@@ -572,6 +580,27 @@ jobs:
               raise SystemExit(1)
           print("APK completeness and installability checks passed for all APKs")
           PY
+
+      - name: Verify compiled APK resource table
+        # P0 编译后 APK 资源表断言（签名后、发布前）：对最终 APK 跑 aapt2 dump resources --values，
+        # 交 tools/theme_unification_gate.py --apk-resources 校验主题 style / 关键令牌 /
+        # @null·0x0 回归（历史 BottomNavigationView #0x0 崩溃的结构防线）。
+        # P0 阶段格式类断言为 warning，首次构建用实际输出校准后开 --apk-strict；
+        # 空输出与 @null/0x0 恒硬失败。快照只写 /tmp，不进 dist、不改签名链。
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          BT_DIR="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort | tail -1)"
+          AAPT2="$BT_DIR/aapt2"
+          test -x "$AAPT2"
+          APK="$(ls dist/*.apk | head -1)"
+          "$AAPT2" dump resources --values "$APK" > /tmp/apk-resources.txt 2>/tmp/apk-resources.err || {
+            cat /tmp/apk-resources.err
+            echo "::error title=APK resource table::aapt2 dump resources failed for $APK"
+            exit 1
+          }
+          echo "compiled resource table: $(wc -c < /tmp/apk-resources.txt) bytes, $(wc -l < /tmp/apk-resources.txt) lines ($(basename "$APK"))"
+          python3 tools/theme_unification_gate.py . --apk-resources /tmp/apk-resources.txt
 
       - name: Set up ORAS
         id: oras
