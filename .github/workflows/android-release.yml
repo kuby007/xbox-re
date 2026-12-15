@@ -167,6 +167,16 @@ jobs:
           set -euo pipefail
           python3 tools/theme_unification_gate.py .
 
+      - name: Verify tone channel parity gate
+        # 色调自定义色 / 内置优选色作用范围等价（tools/theme_channel_parity.py）：
+        # 内置态叠 TINT_OVERLAYS 改 theme attr（资源解析层全覆盖），自定义态只写
+        # ResolvedTheme 表靠 ThemeBirth/applyDialogChrome/ThemeDrawables 逐落点重涂。
+        # 断言两态令牌集对称、125 个 ?attr/webhtvNavGlass* 消费面全登记、
+        # 参数页框架 sha256 未动、导入=备份=恢复三链同源；负对照 12 项全检出。
+        run: |
+          set -euo pipefail
+          python3 tools/theme_channel_parity.py .
+
       - name: Verify P2 recipe matrix gate
         # P2 步骤2（tools/theme_recipe_matrix.py）：7 主旋钮 × 备份/导入/恢复
         # = 21 格路径等价，2 配方 × 4 档 × (5+3) 槽位 = 32 格合法格。
@@ -177,9 +187,9 @@ jobs:
           python3 tools/theme_recipe_matrix.py .
 
       - name: Verify P2 collapse gate
-        # P2 步骤3（tools/theme_recipe_collapse.py）：7 主旋钮 = 5 个 P_* 主旋钮
-        # + 2 个配方档位 chip；8 个渲染量参数折进高级微调。校验折叠只作用
-        # UI 层、deep-link 与 TV 焦点 tag 兼容、契约层 sha256 与步骤1 一致。
+        # 框架完整性门禁（tools/theme_recipe_collapse.py）：P2 配方 chip 与折叠改动
+        # 已回退，参数页恢复原 3 等分组行 / 组内全量参数行。本步只校验框架红线
+        # 与契约层 sha256，不再要求折叠态或 deep-link 兼容。
         run: |
           set -euo pipefail
           python3 tools/theme_recipe_collapse.py .
