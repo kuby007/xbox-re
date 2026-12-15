@@ -176,6 +176,14 @@ jobs:
           set -euo pipefail
           python3 tools/theme_recipe_matrix.py .
 
+      - name: Verify P2 collapse gate
+        # P2 步骤3（tools/theme_recipe_collapse.py）：7 主旋钮 = 5 个 P_* 主旋钮
+        # + 2 个配方档位 chip；8 个渲染量参数折进高级微调。校验折叠只作用
+        # UI 层、deep-link 与 TV 焦点 tag 兼容、契约层 sha256 与步骤1 一致。
+        run: |
+          set -euo pipefail
+          python3 tools/theme_recipe_collapse.py .
+
       # 构建提速（2026-11-16）：发布路径不再跑 danmaku 单元测试。该步每轮单独冷启一次
       # Gradle（--no-daemon）实测占 1分17秒～2分22秒，且只是发布门禁外的窄测试；
       # 发布路径只保留源码门禁 grep + 构建 + 验签硬断言。单测如需恢复，另开测试工作流。
