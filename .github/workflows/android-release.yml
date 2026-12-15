@@ -603,6 +603,7 @@ jobs:
         # 交 tools/theme_unification_gate.py --apk-resources 校验主题 style / 关键令牌 /
         # @null·0x0 回归（历史 BottomNavigationView #0x0 崩溃的结构防线）。
         # P0 阶段格式类断言为 warning，首次构建用实际输出校准后开 --apk-strict；
+        # 2026-12-15 校准：本机 build-tools 的 aapt2 不支持 --values（annotation 实证），去掉；
         # 空输出与 @null/0x0 恒硬失败。快照只写 /tmp，不进 dist、不改签名链。
         run: |
           set -uo pipefail
@@ -615,7 +616,7 @@ jobs:
           # 首次真实构建校准：逐个 APK 尝试 dump，取第一个成功产出非空资源表的；
           # 单个 APK 的 aapt2 工具链失败不再直接阻断发布，但 stderr 逐条进 annotation。
           for APK in dist/*.apk; do
-            if "$AAPT2" dump resources --values "$APK" > "$DUMP.tmp" 2>/tmp/apk-resources.err; then
+            if "$AAPT2" dump resources "$APK" > "$DUMP.tmp" 2>/tmp/apk-resources.err; then
               if [ -s "$DUMP.tmp" ]; then mv "$DUMP.tmp" "$DUMP"; echo "resource table from $(basename "$APK")"; break; fi
             fi
             echo "::warning title=aapt2 dump calibration::$(basename "$APK"): $(head -3 /tmp/apk-resources.err | tr '\n' ' ' | cut -c1-400)"
