@@ -599,7 +599,7 @@ jobs:
           PY
 
       - name: Verify compiled APK resource table
-        # P0 编译后 APK 资源表断言（签名后、发布前）：对最终 APK 跑 aapt2 dump resources --values，
+        # P0 编译后 APK 资源表断言（签名后、发布前）：对最终 APK 跑 aapt2 dump resources，
         # 交 tools/theme_unification_gate.py --apk-resources 校验主题 style / 关键令牌 /
         # @null·0x0 回归（历史 BottomNavigationView #0x0 崩溃的结构防线）。
         # P0 阶段格式类断言为 warning，首次构建用实际输出校准后开 --apk-strict；
